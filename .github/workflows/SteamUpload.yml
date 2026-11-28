@@ -1,0 +1,130 @@
+name: "[CI/CD] Steam Upload"
+
+# GitHub Releases にある Windows 版のZIPを、SteamPipe で Steam へアップロードする。
+# アップロードしたビルドは、steam_branch を指定しない限りどのブランチにも公開されない。
+# 公開（default ブランチへの反映）は Steamworks の画面で人が行う。
+#
+# 必要な Secrets（Environment: Steam）:
+#   STEAM_USERNAME   ... ビルドのアップロード専用の Steam アカウント名
+#   STEAM_CONFIG_VDF ... そのアカウントで steamcmd にログインした後の config/config.vdf を base64 にしたもの
+#                        （Steam Guard の確認を省くため。失効したら作り直す）
+# 設定ファイル: .github/steam/app_build.vdf（AppID 5766870、Windows 用デポ 5766871）
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'アップロードするリリースのタグ（例: master-release-v3.1.7）'
+        required: true
+        type: string
+      steam_branch:
+        description: 'アップロード後に反映する Steam のブランチ（none は反映しない。default へは反映できない）'
+        required: true
+        default: 'none'
+        type: choice
+        options:
+          - none
+          - beta
+
+permissions:
+  contents: read
+
+concurrency:
+  group: steam-upload
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    environment: Steam
+    timeout-minutes: 60
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag }}
+      STEAM_BRANCH: ${{ inputs.steam_branch }}
+    steps:
+      - name: 入力の確認
+        run: |
+          # タグは BuildAndRelease.yml が付ける <ビルドモード>-<ゲームデータ種別>-v<版> の形だけを受け付ける。
+          if ! [[ "$RELEASE_TAG" =~ ^(dev|master)-(demo|release|exhibition)-v[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "::error::release_tag の形式が正しくありません: $RELEASE_TAG"
+            exit 1
+          fi
+
+      - name: 設定ファイルの取得
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          sparse-checkout: .github/steam
+          persist-credentials: false
+
+      - name: Windows 版ZIPのダウンロード
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PREFIX="${RELEASE_TAG%-v*}"
+          VERSION="v${RELEASE_TAG##*-v}"
+          ASSET="${PREFIX}-windows-${VERSION}.zip"
+          mkdir -p "$RUNNER_TEMP/download"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ASSET" --dir "$RUNNER_TEMP/download"
+          mkdir -p "$RUNNER_TEMP/content"
+          unzip -q "$RUNNER_TEMP/download/$ASSET" -d "$RUNNER_TEMP/content"
+          # ZIPの中が1つのフォルダだけなら、その中身をデポの最上位にする。
+          ENTRIES=$(find "$RUNNER_TEMP/content" -mindepth 1 -maxdepth 1 | wc -l)
+          ONLY_DIR=$(find "$RUNNER_TEMP/content" -mindepth 1 -maxdepth 1 -type d)
+          if [ "$ENTRIES" -eq 1 ] && [ -n "$ONLY_DIR" ]; then
+            echo "CONTENT_ROOT=$ONLY_DIR" >> "$GITHUB_ENV"
+          else
+            echo "CONTENT_ROOT=$RUNNER_TEMP/content" >> "$GITHUB_ENV"
+          fi
+
+      - name: 中身の確認
+        run: |
+          if ! find "$CONTENT_ROOT" -maxdepth 1 -name '*.exe' | grep -q .; then
+            echo "::error::ZIPの最上位に .exe がありません。"
+            exit 1
+          fi
+          if ! find "$CONTENT_ROOT" -name 'steam_api64.dll' | grep -q .; then
+            echo "::warning::steam_api64.dll がありません。Steamworks.NET を組み込む前のビルドです。"
+          fi
+
+      - name: steamcmd の準備
+        env:
+          STEAM_CONFIG_VDF: ${{ secrets.STEAM_CONFIG_VDF }}
+        run: |
+          if [ -z "$STEAM_CONFIG_VDF" ]; then
+            echo "::error::Secret STEAM_CONFIG_VDF が設定されていません。"
+            exit 1
+          fi
+          STEAMCMD_DIR="$RUNNER_TEMP/steamcmd"
+          mkdir -p "$STEAMCMD_DIR/config"
+          curl -sSfL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz | tar -xz -C "$STEAMCMD_DIR"
+          echo "$STEAM_CONFIG_VDF" | base64 -d > "$STEAMCMD_DIR/config/config.vdf"
+          chmod 600 "$STEAMCMD_DIR/config/config.vdf"
+          echo "STEAMCMD_DIR=$STEAMCMD_DIR" >> "$GITHUB_ENV"
+
+      - name: ビルド設定の生成
+        run: |
+          SET_LIVE=""
+          if [ "$STEAM_BRANCH" != "none" ]; then
+            SET_LIVE="$STEAM_BRANCH"
+          fi
+          mkdir -p "$RUNNER_TEMP/steam_output"
+          sed -e "s|__BUILD_DESC__|$RELEASE_TAG ($GITHUB_SHA)|" \
+              -e "s|__CONTENT_ROOT__|$CONTENT_ROOT|" \
+              -e "s|__BUILD_OUTPUT__|$RUNNER_TEMP/steam_output|" \
+              -e "s|__SET_LIVE__|$SET_LIVE|" \
+              .github/steam/app_build.vdf > "$RUNNER_TEMP/app_build.vdf"
+          cat "$RUNNER_TEMP/app_build.vdf"
+
+      - name: Steam へのアップロード
+        env:
+          STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
+        run: |
+          if [ -z "$STEAM_USERNAME" ]; then
+            echo "::error::Secret STEAM_USERNAME が設定されていません。"
+            exit 1
+          fi
+          "$STEAMCMD_DIR/steamcmd.sh" +login "$STEAM_USERNAME" +run_app_build "$RUNNER_TEMP/app_build.vdf" +quit
+
+      - name: 認証情報の削除
+        if: always()
+        run: rm -f "$RUNNER_TEMP/steamcmd/config/config.vdf"

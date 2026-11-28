@@ -79,6 +79,12 @@
 			"text": "https://github.com/unity3d-jp/UnityChanSpringBone"
 		},
 		{
+			"name": "Steamworks.NET",
+			"holder": "Copyright (c) 2013-2022 Riley Labrecque",
+			"license": "MIT License",
+			"text": "https://github.com/rlabrecque/Steamworks.NET"
+		},
+		{
 			"name": ".NET ライブラリ（R3 の依存）",
 			"holder": "Copyright (c) .NET Foundation and Contributors",
 			"license": "MIT License",

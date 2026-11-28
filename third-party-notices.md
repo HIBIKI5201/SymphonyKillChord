@@ -61,6 +61,7 @@ This software uses "CRIWARE (TM)" by CRI Middleware Co., Ltd.
 | ZString | Copyright (c) 2020 Cysharp, Inc. | https://github.com/Cysharp/ZString |
 | BitonicPixelSorter | Copyright (c) 2020 ruccho | https://github.com/ruccho/BitonicPixelSorter |
 | UnityChanSpringBone | Copyright (c) 2018 Unity Technologies | https://github.com/unity3d-jp/UnityChanSpringBone |
+| Steamworks.NET（Windows ビルドだけに含まれる） | Copyright (c) 2013-2022 Riley Labrecque | https://github.com/rlabrecque/Steamworks.NET |
 | Microsoft.Bcl.AsyncInterfaces、Microsoft.Bcl.TimeProvider、System.ComponentModel.Annotations、System.Runtime.CompilerServices.Unsafe、System.Threading.Channels（R3 の依存） | Copyright (c) .NET Foundation and Contributors | https://github.com/dotnet/runtime |
 
 ```
