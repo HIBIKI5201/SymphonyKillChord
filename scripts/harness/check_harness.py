@@ -13,6 +13,8 @@ LIMITS = {
     "Assets/Scripts/DesignPhilosophy.md": 2000,
     ".agents/skills/skc-feature-flow/SKILL.md": 1400,
     ".claude/skills/skc-feature-flow/SKILL.md": 500,
+    ".agents/skills/skc-session-spec-sync/SKILL.md": 1400,
+    ".claude/skills/skc-session-spec-sync/SKILL.md": 500,
     ".agents/skills/skc-code-guideline-check/SKILL.md": 2000,
     ".claude/skills/skc-code-guideline-check/SKILL.md": 500,
     "Docs/agent/README.md": 4500,
@@ -29,6 +31,7 @@ LINKED = [
     "Assets/Scripts/DesignClassRoles.md", "Assets/Scripts/DesignExamples.md",
     ".agents/skills/skc-code-guideline-check/SKILL.md",
     ".claude/skills/skc-feature-flow/SKILL.md",
+    ".claude/skills/skc-session-spec-sync/SKILL.md",
     ".claude/skills/skc-code-guideline-check/SKILL.md",
     "Docs/agent/README.md", "Docs/agent/index.md",
 ]
@@ -64,6 +67,7 @@ def validate(root):
         errors.append(".gemini/GEMINI.md must import ../AGENTS.md with a line '@../AGENTS.md'")
     linked = [root / p for p in LINKED]
     linked.extend((root / ".agents/skills/skc-feature-flow").rglob("*.md"))
+    linked.extend((root / ".agents/skills/skc-session-spec-sync").rglob("*.md"))
     linked.extend(sorted((root / ".claude/skills").glob("*/SKILL.md")))
     seen_linked = set()
     for path in linked:

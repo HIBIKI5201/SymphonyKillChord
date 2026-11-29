@@ -56,3 +56,4 @@ Draft のまま残す。Ready for review にするか、develop へマージす�
 - 作業ブランチ名、agent→master の PR、develop 向け Draft PR（どちらも `owner/repo#N` 形式のリンクで）
 - 確認済みの内容と未確認の内容（PR 本文と同じ粒度で）
 - 例外手順を使ったときは、その理由
+- 仕様やクラス構成に関わる変更がある場合、今回の実装内容を仕様書へ反映する（[skc-session-spec-sync](../../skc-session-spec-sync/SKILL.md)）か確認する
