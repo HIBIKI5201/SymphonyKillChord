@@ -5,6 +5,7 @@
     "com.cysharp.unitask": "2.5.10",
     "com.cysharp.zstring": "2.6.0",
     "com.github-glitchenzo.nugetforunity": "https://github.com/GlitchEnzo/NuGetForUnity.git?path=/src/NuGetForUnity",
+    "com.rlabrecque.steamworks.net": "https://github.com/rlabrecque/Steamworks.NET.git?path=/com.rlabrecque.steamworks.net",
     "com.ruccho.bitonicpixelsorter": "https://github.com/ruccho/BitonicPixelSorter.git?path=/Packages/com.ruccho.bitonicpixelsorter#release",
     "com.ruccho.bitonicpixelsorter.urp": "https://github.com/ruccho/BitonicPixelSorter.git?path=/Packages/com.ruccho.bitonicpixelsorter.urp#release",
     "com.unity.2d.sprite": "1.0.0",
