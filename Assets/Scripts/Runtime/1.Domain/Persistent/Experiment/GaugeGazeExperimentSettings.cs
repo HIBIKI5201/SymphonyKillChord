@@ -30,10 +30,11 @@ namespace KillChord.Runtime.Domain.Persistent.Experiment
             | GaugeGazeExperimentFeature.OneBarGauge
             | GaugeGazeExperimentFeature.StandingWave;
 
-        /// <summary> リングの形の案です。どちらか1つだけを有効にできます。 </summary>
+        /// <summary> リングの形の案です。どれか1つだけを有効にできます。 </summary>
         public const GaugeGazeExperimentFeature RING_FEATURES =
             GaugeGazeExperimentFeature.LargeRing
-            | GaugeGazeExperimentFeature.ScreenEdgeRing;
+            | GaugeGazeExperimentFeature.ScreenEdgeRing
+            | GaugeGazeExperimentFeature.HalfScreenEdgeRing;
 
         /// <summary> リズムUIの見た目の案です。見比べるときだけ有効にするため、最初は無効にします。 </summary>
         public const GaugeGazeExperimentFeature LOOK_FEATURES =

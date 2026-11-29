@@ -81,6 +81,7 @@ namespace KillChord.DebugWorld.Hub
             (GaugeGazeExperimentFeature.JustBarDesign, "Justのバーを特別なデザインに"),
             (GaugeGazeExperimentFeature.LargeRing, "リング型（旧UIを大きく）"),
             (GaugeGazeExperimentFeature.ScreenEdgeRing, "リング型（画面の外周）"),
+            (GaugeGazeExperimentFeature.HalfScreenEdgeRing, "リング型（外周の半周・左右から）"),
         };
 
         private readonly VisualElement _panel;

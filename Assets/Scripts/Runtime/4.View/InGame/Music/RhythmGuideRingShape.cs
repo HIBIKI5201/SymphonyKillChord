@@ -10,5 +10,7 @@ namespace KillChord.Runtime.View.InGame.Music
 
         /// <summary> 画面全体の外周に沿って置く。 </summary>
         ScreenEdge = 1,
+        /// <summary> 画面の外周に沿って、上の辺の中央から左右に分かれて進み、下の辺の中央で合流する。 </summary>
+        HalfScreenEdge = 2,
     }
 }

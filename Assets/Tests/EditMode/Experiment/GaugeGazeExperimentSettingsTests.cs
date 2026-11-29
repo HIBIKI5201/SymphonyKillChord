@@ -39,6 +39,21 @@ namespace KillChord.Tests.EditMode.Experiment
         }
 
         /// <summary>
+        ///     半周のリングを有効にすると、ほかのリングが無効になることを確認します。
+        /// </summary>
+        [Test]
+        public void WithFeature_HalfScreenEdgeRingIsExclusive()
+        {
+            GaugeGazeExperimentSettings settings = GaugeGazeExperimentSettings.CreateDefault()
+                .WithFeature(GaugeGazeExperimentFeature.ScreenEdgeRing, true)
+                .WithFeature(GaugeGazeExperimentFeature.HalfScreenEdgeRing, true);
+
+            Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.HalfScreenEdgeRing), Is.True);
+            Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.ScreenEdgeRing), Is.False);
+            Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.LargeRing), Is.False);
+        }
+
+        /// <summary>
         ///     バーの見た目の案は、ほかの案と一緒に有効にできることを確認します。
         /// </summary>
         [Test]
