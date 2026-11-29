@@ -46,5 +46,8 @@ namespace KillChord.Runtime.Domain.Persistent.Experiment
 
         /// <summary> リズムUIの見た目の案：画面全体の外周に沿ったリングを出す。 </summary>
         ScreenEdgeRing = 1 << 11,
+
+        /// <summary> リズムゲージの波を、伸びたブロックを立てたままにし、タイムアウトや入力でゲージが戻るときにまとめて戻す。 </summary>
+        StandingWave = 1 << 12,
     }
 }

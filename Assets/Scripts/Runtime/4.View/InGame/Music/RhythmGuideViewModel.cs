@@ -7,7 +7,7 @@ namespace KillChord.Runtime.View.InGame.Music
     /// <summary>
     ///     リズムガイドのビューを毎フレーム更新する ViewModel。
     /// </summary>
-    public sealed class ACLikeRhythmGuideViewModel : IGameplayControllable, IDisposable
+    public sealed class RhythmGuideViewModel : IGameplayControllable, IDisposable
     {
         /// <summary>
         ///     ビューとプレゼンターを指定して生成し、ビューの更新イベントを購読する。
@@ -15,7 +15,7 @@ namespace KillChord.Runtime.View.InGame.Music
         /// <param name="view"> バーのリズムガイドのViewです。 </param>
         /// <param name="presenter"> リズムガイドの表示内容を作るPresenterです。 </param>
         /// <param name="ringView"> 試遊で見比べるリング型のViewです。使わない場合はnull。 </param>
-        public ACLikeRhythmGuideViewModel(ACLikeRhythmGuideView view, RhythmGuidePresenter presenter,
+        public RhythmGuideViewModel(RhythmGuideBarView view, RhythmGuidePresenter presenter,
             RhythmGuideRingView ringView = null)
         {
             this._view = view;
@@ -100,7 +100,7 @@ namespace KillChord.Runtime.View.InGame.Music
         private bool _isPlaying;
         private bool _isDisposed;
 
-        private readonly ACLikeRhythmGuideView _view;
+        private readonly RhythmGuideBarView _view;
         private readonly RhythmGuidePresenter _presenter;
         private readonly RhythmGuideRingView _ringView;
     }

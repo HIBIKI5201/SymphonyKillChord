@@ -30,11 +30,11 @@ namespace KillChord.Runtime.Composition.InGame.UI
     /// <summary>
     ///     AC風リズムガイドを初期化するモジュールです。
     /// </summary>
-    [AddComponentMenu("KillChord/Composition/UI/ACLikeRhythmGuideInitializer")]
-    public sealed class ACLikeRhythmGuideInitializer : InGameInitializationModuleBase
+    [AddComponentMenu("KillChord/Composition/UI/RhythmGuideInitializer")]
+    public sealed class RhythmGuideInitializer : InGameInitializationModuleBase
     {
         /// <summary> モジュール名です。 </summary>
-        public override string ModuleName => nameof(ACLikeRhythmGuideInitializer);
+        public override string ModuleName => nameof(RhythmGuideInitializer);
 
         /// <summary> 実行順です。 </summary>
         public override int Order => 800;
@@ -57,7 +57,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
                 if (_loadedHapticsConfig == null)
                 {
                     Debug.LogWarning(
-                        $"[{nameof(ACLikeRhythmGuideInitializer)}] ゲームパッド振動のConfigを読み込めませんでした。振動機能なしで続行します。",
+                        $"[{nameof(RhythmGuideInitializer)}] ゲームパッド振動のConfigを読み込めませんでした。振動機能なしで続行します。",
                         this);
                 }
 
@@ -71,7 +71,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
             catch (Exception exception)
             {
                 Debug.LogWarning(
-                    $"[{nameof(ACLikeRhythmGuideInitializer)}] ゲームパッド振動のConfig読み込みに失敗しました。振動機能なしで続行します: {exception}",
+                    $"[{nameof(RhythmGuideInitializer)}] ゲームパッド振動のConfig読み込みに失敗しました。振動機能なしで続行します: {exception}",
                     this);
                 ReleaseLoadedHapticsConfig();
                 return true;
@@ -86,14 +86,14 @@ namespace KillChord.Runtime.Composition.InGame.UI
         {
             if (_rhythmGuideView == null)
             {
-                Debug.LogError($"[{nameof(ACLikeRhythmGuideInitializer)}] リズムガイド参照が不足しています。", this);
+                Debug.LogError($"[{nameof(RhythmGuideInitializer)}] リズムガイド参照が不足しています。", this);
                 return false;
             }
 
             if (ServiceLocator.GetInstance<MusicSyncModuleContainer>() == null
                 || ServiceLocator.GetInstance<TargetSystemModuleContainer>() == null)
             {
-                Debug.LogError($"[{nameof(ACLikeRhythmGuideInitializer)}] 必要なContainerが見つかりません。", this);
+                Debug.LogError($"[{nameof(RhythmGuideInitializer)}] 必要なContainerが見つかりません。", this);
                 return false;
             }
 
@@ -118,7 +118,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
 
             if (musicSyncService == null)
             {
-                Debug.LogError($"[{nameof(ACLikeRhythmGuideInitializer)}] {nameof(IMusicSyncService)} が見つかりません。MusicSyncInitializer が先に初期化されているか確認してください。", this);
+                Debug.LogError($"[{nameof(RhythmGuideInitializer)}] {nameof(IMusicSyncService)} が見つかりません。MusicSyncInitializer が先に初期化されているか確認してください。", this);
                 return false;
             }
 
@@ -126,7 +126,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
 
             if (targetingSystem == null)
             {
-                Debug.LogError($"[{nameof(ACLikeRhythmGuideInitializer)}] {nameof(TargetSystemController)} が見つかりません。TargetSystemController が登録されているか確認してください。", this);
+                Debug.LogError($"[{nameof(RhythmGuideInitializer)}] {nameof(TargetSystemController)} が見つかりません。TargetSystemController が登録されているか確認してください。", this);
                 return false;
             }
 
@@ -153,14 +153,16 @@ namespace KillChord.Runtime.Composition.InGame.UI
                 experimentSettings.IsEnabled(GaugeGazeExperimentFeature.GaugeWaveReduction) ? _reducedWaveScale : 1f);
             _rhythmGuideView.SetOneBarGaugeMode(
                 experimentSettings.IsEnabled(GaugeGazeExperimentFeature.OneBarGauge));
+            _rhythmGuideView.SetStandingWave(
+                experimentSettings.IsEnabled(GaugeGazeExperimentFeature.StandingWave));
             ApplyLookExperiment(experimentSettings);
 
             _rhythmGuideViewModel?.Dispose();
-            _rhythmGuideViewModel = new ACLikeRhythmGuideViewModel(_rhythmGuideView, presenter, _ringView);
+            _rhythmGuideViewModel = new RhythmGuideViewModel(_rhythmGuideView, presenter, _ringView);
 
             if (_rhythmGuidePostEffectView == null || _effectConfig == null)
             {
-                Debug.LogError($"[{nameof(ACLikeRhythmGuideInitializer)}] 全画面演出Viewまたは演出設定が未設定です。", this);
+                Debug.LogError($"[{nameof(RhythmGuideInitializer)}] 全画面演出Viewまたは演出設定が未設定です。", this);
                 return false;
             }
 
@@ -169,7 +171,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
 
             if (playerAttackSignal == null)
             {
-                Debug.LogError($"[{nameof(ACLikeRhythmGuideInitializer)}] {nameof(IPlayerAttackSignal)} が見つかりません。PlayerInitializer が先に初期化されているか確認してください。", this);
+                Debug.LogError($"[{nameof(RhythmGuideInitializer)}] {nameof(IPlayerAttackSignal)} が見つかりません。PlayerInitializer が先に初期化されているか確認してください。", this);
                 return false;
             }
 
@@ -197,7 +199,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
             // 振動関連の生成のみスキップする。
             if (_loadedHapticsConfig == null)
             {
-                Debug.LogWarning($"[{nameof(ACLikeRhythmGuideInitializer)}] ゲームパッド振動のConfigが未ロードのため、振動機能なしで続行します。", this);
+                Debug.LogWarning($"[{nameof(RhythmGuideInitializer)}] ゲームパッド振動のConfigが未ロードのため、振動機能なしで続行します。", this);
                 return true;
             }
 
@@ -206,7 +208,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
             if (environmentSettingsViewModel == null)
             {
                 Debug.LogWarning(
-                    $"[{nameof(ACLikeRhythmGuideInitializer)}] 環境設定を取得できないため、振動機能なしで続行します。",
+                    $"[{nameof(RhythmGuideInitializer)}] 環境設定を取得できないため、振動機能なしで続行します。",
                     this);
                 return true;
             }
@@ -232,7 +234,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
             if (playerEntity == null)
             {
                 Debug.LogWarning(
-                    $"[{nameof(ACLikeRhythmGuideInitializer)}] プレイヤーのEntityを取得できないため、被弾時の振動なしで続行します。",
+                    $"[{nameof(RhythmGuideInitializer)}] プレイヤーのEntityを取得できないため、被弾時の振動なしで続行します。",
                     this);
                 return true;
             }
@@ -272,18 +274,18 @@ namespace KillChord.Runtime.Composition.InGame.UI
         }
 
         [Tooltip("リズムガイドView。")]
-        [SerializeField] private ACLikeRhythmGuideView _rhythmGuideView;
+        [SerializeField] private RhythmGuideBarView _rhythmGuideView;
         [Tooltip("リズムガイドのフルスクリーン演出View。")]
         [SerializeField] private RhythmGuidePostEffectView _rhythmGuidePostEffectView;
-        [Tooltip("リズムガイドの演出設定。ACLikeRhythmGuideViewに設定した物と同じアセットを指定。")]
-        [SerializeField] private ACLikeRhythmGuideEffectConfig _effectConfig;
+        [Tooltip("リズムガイドの演出設定。RhythmGuideBarViewに設定した物と同じアセットを指定。")]
+        [SerializeField] private RhythmGuideBarEffectConfig _effectConfig;
         [Tooltip("ゲームパッド振動ConfigのAddressablesキー。")]
         [SerializeField, SourceDataAddress] private string _hapticsConfigKey;
         [Tooltip("試遊の案（ゲージの波を小さく）で、ブロックの伸び縮みの差に掛ける倍率。")]
         [SerializeField, Range(0f, 1f)] private float _reducedWaveScale = 0.35f;
 
         private bool _isRegisteredToPlayDirector;
-        private ACLikeRhythmGuideViewModel _rhythmGuideViewModel;
+        private RhythmGuideViewModel _rhythmGuideViewModel;
         private RhythmGuidePostEffectPresenter _postEffectPresenter;
         private RhythmGuideTargetFeedbackPresenter _targetFeedbackPresenter;
         private RhythmGuideJustHitFeedbackPresenter _justHitFeedbackPresenter;
@@ -323,7 +325,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
             Canvas canvas = _rhythmGuideView.GetComponentInParent<Canvas>();
             if (canvas == null)
             {
-                Debug.LogWarning($"[{nameof(ACLikeRhythmGuideInitializer)}] キャンバスが見つからないため、リング型の案を出せません。", this);
+                Debug.LogWarning($"[{nameof(RhythmGuideInitializer)}] キャンバスが見つからないため、リング型の案を出せません。", this);
                 _rhythmGuideView.SetGaugeHidden(false);
                 return;
             }
@@ -334,7 +336,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
             _ringView = ringObject.AddComponent<RhythmGuideRingView>();
             _ringView.Initialize(
                 isScreenEdgeRing ? RhythmGuideRingShape.ScreenEdge : RhythmGuideRingShape.LargeCircle,
-                _rhythmGuideView.BeatColors,
+                beatCount => _rhythmGuideView.TryGetBeatColor(beatCount, out Color color) ? color : Color.white,
                 _rhythmGuideView.LockedColor,
                 experimentSettings.IsEnabled(GaugeGazeExperimentFeature.OneBarGauge));
         }
@@ -367,7 +369,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
             InGamePlayDirector inGamePlayDirector = FindFirstObjectByType<InGamePlayDirector>();
             if (inGamePlayDirector == null)
             {
-                Debug.LogError($"[{nameof(ACLikeRhythmGuideInitializer)}] {nameof(InGamePlayDirector)} が見つかりません。", this);
+                Debug.LogError($"[{nameof(RhythmGuideInitializer)}] {nameof(InGamePlayDirector)} が見つかりません。", this);
                 return;
             }
 

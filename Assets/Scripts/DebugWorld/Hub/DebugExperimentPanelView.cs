@@ -69,6 +69,7 @@ namespace KillChord.DebugWorld.Hub
             (GaugeGazeExperimentFeature.GaugeWaveReduction, "ゲージの波を小さく"),
             (GaugeGazeExperimentFeature.MovementTuning, "移動・回避・硬直の調整"),
             (GaugeGazeExperimentFeature.OneBarGauge, "1小節のゲージとタイムアウト"),
+            (GaugeGazeExperimentFeature.StandingWave, "波を立てたままにし、タイムアウトで戻す"),
         };
 
         /// <summary> 見比べ用に並べるリズムUIの見た目の案と表示名です。 </summary>

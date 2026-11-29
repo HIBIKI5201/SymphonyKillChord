@@ -32,5 +32,32 @@ namespace KillChord.Runtime.View.InGame.Skill
             position.y = rhythmGauge.position.y - offsetY + extraGap;
             viewRoot.position = position;
         }
+
+        /// <summary>
+        ///     対象の下端が、基準の上端から余白だけ上に来るように縦の位置を動かす。
+        ///     横の位置は変えない。
+        /// </summary>
+        /// <param name="target"> 動かす対象。 </param>
+        /// <param name="reference"> 基準にするリズムゲージ。 </param>
+        /// <param name="gap"> 基準の上端と対象の下端の間の余白（キャンバスの単位）。 </param>
+        public static void PlaceAbove(RectTransform target, RectTransform reference, float gap)
+        {
+            if (target == null || reference == null)
+            {
+                return;
+            }
+
+            target.GetWorldCorners(CORNERS);
+            float targetBottom = Mathf.Min(CORNERS[0].y, CORNERS[3].y);
+            reference.GetWorldCorners(CORNERS);
+            float referenceTop = Mathf.Max(CORNERS[1].y, CORNERS[2].y);
+
+            // 余白はキャンバスの単位で受け取り、画面の大きさに合わせて広げる。
+            float delta = referenceTop + gap * target.lossyScale.y - targetBottom;
+            target.position += Vector3.up * delta;
+        }
+
+        /// <summary> 四隅の座標を受け取る作業用の配列。 </summary>
+        private static readonly Vector3[] CORNERS = new Vector3[4];
     }
 }

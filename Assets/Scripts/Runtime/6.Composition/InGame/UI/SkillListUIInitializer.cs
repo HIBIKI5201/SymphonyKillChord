@@ -3,6 +3,9 @@ using KillChord.Runtime.Composition.InGame.Bootstrap;
 using KillChord.Runtime.Composition.InGame.Sequence;
 using KillChord.Runtime.Domain.InGame.Music;
 using KillChord.Runtime.Domain.InGame.Skill;
+using KillChord.Runtime.Domain.Persistent.Experiment;
+using KillChord.Runtime.InfraStructure.Persistent.Experiment;
+using KillChord.Runtime.View.InGame.Music;
 using KillChord.Runtime.View.InGame.Skill;
 using SymphonyFrameWork.System.ServiceLocate;
 using UnityEngine;
@@ -38,6 +41,10 @@ namespace KillChord.Runtime.Composition.InGame.UI
             }
 
             _viewSetting = _uiConfig.Create();
+
+            // 試遊の案：スキルの一覧をリズムゲージの上に置いて目立たせる。
+            _isEmphasisEnabled = new GaugeGazeExperimentSettingsStore().Load()
+                .IsEnabled(GaugeGazeExperimentFeature.SkillGaugeEmphasis);
             ServiceLocator.RegisterInstance(this, LocateTypeEnum.Locator);
             _isRegistered = true;
 
@@ -59,6 +66,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
         /// <returns> 生成した行View。 </returns>
         public ISkillInputProgressRowView CreateSkillListRow(SkillDefinition definition, Sprite skillIcon)
         {
+            PlaceAboveGaugeIfNeeded();
             SkillListRowView rowView = Instantiate(_rowViewPrefab, _rowRoot);
             rowView.SetTimeProvider(BattlePlayTimeProvider.Create());
             rowView.Initialize(_viewSetting.AnimationSetting, skillIcon);
@@ -86,9 +94,36 @@ namespace KillChord.Runtime.Composition.InGame.UI
         private SkillListStepView _stepViewPrefab;
         [SerializeField, Tooltip("行を並べる親Transform。")]
         private Transform _rowRoot;
+        [SerializeField, Tooltip("試遊の案（スキルゲージをリズムゲージの上に置く）で、位置の基準にするリズムゲージ。")]
+        private RhythmGuideBarView _rhythmGuideView;
+        [SerializeField, Tooltip("試遊の案で、リズムゲージの上端とスキルの一覧の下端の間に空ける余白（キャンバスの単位）。ゲージ上の拍子アイコンと重ならない大きさにする。")]
+        private float _emphasisGap = 90f;
 
         private SkillInputProgressViewSetting _viewSetting;
         private bool _isRegistered;
+        private bool _isEmphasisEnabled;
+        private bool _isPlacedAboveGauge;
+
+        /// <summary>
+        ///     試遊の案が有効なら、最初の行を作るときに一覧をリズムゲージの上へ動かす。
+        ///     ゲージを画面の中央へ動かす案は後の初期化で動くため、行を作る時点の位置を基準にする。
+        /// </summary>
+        private void PlaceAboveGaugeIfNeeded()
+        {
+            if (!_isEmphasisEnabled || _isPlacedAboveGauge)
+            {
+                return;
+            }
+
+            _isPlacedAboveGauge = true;
+            if (_rhythmGuideView == null || _rowRoot is not RectTransform rowRect)
+            {
+                Debug.LogWarning($"[{nameof(SkillListUIInitializer)}] リズムゲージかスキルの一覧のRectTransformがないため、一覧を動かせません。", this);
+                return;
+            }
+
+            SkillGuideProgressLayout.PlaceAbove(rowRect, (RectTransform)_rhythmGuideView.transform, _emphasisGap);
+        }
 
     }
 }

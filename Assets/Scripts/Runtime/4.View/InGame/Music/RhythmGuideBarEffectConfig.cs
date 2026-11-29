@@ -7,12 +7,12 @@ namespace KillChord.Runtime.View.InGame.Music
     ///     AC風リズムガイドのジャストタイミング演出設定。
     /// </summary>
     [CreateAssetMenu(
-        fileName = nameof(ACLikeRhythmGuideEffectConfig),
-        menuName = "KillChord/InGame/Music/ACLikeRhythmGuideEffectConfig")]
+        fileName = nameof(RhythmGuideBarEffectConfig),
+        menuName = "KillChord/InGame/Music/RhythmGuideBarEffectConfig")]
     /// <summary>
     ///     リズムガイドの枠線やフラッシュなどの演出を設定するデータ。
     /// </summary>
-    public sealed class ACLikeRhythmGuideEffectConfig : ScriptableObject
+    public sealed class RhythmGuideBarEffectConfig : ScriptableObject
     {
         /// <summary> ジャストタイミング位置を囲む枠線の色。 </summary>
         public Color JustOutlineColor => _justOutlineColor;

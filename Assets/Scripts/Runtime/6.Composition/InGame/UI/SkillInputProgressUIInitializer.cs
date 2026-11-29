@@ -102,7 +102,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
         [SerializeField, Tooltip("Viewを配置する親Transform。")]
         private Transform _viewRoot;
         [SerializeField, Tooltip("アイコンのX座標をジャストタイミング位置に合わせるためのリズムガイドView。")]
-        private ACLikeRhythmGuideView _rhythmGuideView;
+        private RhythmGuideBarView _rhythmGuideView;
         [SerializeField, Min(1f), Tooltip("試遊の案（スキルゲージを目立たせる）で、拍子アイコンに掛ける大きさの倍率。")]
         private float _emphasisIconScale = 1.5f;
         [SerializeField, Tooltip("試遊の案（スキルゲージをリズムゲージの上に置く）で、ゲージとの間に足す余白。")]

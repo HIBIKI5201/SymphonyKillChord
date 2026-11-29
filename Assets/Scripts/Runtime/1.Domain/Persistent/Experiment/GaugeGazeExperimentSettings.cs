@@ -27,7 +27,8 @@ namespace KillChord.Runtime.Domain.Persistent.Experiment
             | GaugeGazeExperimentFeature.SkillGaugeEmphasis
             | GaugeGazeExperimentFeature.GaugeWaveReduction
             | GaugeGazeExperimentFeature.MovementTuning
-            | GaugeGazeExperimentFeature.OneBarGauge;
+            | GaugeGazeExperimentFeature.OneBarGauge
+            | GaugeGazeExperimentFeature.StandingWave;
 
         /// <summary> リングの形の案です。どちらか1つだけを有効にできます。 </summary>
         public const GaugeGazeExperimentFeature RING_FEATURES =

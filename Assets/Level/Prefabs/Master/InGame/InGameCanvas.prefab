@@ -1816,7 +1816,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5ef8bd0dc7acc3d4a83d952b15cae9c7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.InGame.Music.ACLikeRhythmGuideView
+  m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.InGame.Music.RhythmGuideBarView
   _effectConfig: {fileID: 11400000, guid: b7d4a821f0c54e33a97b6c8d1e2f3045, type: 2}
   _beatColor:
   - {r: 1, g: 0.6117647, b: 0, a: 1}
@@ -2888,7 +2888,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 77d94ae253256f24aaafff6b7c73cf7b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: KillChord.Composition::KillChord.Runtime.Composition.ACLikeRhythmGuideInitializer
+  m_EditorClassIdentifier: KillChord.Composition::KillChord.Runtime.Composition.RhythmGuideInitializer
   _rhythmGuideView: {fileID: 3310711898840515315}
   _rhythmGuidePostEffectView: {fileID: 7679647516716562303}
   _effectConfig: {fileID: 11400000, guid: b7d4a821f0c54e33a97b6c8d1e2f3045, type: 2}
@@ -2935,6 +2935,8 @@ MonoBehaviour:
   _rowViewPrefab: {fileID: 6913908989182649591, guid: 04bd5270143cdde4cbd1d48e0c85b204, type: 3}
   _stepViewPrefab: {fileID: 6918056803802211754, guid: 66815fe123251d543b9d2badba286944, type: 3}
   _rowRoot: {fileID: 7851524415466626811}
+  _rhythmGuideView: {fileID: 3310711898840515315}
+  _emphasisGap: 90
 --- !u!114 &1152545160056203970
 MonoBehaviour:
   m_ObjectHideFlags: 0

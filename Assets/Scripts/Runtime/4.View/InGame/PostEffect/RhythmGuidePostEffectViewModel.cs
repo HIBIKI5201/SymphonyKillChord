@@ -16,7 +16,7 @@ namespace KillChord.Runtime.View.InGame.PostEffect
         /// <param name="effectConfig"> リズムガイドの演出設定。 </param>
         public RhythmGuidePostEffectViewModel(
             RhythmGuidePostEffectView postEffectView,
-            ACLikeRhythmGuideEffectConfig effectConfig)
+            RhythmGuideBarEffectConfig effectConfig)
         {
             if (postEffectView == null)
             {
@@ -56,6 +56,6 @@ namespace KillChord.Runtime.View.InGame.PostEffect
         }
 
         private readonly RhythmGuidePostEffectView _postEffectView;
-        private readonly ACLikeRhythmGuideEffectConfig _effectConfig;
+        private readonly RhythmGuideBarEffectConfig _effectConfig;
     }
 }

@@ -20,14 +20,14 @@ namespace KillChord.Runtime.View.InGame.Music
         ///     リングの形と色を設定します。生成した直後に1度だけ呼びます。
         /// </summary>
         /// <param name="shape"> リングの形です。 </param>
-        /// <param name="beatColors"> 判定ゾーンの順に並んだ拍の色です。 </param>
+        /// <param name="beatColorResolver"> 拍子から色を引く処理です。バー型のゲージと同じ色にします。 </param>
         /// <param name="lockedColor"> 攻撃硬直で入力できない範囲の色です。 </param>
         /// <param name="isOneBarGauge"> 1小節のゲージの案を有効にしている場合はtrue。 </param>
-        public void Initialize(RhythmGuideRingShape shape, IReadOnlyList<Color> beatColors, Color lockedColor,
+        public void Initialize(RhythmGuideRingShape shape, Func<int, Color> beatColorResolver, Color lockedColor,
             bool isOneBarGauge)
         {
             _shape = shape;
-            _beatColors = beatColors ?? Array.Empty<Color>();
+            _beatColorResolver = beatColorResolver;
             _lockedColor = lockedColor;
             _isOneBarGauge = isOneBarGauge;
 
@@ -192,7 +192,7 @@ namespace KillChord.Runtime.View.InGame.Music
         private const int EDGE_SIDE_COUNT = 4;
 
         private RhythmGuideRingShape _shape;
-        private IReadOnlyList<Color> _beatColors = Array.Empty<Color>();
+        private Func<int, Color> _beatColorResolver;
         private Color _lockedColor;
         private bool _isOneBarGauge;
         private CanvasGroup _canvasGroup;
@@ -491,7 +491,9 @@ namespace KillChord.Runtime.View.InGame.Music
         private Color GetSegmentColor(int index, bool isLit)
         {
             int zoneIndex = _segmentZoneIndices[index];
-            Color color = zoneIndex >= 0 && zoneIndex < _beatColors.Count ? _beatColors[zoneIndex] : Color.white;
+            Color color = zoneIndex >= 0 && zoneIndex < _zones.Length && _beatColorResolver != null
+                ? _beatColorResolver(_zones[zoneIndex].BeatCount)
+                : Color.white;
             if (_lockedBarProgress > 0f && _segmentStartProgresses[index] < _lockedBarProgress)
             {
                 color = _lockedColor;
