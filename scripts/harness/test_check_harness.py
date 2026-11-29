@@ -28,8 +28,10 @@ class HarnessValidationTests(unittest.TestCase):
         }))
         self.skill(".agents", "shared")
         self.skill(".agents", "skc-feature-flow")
+        self.skill(".agents", "skc-session-spec-sync")
         self.skill(".agents", "skc-code-guideline-check")
         self.skill(".claude", "skc-feature-flow")
+        self.skill(".claude", "skc-session-spec-sync")
         self.skill(".claude", "skc-code-guideline-check")
 
     def tearDown(self):
