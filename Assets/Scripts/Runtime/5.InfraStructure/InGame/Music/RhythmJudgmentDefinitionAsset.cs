@@ -1,7 +1,7 @@
 using KillChord.Runtime.Domain.InGame.Music;
 using KillChord.Runtime.Domain.OutGame.StageSelect;
 using KillChord.Runtime.Utility.Identity;
-using SymphonyFrameWork.Attribute;
+using SymphonyFramework.Attribute;
 using System;
 using System.Collections.Generic;
 using UnityEngine;

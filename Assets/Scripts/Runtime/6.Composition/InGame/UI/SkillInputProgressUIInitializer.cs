@@ -7,7 +7,7 @@ using KillChord.Runtime.Domain.Persistent.Experiment;
 using KillChord.Runtime.InfraStructure.Persistent.Experiment;
 using KillChord.Runtime.View.InGame.Music;
 using KillChord.Runtime.View.InGame.Skill;
-using SymphonyFrameWork.System.ServiceLocate;
+using SymphonyFramework.Services;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.InGame.Skill
@@ -57,7 +57,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
             {
                 SkillGuideProgressLayout.MoveAboveGauge(_viewRoot, _rhythmGuideView.transform, _emphasisGap);
             }
-            ServiceLocator.RegisterInstance(this, LocateTypeEnum.Locator);
+            Partitura.Register(this, ServiceLifetimeEnum.Scene);
             _isRegistered = true;
 
             return true;
@@ -67,7 +67,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
         public override void Shutdown()
         {
             if (_isRegistered)
-                ServiceLocator.UnregisterInstance(this);
+                Partitura.Unregister(this);
         }
 
         /// <summary>

@@ -16,6 +16,7 @@
 | `handoffs/2026-10-05_notion-spec-overview-cleanup.md` | Notion「仕様概要（仕様リスト）」の整理の引継ぎ（設定画面のパイロットで決めた書き方と残りの作業） |
 | `handoffs/2026-10-05_spec-guide-reinforcement.md` | Notion「仕様書 ガイド」全ページの補強兼要約の引継ぎ（決定事項・作成済みの貼り付け用本文・残りの作業） |
 | `handoffs/2026-10-21_store-release-preparation.md` | Google Play・Steam のストア公開準備の引継ぎ（申告・仕様書・素材・アップロード鍵の状況、10/31 に出せるストアページ、クローズドテストまでの手順、道具の注意点） |
+| `handoffs/2026-11-28_steam-build-upload.md` | Steam 版のビルドを CI でアップロードしてビルド審査に出す手順（アカウント・config.vdf・Secrets・起動オプション・5分プレイ・予告編）と 11/28 時点の設定状況 |
 | `reports/2026-10-01_design-review-summary.md` | 全体設計レビューの総括（10 観点の評価・観点をまたぐ問題・優先順位・限界。Issue #2358〜#2363・#2415〜#2418） |
 | `reports/2026-10-01_design-review-google-drive.md` | 全体設計レビュー: Google Drive の構成・命名・所有権・共有権限・ID 依存（Issue #2358） |
 | `reports/2026-10-01_design-review-notion-spec.md` | 全体設計レビュー: Notion 仕様書の情報設計・規則の競合・仕様とコードの差（Issue #2359） |
@@ -37,6 +38,7 @@
 | `handoffs/2026-11-03_logic-graph-debugger-plan.md` | ゲームロジックをグラフ表示するデバッグウィンドウの実装計画（Unity 6.x の Graph Toolkit・GraphView の比較と決めてほしいこと） |
 | `reports/2026-11-08_harness-context-budget.md` | ハーネスのコンテキスト・トークン消費の棚卸しと削減（読み込みタイミング・`/context` の実測・スキル選択の確認・Codex 委任プロンプト。Issue #2753） |
 | `reports/2026-11-12_cli-launcher-and-spec-viewer.md` | CLIスクリプト（bat / command）を管理する Win32・C++ ツールと、仕様書の写しを表示する EditorWindow の設計検討（スクリプト一覧・管理者権限の評価・決定事項） |
+| `reports/2026-11-24_killchord-conductor-design.md` | ScriptLauncher を全役職の管理アプリ KillChord Conductor に作り直す設計（名前・GUI と CLI の層・役職・画面・段階と決定事項） |
 
 ## 旧置き場から移したもの（Issue #2081）
 
