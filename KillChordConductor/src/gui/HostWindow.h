@@ -15,7 +15,7 @@ struct ICoreWebView2Controller;
 namespace skc::conductor::gui
 {
     /// <summary>
-    ///     画面（Conductor/ui の HTML）を WebView2 で出すウィンドウ。
+    ///     画面（KillChordConductor/ui の HTML）を WebView2 で出すウィンドウ。
     ///     画面からの頼みは conductor.exe を呼んで答えるだけで、自分では何も実行しない。
     /// </summary>
     class HostWindow

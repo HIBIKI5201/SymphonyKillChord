@@ -85,7 +85,7 @@ class CheckLauncherScriptsTest(unittest.TestCase):
         self.assertTrue(errors)
 
     def test_repository_config_is_valid(self):
-        root = Path(__file__).resolve().parents[2]
+        root = Path(__file__).resolve().parents[3]
         errors, warnings = tool.check(root)
         self.assertEqual([], errors)
         self.assertEqual([], warnings)

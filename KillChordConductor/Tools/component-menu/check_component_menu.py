@@ -5,9 +5,9 @@ MonoBehaviour の具象クラスに、`[AddComponentMenu("KillChord/<役割>/<�
 が付いていることを確かめる。Roslyn アナライザーからはシーンが見えないため、ここで調べる。
 
 使い方:
-    python scripts/component-menu/check_component_menu.py            # 警告を出す（終了コード 0）
-    python scripts/component-menu/check_component_menu.py --strict   # 違反があれば終了コード 1
-    python scripts/component-menu/check_component_menu.py --fix      # 付いていないものへ自動で付ける
+    python KillChordConductor/Tools/component-menu/check_component_menu.py            # 警告を出す（終了コード 0）
+    python KillChordConductor/Tools/component-menu/check_component_menu.py --strict   # 違反があれば終了コード 1
+    python KillChordConductor/Tools/component-menu/check_component_menu.py --fix      # 付いていないものへ自動で付ける
 """
 from __future__ import annotations
 
@@ -270,7 +270,7 @@ def add_using(text: str, newline: str) -> str:
 def main(argv: list[str] | None = None) -> int:
     """エントリポイント。"""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--root", default=".", help="リポジトリのルート")
+    parser.add_argument("--root", default="KillChordUnity", help="Unity プロジェクトのフォルダ（既定はリポジトリのルートから見た KillChordUnity）")
     parser.add_argument("--strict", action="store_true", help="違反があれば終了コード 1 にする")
     parser.add_argument("--fix", action="store_true", help="属性の無いクラスへ自動で付ける")
     args = parser.parse_args(argv)

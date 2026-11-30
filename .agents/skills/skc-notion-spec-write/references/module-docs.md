@@ -8,9 +8,9 @@ Notionの「システムリスト」データベースにあるモジュール�
 | 場所 | 役割 |
 | --- | --- |
 | Notion「システムリスト」DBの各ページ | 正本。本文と処理フローの子ページを直接編集する |
-| プロジェクト ドキュメントの写し `Docs/NotionSpecifications` のシステムリスト（データベース id `27d7c2c6-cc02-81ee-963f-f0e4195b52e0`。パスは `python scripts/notion/spec_query.py path <id>` で引く） | 読み取り専用の写し。読むときに使う（[読む手順](../../../../Docs/agent/README.md#必要な資料だけを読む)） |
+| プロジェクト ドキュメントの写し `Docs/NotionSpecifications` のシステムリスト（データベース id `27d7c2c6-cc02-81ee-963f-f0e4195b52e0`。パスは `python KillChordConductor/Tools/notion/spec_query.py path <id>` で引く） | 読み取り専用の写し。読むときに使う（[読む手順](../../../../Docs/agent/README.md#必要な資料だけを読む)） |
 
-リポジトリにあった旧正本（`Assets/Docs/ScriptsDocs/Modules/NotionModuleDocs/`）はNotionへ反映したうえで削除した。
+リポジトリにあった旧正本（`KillChordUnity/Assets/Docs/ScriptsDocs/Modules/NotionModuleDocs/`）はNotionへ反映したうえで削除した。
 リポジトリからNotionへ同期するスクリプトも廃止した。
 
 ## 節の構成
@@ -36,7 +36,7 @@ Notionの「システムリスト」データベースにあるモジュール�
 
 ## 実装から書くときの調べ方
 
-1. モジュールのフォルダを層ごとに列挙する（`Assets/Scripts/Runtime/<層>/<カテゴリ>/<モジュール>/`）。
+1. モジュールのフォルダを層ごとに列挙する（`KillChordUnity/Assets/Scripts/Runtime/<層>/<カテゴリ>/<モジュール>/`）。
 2. Notionのクラス表と突き合わせ、増減したクラスを洗い出す。
 3. 新しいクラスは`<summary>`のXMLドキュメントコメントから役割を取る。これが最も安い。
 4. `Order`は`Initializer`の`public override int Order`を見る。文書に書く。

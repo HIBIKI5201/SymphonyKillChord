@@ -10,7 +10,9 @@
       project-setup.json の RequiredSubmodules にあるものだけ必須。ほかは取れなくても警告に留める
     - Unity エディタのバージョンと Android Build Support
     - Unity CLI（unity コマンド。無ければ公式のスクリプトで入れる）
-    必須の項目がすべて通ったら、UserSettings/KillChord/ProjectSetupState.json に記録する。
+    - 構成変更（2026-11-30。Unity プロジェクトを KillChordUnity/ へ移した）前の場所に残った
+      Library などの生成物・サブモジュールの作業フォルダ・ビルド成果物を、新しい場所へ移す
+    必須の項目がすべて通ったら、KillChordUnity/UserSettings/KillChord/ProjectSetupState.json に記録する。
     Unity はこの記録を起動時に読み、無ければ警告ウィンドウを出す。
     手順を増やしたら project-setup.json の SetupVersion を上げる。既存のメンバーにも再実行を促せる。
     macOS / Linux 用の Setup-Project.sh（入口は Setup.command）も同じ手順にそろえる。
@@ -19,8 +21,8 @@
     確認だけを行い、何も変更しない。
 
 .EXAMPLE
-    ./PowerShell/ProjectSetup/Setup-Project.ps1
-    ./PowerShell/ProjectSetup/Setup-Project.ps1 -Check
+    ./KillChordConductor/Tools/ProjectSetup/Setup-Project.ps1
+    ./KillChordConductor/Tools/ProjectSetup/Setup-Project.ps1 -Check
 #>
 [CmdletBinding()]
 param(
@@ -30,9 +32,11 @@ param(
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 
-$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+# このファイルは KillChordConductor\Tools\ProjectSetup にある。Unity プロジェクトはルート直下の KillChordUnity。
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
+$UnityProject = Join-Path $RepoRoot 'KillChordUnity'
 $Config = Get-Content (Join-Path $PSScriptRoot 'project-setup.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-$StatePath = Join-Path $RepoRoot 'UserSettings\KillChord\ProjectSetupState.json'
+$StatePath = Join-Path $UnityProject 'UserSettings\KillChord\ProjectSetupState.json'
 $Results = New-Object System.Collections.Generic.List[object]
 
 # 状態: OK / Fixed（直した）/ Warn（推奨）/ Info（役職によって必要）/ Error（必須で未完了）
@@ -105,6 +109,104 @@ foreach ($key in $gitSettings.Keys) {
     }
 }
 
+# --- 構成変更前の場所に残ったものの移行 --------------------------------------
+# 2026-11-30 に Unity プロジェクトをリポジトリのルートから KillChordUnity/ へ移した。
+# git pull では Git の管理外のもの（Library など）とサブモジュールの作業フォルダが元の場所に残るので、ここで移す。
+# Library は数十GBあり、作り直すと1時間ほどかかるため、消さずに移動する。
+function Test-HasItems([string]$Path) {
+    return (Test-Path -LiteralPath $Path) -and ((Get-ChildItem -LiteralPath $Path -Force -ErrorAction SilentlyContinue | Measure-Object).Count -gt 0)
+}
+$legacyGenerated = @('Library', 'Temp', 'Logs', 'UserSettings', 'obj')
+$legacySubmodules = [ordered]@{ 'Assets\AssetStoreTools' = 'KillChordUnity\Assets\AssetStoreTools'; 'Sound\CRIAtomCraft' = 'KillChordCRI' }
+$legacyItems = @($legacyGenerated | Where-Object { Test-Path -LiteralPath (Join-Path $RepoRoot $_) })
+$legacyItems += @($legacySubmodules.Keys | Where-Object { Test-HasItems (Join-Path $RepoRoot $_) })
+$hasLegacyBuilds = Test-Path -LiteralPath (Join-Path $RepoRoot 'Builds')
+$legacyRunner = Join-Path $RepoRoot 'BuildRunner'
+$hasLegacyRunner = Test-HasItems $legacyRunner
+$unityRunning = (Test-Path -LiteralPath (Join-Path $RepoRoot 'Temp\UnityLockfile')) -or
+    (Test-Path -LiteralPath (Join-Path $UnityProject 'Temp\UnityLockfile'))
+
+if ($legacyItems.Count -eq 0 -and -not $hasLegacyBuilds -and -not $hasLegacyRunner) {
+    Add-Result '構成変更の移行' 'OK' '古い場所に残っているものはありません。'
+}
+elseif ($Check) {
+    $names = @($legacyItems) + @(if ($hasLegacyBuilds) { 'Builds' }) + @(if ($hasLegacyRunner) { 'BuildRunner' })
+    Add-Result '構成変更の移行' 'Error' "古い場所に残っています（$($names -join ', ')）。Unity を閉じて Setup.bat を実行すると移します。"
+}
+elseif ($unityRunning) {
+    Add-Result '構成変更の移行' 'Error' 'Unity が開いています（Temp\UnityLockfile があります）。Unity を閉じてから、もう一度実行してください。'
+}
+else {
+    # 生成物: 移動先が無ければ移す。両方あるときは、どちらが新しいか分からないので触らずに知らせる。
+    foreach ($name in $legacyGenerated) {
+        $old = Join-Path $RepoRoot $name
+        if (-not (Test-Path -LiteralPath $old)) { continue }
+        $new = Join-Path $UnityProject $name
+        if (Test-Path -LiteralPath $new) {
+            Add-Result "移行 $name" 'Warn' "$old と $new の両方があります。新しい場所で Unity を開けていれば、$old は消してかまいません。"
+            continue
+        }
+        Move-Item -LiteralPath $old -Destination $new
+        Add-Result "移行 $name" 'Fixed' "$new へ移しました。"
+    }
+
+    # サブモジュール: 古い作業フォルダに手元の変更が無ければ消す。中身は .git\modules に残っているので、
+    # 下の「サブモジュール」の手順が、ネットワークを使わずに新しい場所へ取り出す。
+    foreach ($oldRelative in $legacySubmodules.Keys) {
+        $old = Join-Path $RepoRoot $oldRelative
+        if (-not (Test-HasItems $old)) { continue }
+        $previous = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        $changes = (& git -C $old status --porcelain 2>&1 | ForEach-Object { "$_" }) -join "`n"
+        $statusCode = $LASTEXITCODE
+        $ErrorActionPreference = $previous
+        if ($statusCode -ne 0 -or $changes) {
+            Add-Result "移行 $oldRelative" 'Error' "手元の変更があるか、状態を読めないため残しました（$old）。変更をコミットするか退避してから、もう一度実行してください。"
+            continue
+        }
+        Remove-Item -LiteralPath $old -Recurse -Force
+        $parent = Split-Path $old
+        if ((Test-Path -LiteralPath $parent) -and -not (Test-HasItems $parent)) { Remove-Item -LiteralPath $parent -Force }
+        Add-Result "移行 $oldRelative" 'Fixed' "古い作業フォルダを消しました。$($legacySubmodules[$oldRelative]) へ取り出します。"
+    }
+
+    # ビルド成果物: Builds\ を Build\ へ移す（Build\ の中身はすべて Git の管理外）。
+    if ($hasLegacyBuilds) {
+        $newBuild = Join-Path $RepoRoot 'Build'
+        if (Test-HasItems $newBuild) {
+            Add-Result '移行 Builds' 'Warn' "Builds と Build の両方に中身があります。必要なものを $newBuild へ移してから Builds を消してください。"
+        }
+        else {
+            if (Test-Path -LiteralPath $newBuild) { Remove-Item -LiteralPath $newBuild -Force }
+            Move-Item -LiteralPath (Join-Path $RepoRoot 'Builds') -Destination $newBuild
+            Add-Result '移行 Builds' 'Fixed' "$newBuild へ移しました。"
+        }
+    }
+
+    # ビルドランナー: この PC に入れたランナー本体（Git の管理外）を KillChordUnity\BuildRunner へ移す。
+    if ($hasLegacyRunner) {
+        if (Get-Process -Name 'Runner.Listener', 'Runner.Worker' -ErrorAction SilentlyContinue) {
+            Add-Result '移行 BuildRunner' 'Error' 'ビルドランナーが動いています。ランナーのウィンドウを閉じてから、もう一度実行してください。'
+        }
+        else {
+            $newRunner = Join-Path $UnityProject 'BuildRunner'
+            $skipped = @()
+            foreach ($item in Get-ChildItem -LiteralPath $legacyRunner -Force) {
+                $destination = Join-Path $newRunner $item.Name
+                if (Test-Path -LiteralPath $destination) { $skipped += $item.Name; continue }
+                Move-Item -LiteralPath $item.FullName -Destination $destination
+            }
+            if ($skipped.Count -eq 0) {
+                Remove-Item -LiteralPath $legacyRunner -Force
+                Add-Result '移行 BuildRunner' 'Fixed' "$newRunner へ移しました。"
+            }
+            else {
+                Add-Result '移行 BuildRunner' 'Warn' "移動先に同じ名前があるため残しました（$($skipped -join ', ')）。中身を確かめて $legacyRunner を片付けてください。"
+            }
+        }
+    }
+}
+
 # --- サブモジュール --------------------------------------------------------
 $submodulePaths = (Invoke-Git @('config', '-f', '.gitmodules', '--get-regexp', '^submodule\..*\.path$')).Output -split "`n" |
     Where-Object { $_ } | ForEach-Object { ($_ -split ' ', 2)[1] }
@@ -153,7 +255,7 @@ foreach ($path in $submodulePaths) {
 }
 
 # --- Unity エディタ --------------------------------------------------------
-$versionText = Get-Content (Join-Path $RepoRoot 'ProjectSettings\ProjectVersion.txt') -Raw
+$versionText = Get-Content (Join-Path $UnityProject 'ProjectSettings\ProjectVersion.txt') -Raw
 $unityVersion = [regex]::Match($versionText, 'm_EditorVersion:\s*(\S+)').Groups[1].Value
 $unityRevision = [regex]::Match($versionText, 'm_EditorVersionWithRevision:\s*\S+\s*\((\w+)\)').Groups[1].Value
 $hubInstallUri = "unityhub://$unityVersion/$unityRevision"

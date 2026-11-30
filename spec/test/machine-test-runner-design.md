@@ -8,21 +8,21 @@ Unity Test Framework で回すための構成。Augur 台帳 (`.augur/tests.conf
 
 | 項目 | 現況 |
 |---|---|
-| `com.unity.test-framework` | **1.6.0** (`Packages/manifest.json`) |
+| `com.unity.test-framework` | **1.6.0** (`KillChordUnity/Packages/manifest.json`) |
 | `com.unity.test-framework.performance` | **3.2.0** — GS-08 の計測に使う |
 | `com.unity.ext.nunit` | 2.0.5 |
 | Runtime の asmdef | 層ごとに 7 本 (`KillChord.Utility` / `.Domain` / `.Application` / `.Adaptor` / `.View` / `.InfraStructure` / `.Composition`) |
-| テストコード | **無し** (`Assets/Tests/` が存在しない) |
+| テストコード | **無し** (`KillChordUnity/Assets/Tests/` が存在しない) |
 
 層ごとに asmdef が切られているので、**Domain だけを参照するテストアセンブリ**が作れる。
 これが EditMode テストを速く保つ前提になる。
 
 ## 2. アセンブリ構成
 
-`Assets/Tests/` を新設し、3 本の asmdef を置く。
+`KillChordUnity/Assets/Tests/` を新設し、3 本の asmdef を置く。
 
 ```
-Assets/Tests/
+KillChordUnity/Assets/Tests/
   EditMode/
     KillChord.Tests.EditMode.asmdef      -- references: Domain, Utility, Application, TestFixtures
     InGame/     Rhythm/ Combat/ Music/ Mission/ Enemy/
@@ -54,9 +54,9 @@ Assets/Tests/
 
 | 分類 | 置き場所 | 対象ケース |
 |---|---|---|
-| **EditMode** (純粋ロジック・シーン不要) | `Assets/Tests/EditMode/` | QA-RH-01〜06 (拍種判定 / All ノーツ / Just / 硬直 / コマンド照合 / タイムアウト破棄)、QA-CS-01〜04 (ダメージ式 / クリティカル / 多段ヒット抑制 / 状態効果の重複)、QA-PA-01〜03 (射線 / 武器選択 / 回避 CD)、QA-PR-01/02/04 (末尾ノーツ競合 / 枠拡張 / レベル上限)、QA-ME-03/04 (ランク判定 / 戻り先)、QA-EN-02 (ウェーブ順序) |
-| **PlayMode** (シーン・時間・永続化) | `Assets/Tests/PlayMode/` | QA-CS-05 (HP0 で戦闘終了)、QA-MT-01〜04 (BGM 構成 / アレンジ順 / ブロック差し替え / 拍ずれ蓄積)、QA-NA-03/04 (シーン完了の一回性 / 読了保存)、QA-PS-01/03 (5 分類の永続化 / 破損復旧)、QA-PR-03/05 (研究リセット / ステージ解放と報酬)、QA-GU-01 (ポーズと再開)、QA-ME-05 (再出撃) |
-| **Performance** (計測、`performance` package) | `Assets/Tests/PlayMode/Performance/` | QA-QP-01〜04 (PC 60FPS / Android 30FPS / ロード 3 秒 / 15 分安定) |
+| **EditMode** (純粋ロジック・シーン不要) | `KillChordUnity/Assets/Tests/EditMode/` | QA-RH-01〜06 (拍種判定 / All ノーツ / Just / 硬直 / コマンド照合 / タイムアウト破棄)、QA-CS-01〜04 (ダメージ式 / クリティカル / 多段ヒット抑制 / 状態効果の重複)、QA-PA-01〜03 (射線 / 武器選択 / 回避 CD)、QA-PR-01/02/04 (末尾ノーツ競合 / 枠拡張 / レベル上限)、QA-ME-03/04 (ランク判定 / 戻り先)、QA-EN-02 (ウェーブ順序) |
+| **PlayMode** (シーン・時間・永続化) | `KillChordUnity/Assets/Tests/PlayMode/` | QA-CS-05 (HP0 で戦闘終了)、QA-MT-01〜04 (BGM 構成 / アレンジ順 / ブロック差し替え / 拍ずれ蓄積)、QA-NA-03/04 (シーン完了の一回性 / 読了保存)、QA-PS-01/03 (5 分類の永続化 / 破損復旧)、QA-PR-03/05 (研究リセット / ステージ解放と報酬)、QA-GU-01 (ポーズと再開)、QA-ME-05 (再出撃) |
+| **Performance** (計測、`performance` package) | `KillChordUnity/Assets/Tests/PlayMode/Performance/` | QA-QP-01〜04 (PC 60FPS / Android 30FPS / ロード 3 秒 / 15 分安定) |
 
 `機械+人間` の 8 ケースは、**値の検証だけを上表のどちらかに置き**、提示 (表示・音) の
 確認は CBT QA シート側に残す。二重に数えない。
@@ -132,7 +132,7 @@ Unity.exe -runTests -batchmode -projectPath . \
 
 ## 8. 段取り
 
-1. `Assets/Tests/` と 3 本の asmdef を作る (テスト 0 本でもビルドが通ることを先に確認)
+1. `KillChordUnity/Assets/Tests/` と 3 本の asmdef を作る (テスト 0 本でもビルドが通ることを先に確認)
 2. §4 の seam のうち **時刻注入と音楽時間の純関数化**を先に入れる。ここが最多のケースを塞いでいる
 3. EditMode の critical から書く — QA-RH-02 (All ノーツ 3 条件)、QA-RH-05 (コマンド照合)、
    QA-CS-01 (ダメージ式)、QA-PR-01 (末尾ノーツ競合)

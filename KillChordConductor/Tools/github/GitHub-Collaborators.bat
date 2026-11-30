@@ -1,7 +1,7 @@
 @echo off
 rem Double-click to see which GitHub accounts are collaborators on each repository (list),
 rem or pass "invite" to invite one account to this repository and its submodules (asks for the account and confirms).
-rem The logic is scripts\github\collaborators.sh, run with the bash bundled in Git for Windows
+rem The logic is collaborators.sh in this folder, run with the bash bundled in Git for Windows
 rem (the bash on PATH may be the WSL stub). Needs gh (GitHub CLI) logged in with "gh auth login".
 setlocal
 set "GIT_BASH="
@@ -15,8 +15,8 @@ if not defined GIT_BASH (
   exit /b 1
 )
 if "%~1"=="" (
-  "%GIT_BASH%" "%~dp0scripts/github/collaborators.sh" list
+  "%GIT_BASH%" "%~dp0collaborators.sh" list
 ) else (
-  "%GIT_BASH%" "%~dp0scripts/github/collaborators.sh" %*
+  "%GIT_BASH%" "%~dp0collaborators.sh" %*
 )
 pause

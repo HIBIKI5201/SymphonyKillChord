@@ -11,11 +11,11 @@
 本文の <mention-page> はページ名とパスに置き換えて返す（書き出すとページ名が落ちる問題 #2483 D-14 を読む側で補う）。
 
 使い方（リポジトリのルートから）:
-  python scripts/notion/spec_query.py search 回避
-  python scripts/notion/spec_query.py search --category バトルパート --parent プレイヤー
-  python scripts/notion/spec_query.py get 回避アクション --rationale --status
-  python scripts/notion/spec_query.py get 33a7c2c6cc028053a4fbf138ffac7b74 --json
-  python scripts/notion/spec_query.py path 3567c2c6-cc02-80d1-bd4e-e6dea0d41181
+  python KillChordConductor/Tools/notion/spec_query.py search 回避
+  python KillChordConductor/Tools/notion/spec_query.py search --category バトルパート --parent プレイヤー
+  python KillChordConductor/Tools/notion/spec_query.py get 回避アクション --rationale --status
+  python KillChordConductor/Tools/notion/spec_query.py get 33a7c2c6cc028053a4fbf138ffac7b74 --json
+  python KillChordConductor/Tools/notion/spec_query.py path 3567c2c6-cc02-80d1-bd4e-e6dea0d41181
 
 path はマニフェスト（.notion-export-manifest.json）でページ・データベースのIDからミラー内のパスを引く（#1955）。
 スキルにはパスではなくIDを書き、読むときにこれでパスを引く。
@@ -44,7 +44,7 @@ from build_spec_catalog import (
     resolve_links,
 )
 
-DEFAULT_SOURCE = Path(__file__).resolve().parents[2] / "Docs" / "NotionSpecifications"
+DEFAULT_SOURCE = Path(__file__).resolve().parents[3] / "Docs" / "NotionSpecifications"
 
 # 仕様リストのカテゴリー「開発用（旧版・参考）」は、検索の既定から外す（#2396 段階0）。
 # 2026-11-06 に「開発用」から名前を変えた。写しが古いときのため、前の名前も残す。

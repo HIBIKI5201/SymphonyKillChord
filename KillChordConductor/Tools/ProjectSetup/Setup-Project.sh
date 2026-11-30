@@ -8,13 +8,15 @@
 #   project-setup.json の RequiredSubmodules にあるものだけ必須。ほかは取れなくても警告に留める
 # - Unity エディタのバージョンと Android Build Support
 # - Unity CLI（unity コマンド。無ければ公式のスクリプトで入れる）
-# 必須の項目がすべて通ったら、UserSettings/KillChord/ProjectSetupState.json に記録する。
+# - 構成変更（2026-11-30。Unity プロジェクトを KillChordUnity/ へ移した）前の場所に残った
+#   Library などの生成物・サブモジュールの作業フォルダ・ビルド成果物を、新しい場所へ移す
+# 必須の項目がすべて通ったら、KillChordUnity/UserSettings/KillChord/ProjectSetupState.json に記録する。
 # Unity はこの記録を起動時に読み、無ければ警告ウィンドウを出す。
 # 手順を増やしたら project-setup.json の SetupVersion を上げ、両方のスクリプトに足す。
 #
 # 使い方:
-#   ./PowerShell/ProjectSetup/Setup-Project.sh          # 確認して直す
-#   ./PowerShell/ProjectSetup/Setup-Project.sh -Check   # 確認だけを行い、何も変更しない
+#   ./KillChordConductor/Tools/ProjectSetup/Setup-Project.sh          # 確認して直す
+#   ./KillChordConductor/Tools/ProjectSetup/Setup-Project.sh -Check   # 確認だけを行い、何も変更しない
 #
 # macOS 標準の bash 3.2 でも動くよう、連想配列などは使わない。
 set -uo pipefail
@@ -28,9 +30,11 @@ for argument in "$@"; do
 done
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+# このファイルは KillChordConductor/Tools/ProjectSetup にある。Unity プロジェクトはルート直下の KillChordUnity。
+REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
+UNITY_PROJECT="$REPO_ROOT/KillChordUnity"
 CONFIG_PATH="$SCRIPT_DIR/project-setup.json"
-STATE_PATH="$REPO_ROOT/UserSettings/KillChord/ProjectSetupState.json"
+STATE_PATH="$UNITY_PROJECT/UserSettings/KillChord/ProjectSetupState.json"
 ERROR_COUNT=0
 
 # JSON から、文字列か数値の値を1つ取り出す（このスクリプトが読む単純なファイル専用）。
@@ -104,6 +108,92 @@ for key in submodule.recurse core.longpaths; do
     fi
 done
 
+# --- 構成変更前の場所に残ったものの移行 --------------------------------------
+# 2026-11-30 に Unity プロジェクトをリポジトリのルートから KillChordUnity/ へ移した。
+# git pull では Git の管理外のもの（Library など）とサブモジュールの作業フォルダが元の場所に残るので、ここで移す。
+# Library は数十GBあり、作り直すと1時間ほどかかるため、消さずに移動する。
+has_items() {
+    [ -d "$1" ] && [ -n "$(ls -A "$1" 2> /dev/null)" ]
+}
+LEGACY_GENERATED='Library Temp Logs UserSettings obj'
+# 古い場所 新しい場所
+LEGACY_SUBMODULES='Assets/AssetStoreTools:KillChordUnity/Assets/AssetStoreTools Sound/CRIAtomCraft:KillChordCRI'
+legacy_names=''
+for name in $LEGACY_GENERATED; do
+    if [ -e "$REPO_ROOT/$name" ]; then legacy_names="$legacy_names $name"; fi
+done
+for pair in $LEGACY_SUBMODULES; do
+    if has_items "$REPO_ROOT/${pair%%:*}"; then legacy_names="$legacy_names ${pair%%:*}"; fi
+done
+if [ -e "$REPO_ROOT/Builds" ]; then legacy_names="$legacy_names Builds"; fi
+if has_items "$REPO_ROOT/BuildRunner"; then legacy_names="$legacy_names BuildRunner"; fi
+
+if [ -z "$legacy_names" ]; then
+    add_result '構成変更の移行' 'OK' '古い場所に残っているものはありません。'
+elif [ "$CHECK" -eq 1 ]; then
+    add_result '構成変更の移行' 'Error' "古い場所に残っています（${legacy_names# }）。Unity を閉じて Setup.command を実行すると移します。"
+elif [ -e "$REPO_ROOT/Temp/UnityLockfile" ] || [ -e "$UNITY_PROJECT/Temp/UnityLockfile" ]; then
+    add_result '構成変更の移行' 'Error' 'Unity が開いています（Temp/UnityLockfile があります）。Unity を閉じてから、もう一度実行してください。'
+else
+    # 生成物: 移動先が無ければ移す。両方あるときは、どちらが新しいか分からないので触らずに知らせる。
+    for name in $LEGACY_GENERATED; do
+        old="$REPO_ROOT/$name"
+        [ -e "$old" ] || continue
+        new="$UNITY_PROJECT/$name"
+        if [ -e "$new" ]; then
+            add_result "移行 $name" 'Warn' "$old と $new の両方があります。新しい場所で Unity を開けていれば、$old は消してかまいません。"
+            continue
+        fi
+        mv "$old" "$new" && add_result "移行 $name" 'Fixed' "$new へ移しました。"
+    done
+
+    # サブモジュール: 古い作業フォルダに手元の変更が無ければ消す。中身は .git/modules に残っているので、
+    # 下の「サブモジュール」の手順が、ネットワークを使わずに新しい場所へ取り出す。
+    for pair in $LEGACY_SUBMODULES; do
+        old_relative="${pair%%:*}"
+        old="$REPO_ROOT/$old_relative"
+        has_items "$old" || continue
+        if ! changes="$(git -C "$old" status --porcelain 2>&1)" || [ -n "$changes" ]; then
+            add_result "移行 $old_relative" 'Error' "手元の変更があるか、状態を読めないため残しました（$old）。変更をコミットするか退避してから、もう一度実行してください。"
+            continue
+        fi
+        rm -rf "$old"
+        rmdir "$(dirname "$old")" 2> /dev/null
+        add_result "移行 $old_relative" 'Fixed' "古い作業フォルダを消しました。${pair#*:} へ取り出します。"
+    done
+
+    # ビルド成果物: Builds/ を Build/ へ移す（Build/ の中身はすべて Git の管理外）。
+    if [ -e "$REPO_ROOT/Builds" ]; then
+        if has_items "$REPO_ROOT/Build"; then
+            add_result '移行 Builds' 'Warn' "Builds と Build の両方に中身があります。必要なものを $REPO_ROOT/Build へ移してから Builds を消してください。"
+        else
+            rmdir "$REPO_ROOT/Build" 2> /dev/null
+            mv "$REPO_ROOT/Builds" "$REPO_ROOT/Build" && add_result '移行 Builds' 'Fixed' "$REPO_ROOT/Build へ移しました。"
+        fi
+    fi
+
+    # ビルドランナー: この PC に入れたランナー本体（Git の管理外）を KillChordUnity/BuildRunner へ移す。
+    if has_items "$REPO_ROOT/BuildRunner"; then
+        if pgrep -f 'Runner.Listener|Runner.Worker' > /dev/null 2>&1; then
+            add_result '移行 BuildRunner' 'Error' 'ビルドランナーが動いています。ランナーのウィンドウを閉じてから、もう一度実行してください。'
+        else
+            skipped=''
+            for item in "$REPO_ROOT/BuildRunner"/* "$REPO_ROOT/BuildRunner"/.[!.]*; do
+                [ -e "$item" ] || continue
+                destination="$UNITY_PROJECT/BuildRunner/$(basename "$item")"
+                if [ -e "$destination" ]; then skipped="$skipped $(basename "$item")"; continue; fi
+                mv "$item" "$destination"
+            done
+            if [ -z "$skipped" ]; then
+                rmdir "$REPO_ROOT/BuildRunner"
+                add_result '移行 BuildRunner' 'Fixed' "$UNITY_PROJECT/BuildRunner へ移しました。"
+            else
+                add_result '移行 BuildRunner' 'Warn' "移動先に同じ名前があるため残しました（${skipped# }）。中身を確かめて $REPO_ROOT/BuildRunner を片付けてください。"
+            fi
+        fi
+    fi
+fi
+
 # --- サブモジュール --------------------------------------------------------
 # git が認証を尋ねられるよう標準入力は空けておき、一覧は別の記述子（3）から読む。
 SUBMODULE_LINES="$(git_in_repo config -f .gitmodules --get-regexp '^submodule\..*\.path$')"
@@ -149,7 +239,7 @@ while read -r key path <&3; do
 done 3<<< "$SUBMODULE_LINES"
 
 # --- Unity エディタ --------------------------------------------------------
-VERSION_FILE="$REPO_ROOT/ProjectSettings/ProjectVersion.txt"
+VERSION_FILE="$UNITY_PROJECT/ProjectSettings/ProjectVersion.txt"
 UNITY_VERSION="$(sed -n 's/^m_EditorVersion:[[:space:]]*\([^[:space:]]*\).*/\1/p' "$VERSION_FILE")"
 UNITY_REVISION="$(sed -n 's/^m_EditorVersionWithRevision:[[:space:]]*[^[:space:]]*[[:space:]]*(\([[:alnum:]]*\)).*/\1/p' "$VERSION_FILE")"
 HUB_INSTALL_URI="unityhub://$UNITY_VERSION/$UNITY_REVISION"

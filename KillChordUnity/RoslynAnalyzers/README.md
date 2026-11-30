@@ -1,12 +1,12 @@
 # RoslynAnalyzers
 
-`Assets/Scripts/CodeGuidelines.md` と `Assets/Scripts/DesignPhilosophy.md` の規約をコンパイル時に検査するRoslynアナライザ。
+`KillChordUnity/Assets/Scripts/CodeGuidelines.md` と `KillChordUnity/Assets/Scripts/DesignPhilosophy.md` の規約をコンパイル時に検査するRoslynアナライザ。
 
 ## ビルドとテスト
 
 ```
-dotnet build RoslynAnalyzers/SkcAnalyzers -c Release   # DLLを Assets/Editor/Roslyn/ へ自動コピー
-dotnet test  RoslynAnalyzers/SkcAnalyzers.Tests          # Debugで実行する。Releaseだとビルドが Assets のDLLを上書きし、DLLの検証が成り立たない
+dotnet build KillChordUnity/RoslynAnalyzers/SkcAnalyzers -c Release   # DLLを KillChordUnity/Assets/Editor/Roslyn/ へ自動コピー
+dotnet test  KillChordUnity/RoslynAnalyzers/SkcAnalyzers.Tests          # Debugで実行する。Releaseだとビルドが Assets のDLLを上書きし、DLLの検証が成り立たない
 ```
 
 - DLLと`.meta`はコミットする。`.meta` には `RoslynAnalyzer` ラベルを付け、全プラットフォームを無効にしている(プレイヤービルドに含めないため)。
@@ -22,7 +22,7 @@ dotnet test  RoslynAnalyzers/SkcAnalyzers.Tests          # Debugで実行する�
 | SKC0002 | 規約 | `Debug.LogError/LogWarning` が `$"[{nameof(ClassName)}] ..."` で始まらない | CodeGuidelines |
 | SKC0003 | 設計 | Domain/Application/Adaptor の型が `MonoBehaviour` / `ScriptableObject` を継承している | DesignPhilosophy |
 | SKC0004 | 規約・設計 | プロパティに `public set` がある | 両方 |
-| SKC0005 | 規約 | 名前空間が(レイヤー番号を除いた)フォルダ構成と一致しない。`Assets/Scripts/Runtime` 配下のみ | CodeGuidelines |
+| SKC0005 | 規約 | 名前空間が(レイヤー番号を除いた)フォルダ構成と一致しない。`KillChordUnity/Assets/Scripts/Runtime` 配下のみ | CodeGuidelines |
 | SKC0006 | 規約 | 1ファイルに複数の公開型がある、またはファイル名が型名と一致しない | CodeGuidelines |
 | SKC0007 | 規約 | フィールドが `_camelCase` でない | CodeGuidelines |
 | SKC0008 | 規約 | `const` が `UPPER_SNAKE` でない | CodeGuidelines |
@@ -60,7 +60,7 @@ Unityのコンパイラは `.editorconfig` の除外や深刻度を反映しな�
 深刻度の既定値もアナライザ側で決めている。既存コードの違反が多いルール(SKC0005/0013/0014/0018/0020/0022)は Info(Unityのコンソールには出ず、IDEにだけ表示)、それ以外は Warning。
 特定のルールの深刻度を変えたいときは `.editorconfig` に `dotnet_diagnostic.SKC00xx.severity` を書く(IDEでは反映される。Unityのコンパイラで反映されるかは未確認)。
 
-導入時点の `Assets/Scripts/Runtime` の違反件数(構文中心の簡易計測)と、既定の深刻度:
+導入時点の `KillChordUnity/Assets/Scripts/Runtime` の違反件数(構文中心の簡易計測)と、既定の深刻度:
 
 | 深刻度 | ルール(件数) |
 |---|---|

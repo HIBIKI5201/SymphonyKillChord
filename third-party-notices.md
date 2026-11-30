@@ -2,7 +2,7 @@
 
 このプロジェクトでは、以下のサードパーティ素材を使用しています。
 
-ゲーム内のクレジット「使用アセット」タブは、この内容をまとめた `Assets/StreamingAssets/Credits/third-party-notices.json` を表示する。素材を足したときは両方を更新する。
+ゲーム内のクレジット「使用アセット」タブは、この内容をまとめた `KillChordUnity/Assets/StreamingAssets/Credits/third-party-notices.json` を表示する。素材を足したときは両方を更新する。
 
 ## Google Fonts — Material Symbols / Material Icons
 
@@ -43,10 +43,10 @@ This software uses "CRIWARE (TM)" by CRI Middleware Co., Ltd.
 
 | フォント | 権利者 | ライセンス | 全文 |
 | --- | --- | --- | --- |
-| IBM Plex Serif | Copyright © 2017 IBM Corp. with Reserved Font Name "Plex" | SIL Open Font License 1.1 | `Assets/Arts/Fonts/IBMPlexSerif-OFL.txt` |
-| Inria Serif | Copyright 2017 The Inria Serif Project Authors (https://github.com/BlackFoundryCom/InriaFonts) | SIL Open Font License 1.1 | `Assets/Arts/Fonts/InriaSerif-OFL.txt` |
-| Kosugi Maru | Copyright 2010 The Kosugi Maru Project Authors (https://github.com/googlefonts/kosugi-maru) | Apache License 2.0 | `Assets/Arts/Fonts/KosugiMaru-LICENSE.txt` |
-| Anton | Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont) | SIL Open Font License 1.1 | `Assets/Arts/Fonts/Anton/OFL.txt` |
+| IBM Plex Serif | Copyright © 2017 IBM Corp. with Reserved Font Name "Plex" | SIL Open Font License 1.1 | `KillChordUnity/Assets/Arts/Fonts/IBMPlexSerif-OFL.txt` |
+| Inria Serif | Copyright 2017 The Inria Serif Project Authors (https://github.com/BlackFoundryCom/InriaFonts) | SIL Open Font License 1.1 | `KillChordUnity/Assets/Arts/Fonts/InriaSerif-OFL.txt` |
+| Kosugi Maru | Copyright 2010 The Kosugi Maru Project Authors (https://github.com/googlefonts/kosugi-maru) | Apache License 2.0 | `KillChordUnity/Assets/Arts/Fonts/KosugiMaru-LICENSE.txt` |
+| Anton | Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont) | SIL Open Font License 1.1 | `KillChordUnity/Assets/Arts/Fonts/Anton/OFL.txt` |
 
 ## オープンソースライブラリ（MIT License）
 
@@ -113,9 +113,9 @@ SOFTWARE.
 
 ## 載せていないもの
 
-- エディタでだけ使うもの（Google.Apis、System.CodeDom、System.Management、NuGetForUnity、unity-cli-loop、CopyComponentsByRegex、graph-visualizer、Markdig など）は実行ファイルに含まれないため載せていない。Markdig（BSD-2-Clause、仕様書ビューアが使う）のライセンス全文は `Assets/Editor/Plugins/Markdig/LICENSE.txt` に置いている
-- ゲームの外で使う開発ツールのプロジェクト管理アプリ（`KillChordConductor.exe`・`conductor.exe`）は、JSON の読み込みに nlohmann/json（MIT License、Copyright (c) 2013-2022 Niels Lohmann）を使う。全文は `Conductor/third_party/nlohmann/LICENSE.MIT`
-- 同じアプリの画面は、Microsoft の WebView2 SDK 1.0.2903.40（BSD 3-Clause License、Copyright (C) Microsoft Corporation）のヘッダーと `WebView2Loader.dll` を使う。全文は `Conductor/third_party/webview2/LICENSE.txt`。画面を出す WebView2 ランタイム本体は Windows に入っているものを使い、同梱しない
+- エディタでだけ使うもの（Google.Apis、System.CodeDom、System.Management、NuGetForUnity、unity-cli-loop、CopyComponentsByRegex、graph-visualizer、Markdig など）は実行ファイルに含まれないため載せていない。Markdig（BSD-2-Clause、仕様書ビューアが使う）のライセンス全文は `KillChordUnity/Assets/Editor/Plugins/Markdig/LICENSE.txt` に置いている
+- ゲームの外で使う開発ツールのプロジェクト管理アプリ（`KillChordConductor.exe`・`conductor.exe`）は、JSON の読み込みに nlohmann/json（MIT License、Copyright (c) 2013-2022 Niels Lohmann）を使う。全文は `KillChordConductor/third_party/nlohmann/LICENSE.MIT`
+- 同じアプリの画面は、Microsoft の WebView2 SDK 1.0.2903.40（BSD 3-Clause License、Copyright (C) Microsoft Corporation）のヘッダーと `WebView2Loader.dll` を使う。全文は `KillChordConductor/third_party/webview2/LICENSE.txt`。画面を出す WebView2 ランタイム本体は Windows に入っているものを使い、同梱しない
 - Unity 公式パッケージは Unity の利用規約に従う
 - `ShaderGraph_Dissolve`（スキルエフェクトのディゾルブ）は入手元を特定できていないため、まだ載せていない
 - 自作の素材（プレイヤーの武器、Soldier14、`AssetStoreTools/WIP` の UI 画像）は載せない

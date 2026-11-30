@@ -15,7 +15,7 @@
     "spec": {
       "command": "python",
       "args": [
-        "scripts/notion/spec_mcp.py"
+        "KillChordConductor/Tools/notion/spec_mcp.py"
       ]
     }
   },
@@ -27,7 +27,7 @@
           {
             "name": "notion-spec-sync",
             "type": "command",
-            "command": "node scripts/harness/session-start.mjs"
+            "command": "node KillChordConductor/Tools/harness/session-start.mjs"
           }
         ]
       }
@@ -39,7 +39,7 @@
           {
             "name": "unity-preflight",
             "type": "command",
-            "command": "node scripts/harness/unity-preflight.mjs --hook --target=gemini",
+            "command": "node KillChordConductor/Tools/harness/unity-preflight.mjs --hook --target=gemini",
             "timeout": 90000
           }
         ]

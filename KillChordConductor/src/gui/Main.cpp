@@ -1,4 +1,4 @@
-// KillChord Conductor（GUI）の入口。画面は Conductor/ui の HTML を WebView2 で出す。
+// KillChord Conductor（GUI）の入口。画面は KillChordConductor/ui の HTML を WebView2 で出す。
 #include "HostWindow.h"
 
 #include <windows.h>

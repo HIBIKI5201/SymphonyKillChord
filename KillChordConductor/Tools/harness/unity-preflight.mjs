@@ -2,8 +2,8 @@
 // 未保存の Scene・Prefab Stage、または Play 中なら終了コード 2 で止まる。状態を確かめられないときも止まる。
 // 開いている Editor が無いときは、守る作業も無いので通す。
 //
-//   node scripts/harness/unity-preflight.mjs          手動で確認する（Codex など）
-//   node scripts/harness/unity-preflight.mjs --hook   Claude Code / Gemini CLI / Antigravity の hook として確認する
+//   node KillChordConductor/Tools/harness/unity-preflight.mjs          手動で確認する（Codex など）
+//   node KillChordConductor/Tools/harness/unity-preflight.mjs --hook   Claude Code / Gemini CLI / Antigravity の hook として確認する
 //   --target=claude|gemini|antigravity                出力形式を明示する（省略時は標準入力 JSON から自動判定）
 //
 // ユーザーに確認したうえで続けるときは、コマンドの先頭などに SKC_UNITY_PREFLIGHT=confirmed を付ける（hook のときだけ有効）。
@@ -11,7 +11,9 @@ import { spawnSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
+// Unity プロジェクトはリポジトリのルート直下の KillChordUnity/ にある。
+const UNITY_PROJECT = resolve(ROOT, "KillChordUnity");
 const BLOCK = 2;
 const UNITY_TIMEOUT_MS = 60000;
 // Unity CLI の終了コード 12（EDITOR_UNREACHABLE）: 対象の Editor が動いていない。
@@ -108,7 +110,7 @@ export function parseProbe(result) {
 function probeUnity() {
     const unity = process.env.UNITY_CLI_EXECUTABLE || "unity";
     const run = spawnSync(unity, [
-        "command", "script", "eval", "--result-only", "--project-path", ROOT, "--", "--code", PROBE, "--timeout", "15000",
+        "command", "script", "eval", "--result-only", "--project-path", UNITY_PROJECT, "--", "--code", PROBE, "--timeout", "15000",
     ], { cwd: ROOT, encoding: "utf8", shell: false, windowsHide: true, timeout: UNITY_TIMEOUT_MS });
     if (run.status === NO_EDITOR) { return []; }
     const result = run.status === 0 ? extractEvalResult(run.stdout) : null;

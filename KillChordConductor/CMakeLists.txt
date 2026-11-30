@@ -81,7 +81,7 @@ set_tests_properties(CliUnknownCommand PROPERTIES WILL_FAIL TRUE)
 
 if(WIN32)
     # GUI。conductor.exe と同じフォルダに置いて使う。
-    # 画面は Conductor/ui の HTML を WebView2 で出す。WebView2Loader.dll は実行時に読む（静的リンクしない）。
+    # 画面は KillChordConductor/ui の HTML を WebView2 で出す。WebView2Loader.dll は実行時に読む（静的リンクしない）。
     add_executable(KillChordConductor WIN32
         src/gui/CliClient.cpp
         src/gui/HostWindow.cpp

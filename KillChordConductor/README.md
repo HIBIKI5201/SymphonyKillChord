@@ -4,10 +4,10 @@
 
 - **GUI** `KillChordConductor.exe`（Windows）: Unity・CRI Atom Craft・素材・ドキュメントを開くホーム、すべての操作、実行の記録、設定。自分では何も実行せず、CLI を呼ぶ。
 - **CLI** `conductor.exe`（Windows。mac・Linux でもビルドできる）: GUI でできることは、すべてこれでもできる。
-- どちらもリポジトリのルートに置く。C++20。GUI の画面は `Conductor/ui` の HTML で、Windows に入っている WebView2（Microsoft Edge と同じ部品）で出す。
+- どちらもリポジトリのルートに置く。C++20。GUI の画面は `KillChordConductor/ui` の HTML で、Windows に入っている WebView2（Microsoft Edge と同じ部品）で出す。
 
 ```
-┌ 画面  Conductor/ui（HTML・CSS・JS）┐  ボタンごとに、同じことをする CLI のコマンドを出す
+┌ 画面  KillChordConductor/ui（HTML・CSS・JS）┐  ボタンごとに、同じことをする CLI のコマンドを出す
 │        ↓ WebView2 のメッセージ（cli・run・stop・pick）
 ├ GUI  KillChordConductor.exe      ┤  画面を出し、頼まれたら conductor.exe を子プロセスで呼ぶだけ
 │        ↓ 子プロセスとして呼ぶ（一覧・状態は --json で受け取る）
@@ -38,7 +38,7 @@
 
 ### 画面だけを直すとき
 
-`Conductor/ui` を直したら、アプリを開き直すだけで反映される（exe を作り直さなくてよい）。ブラウザで見るときは、`Conductor/ui` で `python -m http.server` などを動かして `index.html` を開く。そのときは `dev-mock.js` が conductor の代わりにそれらしい答えを返す（`?state=fresh` を付けると、初期化前の PC のつもりで答える）。環境変数 `KILLCHORD_CONDUCTOR_DEVTOOLS=1` を付けてアプリを開くと、F12 で開発者ツールが開く。
+`KillChordConductor/ui` を直したら、アプリを開き直すだけで反映される（exe を作り直さなくてよい）。ブラウザで見るときは、`KillChordConductor/ui` で `python -m http.server` などを動かして `index.html` を開く。そのときは `dev-mock.js` が conductor の代わりにそれらしい答えを返す（`?state=fresh` を付けると、初期化前の PC のつもりで答える）。環境変数 `KILLCHORD_CONDUCTOR_DEVTOOLS=1` を付けてアプリを開くと、F12 で開発者ツールが開く。
 
 ## 使い方（CLI）
 
@@ -67,7 +67,7 @@
 - この PC だけの設定は `%LOCALAPPDATA%\KillChordConductor\settings.json`（mac・Linux は `~/.config/killchord-conductor/settings.json`）。キーは `role`・`unityEditorPath`・`criAtomCraftPath`・`driveFolder`（`conductor config list` で説明が出る）。
 - `unity open` は、`unityEditorPath` を設定していればそのエディタ、無ければ Unity CLI（`unity open`）、それも無ければ Unity Hub の入れ先（`%ProgramFiles%\Unity\Hub\Editor\<版>`）を使う。どれも無ければ終了コード 3 で、Unity Hub で入れる URL を出す。
 - `assets import` と `docs viewer` は、開いている Unity のメニュー（`Tools/KillChord/DriveImportSync/Sync Now`・`Window/KillChord/SpecViewer`）を Unity CLI の `script eval` で動かす。`conductor unity menu <パス>` でほかのメニューも動かせる。
-- `cri open` は `Sound/CRIAtomCraft` の `.atmcproject` を探して開く。CRI Atom Craft の exe は `criAtomCraftPath`、無ければ Program Files などから探し、それも無ければファイルの関連付けで開く。
+- `cri open` は `KillChordCRI` の `.atmcproject` を探して開く。CRI Atom Craft の exe は `criAtomCraftPath`、無ければ Program Files などから探し、それも無ければファイルの関連付けで開く。
 - mac・Linux では、登録の `mac` の欄（`.command`）を bash で動かす。
 
 ### 管理者の権限について
@@ -110,11 +110,11 @@
 | `presets` | | 引数の組。`mode` を組ごとに変えられる。無ければ「引数なし」だけ |
 | `elevate` | | `true` なら管理者として動かす。`capture` とは一緒にできない |
 | `confirm` | | 動かす前に出す確認の文（「はい」を押したときだけ動く） |
-| `localOnly` | | `true` なら、git の管理外で PC にだけ置くファイル（`Builds/` など）。無いときは「この PC に無い」と出す |
+| `localOnly` | | `true` なら、git の管理外で PC にだけ置くファイル（`Build/` など）。無いときは「この PC に無い」と出す |
 
 `.bat` に渡す引数には、`"` `&` `|` `<` `>` `^` `%` `!` `(` `)` を使えない（cmd.exe が特別に扱うため）。
 
-`.bat` / `.command` を足したのに登録し忘れると、PR の「[CI/CD] Conductor」が警告を出す。わざと登録しないものは、`"ignored": [{ "path": "...", "reason": "..." }]` に理由と一緒に書く。手元では `python scripts/conductor/check_launcher_scripts.py` で調べられる。
+`.bat` / `.command` を足したのに登録し忘れると、PR の「[CI/CD] Conductor」が警告を出す。わざと登録しないものは、`"ignored": [{ "path": "...", "reason": "..." }]` に理由と一緒に書く。手元では `python KillChordConductor/Tools/conductor/check_launcher_scripts.py` で調べられる。
 
 ## ホーム画面のボタンを登録する
 
@@ -146,22 +146,22 @@
 Visual Studio 2022 以降（「C++ によるデスクトップ開発」）と CMake 3.25 以降が要る。
 
 ```powershell
-cmake -S Conductor -B Conductor\build -A x64
-cmake --build Conductor\build --config Release
-ctest --test-dir Conductor\build -C Release --output-on-failure
-Copy-Item Conductor\build\Release\conductor.exe, Conductor\build\Release\KillChordConductor.exe .\
+cmake -S KillChordConductor -B KillChordConductor\build -A x64
+cmake --build KillChordConductor\build --config Release
+ctest --test-dir KillChordConductor\build -C Release --output-on-failure
+Copy-Item KillChordConductor\build\Release\conductor.exe, KillChordConductor\build\Release\KillChordConductor.exe .\
 ```
 
-Visual Studio の「フォルダーを開く」で `Conductor` フォルダを開いてもビルドできる。CRT は静的リンク（`/MT`）なので、VC++ の再頒布パッケージを入れていない PC でも動く。MinGW-w64（`-static`）でもビルドできる（WebView2.h が使う `EventToken.h` は `third_party/webview2/mingw` の小さな写しで補う）。
+Visual Studio の「フォルダーを開く」で `KillChordConductor` フォルダを開いてもビルドできる。CRT は静的リンク（`/MT`）なので、VC++ の再頒布パッケージを入れていない PC でも動く。MinGW-w64（`-static`）でもビルドできる（WebView2.h が使う `EventToken.h` は `third_party/webview2/mingw` の小さな写しで補う）。
 
-GUI は `WebView2Loader.dll` を実行時に読む（静的リンクしない）。exe の隣に無ければ `Conductor/third_party/webview2/x64/WebView2Loader.dll` を使うので、ルートに dll を置かなくてよい。閲覧の記録などは `%LOCALAPPDATA%\KillChordConductor\WebView2` に置く。
+GUI は `WebView2Loader.dll` を実行時に読む（静的リンクしない）。exe の隣に無ければ `KillChordConductor/third_party/webview2/x64/WebView2Loader.dll` を使うので、ルートに dll を置かなくてよい。閲覧の記録などは `%LOCALAPPDATA%\KillChordConductor\WebView2` に置く。
 
 コードを直したら、ルートの `conductor.exe` と `KillChordConductor.exe` も作り直してコミットする。PR では「[CI/CD] Conductor」が MSVC でビルドし、2つの exe を成果物（Artifacts）に置く。
 
 ## 構成
 
 ```
-Conductor/
+KillChordConductor/
 ├── CMakeLists.txt
 ├── launcher-scripts.json   … スクリプトの登録（正本）
 ├── home.json               … ホーム画面のボタンと役職（正本）
@@ -179,4 +179,4 @@ Conductor/
 - 作業フォルダはスクリプトのあるフォルダ（ダブルクリックしたときと同じ）。
 - GUI が出力を受けるときは、CLI の標準出力をパイプで受け、CLI はそのパイプをスクリプトへそのまま渡す。出力は行ごとに、UTF-8 として読めれば UTF-8、読めなければ OEM コードページ（日本語の Windows なら CP932）として読む。色の指定（ANSI のエスケープ）は取り除く。
 - 設計の経緯は [Docs/agent/reports/2026-11-24_killchord-conductor-design.md](../Docs/agent/reports/2026-11-24_killchord-conductor-design.md)（前身の ScriptLauncher は [2026-11-12_cli-launcher-and-spec-viewer.md](../Docs/agent/reports/2026-11-12_cli-launcher-and-spec-viewer.md)）。
-- 画面と GUI のやりとり: 画面は `chrome.webview.postMessage` で `{type, id, ...}` を送り、GUI は `{type: "reply", id, result}` で答える。`cli`（conductor を動かして標準出力・標準エラー・終了コードを返す）、`run`（スクリプトを動かす。`kind` は console・capture・hidden）、`stop`、`pick`（ファイル・フォルダを選ぶ画面）、`copy`（クリップボード）。出力は `output`・`exited` で届く。画面は仮のホスト名 `https://conductor.example/` で `Conductor/ui` を読み、ほかの URL へは移らない（リンクは `conductor docs open` でブラウザに開く）。
+- 画面と GUI のやりとり: 画面は `chrome.webview.postMessage` で `{type, id, ...}` を送り、GUI は `{type: "reply", id, result}` で答える。`cli`（conductor を動かして標準出力・標準エラー・終了コードを返す）、`run`（スクリプトを動かす。`kind` は console・capture・hidden）、`stop`、`pick`（ファイル・フォルダを選ぶ画面）、`copy`（クリップボード）。出力は `output`・`exited` で届く。画面は仮のホスト名 `https://conductor.example/` で `KillChordConductor/ui` を読み、ほかの URL へは移らない（リンクは `conductor docs open` でブラウザに開く）。

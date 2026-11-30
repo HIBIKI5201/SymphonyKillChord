@@ -153,9 +153,9 @@ namespace
         ExpectEqual("\"C:\\Windows\\System32\\cmd.exe\" /d /s /c \"\"C:\\Game Project\\SKC\\Setup.bat\" -Check\"",
             batch.FullCommandLine(), "コマンドライン全体");
 
-        LaunchCommand nested = BuildLaunchCommand(MakeEntry("BuildRunner/runner-menu.bat", RunMode::Console, {}), 0, root, tools, RunMode::Console, true);
-        ExpectEqual("/d /s /c \"\"C:\\Game Project\\SKC\\BuildRunner\\runner-menu.bat\"\"", nested.Arguments, "引数なしの bat");
-        ExpectEqual("C:\\Game Project\\SKC\\BuildRunner", nested.WorkingDirectory, "サブフォルダの作業フォルダ");
+        LaunchCommand nested = BuildLaunchCommand(MakeEntry("KillChordUnity/BuildRunner/runner-menu.bat", RunMode::Console, {}), 0, root, tools, RunMode::Console, true);
+        ExpectEqual("/d /s /c \"\"C:\\Game Project\\SKC\\KillChordUnity\\BuildRunner\\runner-menu.bat\"\"", nested.Arguments, "引数なしの bat");
+        ExpectEqual("C:\\Game Project\\SKC\\KillChordUnity\\BuildRunner", nested.WorkingDirectory, "サブフォルダの作業フォルダ");
 
         LaunchCommand captured = BuildLaunchCommand(MakeEntry("Builds/Install_App.ps1", RunMode::Capture, { "a b" }), 0, root, tools, RunMode::Capture, true);
         ExpectEqual(tools.PowerShellExe, captured.Application, "ps1 は powershell.exe で動かす");
@@ -207,14 +207,14 @@ namespace
     {
         std::filesystem::path root = std::filesystem::temp_directory_path() / "skc-conductor-test";
         std::filesystem::remove_all(root);
-        std::filesystem::create_directories(root / "Conductor" / "bin");
+        std::filesystem::create_directories(root / "KillChordConductor" / "bin");
         std::ofstream(root / SCRIPT_CONFIG_RELATIVE_PATH) << "{}";
 
-        std::optional<std::filesystem::path> found = FindRepositoryRoot(root / "Conductor" / "bin");
+        std::optional<std::filesystem::path> found = FindRepositoryRoot(root / "KillChordConductor" / "bin");
         Expect(found.has_value() && std::filesystem::equivalent(*found, root), "上へたどってルートを見つける");
 
         std::filesystem::remove(root / SCRIPT_CONFIG_RELATIVE_PATH);
-        Expect(!FindRepositoryRoot(root / "Conductor" / "bin").has_value(), "登録ファイルが無ければ見つからない");
+        Expect(!FindRepositoryRoot(root / "KillChordConductor" / "bin").has_value(), "登録ファイルが無ければ見つからない");
         std::filesystem::remove_all(root);
     }
 
@@ -324,17 +324,17 @@ namespace
         Expect(status.Changes == 2, "変更の数（無視されたものは数えない）");
 
         std::vector<std::string> paths = ParseGitmodulesPaths(
-            "submodule.Assets/AssetStoreTools.path Assets/AssetStoreTools\nsubmodule.cri.path Sound/CRIAtomCraft\n"
+            "submodule.Assets/AssetStoreTools.path Assets/AssetStoreTools\nsubmodule.cri.path KillChordCRI\n"
             "submodule.spec.path Docs/NotionSpecifications\n");
         Expect(paths.size() == 3, "サブモジュールの数");
-        if (paths.size() == 3) { ExpectEqual("Sound/CRIAtomCraft", paths[1], "パス"); }
+        if (paths.size() == 3) { ExpectEqual("KillChordCRI", paths[1], "パス"); }
 
         std::vector<GitlinkEntry> entries = ParseGitlinkEntries(
-            "160000 1234 0\tAssets/AssetStoreTools\n160000 5678 0\tSound/CRIAtomCraft\n100644 ffff 0\tREADME.md\n"
+            "160000 1234 0\tAssets/AssetStoreTools\n160000 5678 0\tKillChordCRI\n100644 ffff 0\tREADME.md\n"
             "160000 9abc 0\tDocs/NotionSpecifications\n160000 aaaa 2\tX/Conflict\n160000 bbbb 3\tX/Conflict\n");
         Expect(entries.size() == 5, "gitlink の行だけ取る");
         ExpectEqual("ok", DecideSubmoduleState("Assets/AssetStoreTools", entries, std::string("1234")), "取ってある");
-        ExpectEqual("missing", DecideSubmoduleState("Sound/CRIAtomCraft", entries, std::nullopt), "取っていない");
+        ExpectEqual("missing", DecideSubmoduleState("KillChordCRI", entries, std::nullopt), "取っていない");
         ExpectEqual("modified", DecideSubmoduleState("Docs/NotionSpecifications", entries, std::string("0000")), "記録と違う");
         ExpectEqual("conflict", DecideSubmoduleState("X/Conflict", entries, std::string("aaaa")), "衝突");
         ExpectEqual("missing", DecideSubmoduleState("Not/Recorded", entries, std::string("1234")), "記録に無い");
@@ -437,7 +437,7 @@ namespace
         status.UnityVersion = "6000.3.10f1";
         status.UnityRevision = "e35f0c77bd8e";
         status.IsUnityOpen = true;
-        status.CriProjectPath = "Sound/CRIAtomCraft/a.atmcproject";
+        status.CriProjectPath = "KillChordCRI/a.atmcproject";
         status.DriveFolder = "G:/マイドライブ/SymphonyKillChord";
         status.HasSpecMirror = true;
         ProjectStatus read;

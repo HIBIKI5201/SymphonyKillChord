@@ -1,6 +1,6 @@
 name: "[CI/CD] Unity EditMode Tests"
 
-# Assets/Tests/EditMode の EditMode テストを GameCI（GitHub ホストのランナー）で実行し、
+# KillChordUnity/Assets/Tests/EditMode の EditMode テストを GameCI（GitHub ホストのランナー）で実行し、
 # 結果（NUnit XML）を対象コミットの SHA 付きで保存する（#2361 P3・#2417 P6、2026-10-16 リードプログラマー決定）。
 # Unity のライセンスは Secrets の UNITY_LICENSE・UNITY_EMAIL・UNITY_PASSWORD から読む。
 # 未登録の間はテストを実行せず、注意を出して成功で終える（develop の必須チェックにするのは登録後）。
@@ -50,8 +50,8 @@ jobs:
         if: steps.license.outputs.available == 'true'
         uses: actions/cache@v4
         with:
-          path: Library
-          key: Library-editmode-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          path: KillChordUnity/Library
+          key: Library-editmode-${{ hashFiles('KillChordUnity/Packages/packages-lock.json', 'KillChordUnity/ProjectSettings/ProjectVersion.txt') }}
           restore-keys: |
             Library-editmode-
 
@@ -61,6 +61,7 @@ jobs:
         uses: game-ci/unity-test-runner@v4
         with:
           unityVersion: auto
+          projectPath: KillChordUnity
           testMode: editmode
           artifactsPath: test-results
           githubToken: ${{ secrets.GITHUB_TOKEN }}

@@ -79,7 +79,7 @@
     "callerDepth": 2
   },
   "layout": {
-    "newTestPath": "Assets/Tests/EditMode/{module}Tests.cs"
+    "newTestPath": "KillChordUnity/Assets/Tests/EditMode/{module}Tests.cs"
   },
   "timeoutMs": 1800000
 }

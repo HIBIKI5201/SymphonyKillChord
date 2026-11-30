@@ -65,7 +65,7 @@ namespace skc::conductor
         /// <summary>管理者として動かすか（実行のたびに UAC の確認が出る）。</summary>
         bool IsElevated = false;
 
-        /// <summary>リポジトリに無く、PC にだけ置くファイルか（Builds/ など .gitignore されている場所）。</summary>
+        /// <summary>リポジトリに無く、PC にだけ置くファイルか（Build/ など .gitignore されている場所）。</summary>
         bool IsLocalOnly = false;
 
         /// <summary>引数の組。1つ以上ある（無指定なら「引数なし」を1つ入れる）。</summary>

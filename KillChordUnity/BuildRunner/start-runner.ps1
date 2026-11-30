@@ -13,7 +13,8 @@ param(
 
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $RunnerDir = $PSScriptRoot
-$ProjectRoot = Split-Path -Parent $RunnerDir
+# ランナーは KillChordUnity/BuildRunner にあるので、リポジトリのルートは2つ上。
+$ProjectRoot = Split-Path -Parent (Split-Path -Parent $RunnerDir)
 $WorkspaceSubPath = Join-Path "SymphonyKillChord" "SymphonyKillChord"
 $RecommendedFreeSpaceGB = 80
 $CriticalFreeSpaceGB = 40
@@ -67,7 +68,7 @@ if ($FreeGB -lt $CriticalFreeSpaceGB) {
 }
 
 # --- Unity とモジュール ---------------------------------------------------------
-$ProjectVersionFile = Join-Path $ProjectRoot "ProjectSettings/ProjectVersion.txt"
+$ProjectVersionFile = Join-Path $ProjectRoot "KillChordUnity/ProjectSettings/ProjectVersion.txt"
 $UnityVersion = $null
 if (Test-Path -LiteralPath $ProjectVersionFile) {
     $VersionMatch = [regex]::Match((Get-Content -LiteralPath $ProjectVersionFile -Raw -Encoding UTF8), 'm_EditorVersion:\s*(\S+)')

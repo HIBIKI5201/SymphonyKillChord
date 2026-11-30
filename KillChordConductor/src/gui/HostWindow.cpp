@@ -36,10 +36,10 @@ namespace skc::conductor::gui
         constexpr wchar_t CONDUCTOR_EXE_NAME[] = L"conductor.exe";
 
         /// <summary>画面のファイルを置くフォルダ（リポジトリのルートから）。</summary>
-        constexpr wchar_t UI_RELATIVE_PATH[] = L"Conductor\\ui";
+        constexpr wchar_t UI_RELATIVE_PATH[] = L"KillChordConductor\\ui";
 
         /// <summary>WebView2Loader.dll の置き場所（リポジトリのルートから）。</summary>
-        constexpr wchar_t LOADER_RELATIVE_PATH[] = L"Conductor\\third_party\\webview2\\x64\\WebView2Loader.dll";
+        constexpr wchar_t LOADER_RELATIVE_PATH[] = L"KillChordConductor\\third_party\\webview2\\x64\\WebView2Loader.dll";
 
         /// <summary>画面のファイルを見せる仮のホスト名（ネットには出ない）。</summary>
         constexpr wchar_t UI_HOST[] = L"conductor.example";
@@ -390,7 +390,7 @@ namespace skc::conductor::gui
             settings->Release();
         }
 
-        // 画面のファイルは、仮のホスト名で Conductor/ui から読む（file:// より制限が少なく、外へは出ない）。
+        // 画面のファイルは、仮のホスト名で KillChordConductor/ui から読む（file:// より制限が少なく、外へは出ない）。
         ICoreWebView2_3* webView3 = nullptr;
         if (FAILED(_webView->QueryInterface(IID_ICoreWebView2_3, reinterpret_cast<void**>(&webView3))))
         {

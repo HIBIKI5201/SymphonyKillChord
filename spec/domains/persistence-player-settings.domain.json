@@ -5,16 +5,16 @@
   "templateRules": [],
   "membership": [
     {
-      "pathPattern": "(^|/)Assets/Scripts/Runtime/[0-6]\\.[^/]+/Persistent/(Savedata|Input)/"
+      "pathPattern": "(^|/)KillChordUnity/Assets/Scripts/Runtime/[0-6]\\.[^/]+/Persistent/(Savedata|Input)/"
     },
     {
-      "pathPattern": "(^|/)Assets/Scripts/Runtime/[1-6]\\.[^/]+/OutGame/Setting/"
+      "pathPattern": "(^|/)KillChordUnity/Assets/Scripts/Runtime/[1-6]\\.[^/]+/OutGame/Setting/"
     },
     {
-      "pathPattern": "(^|/)Assets/Scripts/Runtime/0\\.Utility/(Identity|Savedata)/"
+      "pathPattern": "(^|/)KillChordUnity/Assets/Scripts/Runtime/0\\.Utility/(Identity|Savedata)/"
     },
     {
-      "pathPattern": "(^|/)Assets/Scripts/Runtime/5\\.InfraStructure/Addressables/"
+      "pathPattern": "(^|/)KillChordUnity/Assets/Scripts/Runtime/5\\.InfraStructure/Addressables/"
     }
   ],
   "source": "manual",

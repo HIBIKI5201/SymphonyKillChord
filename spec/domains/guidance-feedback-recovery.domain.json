@@ -5,13 +5,13 @@
   "templateRules": [],
   "membership": [
     {
-      "pathPattern": "(^|/)Assets/Scripts/Runtime/[3-6]\\.[^/]+/InGame/(UI|Music/RhythmGuide|Music/ACLikeRhythmGuide|Skill/SkillUI|Mission/.*Hud)"
+      "pathPattern": "(^|/)KillChordUnity/Assets/Scripts/Runtime/[3-6]\\.[^/]+/InGame/(UI|Music/RhythmGuide|Music/ACLikeRhythmGuide|Skill/SkillUI|Mission/.*Hud)"
     },
     {
-      "pathPattern": "(^|/)Assets/Scripts/Runtime/[2-6]\\.[^/]+/Persistent/Load/"
+      "pathPattern": "(^|/)KillChordUnity/Assets/Scripts/Runtime/[2-6]\\.[^/]+/Persistent/Load/"
     },
     {
-      "pathPattern": "(^|/)Assets/Scripts/Runtime/4\\.View/OutGame/(Screen|SkillBuild|SkillTree|StageSelect|Title)/"
+      "pathPattern": "(^|/)KillChordUnity/Assets/Scripts/Runtime/4\\.View/OutGame/(Screen|SkillBuild|SkillTree|StageSelect|Title)/"
     }
   ],
   "source": "manual",

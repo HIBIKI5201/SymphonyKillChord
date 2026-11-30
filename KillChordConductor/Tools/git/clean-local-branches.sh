@@ -17,7 +17,8 @@ for arg in "$@"; do
     esac
 done
 
-cd "$(dirname "$0")/../.." || exit 1
+# このファイルは KillChordConductor/Tools/git/ にある。リポジトリのルートへ移る。
+cd "$(dirname "$0")/../../.." || exit 1
 
 base=origin/develop
 git fetch --prune --quiet || echo "警告: fetch に失敗した。手元の $base で判定する" >&2

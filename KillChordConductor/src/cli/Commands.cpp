@@ -21,7 +21,7 @@ namespace skc::conductor::cli
     namespace
     {
         /// <summary>ホーム画面の登録ファイル（リポジトリのルートから）。</summary>
-        constexpr const char* HOME_CONFIG_RELATIVE_PATH = "Conductor/home.json";
+        constexpr const char* HOME_CONFIG_RELATIVE_PATH = "KillChordConductor/home.json";
 
         /// <summary>使い方。</summary>
         constexpr const char* USAGE = R"(conductor — SymphonyKillChord のプロジェクト管理（KillChord Conductor の CLI）
@@ -397,12 +397,20 @@ namespace skc::conductor::cli
         }
 
         /// <summary>
+        ///     Unity プロジェクトのフォルダ（リポジトリのルート直下の KillChordUnity）を返す。
+        /// </summary>
+        std::filesystem::path UnityProjectRoot(const Context& context)
+        {
+            return context.Root / UNITY_PROJECT_RELATIVE_PATH;
+        }
+
+        /// <summary>
         ///     このプロジェクトの Unity の版とリビジョンを読む。
         /// </summary>
         void ReadUnityVersion(const Context& context, ProjectStatus& status)
         {
             std::string versionText;
-            if (ReadAllText(context.Root / "ProjectSettings" / "ProjectVersion.txt", versionText))
+            if (ReadAllText(UnityProjectRoot(context) / "ProjectSettings" / "ProjectVersion.txt", versionText))
             {
                 status.UnityVersion = ParseUnityProjectVersion(versionText);
                 status.UnityRevision = ParseUnityRevision(versionText);
@@ -431,7 +439,7 @@ namespace skc::conductor::cli
         /// </summary>
         std::string FindCriProject(const std::filesystem::path& root)
         {
-            std::filesystem::path folder = root / "Sound" / "CRIAtomCraft";
+            std::filesystem::path folder = root / CRI_PROJECT_RELATIVE_PATH;
             std::error_code error;
             std::filesystem::recursive_directory_iterator it(folder, std::filesystem::directory_options::skip_permission_denied, error);
             for (std::filesystem::recursive_directory_iterator end; !error && it != end; it.increment(error))
@@ -493,7 +501,7 @@ namespace skc::conductor::cli
             ReadUnityVersion(context, status);
             status.UnityCliPath = FindOnPath("unity").value_or(std::string());
             status.UnityEditorPath = FindUnityEditor(settings, status.UnityVersion);
-            status.IsUnityOpen = IsFile(context.Root / "Temp" / "UnityLockfile");
+            status.IsUnityOpen = IsFile(UnityProjectRoot(context) / "Temp" / "UnityLockfile");
             status.CriProjectPath = FindCriProject(context.Root);
             status.CriAppPath = FindCriApp(settings);
             status.DriveFolder = FindDriveFolder(settings);
@@ -512,13 +520,13 @@ namespace skc::conductor::cli
                 return Fail(EXIT_PRECONDITION, "Unity CLI（unity）が見つかりません。「プロジェクトを初期化する」で入れられます。");
             }
 
-            if (!IsFile(context.Root / "Temp" / "UnityLockfile"))
+            if (!IsFile(UnityProjectRoot(context) / "Temp" / "UnityLockfile"))
             {
                 return Fail(EXIT_PRECONDITION, "Unity でこのプロジェクトが開いていません。先に conductor unity open で開いてください。");
             }
 
             CaptureResult result = RunAndCapture({ "unity", "command", "script", "eval", "--result-only",
-                "--project-path", PathToUtf8(context.Root), "--", "--code", code, "--timeout", "15000" }, context.Root);
+                "--project-path", PathToUtf8(UnityProjectRoot(context)), "--", "--code", code, "--timeout", "15000" }, context.Root);
             if (!result.IsStarted) { return Fail(EXIT_FAILED, "Unity CLI を起動できませんでした: " + result.Error); }
             if (result.ExitCode != 0)
             {
@@ -547,7 +555,7 @@ namespace skc::conductor::cli
 
             if (action == "install")
             {
-                if (hubUrl.empty()) { return Fail(EXIT_FAILED, "ProjectSettings/ProjectVersion.txt から Unity の版を読めません。"); }
+                if (hubUrl.empty()) { return Fail(EXIT_FAILED, "KillChordUnity/ProjectSettings/ProjectVersion.txt から Unity の版を読めません。"); }
 
                 std::string error;
                 if (!OpenWithShell(hubUrl, error)) { return Fail(EXIT_PRECONDITION, "Unity Hub を開けません（Unity Hub を入れてください）: " + error); }
@@ -560,7 +568,7 @@ namespace skc::conductor::cli
 
             if (action != "open") { return Fail(EXIT_USAGE, "unity のあとは open・install・menu のどれかです。"); }
 
-            if (IsFile(context.Root / "Temp" / "UnityLockfile") && !context.Args.Has("yes"))
+            if (IsFile(UnityProjectRoot(context) / "Temp" / "UnityLockfile") && !context.Args.Has("yes"))
             {
                 WriteOut("Unity でこのプロジェクトはもう開いています（開き直すときは --yes）。\n");
                 return EXIT_OK;
@@ -568,7 +576,7 @@ namespace skc::conductor::cli
 
             Settings settings;
             LoadSettings(settings);
-            std::string root = PathToUtf8(context.Root);
+            std::string root = PathToUtf8(UnityProjectRoot(context));
             std::string error;
             std::filesystem::path configured = Utf8ToPath(settings.Get(SETTING_UNITY_EDITOR));
             if (!IsFile(configured))
@@ -605,7 +613,7 @@ namespace skc::conductor::cli
             std::string project = FindCriProject(context.Root);
             if (project.empty())
             {
-                return Fail(EXIT_PRECONDITION, "Sound/CRIAtomCraft に CRI Atom Craft のプロジェクトがありません。「プロジェクトを初期化する」でサブモジュールを取ってください。");
+                return Fail(EXIT_PRECONDITION, "KillChordCRI に CRI Atom Craft のプロジェクトがありません。「プロジェクトを初期化する」でサブモジュールを取ってください。");
             }
 
             Settings settings;

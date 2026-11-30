@@ -1,14 +1,14 @@
 """タスク・議事録・仕様検討フォーラムの定型投稿を、JSON から Notion へ作成する。
 
-JSON（1件または配列）を scripts/notion/templates/<type>.json で検証し、本文の Markdown と
+JSON（1件または配列）を KillChordConductor/Tools/notion/templates/<type>.json で検証し、本文の Markdown と
 `--set` を組み立てて NotionMarkdownWriter の create へ渡す。書き込み・許可リストの確認・
 dry-run は NotionMarkdownWriter が行い、このスクリプトは変換と名前の解決だけを担う。
 
 使い方（リポジトリのルートから）:
-  python scripts/notion/apply_entry.py entry.json             # 変換結果を表示し、Writer で dry-run
-  python scripts/notion/apply_entry.py entry.json --confirm   # Notion へ作成する
-  python scripts/notion/apply_entry.py entry.json --offline   # Notion へ接続せず変換結果だけ表示
-  python scripts/notion/apply_entry.py --check-templates      # テンプレートと Notion のスキーマを比べる
+  python KillChordConductor/Tools/notion/apply_entry.py entry.json             # 変換結果を表示し、Writer で dry-run
+  python KillChordConductor/Tools/notion/apply_entry.py entry.json --confirm   # Notion へ作成する
+  python KillChordConductor/Tools/notion/apply_entry.py entry.json --offline   # Notion へ接続せず変換結果だけ表示
+  python KillChordConductor/Tools/notion/apply_entry.py --check-templates      # テンプレートと Notion のスキーマを比べる
 """
 import argparse
 import datetime
@@ -23,7 +23,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
 OPERATOR_DIR = REPO_ROOT / "SinfoniaOperator"
 API_BASE_URL = "https://api.notion.com/v1"
@@ -278,7 +278,8 @@ class NotionReader:
 
 def read_token():
     """NotionMarkdownWriter と同じく、共通の秘密設定ファイル → 移行前の秘密設定ファイル → 環境変数の順で NOTION_TOKEN を読む。"""
-    for secrets in (REPO_ROOT / "UserSettings" / "KillChord" / "secrets.json",
+    for secrets in (REPO_ROOT / "KillChordUnity" / "UserSettings" / "KillChord" / "secrets.json",
+                    REPO_ROOT / "UserSettings" / "KillChord" / "secrets.json",
                     OPERATOR_DIR / "sinfonia-operator.secrets.json"):
         if secrets.exists():
             token = json.loads(secrets.read_text(encoding="utf-8-sig")).get("NOTION_TOKEN")

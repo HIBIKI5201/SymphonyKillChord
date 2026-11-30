@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
+using KillChord.Editor.Utility;
 using UnityEditor;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
@@ -27,7 +28,7 @@ namespace KillChord.Editor.SinfoniaOperator
             if (SessionState.GetBool(SESSION_KEY, false)) { return; }
             SessionState.SetBool(SESSION_KEY, true);
 
-            string repositoryRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            string repositoryRoot = RepositoryPaths.RepositoryRoot;
             _ = Task.Run(() => PullSafely(repositoryRoot));
         }
 
