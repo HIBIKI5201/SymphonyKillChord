@@ -11,7 +11,7 @@
     - Unity エディタのバージョンと Android Build Support
     - Unity CLI（unity コマンド。無ければ公式のスクリプトで入れる）
     - 構成変更（2026-11-30。Unity プロジェクトを KillChordUnity/ へ移した）前の場所に残った
-      Library などの生成物・サブモジュールの作業フォルダ・ビルド成果物を、新しい場所へ移す
+      Library などの生成物・サブモジュールの作業フォルダ・ビルド成果物を新しい場所へ移し、要らないものを消す
     必須の項目がすべて通ったら、KillChordUnity/UserSettings/KillChord/ProjectSetupState.json に記録する。
     Unity はこの記録を起動時に読み、無ければ警告ウィンドウを出す。
     手順を増やしたら project-setup.json の SetupVersion を上げる。既存のメンバーにも再実行を促せる。
@@ -109,105 +109,6 @@ foreach ($key in $gitSettings.Keys) {
     }
 }
 
-# --- 構成変更前の場所に残ったものの移行 --------------------------------------
-# 2026-11-30 に Unity プロジェクトをリポジトリのルートから KillChordUnity/ へ移した。
-# git pull では Git の管理外のもの（Library など）とサブモジュールの作業フォルダが元の場所に残るので、ここで移す。
-# Library は数十GBあり、作り直すと1時間ほどかかるため、消さずに移動する。
-function Test-HasItems([string]$Path) {
-    return (Test-Path -LiteralPath $Path) -and ((Get-ChildItem -LiteralPath $Path -Force -ErrorAction SilentlyContinue | Measure-Object).Count -gt 0)
-}
-# Hot Reload は有償アセットで、各自が Packages に入れる（git 管理外）。Unity プロジェクトと一緒に移す。
-$legacyGenerated = @('Library', 'Temp', 'Logs', 'UserSettings', 'obj', 'Packages\com.singularitygroup.hotreload')
-$legacySubmodules = [ordered]@{ 'Assets\AssetStoreTools' = 'KillChordUnity\Assets\AssetStoreTools'; 'Sound\CRIAtomCraft' = 'KillChordCRI' }
-$legacyItems = @($legacyGenerated | Where-Object { Test-Path -LiteralPath (Join-Path $RepoRoot $_) })
-$legacyItems += @($legacySubmodules.Keys | Where-Object { Test-HasItems (Join-Path $RepoRoot $_) })
-$hasLegacyBuilds = Test-Path -LiteralPath (Join-Path $RepoRoot 'Builds')
-$legacyRunner = Join-Path $RepoRoot 'BuildRunner'
-$hasLegacyRunner = Test-HasItems $legacyRunner
-$unityRunning = (Test-Path -LiteralPath (Join-Path $RepoRoot 'Temp\UnityLockfile')) -or
-    (Test-Path -LiteralPath (Join-Path $UnityProject 'Temp\UnityLockfile'))
-
-if ($legacyItems.Count -eq 0 -and -not $hasLegacyBuilds -and -not $hasLegacyRunner) {
-    Add-Result '構成変更の移行' 'OK' '古い場所に残っているものはありません。'
-}
-elseif ($Check) {
-    $names = @($legacyItems) + @(if ($hasLegacyBuilds) { 'Builds' }) + @(if ($hasLegacyRunner) { 'BuildRunner' })
-    Add-Result '構成変更の移行' 'Error' "古い場所に残っています（$($names -join ', ')）。Unity を閉じて Setup.bat を実行すると移します。"
-}
-elseif ($unityRunning) {
-    Add-Result '構成変更の移行' 'Error' 'Unity が開いています（Temp\UnityLockfile があります）。Unity を閉じてから、もう一度実行してください。'
-}
-else {
-    # 生成物: 移動先が無ければ移す。両方あるときは、どちらが新しいか分からないので触らずに知らせる。
-    foreach ($name in $legacyGenerated) {
-        $old = Join-Path $RepoRoot $name
-        if (-not (Test-Path -LiteralPath $old)) { continue }
-        $new = Join-Path $UnityProject $name
-        if (Test-Path -LiteralPath $new) {
-            Add-Result "移行 $name" 'Warn' "$old と $new の両方があります。新しい場所で Unity を開けていれば、$old は消してかまいません。"
-            continue
-        }
-        Move-Item -LiteralPath $old -Destination $new
-        Add-Result "移行 $name" 'Fixed' "$new へ移しました。"
-    }
-
-    # サブモジュール: 古い作業フォルダに手元の変更が無ければ消す。中身は .git\modules に残っているので、
-    # 下の「サブモジュール」の手順が、ネットワークを使わずに新しい場所へ取り出す。
-    foreach ($oldRelative in $legacySubmodules.Keys) {
-        $old = Join-Path $RepoRoot $oldRelative
-        if (-not (Test-HasItems $old)) { continue }
-        $previous = $ErrorActionPreference
-        $ErrorActionPreference = 'Continue'
-        $changes = (& git -C $old status --porcelain 2>&1 | ForEach-Object { "$_" }) -join "`n"
-        $statusCode = $LASTEXITCODE
-        $ErrorActionPreference = $previous
-        if ($statusCode -ne 0 -or $changes) {
-            Add-Result "移行 $oldRelative" 'Error' "手元の変更があるか、状態を読めないため残しました（$old）。変更をコミットするか退避してから、もう一度実行してください。"
-            continue
-        }
-        Remove-Item -LiteralPath $old -Recurse -Force
-        $parent = Split-Path $old
-        if ((Test-Path -LiteralPath $parent) -and -not (Test-HasItems $parent)) { Remove-Item -LiteralPath $parent -Force }
-        Add-Result "移行 $oldRelative" 'Fixed' "古い作業フォルダを消しました。$($legacySubmodules[$oldRelative]) へ取り出します。"
-    }
-
-    # ビルド成果物: Builds\ を Build\ へ移す（Build\ の中身はすべて Git の管理外）。
-    if ($hasLegacyBuilds) {
-        $newBuild = Join-Path $RepoRoot 'Build'
-        if (Test-HasItems $newBuild) {
-            Add-Result '移行 Builds' 'Warn' "Builds と Build の両方に中身があります。必要なものを $newBuild へ移してから Builds を消してください。"
-        }
-        else {
-            if (Test-Path -LiteralPath $newBuild) { Remove-Item -LiteralPath $newBuild -Force }
-            Move-Item -LiteralPath (Join-Path $RepoRoot 'Builds') -Destination $newBuild
-            Add-Result '移行 Builds' 'Fixed' "$newBuild へ移しました。"
-        }
-    }
-
-    # ビルドランナー: この PC に入れたランナー本体（Git の管理外）を KillChordUnity\BuildRunner へ移す。
-    if ($hasLegacyRunner) {
-        if (Get-Process -Name 'Runner.Listener', 'Runner.Worker' -ErrorAction SilentlyContinue) {
-            Add-Result '移行 BuildRunner' 'Error' 'ビルドランナーが動いています。ランナーのウィンドウを閉じてから、もう一度実行してください。'
-        }
-        else {
-            $newRunner = Join-Path $UnityProject 'BuildRunner'
-            $skipped = @()
-            foreach ($item in Get-ChildItem -LiteralPath $legacyRunner -Force) {
-                $destination = Join-Path $newRunner $item.Name
-                if (Test-Path -LiteralPath $destination) { $skipped += $item.Name; continue }
-                Move-Item -LiteralPath $item.FullName -Destination $destination
-            }
-            if ($skipped.Count -eq 0) {
-                Remove-Item -LiteralPath $legacyRunner -Force
-                Add-Result '移行 BuildRunner' 'Fixed' "$newRunner へ移しました。"
-            }
-            else {
-                Add-Result '移行 BuildRunner' 'Warn' "移動先に同じ名前があるため残しました（$($skipped -join ', ')）。中身を確かめて $legacyRunner を片付けてください。"
-            }
-        }
-    }
-}
-
 # --- サブモジュール --------------------------------------------------------
 $submodulePaths = (Invoke-Git @('config', '-f', '.gitmodules', '--get-regexp', '^submodule\..*\.path$')).Output -split "`n" |
     Where-Object { $_ } | ForEach-Object { ($_ -split ' ', 2)[1] }
@@ -252,6 +153,183 @@ foreach ($path in $submodulePaths) {
     }
     else {
         Add-Result "サブモジュール $path" $failureStatus "取得できませんでした。上に出た git のエラーを確認してください。認証や「Repository not found」のエラーなら、非公開リポジトリの閲覧権限がありません。必要ならリードに GitHub の招待を頼んでください。$optionalNote"
+    }
+}
+
+# --- 構成変更前の場所に残ったものの移行 --------------------------------------
+# 2026-11-30 に Unity プロジェクトをリポジトリのルートから KillChordUnity/ へ移した。
+# git pull では Git の管理外のもの（Library など）とサブモジュールの作業フォルダが元の場所に残る。
+# ここで新しい場所へ移し、要らなくなったものを消して、pull のあと Setup.bat 1回で移行が終わるようにする。
+# サブモジュールは上の手順で新しい場所へ取り出してあるので、古い作業フォルダは中身を突き合わせて片付ける。
+function Test-HasItems([string]$Path) {
+    return (Test-Path -LiteralPath $Path) -and ((Get-ChildItem -LiteralPath $Path -Force -ErrorAction SilentlyContinue | Measure-Object).Count -gt 0)
+}
+
+# フォルダを丸ごと消す。Library は深いパスを含むので、長いパスでも消せる rd を使う。
+function Remove-Tree([string]$Path) {
+    if (-not (Test-Path -LiteralPath $Path)) { return $true }
+    if ((Get-Item -LiteralPath $Path -Force).PSIsContainer) {
+        & cmd.exe /d /c rd /s /q "\\?\$Path" 2>$null | Out-Null
+    }
+    else {
+        Remove-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
+    }
+    return -not (Test-Path -LiteralPath $Path)
+}
+
+function Test-SameFile([System.IO.FileInfo]$Old, [string]$NewPath) {
+    $new = Get-Item -LiteralPath $NewPath -Force
+    if ($new.PSIsContainer -or $Old.Length -ne $new.Length) { return $false }
+    return (Get-FileHash -LiteralPath $Old.FullName -Algorithm MD5).Hash -eq (Get-FileHash -LiteralPath $NewPath -Algorithm MD5).Hash
+}
+
+# 古いフォルダの中身を新しいフォルダへ寄せる。新しい側に無いものは移し、同じものは捨て、
+# 中身が違うものは消さずに退避フォルダへ移す。最後に古いフォルダを消す。.git（サブモジュールの印）は移さない。
+$script:MigrationBackup = Join-Path $RepoRoot ('Build\MigrationBackup\' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+$script:BackedUp = New-Object System.Collections.Generic.List[string]
+function Merge-Tree([string]$Old, [string]$New, [string]$Relative) {
+    if (-not (Test-Path -LiteralPath $New)) {
+        New-Item -ItemType Directory -Force (Split-Path $New) | Out-Null
+        Move-Item -LiteralPath $Old -Destination $New
+        return
+    }
+    foreach ($item in Get-ChildItem -LiteralPath $Old -Force) {
+        if ($item.Name -eq '.git') { continue }
+        $destination = Join-Path $New $item.Name
+        $childRelative = Join-Path $Relative $item.Name
+        if ($item.PSIsContainer) {
+            Merge-Tree $item.FullName $destination $childRelative
+        }
+        elseif (-not (Test-Path -LiteralPath $destination)) {
+            Move-Item -LiteralPath $item.FullName -Destination $destination
+        }
+        elseif (-not (Test-SameFile $item $destination)) {
+            $backup = Join-Path $script:MigrationBackup $childRelative
+            New-Item -ItemType Directory -Force (Split-Path $backup) | Out-Null
+            Move-Item -LiteralPath $item.FullName -Destination $backup
+            $script:BackedUp.Add($childRelative)
+        }
+    }
+    Remove-Tree $Old | Out-Null
+}
+
+# 作り直せるキャッシュ。新しい場所に無ければ移し（Library の作り直しは1時間ほどかかる）、あれば古い方を消す。
+$legacyCaches = @('Library', 'Temp', 'Logs', 'obj')
+# Unity プロジェクトの中身。新しい場所へ寄せる（UserSettings には各自の秘密情報、Packages には Hot Reload などがある）。
+$legacyProjectFolders = @('UserSettings', 'Assets', 'Packages', 'ProjectSettings', 'UIElementsSchema')
+# 古い場所のサブモジュール。新しい場所に取り出せているときだけ片付ける。
+$legacySubmodules = [ordered]@{ 'Assets\AssetStoreTools' = 'KillChordUnity/Assets/AssetStoreTools'; 'Sound\CRIAtomCraft' = 'KillChordCRI' }
+# 開発ツールの古い場所。Git の管理するファイルが無ければ、残っているのは生成物（ビルド出力・__pycache__ など）なので消す。
+$legacyToolFolders = @('Conductor', 'scripts', 'PowerShell', 'RoslynAnalyzers', 'Sound', 'BuildRunner')
+
+function Get-LegacyLeftovers {
+    $names = @()
+    foreach ($name in ($legacyCaches + $legacyProjectFolders + @('Builds'))) {
+        if (Test-Path -LiteralPath (Join-Path $RepoRoot $name)) { $names += $name }
+    }
+    foreach ($name in $legacyToolFolders) {
+        $path = Join-Path $RepoRoot $name
+        if ((Test-Path -LiteralPath $path) -and -not (Invoke-Git @('ls-files', '--', $name)).Output) { $names += $name }
+    }
+    $names += @(Get-ChildItem -LiteralPath $RepoRoot -Filter '*.csproj' -File -Force -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
+    return $names
+}
+
+$leftovers = @(Get-LegacyLeftovers)
+$unityRunning = (Test-Path -LiteralPath (Join-Path $RepoRoot 'Temp\UnityLockfile')) -or
+    (Test-Path -LiteralPath (Join-Path $UnityProject 'Temp\UnityLockfile'))
+$runnerRunning = [bool](Get-Process -Name 'Runner.Listener', 'Runner.Worker' -ErrorAction SilentlyContinue)
+
+if ($leftovers.Count -eq 0) {
+    Add-Result '構成変更の移行' 'OK' '古い場所に残っているものはありません。'
+}
+elseif ($Check) {
+    Add-Result '構成変更の移行' 'Error' "古い場所に残っています（$($leftovers -join ', ')）。Unity を閉じて Setup.bat を実行すると、移して片付けます。"
+}
+elseif ($unityRunning) {
+    Add-Result '構成変更の移行' 'Error' 'Unity が開いています（Temp\UnityLockfile があります）。Unity を閉じてから、もう一度実行してください。'
+}
+elseif ($runnerRunning -and (Test-HasItems (Join-Path $RepoRoot 'BuildRunner'))) {
+    Add-Result '構成変更の移行' 'Error' 'ビルドランナーが動いています。ランナーのウィンドウを閉じてから、もう一度実行してください。'
+}
+else {
+    Write-Host '  構成変更前の場所に残ったものを移しています（サブモジュールの突き合わせに数分かかることがあります）...'
+
+    foreach ($name in $legacyCaches) {
+        $old = Join-Path $RepoRoot $name
+        if (-not (Test-Path -LiteralPath $old)) { continue }
+        $new = Join-Path $UnityProject $name
+        if (Test-Path -LiteralPath $new) {
+            if (Remove-Tree $old) { Add-Result "移行 $name" 'Fixed' "新しい場所にあるので、古い $old を消しました。" }
+            else { Add-Result "移行 $name" 'Error' "$old を消せませんでした。開いているアプリを閉じて、もう一度実行してください。" }
+            continue
+        }
+        Move-Item -LiteralPath $old -Destination $new
+        Add-Result "移行 $name" 'Fixed' "$new へ移しました。"
+    }
+
+    # 古いサブモジュールの作業フォルダ。新しい場所に取り出せていれば突き合わせて片付ける。
+    # 取り出せていないものは残し、それを含むフォルダ（Assets・Sound）にも手を付けない。
+    $keptRoots = @()
+    foreach ($oldRelative in $legacySubmodules.Keys) {
+        $old = Join-Path $RepoRoot $oldRelative
+        if (-not (Test-Path -LiteralPath $old)) { continue }
+        $newRelative = $legacySubmodules[$oldRelative]
+        $status = Invoke-Git @('submodule', 'status', '--', $newRelative)
+        if ($status.ExitCode -ne 0 -or $status.Output -notmatch '^[+U]?[0-9a-f]{40}' -or -not (Test-HasItems (Join-Path $RepoRoot $newRelative))) {
+            Add-Result "移行 $oldRelative" 'Warn' "$newRelative を取り出せていないため、古い作業フォルダを残しました（$old）。"
+            $keptRoots += ($oldRelative -split '\\')[0]
+            continue
+        }
+        Merge-Tree $old (Join-Path $RepoRoot $newRelative) $oldRelative
+        Add-Result "移行 $oldRelative" 'Fixed' "古い作業フォルダを $newRelative と突き合わせて片付けました。"
+    }
+
+    foreach ($name in $legacyProjectFolders) {
+        $old = Join-Path $RepoRoot $name
+        if (-not (Test-Path -LiteralPath $old) -or $keptRoots -contains $name) { continue }
+        Merge-Tree $old (Join-Path $UnityProject $name) $name
+        Add-Result "移行 $name" 'Fixed' "KillChordUnity\$name へ移しました。"
+    }
+
+    # ビルド成果物: Builds\ を Build\ へ寄せる（どちらも Git の管理外）。
+    $oldBuilds = Join-Path $RepoRoot 'Builds'
+    if (Test-Path -LiteralPath $oldBuilds) {
+        Merge-Tree $oldBuilds (Join-Path $RepoRoot 'Build') 'Builds'
+        Add-Result '移行 Builds' 'Fixed' 'Build へ移しました。'
+    }
+
+    # ビルドランナー: この PC に入れたランナー本体（Git の管理外）を KillChordUnity\BuildRunner へ寄せる。
+    $oldRunner = Join-Path $RepoRoot 'BuildRunner'
+    if ((Test-Path -LiteralPath $oldRunner) -and -not (Invoke-Git @('ls-files', '--', 'BuildRunner')).Output) {
+        Merge-Tree $oldRunner (Join-Path $UnityProject 'BuildRunner') 'BuildRunner'
+        Add-Result '移行 BuildRunner' 'Fixed' 'KillChordUnity\BuildRunner へ移しました。ランナーは KillChordUnity\BuildRunner から起動してください。'
+    }
+
+    foreach ($name in $legacyToolFolders) {
+        $old = Join-Path $RepoRoot $name
+        if (-not (Test-Path -LiteralPath $old) -or $keptRoots -contains $name -or (Invoke-Git @('ls-files', '--', $name)).Output) { continue }
+        if (Remove-Tree $old) { Add-Result "移行 $name" 'Fixed' "古い場所の生成物を消しました。" }
+        else { Add-Result "移行 $name" 'Warn' "$old を消せませんでした。" }
+    }
+
+    # ルートに Unity が書き出していたプロジェクトファイル。今は KillChordUnity に出る（ルートのソリューションは残す）。
+    foreach ($csproj in Get-ChildItem -LiteralPath $RepoRoot -Filter '*.csproj' -File -Force -ErrorAction SilentlyContinue) {
+        Remove-Item -LiteralPath $csproj.FullName -Force
+    }
+
+    if ($script:BackedUp.Count -gt 0) {
+        Add-Result '移行の退避' 'Warn' "新しい場所と中身が違うファイルが $($script:BackedUp.Count) 件ありました。消さずに $($script:MigrationBackup) へ移しました。要らなければフォルダごと消してください。"
+    }
+    $remaining = @(Get-LegacyLeftovers | Where-Object { $keptRoots -notcontains $_ })
+    if ($remaining.Count -gt 0) {
+        Add-Result '構成変更の移行' 'Error' "片付けられなかったものがあります（$($remaining -join ', ')）。開いているアプリを閉じて、もう一度実行してください。"
+    }
+    elseif ($keptRoots.Count -gt 0) {
+        Add-Result '構成変更の移行' 'Warn' "取り出せていないサブモジュールの古い作業フォルダ（$($keptRoots -join ', ')）のほかは、移して片付けました。"
+    }
+    else {
+        Add-Result '構成変更の移行' 'Fixed' '古い場所のものを移し、片付けました。Unity Hub に登録したプロジェクトは、KillChordUnity フォルダを追加し直してください。'
     }
 }
 
