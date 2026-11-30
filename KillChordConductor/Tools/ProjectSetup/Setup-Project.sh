@@ -115,7 +115,8 @@ done
 has_items() {
     [ -d "$1" ] && [ -n "$(ls -A "$1" 2> /dev/null)" ]
 }
-LEGACY_GENERATED='Library Temp Logs UserSettings obj'
+# Hot Reload は有償アセットで、各自が Packages に入れる（git 管理外）。Unity プロジェクトと一緒に移す。
+LEGACY_GENERATED='Library Temp Logs UserSettings obj Packages/com.singularitygroup.hotreload'
 # 古い場所 新しい場所
 LEGACY_SUBMODULES='Assets/AssetStoreTools:KillChordUnity/Assets/AssetStoreTools Sound/CRIAtomCraft:KillChordCRI'
 legacy_names=''
