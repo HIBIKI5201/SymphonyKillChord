@@ -45,9 +45,15 @@ namespace KillChord.Runtime.Composition.InGame.UI
 
             _viewSetting = _uiConfig.Create();
 
+            GaugeGazeExperimentSettings experimentSettings = new GaugeGazeExperimentSettingsStore().Load();
             // 試遊の案：スキルの一覧をリズムゲージの上に置いて目立たせる。
-            _isEmphasisEnabled = new GaugeGazeExperimentSettingsStore().Load()
-                .IsEnabled(GaugeGazeExperimentFeature.SkillGaugeEmphasis);
+            _isEmphasisEnabled = experimentSettings.IsEnabled(GaugeGazeExperimentFeature.SkillGaugeEmphasis);
+            // 試遊の案：スキル入力のJustボーナスが有効なら、Justと効果の割合を出す行Prefabに入れ替える。
+            _isJustBonusRowEnabled = experimentSettings.IsEnabled(GaugeGazeExperimentFeature.SkillJustBonus);
+            if (_isJustBonusRowEnabled && _justBonusRowViewPrefab == null)
+            {
+                Debug.LogWarning($"[{nameof(SkillListUIInitializer)}] Justボーナス用の行Prefabが未設定のため、通常の行Prefabを使います。", this);
+            }
             Partitura.Register(this, ServiceLifetimeEnum.Scene);
             _isRegistered = true;
 
@@ -70,7 +76,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
         public ISkillInputProgressRowView CreateSkillListRow(SkillDefinition definition, Sprite skillIcon)
         {
             PlaceAboveGaugeIfNeeded();
-            SkillListRowView rowView = Instantiate(_rowViewPrefab, _rowRoot);
+            SkillListRowView rowView = InstantiateRowView();
             rowView.SetTimeProvider(BattlePlayTimeProvider.Create());
             rowView.Initialize(_viewSetting.AnimationSetting, skillIcon);
 
@@ -93,6 +99,8 @@ namespace KillChord.Runtime.Composition.InGame.UI
         private SkillInputProgressUIConfig _uiConfig;
         [SerializeField, Tooltip("1スキル分の行Prefab。")]
         private SkillListRowView _rowViewPrefab;
+        [SerializeField, Tooltip("試遊の案（スキル入力のJustボーナス）が有効なときに使う行Prefab。Justと効果の割合を出すViewが付いた差分Prefabを設定する。")]
+        private SkillListJustBonusView _justBonusRowViewPrefab;
         [SerializeField, Tooltip("コマンド1拍分のPrefab。")]
         private SkillListStepView _stepViewPrefab;
         [SerializeField, Tooltip("行を並べる親Transform。")]
@@ -105,6 +113,28 @@ namespace KillChord.Runtime.Composition.InGame.UI
         private SkillInputProgressViewSetting _viewSetting;
         private bool _isRegistered;
         private bool _isEmphasisEnabled;
+        private bool _isJustBonusRowEnabled;
+
+        /// <summary>
+        ///     試遊の案に合わせた行Prefabから、1スキル分の行を生成する。
+        /// </summary>
+        /// <returns> 生成した行Viewです。 </returns>
+        private SkillListRowView InstantiateRowView()
+        {
+            if (_isJustBonusRowEnabled && _justBonusRowViewPrefab != null)
+            {
+                SkillListJustBonusView justBonusView = Instantiate(_justBonusRowViewPrefab, _rowRoot);
+                if (justBonusView.TryGetComponent(out SkillListRowView justBonusRowView))
+                {
+                    return justBonusRowView;
+                }
+
+                Debug.LogWarning($"[{nameof(SkillListUIInitializer)}] Justボーナス用の行Prefabに {nameof(SkillListRowView)} がないため、通常の行Prefabを使います。", this);
+                Destroy(justBonusView.gameObject);
+            }
+
+            return Instantiate(_rowViewPrefab, _rowRoot);
+        }
         private bool _isPlacedAboveGauge;
 
         /// <summary>

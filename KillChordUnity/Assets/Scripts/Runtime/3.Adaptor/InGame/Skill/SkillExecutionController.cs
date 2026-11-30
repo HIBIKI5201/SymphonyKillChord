@@ -77,11 +77,12 @@ namespace KillChord.Runtime.Adaptor.InGame.Skill
 
             if (!isInputMatch)
             {
-                _progressController.UpdateProgress(now, _skillCooldownState.SkillReadyTimestamp, beatType);
+                _progressController.UpdateProgress(now, _skillCooldownState.SkillReadyTimestamp, beatType, isJustHit);
                 return new SkillExecutionResult(SkillExecutionResultType.InputProgressed);
             }
 
             float? justBonusEffectRate = CalculateJustBonusEffectRate();
+            int justStepMask = _isJustBonusEnabled ? CalculateJustStepMask() : 0;
             bool canExecute = _skillUseCase.TryExecuteSkill(_skillDefinition, beatType, isJustHit, justBonusEffectRate);
             if (canExecute)
             {
@@ -93,7 +94,11 @@ namespace KillChord.Runtime.Adaptor.InGame.Skill
                 _presenter.Push(_skillDefinition);
                 _skillRhythmState.Clear();
                 _skillCooldownState.SetSkillCooldown(now);
-                _progressController.SkillTriggered(now, _skillCooldownState.SkillReadyTimestamp);
+                _progressController.SkillTriggered(
+                    now,
+                    _skillCooldownState.SkillReadyTimestamp,
+                    justStepMask,
+                    justBonusEffectRate ?? SkillInputProgressUpdateDTO.NO_JUST_BONUS);
                 return new SkillExecutionResult(
                     SkillExecutionResultType.Executed,
                     _skillDefinition.AnimationKey,
@@ -137,6 +142,29 @@ namespace KillChord.Runtime.Adaptor.InGame.Skill
             float effectRate = _skillDefinition.JustBonus.CalculateEffectRate(justCount, inputCount);
             DevLog.Log($"[{nameof(SkillExecutionController)}] Justボーナス。ID：{_skillDefinition.Id.Value}, Just：{justCount}/{inputCount}, 効果：{effectRate:P0}");
             return effectRate;
+        }
+
+        /// <summary>
+        ///     一致したコマンドのうち、Justで入力した拍のビットを求めます。i番目のビットがコマンドのi拍目です。
+        /// </summary>
+        /// <returns> Justで入力した拍のビットです。 </returns>
+        private int CalculateJustStepMask()
+        {
+            // 一致したコマンドは入力履歴の新しい方からパターンの長さ分にあたる。
+            int inputCount = _skillDefinition.SkillPattern.Signatures.Length;
+            ReadOnlySpan<RhythmInputRecord> records = _skillRhythmState.GetHistoryRecord();
+            int start = Math.Max(0, records.Length - inputCount);
+            int mask = 0;
+            for (int i = start; i < records.Length; i++)
+            {
+                int stepIndex = i - (records.Length - inputCount);
+                if (records[i].IsJust && stepIndex >= 0 && stepIndex < SkillInputProgressUpdateDTO.MAX_STEP_COUNT)
+                {
+                    mask |= 1 << stepIndex;
+                }
+            }
+
+            return mask;
         }
 
         /// <summary>
