@@ -23,6 +23,9 @@ namespace KillChord.Runtime.Composition.InGame.UI
         /// <inheritdoc/>
         public override string ModuleName => nameof(SkillListUIInitializer);
 
+        /// <summary> スキルの一覧を並べる親のRectTransformです。試遊の案で、ゲージを動かす先の基準にします。 </summary>
+        public RectTransform RowRect => _rowRoot as RectTransform;
+
         /// <inheritdoc/>
         public override int Order => 441;
 

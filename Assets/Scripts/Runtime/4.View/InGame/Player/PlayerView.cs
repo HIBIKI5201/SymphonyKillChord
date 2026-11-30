@@ -635,10 +635,10 @@ namespace KillChord.Runtime.View.InGame.Player
 
             Vector2 dir = _moveVector;
 
-            if (PlayerAttackController.IsAttacking
+            if (PlayerAttackController.IsMoveLocked
                 || (_inputSuppressionState != null && _inputSuppressionState.IsSuppressed))
             {
-                // 攻撃中・入力抑制中は移動入力をキャンセルする。
+                // 攻撃硬直・移動硬直の最中と入力抑制中は移動入力をキャンセルする。
                 dir = Vector2.zero;
             }
             else if (dir.sqrMagnitude > ATTACK_CANCEL_INPUT_THRESHOLD_SQR
