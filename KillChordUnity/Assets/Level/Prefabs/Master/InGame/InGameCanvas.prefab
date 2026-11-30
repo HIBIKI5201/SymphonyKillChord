@@ -2933,6 +2933,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: KillChord.Composition::KillChord.Runtime.Composition.InGame.UI.SkillListUIInitializer
   _uiConfig: {fileID: 11400000, guid: 0753d520cf0a2da46b77d63680e46d9b, type: 2}
   _rowViewPrefab: {fileID: 6913908989182649591, guid: 04bd5270143cdde4cbd1d48e0c85b204, type: 3}
+  _justBonusRowViewPrefab: {fileID: 4212800137320484755, guid: cea2f8d976b24c88ac2dfc857c4cb924, type: 3}
   _stepViewPrefab: {fileID: 6918056803802211754, guid: 66815fe123251d543b9d2badba286944, type: 3}
   _rowRoot: {fileID: 7851524415466626811}
   _rhythmGuideView: {fileID: 3310711898840515315}

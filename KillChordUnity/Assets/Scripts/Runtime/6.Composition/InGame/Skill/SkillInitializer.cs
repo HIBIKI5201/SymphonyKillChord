@@ -468,7 +468,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
 
                 SkillCooldownState cooldownState = new SkillCooldownState(definition);
                 SkillRhythmState rhythmState = new SkillRhythmState(definition.SkillPattern.Signatures.Length * 2);
-                SkillInputProgressController progressController = BuildSkillProgressModules(definition, skillTemplate.Icon);
+                SkillInputProgressController progressController = BuildSkillProgressModules(definition, skillTemplate.Icon, isJustBonusEnabled);
                 SkillExecutionController executionController = new SkillExecutionController(
                     skillResultPresenter,
                     progressController,
@@ -491,8 +491,9 @@ namespace KillChord.Runtime.Composition.InGame.Skill
         /// </summary>
         /// <param name="definition"> 対象のスキル定義です。 </param>
         /// <param name="skillIcon"> 対象のスキルアイコンです。未設定の場合はnull。 </param>
+        /// <param name="isJustBonusEnabled"> 試遊の案（スキル入力のJustボーナス）を使う場合はtrue。UIにJustと効果の割合を出します。 </param>
         /// <returns> 構築した入力進捗Controllerです。 </returns>
-        private SkillInputProgressController BuildSkillProgressModules(SkillDefinition definition, Sprite skillIcon)
+        private SkillInputProgressController BuildSkillProgressModules(SkillDefinition definition, Sprite skillIcon, bool isJustBonusEnabled)
         {
             ISkillInputProgressRowView rowView = _skillInputProgressUIInitializer.CreateInputProgressRow(definition, skillIcon);
 
@@ -515,7 +516,11 @@ namespace KillChord.Runtime.Composition.InGame.Skill
                 _skillInputProgressUIInitializer.GuideProgressController,
                 listRowView);
             SkillInputProgressState state = new SkillInputProgressState(definition);
-            return new SkillInputProgressController(state, presenter);
+            return new SkillInputProgressController(
+                state,
+                presenter,
+                isJustBonusEnabled ? definition.JustBonus : null,
+                definition.SkillPattern.Signatures.Length);
         }
 
         /// <summary>
