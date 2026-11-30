@@ -108,93 +108,6 @@ for key in submodule.recurse core.longpaths; do
     fi
 done
 
-# --- 構成変更前の場所に残ったものの移行 --------------------------------------
-# 2026-11-30 に Unity プロジェクトをリポジトリのルートから KillChordUnity/ へ移した。
-# git pull では Git の管理外のもの（Library など）とサブモジュールの作業フォルダが元の場所に残るので、ここで移す。
-# Library は数十GBあり、作り直すと1時間ほどかかるため、消さずに移動する。
-has_items() {
-    [ -d "$1" ] && [ -n "$(ls -A "$1" 2> /dev/null)" ]
-}
-# Hot Reload は有償アセットで、各自が Packages に入れる（git 管理外）。Unity プロジェクトと一緒に移す。
-LEGACY_GENERATED='Library Temp Logs UserSettings obj Packages/com.singularitygroup.hotreload'
-# 古い場所 新しい場所
-LEGACY_SUBMODULES='Assets/AssetStoreTools:KillChordUnity/Assets/AssetStoreTools Sound/CRIAtomCraft:KillChordCRI'
-legacy_names=''
-for name in $LEGACY_GENERATED; do
-    if [ -e "$REPO_ROOT/$name" ]; then legacy_names="$legacy_names $name"; fi
-done
-for pair in $LEGACY_SUBMODULES; do
-    if has_items "$REPO_ROOT/${pair%%:*}"; then legacy_names="$legacy_names ${pair%%:*}"; fi
-done
-if [ -e "$REPO_ROOT/Builds" ]; then legacy_names="$legacy_names Builds"; fi
-if has_items "$REPO_ROOT/BuildRunner"; then legacy_names="$legacy_names BuildRunner"; fi
-
-if [ -z "$legacy_names" ]; then
-    add_result '構成変更の移行' 'OK' '古い場所に残っているものはありません。'
-elif [ "$CHECK" -eq 1 ]; then
-    add_result '構成変更の移行' 'Error' "古い場所に残っています（${legacy_names# }）。Unity を閉じて Setup.command を実行すると移します。"
-elif [ -e "$REPO_ROOT/Temp/UnityLockfile" ] || [ -e "$UNITY_PROJECT/Temp/UnityLockfile" ]; then
-    add_result '構成変更の移行' 'Error' 'Unity が開いています（Temp/UnityLockfile があります）。Unity を閉じてから、もう一度実行してください。'
-else
-    # 生成物: 移動先が無ければ移す。両方あるときは、どちらが新しいか分からないので触らずに知らせる。
-    for name in $LEGACY_GENERATED; do
-        old="$REPO_ROOT/$name"
-        [ -e "$old" ] || continue
-        new="$UNITY_PROJECT/$name"
-        if [ -e "$new" ]; then
-            add_result "移行 $name" 'Warn' "$old と $new の両方があります。新しい場所で Unity を開けていれば、$old は消してかまいません。"
-            continue
-        fi
-        mv "$old" "$new" && add_result "移行 $name" 'Fixed' "$new へ移しました。"
-    done
-
-    # サブモジュール: 古い作業フォルダに手元の変更が無ければ消す。中身は .git/modules に残っているので、
-    # 下の「サブモジュール」の手順が、ネットワークを使わずに新しい場所へ取り出す。
-    for pair in $LEGACY_SUBMODULES; do
-        old_relative="${pair%%:*}"
-        old="$REPO_ROOT/$old_relative"
-        has_items "$old" || continue
-        if ! changes="$(git -C "$old" status --porcelain 2>&1)" || [ -n "$changes" ]; then
-            add_result "移行 $old_relative" 'Error' "手元の変更があるか、状態を読めないため残しました（$old）。変更をコミットするか退避してから、もう一度実行してください。"
-            continue
-        fi
-        rm -rf "$old"
-        rmdir "$(dirname "$old")" 2> /dev/null
-        add_result "移行 $old_relative" 'Fixed' "古い作業フォルダを消しました。${pair#*:} へ取り出します。"
-    done
-
-    # ビルド成果物: Builds/ を Build/ へ移す（Build/ の中身はすべて Git の管理外）。
-    if [ -e "$REPO_ROOT/Builds" ]; then
-        if has_items "$REPO_ROOT/Build"; then
-            add_result '移行 Builds' 'Warn' "Builds と Build の両方に中身があります。必要なものを $REPO_ROOT/Build へ移してから Builds を消してください。"
-        else
-            rmdir "$REPO_ROOT/Build" 2> /dev/null
-            mv "$REPO_ROOT/Builds" "$REPO_ROOT/Build" && add_result '移行 Builds' 'Fixed' "$REPO_ROOT/Build へ移しました。"
-        fi
-    fi
-
-    # ビルドランナー: この PC に入れたランナー本体（Git の管理外）を KillChordUnity/BuildRunner へ移す。
-    if has_items "$REPO_ROOT/BuildRunner"; then
-        if pgrep -f 'Runner.Listener|Runner.Worker' > /dev/null 2>&1; then
-            add_result '移行 BuildRunner' 'Error' 'ビルドランナーが動いています。ランナーのウィンドウを閉じてから、もう一度実行してください。'
-        else
-            skipped=''
-            for item in "$REPO_ROOT/BuildRunner"/* "$REPO_ROOT/BuildRunner"/.[!.]*; do
-                [ -e "$item" ] || continue
-                destination="$UNITY_PROJECT/BuildRunner/$(basename "$item")"
-                if [ -e "$destination" ]; then skipped="$skipped $(basename "$item")"; continue; fi
-                mv "$item" "$destination"
-            done
-            if [ -z "$skipped" ]; then
-                rmdir "$REPO_ROOT/BuildRunner"
-                add_result '移行 BuildRunner' 'Fixed' "$UNITY_PROJECT/BuildRunner へ移しました。"
-            else
-                add_result '移行 BuildRunner' 'Warn' "移動先に同じ名前があるため残しました（${skipped# }）。中身を確かめて $REPO_ROOT/BuildRunner を片付けてください。"
-            fi
-        fi
-    fi
-fi
-
 # --- サブモジュール --------------------------------------------------------
 # git が認証を尋ねられるよう標準入力は空けておき、一覧は別の記述子（3）から読む。
 SUBMODULE_LINES="$(git_in_repo config -f .gitmodules --get-regexp '^submodule\..*\.path$')"
@@ -238,6 +151,152 @@ while read -r key path <&3; do
         add_result "サブモジュール $path" "$failure_status" "取得できませんでした。上に出た git のエラーを確認してください。認証や「Repository not found」のエラーなら、非公開リポジトリの閲覧権限がありません。必要ならリードに GitHub の招待を頼んでください。$optional_note"
     fi
 done 3<<< "$SUBMODULE_LINES"
+
+# --- 構成変更前の場所に残ったものの移行 --------------------------------------
+# 2026-11-30 に Unity プロジェクトをリポジトリのルートから KillChordUnity/ へ移した。
+# git pull では Git の管理外のもの（Library など）とサブモジュールの作業フォルダが元の場所に残る。
+# ここで新しい場所へ移し、要らなくなったものを消して、pull のあと Setup.command 1回で移行が終わるようにする。
+# サブモジュールは上の手順で新しい場所へ取り出してあるので、古い作業フォルダは中身を突き合わせて片付ける。
+# 手順は Setup-Project.ps1 と同じ。
+has_items() {
+    [ -d "$1" ] && [ -n "$(ls -A "$1" 2> /dev/null)" ]
+}
+MIGRATION_BACKUP="$REPO_ROOT/Build/MigrationBackup/$(date +%Y%m%d-%H%M%S)"
+BACKED_UP=0
+# 古いフォルダの中身を新しいフォルダへ寄せる。新しい側に無いものは移し、同じものは捨て、
+# 中身が違うものは消さずに退避フォルダへ移す。最後に古いフォルダを消す。.git（サブモジュールの印）は移さない。
+merge_tree() {
+    local old="$1" new="$2" relative="$3" file sub destination
+    if [ ! -e "$new" ]; then
+        mkdir -p "$(dirname "$new")" && mv "$old" "$new"
+        return
+    fi
+    while IFS= read -r -d '' file; do
+        sub="${file#"$old"/}"
+        destination="$new/$sub"
+        if [ ! -e "$destination" ]; then
+            mkdir -p "$(dirname "$destination")" && mv "$file" "$destination"
+        elif ! cmp -s "$file" "$destination"; then
+            mkdir -p "$(dirname "$MIGRATION_BACKUP/$relative/$sub")"
+            mv "$file" "$MIGRATION_BACKUP/$relative/$sub"
+            BACKED_UP=$((BACKED_UP + 1))
+        fi
+    done < <(find "$old" -name .git -prune -o -type f -print0)
+    rm -rf "$old"
+}
+
+# 作り直せるキャッシュ。新しい場所に無ければ移し（Library の作り直しは1時間ほどかかる）、あれば古い方を消す。
+LEGACY_CACHES='Library Temp Logs obj'
+# Unity プロジェクトの中身。新しい場所へ寄せる（UserSettings には各自の秘密情報、Packages には Hot Reload などがある）。
+LEGACY_PROJECT_FOLDERS='UserSettings Assets Packages ProjectSettings UIElementsSchema'
+# 古い場所 新しい場所（サブモジュール）。新しい場所に取り出せているときだけ片付ける。
+LEGACY_SUBMODULES='Assets/AssetStoreTools:KillChordUnity/Assets/AssetStoreTools Sound/CRIAtomCraft:KillChordCRI'
+# 開発ツールの古い場所。Git の管理するファイルが無ければ、残っているのは生成物なので消す。
+LEGACY_TOOL_FOLDERS='Conductor scripts PowerShell RoslynAnalyzers Sound BuildRunner'
+
+is_untracked_folder() {
+    [ -e "$REPO_ROOT/$1" ] && [ -z "$(git -C "$REPO_ROOT" ls-files -- "$1" 2> /dev/null)" ]
+}
+legacy_leftovers() {
+    found=''
+    for name in $LEGACY_CACHES $LEGACY_PROJECT_FOLDERS Builds; do
+        if [ -e "$REPO_ROOT/$name" ]; then found="$found $name"; fi
+    done
+    for name in $LEGACY_TOOL_FOLDERS; do
+        if is_untracked_folder "$name"; then found="$found $name"; fi
+    done
+    for csproj in "$REPO_ROOT"/*.csproj; do
+        if [ -f "$csproj" ]; then found="$found $(basename "$csproj")"; fi
+    done
+    echo "${found# }"
+}
+contains_word() {
+    case " $1 " in *" $2 "*) return 0 ;; esac
+    return 1
+}
+
+leftovers="$(legacy_leftovers)"
+if [ -z "$leftovers" ]; then
+    add_result '構成変更の移行' 'OK' '古い場所に残っているものはありません。'
+elif [ "$CHECK" -eq 1 ]; then
+    add_result '構成変更の移行' 'Error' "古い場所に残っています（$leftovers）。Unity を閉じて Setup.command を実行すると、移して片付けます。"
+elif [ -e "$REPO_ROOT/Temp/UnityLockfile" ] || [ -e "$UNITY_PROJECT/Temp/UnityLockfile" ]; then
+    add_result '構成変更の移行' 'Error' 'Unity が開いています（Temp/UnityLockfile があります）。Unity を閉じてから、もう一度実行してください。'
+elif has_items "$REPO_ROOT/BuildRunner" && pgrep -f 'Runner.Listener|Runner.Worker' > /dev/null 2>&1; then
+    add_result '構成変更の移行' 'Error' 'ビルドランナーが動いています。ランナーのウィンドウを閉じてから、もう一度実行してください。'
+else
+    echo '  構成変更前の場所に残ったものを移しています（サブモジュールの突き合わせに数分かかることがあります）...'
+    for name in $LEGACY_CACHES; do
+        old="$REPO_ROOT/$name"
+        [ -e "$old" ] || continue
+        if [ -e "$UNITY_PROJECT/$name" ]; then
+            rm -rf "$old" && add_result "移行 $name" 'Fixed' "新しい場所にあるので、古い $old を消しました。"
+        else
+            mv "$old" "$UNITY_PROJECT/$name" && add_result "移行 $name" 'Fixed' "$UNITY_PROJECT/$name へ移しました。"
+        fi
+    done
+
+    # 取り出せていないサブモジュールの古い作業フォルダは残し、それを含むフォルダ（Assets・Sound）にも手を付けない。
+    kept_roots=''
+    for pair in $LEGACY_SUBMODULES; do
+        old_relative="${pair%%:*}"
+        new_relative="${pair#*:}"
+        old="$REPO_ROOT/$old_relative"
+        [ -e "$old" ] || continue
+        status="$(git -C "$REPO_ROOT" submodule status -- "$new_relative" 2> /dev/null)"
+        if ! printf '%s' "$status" | grep -Eq '^[ +U][0-9a-f]{40}' || ! has_items "$REPO_ROOT/$new_relative"; then
+            add_result "移行 $old_relative" 'Warn' "$new_relative を取り出せていないため、古い作業フォルダを残しました（$old）。"
+            kept_roots="$kept_roots ${old_relative%%/*}"
+            continue
+        fi
+        merge_tree "$old" "$REPO_ROOT/$new_relative" "$old_relative"
+        add_result "移行 $old_relative" 'Fixed' "古い作業フォルダを $new_relative と突き合わせて片付けました。"
+    done
+
+    for name in $LEGACY_PROJECT_FOLDERS; do
+        old="$REPO_ROOT/$name"
+        [ -e "$old" ] || continue
+        contains_word "$kept_roots" "$name" && continue
+        merge_tree "$old" "$UNITY_PROJECT/$name" "$name"
+        add_result "移行 $name" 'Fixed' "KillChordUnity/$name へ移しました。"
+    done
+
+    if [ -e "$REPO_ROOT/Builds" ]; then
+        merge_tree "$REPO_ROOT/Builds" "$REPO_ROOT/Build" 'Builds'
+        add_result '移行 Builds' 'Fixed' 'Build へ移しました。'
+    fi
+
+    # ビルドランナー: この PC に入れたランナー本体（Git の管理外）を KillChordUnity/BuildRunner へ寄せる。
+    if is_untracked_folder BuildRunner; then
+        merge_tree "$REPO_ROOT/BuildRunner" "$UNITY_PROJECT/BuildRunner" 'BuildRunner'
+        add_result '移行 BuildRunner' 'Fixed' 'KillChordUnity/BuildRunner へ移しました。ランナーは KillChordUnity/BuildRunner から起動してください。'
+    fi
+
+    for name in $LEGACY_TOOL_FOLDERS; do
+        contains_word "$kept_roots" "$name" && continue
+        if is_untracked_folder "$name"; then
+            rm -rf "${REPO_ROOT:?}/$name" && add_result "移行 $name" 'Fixed' '古い場所の生成物を消しました。'
+        fi
+    done
+
+    # ルートに Unity が書き出していたプロジェクトファイル。今は KillChordUnity に出る（ルートのソリューションは残す）。
+    rm -f "$REPO_ROOT"/*.csproj
+
+    if [ "$BACKED_UP" -gt 0 ]; then
+        add_result '移行の退避' 'Warn' "新しい場所と中身が違うファイルが $BACKED_UP 件ありました。消さずに $MIGRATION_BACKUP へ移しました。要らなければフォルダごと消してください。"
+    fi
+    remaining=''
+    for name in $(legacy_leftovers); do
+        contains_word "$kept_roots" "$name" || remaining="$remaining $name"
+    done
+    if [ -n "$remaining" ]; then
+        add_result '構成変更の移行' 'Error' "片付けられなかったものがあります（${remaining# }）。開いているアプリを閉じて、もう一度実行してください。"
+    elif [ -n "$kept_roots" ]; then
+        add_result '構成変更の移行' 'Warn' "取り出せていないサブモジュールの古い作業フォルダ（${kept_roots# }）のほかは、移して片付けました。"
+    else
+        add_result '構成変更の移行' 'Fixed' '古い場所のものを移し、片付けました。Unity Hub に登録したプロジェクトは、KillChordUnity フォルダを追加し直してください。'
+    fi
+fi
 
 # --- Unity エディタ --------------------------------------------------------
 VERSION_FILE="$UNITY_PROJECT/ProjectSettings/ProjectVersion.txt"
