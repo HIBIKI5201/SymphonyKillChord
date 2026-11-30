@@ -116,7 +116,8 @@ foreach ($key in $gitSettings.Keys) {
 function Test-HasItems([string]$Path) {
     return (Test-Path -LiteralPath $Path) -and ((Get-ChildItem -LiteralPath $Path -Force -ErrorAction SilentlyContinue | Measure-Object).Count -gt 0)
 }
-$legacyGenerated = @('Library', 'Temp', 'Logs', 'UserSettings', 'obj')
+# Hot Reload は有償アセットで、各自が Packages に入れる（git 管理外）。Unity プロジェクトと一緒に移す。
+$legacyGenerated = @('Library', 'Temp', 'Logs', 'UserSettings', 'obj', 'Packages\com.singularitygroup.hotreload')
 $legacySubmodules = [ordered]@{ 'Assets\AssetStoreTools' = 'KillChordUnity\Assets\AssetStoreTools'; 'Sound\CRIAtomCraft' = 'KillChordCRI' }
 $legacyItems = @($legacyGenerated | Where-Object { Test-Path -LiteralPath (Join-Path $RepoRoot $_) })
 $legacyItems += @($legacySubmodules.Keys | Where-Object { Test-HasItems (Join-Path $RepoRoot $_) })
