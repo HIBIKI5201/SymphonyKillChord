@@ -27,9 +27,12 @@
 # MemoryCaptures can get excessive in size.
 # They also could contain extremely sensitive data
 /[Mm]emoryCaptures/
+/KillChordUnity/[Mm]emoryCaptures/
+/KillChordUnity/[Pp]rofilerCaptures/
 
 # Recordings can get excessive in size
 /[Rr]ecordings/
+/KillChordUnity/[Rr]ecordings/
 
 # KillChordUnity/Assets/AssetStoreTools はサブモジュール（SymphonyKillChord_AssetStoreTools）で管理するため、ここでは無視しない。
 
