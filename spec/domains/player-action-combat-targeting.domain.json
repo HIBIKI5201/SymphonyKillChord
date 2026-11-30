@@ -5,13 +5,13 @@
   "templateRules": [],
   "membership": [
     {
-      "pathPattern": "(^|/)Assets/Scripts/Runtime/[1-6]\\.[^/]+/InGame/(Player|Target)/"
+      "pathPattern": "(^|/)KillChordUnity/Assets/Scripts/Runtime/[1-6]\\.[^/]+/InGame/(Player|Target)/"
     },
     {
-      "pathPattern": "(^|/)Assets/Scripts/Runtime/[1-6]\\.[^/]+/Player/(?!SkillEffect)"
+      "pathPattern": "(^|/)KillChordUnity/Assets/Scripts/Runtime/[1-6]\\.[^/]+/Player/(?!SkillEffect)"
     },
     {
-      "pathPattern": "(^|/)Assets/Scripts/Runtime/[1-6]\\.[^/]+/InGame/Skill/(SkillTarget|SkillAttackController)"
+      "pathPattern": "(^|/)KillChordUnity/Assets/Scripts/Runtime/[1-6]\\.[^/]+/InGame/Skill/(SkillTarget|SkillAttackController)"
     }
   ],
   "source": "manual",

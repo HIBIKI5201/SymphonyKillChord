@@ -12,10 +12,10 @@ description: "Audit the whole codebase against DesignPhilosophy.md (layer and mo
 
 監査を始める前に、次の共通規則を読む。同じ版をこのセッションで既に読んでいれば再読は不要。
 
-- `Assets/Scripts/DesignPhilosophy.md`（レイヤー構成・責務・DI・モジュール間公開の規則）
-- `Assets/Scripts/CodeGuidelines.md`（命名・クラスの種類）
+- `KillChordUnity/Assets/Scripts/DesignPhilosophy.md`（レイヤー構成・責務・DI・モジュール間公開の規則）
+- `KillChordUnity/Assets/Scripts/CodeGuidelines.md`（命名・クラスの種類）
 
-対象レイヤーのクラス責務は `Assets/Scripts/DesignClassRoles.md` の該当節で確認する。実装例は必要時だけ読む。
+対象レイヤーのクラス責務は `KillChordUnity/Assets/Scripts/DesignClassRoles.md` の該当節で確認する。実装例は必要時だけ読む。
 
 ## 最重要事項
 
@@ -28,11 +28,11 @@ description: "Audit the whole codebase against DesignPhilosophy.md (layer and mo
 - イベント
 - Unity の SerializeField、ScriptableObject 参照
 
-レイヤー間の参照は、まず各レイヤーの asmdef（`Assets/Scripts/Runtime/*/KillChord.*.asmdef`）の `references` で確かめ、次に using と型参照で確かめる。
+レイヤー間の参照は、まず各レイヤーの asmdef（`KillChordUnity/Assets/Scripts/Runtime/*/KillChord.*.asmdef`）の `references` で確かめ、次に using と型参照で確かめる。
 
 ## 調査の範囲
 
-ユーザーの指定が無ければ `Assets/Scripts/Runtime/` 全体を対象にする。範囲が広く一度に読み切れないときは、モジュール（`InGame/Enemy` など）ごとに分けて調べ、どこまで調べたかを報告に書く。調べていない範囲を「問題なし」と書かない。
+ユーザーの指定が無ければ `KillChordUnity/Assets/Scripts/Runtime/` 全体を対象にする。範囲が広く一度に読み切れないときは、モジュール（`InGame/Enemy` など）ごとに分けて調べ、どこまで調べたかを報告に書く。調べていない範囲を「問題なし」と書かない。
 
 ## 調査内容
 

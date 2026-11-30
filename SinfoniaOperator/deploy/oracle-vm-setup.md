@@ -28,7 +28,7 @@ dotnet --info
 
 ## 3. 必要なディレクトリだけ取得する
 
-`REPOSITORY_URL`は実際のGitリポジトリURLへ置き換えてください。partial cloneとsparse-checkoutを組み合わせ、Unityの`Assets/`全体を取得せず、Botだけを作業ツリーへ展開します。
+`REPOSITORY_URL`は実際のGitリポジトリURLへ置き換えてください。partial cloneとsparse-checkoutを組み合わせ、Unityの`KillChordUnity/Assets/`全体を取得せず、Botだけを作業ツリーへ展開します。
 
 プロジェクト ドキュメント（`Docs/NotionSpecifications`）は、VMへコピーする必要はありません。デプロイのワークフローが非公開の仕様書リポジトリから取得し、パッケージに同梱します（#2329）。
 
