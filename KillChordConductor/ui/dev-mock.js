@@ -59,11 +59,11 @@
   ];
 
   const links = [
-    { id: "specs", title: "仕様リスト", note: "機能ごとの仕様（Notion のプロジェクト ドキュメント）", url: "https://www.notion.so/27d7c2c6cc028131aee3cf5d08b0b03a" },
-    { id: "systems", title: "システムリスト", note: "インゲーム・アウトゲーム・共通基盤などのシステム", url: "https://www.notion.so/27d7c2c6cc0281ee963ff0e4195b52e0" },
-    { id: "glossary", title: "用語", note: "プロジェクトで使う言葉の決まり", url: "https://www.notion.so/27d7c2c6cc02813ba93fe6baf4d4f679" },
-    { id: "qa", title: "QA", note: "QA の進め方とシート", url: "https://www.notion.so/3e37c2c6cc0281988919e7d9fba1f7b8" },
-    { id: "code-guidelines", title: "コード規定", note: "プログラマー向けの書き方の決まり", url: "https://www.notion.so/2a87c2c6cc0280f9a10af0b72b95fbb3" },
+    { id: "specs", title: "仕様リスト", note: "機能ごとの仕様（Notion のプロジェクト ドキュメント）", url: "https://lying-foxglove-81a.notion.site/27d7c2c6cc028131aee3cf5d08b0b03a" },
+    { id: "systems", title: "システムリスト", note: "インゲーム・アウトゲーム・共通基盤などのシステム", url: "https://lying-foxglove-81a.notion.site/27d7c2c6cc0281ee963ff0e4195b52e0" },
+    { id: "glossary", title: "用語", note: "プロジェクトで使う言葉の決まり", url: "https://lying-foxglove-81a.notion.site/27d7c2c6cc02813ba93fe6baf4d4f679" },
+    { id: "qa", title: "QA", note: "QA の進め方とシート", url: "https://lying-foxglove-81a.notion.site/3e37c2c6cc0281988919e7d9fba1f7b8" },
+    { id: "code-guidelines", title: "コード規定", note: "プログラマー向けの書き方の決まり", url: "https://lying-foxglove-81a.notion.site/2a87c2c6cc0280f9a10af0b72b95fbb3" },
     { id: "github", title: "GitHub リポジトリ", note: "Issue・プルリクエスト・Actions", url: "https://github.com/HIBIKI5201/SymphonyKillChord" },
   ];
 
