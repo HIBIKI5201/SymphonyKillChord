@@ -216,11 +216,22 @@ function Merge-Tree([string]$Old, [string]$New, [string]$Relative) {
 # 作り直せるキャッシュ。新しい場所に無ければ移し（Library の作り直しは1時間ほどかかる）、あれば古い方を消す。
 $legacyCaches = @('Library', 'Temp', 'Logs', 'obj')
 # Unity プロジェクトの中身。新しい場所へ寄せる（UserSettings には各自の秘密情報、Packages には Hot Reload などがある）。
-$legacyProjectFolders = @('UserSettings', 'Assets', 'Packages', 'ProjectSettings', 'UIElementsSchema')
+# プロファイラ・メモリの記録や、ツールの出力（.uloop・.utmp）も Unity プロジェクトの横に出るので一緒に寄せる。
+$legacyProjectFolders = @('UserSettings', 'Assets', 'Packages', 'ProjectSettings', 'UIElementsSchema',
+    '.uloop', '.utmp', 'MemoryCaptures', 'ProfilerCaptures', 'Recordings', 'ExportedPackages')
 # 古い場所のサブモジュール。新しい場所に取り出せているときだけ片付ける。
 $legacySubmodules = [ordered]@{ 'Assets\AssetStoreTools' = 'KillChordUnity/Assets/AssetStoreTools'; 'Sound\CRIAtomCraft' = 'KillChordCRI' }
 # 開発ツールの古い場所。Git の管理するファイルが無ければ、残っているのは生成物（ビルド出力・__pycache__ など）なので消す。
 $legacyToolFolders = @('Conductor', 'scripts', 'PowerShell', 'RoslynAnalyzers', 'Sound', 'BuildRunner')
+
+# ルートに Unity・IDE が書き出していたプロジェクトファイル。今は KillChordUnity に出る。
+# ルートのソリューション（SymphonyKillChord.sln / .slnx）は Unity 以外のコードもまとめて開くために残す。
+function Get-LegacyProjectFiles {
+    Get-ChildItem -LiteralPath $RepoRoot -File -Force -ErrorAction SilentlyContinue | Where-Object {
+        ($_.Name -like '*.csproj' -or $_.Name -like '*.csproj.user' -or $_.Name -like '*.sln' -or $_.Name -like '*.slnx') -and
+        $_.BaseName -ne 'SymphonyKillChord' -and -not (Invoke-Git @('ls-files', '--', $_.Name)).Output
+    }
+}
 
 function Get-LegacyLeftovers {
     $names = @()
@@ -231,7 +242,7 @@ function Get-LegacyLeftovers {
         $path = Join-Path $RepoRoot $name
         if ((Test-Path -LiteralPath $path) -and -not (Invoke-Git @('ls-files', '--', $name)).Output) { $names += $name }
     }
-    $names += @(Get-ChildItem -LiteralPath $RepoRoot -Filter '*.csproj' -File -Force -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
+    $names += @(Get-LegacyProjectFiles | ForEach-Object { $_.Name })
     return $names
 }
 
@@ -313,9 +324,8 @@ else {
         else { Add-Result "移行 $name" 'Warn' "$old を消せませんでした。" }
     }
 
-    # ルートに Unity が書き出していたプロジェクトファイル。今は KillChordUnity に出る（ルートのソリューションは残す）。
-    foreach ($csproj in Get-ChildItem -LiteralPath $RepoRoot -Filter '*.csproj' -File -Force -ErrorAction SilentlyContinue) {
-        Remove-Item -LiteralPath $csproj.FullName -Force
+    foreach ($file in Get-LegacyProjectFiles) {
+        Remove-Item -LiteralPath $file.FullName -Force
     }
 
     if ($script:BackedUp.Count -gt 0) {

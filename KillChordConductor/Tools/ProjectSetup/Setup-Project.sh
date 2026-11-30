@@ -188,7 +188,8 @@ merge_tree() {
 # 作り直せるキャッシュ。新しい場所に無ければ移し（Library の作り直しは1時間ほどかかる）、あれば古い方を消す。
 LEGACY_CACHES='Library Temp Logs obj'
 # Unity プロジェクトの中身。新しい場所へ寄せる（UserSettings には各自の秘密情報、Packages には Hot Reload などがある）。
-LEGACY_PROJECT_FOLDERS='UserSettings Assets Packages ProjectSettings UIElementsSchema'
+# プロファイラ・メモリの記録や、ツールの出力（.uloop・.utmp）も Unity プロジェクトの横に出るので一緒に寄せる。
+LEGACY_PROJECT_FOLDERS='UserSettings Assets Packages ProjectSettings UIElementsSchema .uloop .utmp MemoryCaptures ProfilerCaptures Recordings ExportedPackages'
 # 古い場所 新しい場所（サブモジュール）。新しい場所に取り出せているときだけ片付ける。
 LEGACY_SUBMODULES='Assets/AssetStoreTools:KillChordUnity/Assets/AssetStoreTools Sound/CRIAtomCraft:KillChordCRI'
 # 開発ツールの古い場所。Git の管理するファイルが無ければ、残っているのは生成物なので消す。
@@ -196,6 +197,16 @@ LEGACY_TOOL_FOLDERS='Conductor scripts PowerShell RoslynAnalyzers Sound BuildRun
 
 is_untracked_folder() {
     [ -e "$REPO_ROOT/$1" ] && [ -z "$(git -C "$REPO_ROOT" ls-files -- "$1" 2> /dev/null)" ]
+}
+# ルートに Unity・IDE が書き出していたプロジェクトファイル。今は KillChordUnity に出る。
+# ルートのソリューション（SymphonyKillChord.sln / .slnx）は Unity 以外のコードもまとめて開くために残す。
+legacy_project_files() {
+    for file in "$REPO_ROOT"/*.csproj "$REPO_ROOT"/*.csproj.user "$REPO_ROOT"/*.sln "$REPO_ROOT"/*.slnx; do
+        [ -f "$file" ] || continue
+        name="$(basename "$file")"
+        case "$name" in SymphonyKillChord.sln | SymphonyKillChord.slnx) continue ;; esac
+        [ -z "$(git -C "$REPO_ROOT" ls-files -- "$name" 2> /dev/null)" ] && printf '%s\n' "$name"
+    done
 }
 legacy_leftovers() {
     found=''
@@ -205,9 +216,7 @@ legacy_leftovers() {
     for name in $LEGACY_TOOL_FOLDERS; do
         if is_untracked_folder "$name"; then found="$found $name"; fi
     done
-    for csproj in "$REPO_ROOT"/*.csproj; do
-        if [ -f "$csproj" ]; then found="$found $(basename "$csproj")"; fi
-    done
+    for file in $(legacy_project_files); do found="$found $file"; done
     echo "${found# }"
 }
 contains_word() {
@@ -279,8 +288,7 @@ else
         fi
     done
 
-    # ルートに Unity が書き出していたプロジェクトファイル。今は KillChordUnity に出る（ルートのソリューションは残す）。
-    rm -f "$REPO_ROOT"/*.csproj
+    legacy_project_files | while IFS= read -r file; do rm -f "$REPO_ROOT/$file"; done
 
     if [ "$BACKED_UP" -gt 0 ]; then
         add_result '移行の退避' 'Warn' "新しい場所と中身が違うファイルが $BACKED_UP 件ありました。消さずに $MIGRATION_BACKUP へ移しました。要らなければフォルダごと消してください。"
