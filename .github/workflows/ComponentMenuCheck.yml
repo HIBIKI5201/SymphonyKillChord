@@ -5,10 +5,10 @@ name: "[CI/CD] Component Menu Check"
 on:
   pull_request:
     paths:
-      - 'Assets/**/*.cs'
-      - 'Assets/**/*.unity'
-      - 'Assets/**/*.prefab'
-      - 'scripts/component-menu/**'
+      - 'KillChordUnity/Assets/**/*.cs'
+      - 'KillChordUnity/Assets/**/*.unity'
+      - 'KillChordUnity/Assets/**/*.prefab'
+      - 'KillChordConductor/Tools/component-menu/**'
       - '.github/workflows/ComponentMenuCheck.yml'
   workflow_dispatch:
 
@@ -24,6 +24,6 @@ jobs:
         with:
           python-version: '3.12'
       - name: Test the checker
-        run: python -m unittest discover -s scripts/component-menu -p 'test_*.py'
+        run: python -m unittest discover -s KillChordConductor/Tools/component-menu -p 'test_*.py'
       - name: Check AddComponentMenu on scene-placed components
-        run: python scripts/component-menu/check_component_menu.py
+        run: python KillChordConductor/Tools/component-menu/check_component_menu.py

@@ -70,9 +70,19 @@ export function qualifyApi(expression) {
   return expression.replace(/(?<![\w.])(AIDebugQaApi|AIDebugQaMonitor|AIDebugAttackQueue)\./g, 'KillChord.Editor.AIDebugPlay.$1.');
 }
 
+/** リポジトリのルートを渡されたときは、その直下の Unity プロジェクト（KillChordUnity/）を返す。 */
+async function resolveUnityProject(path) {
+  try {
+    await readFile(join(path, 'ProjectSettings/ProjectVersion.txt'), 'utf8');
+    return path;
+  } catch {
+    return join(path, 'KillChordUnity');
+  }
+}
+
 /** 呼び出し先Editorのprojectを毎回照合する。起動・インストールは行わない。 */
 export async function createTransport(project = process.cwd()) {
-  const root = await realpath(project);
+  const root = await resolveUnityProject(await realpath(project));
   await readFile(join(root, 'ProjectSettings/ProjectVersion.txt'), 'utf8');
   const command = cliCommand();
   return async expression => {

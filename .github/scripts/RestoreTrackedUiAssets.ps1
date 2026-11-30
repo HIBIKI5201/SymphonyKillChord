@@ -6,10 +6,10 @@ $OutputEncoding = [Text.UTF8Encoding]::new($false)
 
 $projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $uiPathspecs = @(
-    ':(glob)Assets/**/*.uxml',
-    ':(glob)Assets/**/*.uxml.meta',
-    ':(glob)Assets/**/*.uss',
-    ':(glob)Assets/**/*.uss.meta'
+    ':(glob)KillChordUnity/Assets/**/*.uxml',
+    ':(glob)KillChordUnity/Assets/**/*.uxml.meta',
+    ':(glob)KillChordUnity/Assets/**/*.uss',
+    ':(glob)KillChordUnity/Assets/**/*.uss.meta'
 )
 
 # HEAD is the commit selected by actions/checkout, not a moving remote branch.

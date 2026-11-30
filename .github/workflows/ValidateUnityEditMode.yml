@@ -57,7 +57,7 @@ jobs:
           if [ -n "$PR_NUMBER" ]; then
             FILES=$(gh api "repos/${{ github.repository }}/pulls/$PR_NUMBER/files" --paginate --jq '.[].filename')
             # C#・アセンブリ定義・パッケージ・Unity の版・アセットストアのサブモジュールの変更だけを対象にする。
-            if ! printf '%s\n' "$FILES" | grep -Eq '\.(cs|asmdef|asmref|rsp)$|^Packages/|^ProjectSettings/ProjectVersion\.txt$|^Assets/AssetStoreTools$'; then
+            if ! printf '%s\n' "$FILES" | grep -Eq '\.(cs|asmdef|asmref|rsp)$|^KillChordUnity/Packages/|^KillChordUnity/ProjectSettings/ProjectVersion\.txt$|^KillChordUnity/Assets/AssetStoreTools$'; then
               out run false; out reason "C# に関わる変更が無いため不要"; exit 0
             fi
           fi
@@ -88,7 +88,7 @@ jobs:
       - name: Resolve AssetStoreTools commit
         if: steps.decide.outputs.run == 'true'
         id: submodule
-        run: echo "sha=$(git rev-parse HEAD:Assets/AssetStoreTools)" >> $GITHUB_OUTPUT
+        run: echo "sha=$(git rev-parse HEAD:KillChordUnity/Assets/AssetStoreTools)" >> $GITHUB_OUTPUT
 
       - name: Checkout AssetStoreTools
         if: steps.decide.outputs.run == 'true'
@@ -96,7 +96,7 @@ jobs:
         with:
           repository: ${{ github.repository_owner }}/SymphonyKillChord_AssetStoreTools
           ref: ${{ steps.submodule.outputs.sha }}
-          path: Assets/AssetStoreTools
+          path: KillChordUnity/Assets/AssetStoreTools
           ssh-key: ${{ secrets.ASSET_STORE_TOOLS_DEPLOY_KEY }}
           persist-credentials: false
 
@@ -104,10 +104,10 @@ jobs:
         if: steps.decide.outputs.run == 'true'
         uses: actions/cache@v4
         with:
-          path: Library
-          key: unity-library-linux-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/**/*.asmdef') }}
+          path: KillChordUnity/Library
+          key: unity-library-linux-${{ hashFiles('KillChordUnity/Packages/packages-lock.json', 'KillChordUnity/ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('KillChordUnity/Assets/**/*.asmdef') }}
           restore-keys: |
-            unity-library-linux-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+            unity-library-linux-${{ hashFiles('KillChordUnity/Packages/packages-lock.json', 'KillChordUnity/ProjectSettings/ProjectVersion.txt') }}-
             unity-library-linux-
 
       - name: Setup .NET
@@ -121,7 +121,7 @@ jobs:
         if: steps.decide.outputs.run == 'true'
         run: |
           dotnet tool install --global NuGetForUnity.Cli
-          nugetforunity restore "$GITHUB_WORKSPACE"
+          nugetforunity restore "$GITHUB_WORKSPACE/KillChordUnity"
 
       - name: Run EditMode tests
         if: steps.decide.outputs.run == 'true'
@@ -133,6 +133,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          projectPath: KillChordUnity
           testMode: editmode
           artifactsPath: unity-test-results
           githubToken: ${{ secrets.GITHUB_TOKEN }}

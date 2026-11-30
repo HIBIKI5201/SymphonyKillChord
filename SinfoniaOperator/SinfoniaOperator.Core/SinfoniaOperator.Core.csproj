@@ -17,7 +17,7 @@
 
   <PropertyGroup>
     <!-- Unityエディタ用DLLの配置先。Editorフォルダ配下のためビルドには含まれない。 -->
-    <UnityPluginDir>$(MSBuildThisFileDirectory)..\..\Assets\Editor\Plugins\SinfoniaOperator\</UnityPluginDir>
+    <UnityPluginDir>$(MSBuildThisFileDirectory)..\..\KillChordUnity\Assets\Editor\Plugins\SinfoniaOperator\</UnityPluginDir>
   </PropertyGroup>
 
   <!-- netstandard2.1ビルド後、UnityのAssetsへDLLを配置する。
