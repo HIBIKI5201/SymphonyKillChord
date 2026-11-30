@@ -353,7 +353,7 @@ namespace KillChord.Editor.SinfoniaOperator
             }
 
             Debug.LogError($"[{nameof(SinfoniaOperatorWindow)}] 秘密JSON設定ファイルが見つかりません: {secretsPath}\n" +
-                "SinfoniaOperator/secrets.sample.jsonをUserSettings/KillChord/secrets.jsonとしてコピーし、" +
+                "SinfoniaOperator/secrets.sample.jsonをKillChordUnity/UserSettings/KillChord/secrets.jsonとしてコピーし、" +
                 "NotionとDiscordのトークンを設定してください。");
             _statusLabel.text = "秘密設定が見つかりません";
             return false;
@@ -361,7 +361,7 @@ namespace KillChord.Editor.SinfoniaOperator
 
         /// <summary>
         ///     設定されたJSON設定ファイルのパスを絶対パスへ解決する。
-        ///     相対パスの場合はプロジェクトルート（Assetsフォルダの親）を基準とする。
+        ///     相対パスの場合はリポジトリのルート（Unity プロジェクトの親）を基準とする。
         /// </summary>
         /// <param name="configuredPath">設定されたパス。</param>
         /// <param name="defaultPath">未設定時に使用するパス。</param>
@@ -376,7 +376,8 @@ namespace KillChord.Editor.SinfoniaOperator
             }
 
             // 既定パスを変える前の設定が保存されている場合は、新しい既定パスに読み替える。
-            if (path == SinfoniaOperatorSettings.LEGACY_SECRETS_CONFIG_JSON_PATH &&
+            if ((path == SinfoniaOperatorSettings.LEGACY_SECRETS_CONFIG_JSON_PATH ||
+                    path == SinfoniaOperatorSettings.LEGACY_SHARED_SECRETS_CONFIG_JSON_PATH) &&
                 defaultPath == SinfoniaOperatorSettings.DEFAULT_SECRETS_CONFIG_JSON_PATH)
             {
                 path = defaultPath;
@@ -384,8 +385,7 @@ namespace KillChord.Editor.SinfoniaOperator
 
             if (Path.IsPathRooted(path)) { return path; }
 
-            string projectRoot = Directory.GetParent(Application.dataPath).FullName;
-            return Path.Combine(projectRoot, path);
+            return RepositoryPaths.FromRepositoryRoot(path);
         }
 
         /// <summary>

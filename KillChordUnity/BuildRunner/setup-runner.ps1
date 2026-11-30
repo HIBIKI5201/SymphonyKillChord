@@ -8,7 +8,7 @@
     1. ビルドに必要な環境（Unity・モジュール・gh・空き容量）を確認し、足りないものは入れ方を案内する
     2. GitHub Actions のランナー本体（公式リリース）をダウンロードし、SHA-256 を照合して展開する
     3. 登録トークンを用意する（gh で発行できなければ、オーナーから受け取ったものを貼り付ける）
-    4. ランナーとして登録する（作業フォルダは BuildRunner/_work）
+    4. ランナーとして登録する（作業フォルダは KillChordUnity/BuildRunner/_work）
     5. 必要ならそのまま起動する
   詳しくは README.md を参照。
 
@@ -34,7 +34,8 @@ $ProgressPreference = "SilentlyContinue"
 
 $Repo = "HIBIKI5201/SymphonyKillChord"
 $RunnerDir = $PSScriptRoot
-$ProjectRoot = Split-Path -Parent $RunnerDir
+# ランナーは KillChordUnity/BuildRunner にあるので、リポジトリのルートは2つ上。
+$ProjectRoot = Split-Path -Parent (Split-Path -Parent $RunnerDir)
 $MinimumFreeSpaceGB = 80
 . (Join-Path $RunnerDir "RunnerPlatform.ps1")
 $ConfigScript = Join-Path $RunnerDir (Get-RunnerScriptName "config")
@@ -174,7 +175,7 @@ if (Test-GhAvailable) {
 # Unity: プロジェクトと同じバージョンと、Android / Windows 向けのモジュールが必要
 $UnityVersion = $null
 $UnityRevision = $null
-$ProjectVersionFile = Join-Path $ProjectRoot "ProjectSettings/ProjectVersion.txt"
+$ProjectVersionFile = Join-Path $ProjectRoot "KillChordUnity/ProjectSettings/ProjectVersion.txt"
 if (Test-Path -LiteralPath $ProjectVersionFile) {
     $VersionText = Get-Content -LiteralPath $ProjectVersionFile -Raw -Encoding UTF8
     $VersionMatch = [regex]::Match($VersionText, 'm_EditorVersionWithRevision:\s*(\S+)\s*\((\w+)\)')
@@ -184,7 +185,7 @@ if (Test-Path -LiteralPath $ProjectVersionFile) {
     }
 }
 if (-not $UnityVersion) {
-    $Problems += "ProjectSettings\ProjectVersion.txt から Unity のバージョンを読めませんでした。BuildRunner をリポジトリの中で実行しているか確認してください。"
+    $Problems += "KillChordUnity\ProjectSettings\ProjectVersion.txt から Unity のバージョンを読めませんでした。BuildRunner をリポジトリの中で実行しているか確認してください。"
 } else {
     $EditorRoots = Get-RunnerEditorRoots $ProjectRoot
     $EditorDir = Find-RunnerEditorDir $EditorRoots $UnityVersion

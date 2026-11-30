@@ -5,6 +5,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Threading.Tasks;
 using KillChord.Editor.SourceDataProvider.Core;
+using KillChord.Editor.Utility;
 using UnityEditor;
 using UnityEditor.Build.Profile;
 using UnityEditor.Build.Reporting;
@@ -168,10 +169,11 @@ namespace KillChord.Editor.AutoBuilder
                 return;
             }
 
+            // 出力先の相対パス（AutoBuilderSettings の Build/... など）は、リポジトリのルートを基準にする。
             // ドメインリロードを挟んでも続きから再開できるよう、ビルドの進行状況を保存する。
             BuildSession session = new()
             {
-                OutputPath = path,
+                OutputPath = RepositoryPaths.FromRepositoryRoot(path),
 
                 ProfileGuids = profiles
                     .Select(p =>

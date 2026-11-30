@@ -10,15 +10,13 @@ namespace KillChord.Editor.Utility
 {
     /// <summary>
     ///     SinfoniaOperator の各 CLI と Unity のエディタツールが共用する秘密設定ファイルを読み書きする。
-    ///     ファイルは UserSettings/KillChord/secrets.json に置き、Git の管理対象外とする。
+    ///     ファイルは KillChordUnity/UserSettings/KillChord/secrets.json に置き、Git の管理対象外とする。
     ///     キーは SinfoniaOperator の設定キーと同じく、アッパースネークケースで揃える。
     /// </summary>
     public static class SharedSecrets
     {
         /// <summary> 共通秘密設定ファイルの絶対パス。 </summary>
-        public static string FullPath => Path.Combine(
-            Directory.GetParent(Application.dataPath).FullName,
-            OperatorConfig.SHARED_SECRETS_CONFIG_RELATIVE_PATH);
+        public static string FullPath => Path.Combine(RepositoryPaths.UnityProjectRoot, OperatorConfig.SHARED_SECRETS_CONFIG_RELATIVE_PATH);
 
         /// <summary> Google Drive 取り込み・アップロードに使う Service Account の JSON 鍵のキー名。 </summary>
         public const string GOOGLE_SERVICE_ACCOUNT_JSON_KEY = "GOOGLE_SERVICE_ACCOUNT_JSON_KEY";

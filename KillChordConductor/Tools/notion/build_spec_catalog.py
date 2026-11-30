@@ -10,14 +10,14 @@
 ログにはページタイトルを出さない（同期ワークフローのログは公開される）。件数だけを表示する。
 
 使い方（リポジトリのルートから）:
-  python scripts/notion/build_spec_catalog.py --source Docs/NotionSpecifications
-  python scripts/notion/build_spec_catalog.py --source Docs/NotionSpecifications --check
+  python KillChordConductor/Tools/notion/build_spec_catalog.py --source Docs/NotionSpecifications
+  python KillChordConductor/Tools/notion/build_spec_catalog.py --source Docs/NotionSpecifications --check
 
 --check は書き込まずに、目録ファイルが今のページから作り直した目録と同じ版かを確かめる（#2396 段階1）。
 目録の生成だけが失敗して古い目録が残った、手でページだけを直した、などのずれを見つける。
 
 --lint は書き込まずに、プロジェクト ドキュメントの書き方の崩れを数える（#2359 P9）。
-  python scripts/notion/build_spec_catalog.py --source Docs/NotionSpecifications --lint [--previous 前回の_catalog.jsonl] [--details]
+  python KillChordConductor/Tools/notion/build_spec_catalog.py --source Docs/NotionSpecifications --lint [--previous 前回の_catalog.jsonl] [--details]
   - 切れたリンク: ページ内の相対リンクの先が、目録に無い
   - 範囲外のメンション: メンションの先が、書き出した範囲に無い（Notion 上で消えたか、範囲の外のページ）
   - 必須属性の空き: 仕様リストの行で「カテゴリー」「サマリー」が空

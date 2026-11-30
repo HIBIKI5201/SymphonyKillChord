@@ -1,6 +1,6 @@
 ---
 name: skc-code-guideline-check
-description: "Review C# changes under Assets/Scripts or Assets/Editor against CodeGuidelines.md and the DesignPhilosophy.md layer rules, reporting violations with file:line. Use after editing C# or when asked for a code, style, or layer-dependency review."
+description: "Review C# changes under KillChordUnity/Assets/{Scripts,Editor} against CodeGuidelines.md and the DesignPhilosophy.md layer rules, reporting violations with file:line. Use after editing C# or when asked for a code, style, or layer-dependency review."
 ---
 
 # Code Guideline Check

@@ -10,9 +10,9 @@ on:
     # 実行を作ると、ビルド中の実行の後ろで待たされたうえ、先に待っているゲームのビルドを
     # 後続ビルドとして打ち切らせてしまうため。範囲は check ジョブの変更チェックと揃える。
     paths:
-      - 'Assets/**'
-      - 'Packages/**'
-      - 'ProjectSettings/**'
+      - 'KillChordUnity/Assets/**'
+      - 'KillChordUnity/Packages/**'
+      - 'KillChordUnity/ProjectSettings/**'
 
   workflow_dispatch:
     inputs:
@@ -207,7 +207,7 @@ jobs:
             echo "[Decision]: should_run=true (最終リリースが $HOURS hours前の分、Threshold ${RELEASE_THRESHOLD_HOURS}hours 超過)"
           fi
 
-      # 前回のリリースから今回のマージまでに、Unityプロジェクト（Assets / Packages / ProjectSettings）の
+      # 前回のリリースから今回のマージまでに、Unityプロジェクト（KillChordUnity の Assets / Packages / ProjectSettings）の
       # 変更が無ければビルドしない。PR自体の差分はトリガーの paths で絞っているが、経過時間の条件で
       # 見送られたUnityの変更を次のビルドに含めるため、ここでは前回のリリースを起点にする。
       - name: Unityプロジェクトの変更をチェック
@@ -253,7 +253,7 @@ jobs:
             exit 0
           fi
 
-          UNITY_FILES=$(echo "$RESPONSE" | jq -r '.files[] | [.filename, (.previous_filename // empty)] | .[]' | grep -E '^(Assets|Packages|ProjectSettings)/' | sort -u || true)
+          UNITY_FILES=$(echo "$RESPONSE" | jq -r '.files[] | [.filename, (.previous_filename // empty)] | .[]' | grep -E '^KillChordUnity/(Assets|Packages|ProjectSettings)/' | sort -u || true)
           UNITY_COUNT=$(echo -n "$UNITY_FILES" | grep -c '' || true)
           echo "[INFO]: 変更ファイル: ${FILE_COUNT} 件 (うちUnityプロジェクト: ${UNITY_COUNT} 件)"
 
@@ -330,7 +330,7 @@ jobs:
           "build_variant=$BuildVariant" | Add-Content -Path $env:GITHUB_OUTPUT
           "tag_prefix=$TagPrefix"       | Add-Content -Path $env:GITHUB_OUTPUT
 
-      # OSごとに担当するプロファイルを決める（BuildRunner/README.md「OSごとの担当」）。
+      # OSごとに担当するプロファイルを決める（KillChordUnity/BuildRunner/README.md「OSごとの担当」）。
       # - Windows ランナー: Android と Windows
       # - macOS ランナー: macOS と iOS。常時起動の Mac がないとジョブが待ち続け、後続のビルドも止まるため、
       #   リポジトリ変数 MACOS_RUNNER_ENABLED が true のときだけ割り当てる。
@@ -429,7 +429,7 @@ jobs:
               echo "::error::${TARGET_SHA} の祖先に版タグ（v<メジャー>.<マイナー>.<パッチ>）がありません。develop へのマージで版タグが付くまでビルドできません。"
               exit 1
             fi
-            if git diff --quiet "${BASE_TAG}" "${TARGET_SHA}" -- Assets Packages ProjectSettings; then
+            if git diff --quiet "${BASE_TAG}" "${TARGET_SHA}" -- KillChordUnity/Assets KillChordUnity/Packages KillChordUnity/ProjectSettings; then
               VERSION="${BASE_TAG}"
               echo "[INFO]: ${BASE_TAG} からUnityプロジェクトに変更が無いため、同じ版 ${VERSION} でビルドします。"
             else
@@ -524,7 +524,7 @@ jobs:
                 # 40 GB は Library を一から作るときの必要量。Library が残っていれば、その大きさのぶんは作り直さずに済むので、
                 # 「空き + Library の大きさ」で判定する。消すと毎回1時間ほどかけて作り直しになるため。
                 $LibraryGB = 0
-                $ExistingLibraryPath = Join-Path $Workspace 'Library'
+                $ExistingLibraryPath = Join-Path $Workspace 'KillChordUnity\Library'
                 if (-not $CleanBuild -and (Test-Path -LiteralPath $ExistingLibraryPath)) {
                   $LibraryBytes = (Get-ChildItem -LiteralPath $ExistingLibraryPath -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
                   $LibraryGB = [Math]::Round([double]$LibraryBytes / 1GB, 2)
@@ -543,6 +543,7 @@ jobs:
                   git -c core.longpaths=true clean -ffdx
                 } else {
                   Write-Host "[INFO]: Library はビルド高速化のため保持します（トラブル時は workflow_dispatch の clean_build を有効にして実行してください）。"
+                  # 構成変更（Unity プロジェクトを KillChordUnity/ へ移動）前のルートの Library も残し、checkout 後に移す。
                   git -c core.longpaths=true clean -ffdx -e Library/
                 }
                 if ($LASTEXITCODE -ne 0) {
@@ -647,7 +648,7 @@ jobs:
           # Library の削除可否は直前の事前クリーンアップで判断するため、checkout では削除しない。
           clean: false
 
-      # 素材サブモジュール（Assets/AssetStoreTools）を、本体が記録しているコミットで取得する（#2771）。
+      # 素材サブモジュール（KillChordUnity/Assets/AssetStoreTools）を、本体が記録しているコミットで取得する（#2771）。
       # Deploy Key はリポジトリごとなので、本体とは別に取得する（ValidateUnityEditMode.yml と同じ形）。
       # 以前は取得しておらず、ランナーに手で置いた古いコピーのままビルドしていたため、後から足した素材
       # （チュートリアルのポップアップ画像など）がビルドに入らず白く表示された。
@@ -657,9 +658,9 @@ jobs:
         env:
           HAS_DEPLOY_KEY: ${{ secrets.ASSET_STORE_TOOLS_DEPLOY_KEY != '' }}
         run: |
-          $Sha = git rev-parse HEAD:Assets/AssetStoreTools
+          $Sha = git rev-parse HEAD:KillChordUnity/Assets/AssetStoreTools
           if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($Sha)) {
-            Write-Host "::error::Assets/AssetStoreTools のサブモジュールのコミットを読めませんでした。"
+            Write-Host "::error::KillChordUnity/Assets/AssetStoreTools のサブモジュールのコミットを読めませんでした。"
             exit 1
           }
           $Sha = $Sha.Trim()
@@ -668,7 +669,7 @@ jobs:
           if ($env:HAS_DEPLOY_KEY -eq 'true') {
             Write-Host "[INFO]: 素材サブモジュールを $Sha で取得します。"
           } else {
-            Write-Host "::warning::Secret ASSET_STORE_TOOLS_DEPLOY_KEY が未登録のため、素材サブモジュール ($Sha) を取得せず、ランナーにある既存の Assets/AssetStoreTools でビルドします。後から足した素材が入らないおそれがあります。"
+            Write-Host "::warning::Secret ASSET_STORE_TOOLS_DEPLOY_KEY が未登録のため、素材サブモジュール ($Sha) を取得せず、ランナーにある既存の KillChordUnity/Assets/AssetStoreTools でビルドします。後から足した素材が入らないおそれがあります。"
           }
 
       # 素材には 260 文字を超えるパスのファイルがあり、Windows の git は core.longpaths なしでは
@@ -688,7 +689,7 @@ jobs:
         with:
           repository: ${{ github.repository_owner }}/SymphonyKillChord_AssetStoreTools
           ref: ${{ steps.asset_store_tools.outputs.sha }}
-          path: Assets/AssetStoreTools
+          path: KillChordUnity/Assets/AssetStoreTools
           ssh-key: ${{ secrets.ASSET_STORE_TOOLS_DEPLOY_KEY }}
           persist-credentials: false
           # 取得し直すたびに全素材を消さないよう、既存の取得結果は残して差分だけ更新する。
@@ -697,13 +698,13 @@ jobs:
 # ==================================================================================================
 
       # Unity は 260 文字を超えるパスを扱えず、作業フォルダが深いと Library\PackageCache の深いファイルで
-      # ビルドが失敗する（BuildRunner/README.md「作業フォルダを短い場所に移す」）。Unity に渡すプロジェクトの
+      # ビルドが失敗する（KillChordUnity/BuildRunner/README.md「作業フォルダを短い場所に移す」）。Unity に渡すプロジェクトの
       # パス（UNITY_PROJECT_PATH）をここで決める。ランナーの作業フォルダは <作業フォルダ>\<リポジトリ名>\<リポジトリ名>
       # という固定の形で深くなりやすいため、長い場合は短い別名から Unity を起動する。
       # - 70 文字以内ならそのまま使う。
       # - 長い場合は <ドライブ>:\SKCBuilder\<ランナー名> にジャンクションを作って使う。Unity は別名のまま
       #   プロジェクトを開くので、パスの長さの上限を避けられる（2026-10 に Windows ビルドで確認）。
-      #   SKCBuilder には、このフォルダの説明（BuildRunner/SKCBuilder-README.md）を README.md として置く。
+      #   SKCBuilder には、このフォルダの説明（KillChordUnity/BuildRunner/SKCBuilder-README.md）を README.md として置く。
       # - ジャンクションを作れなかったときは、直し方を表示して止める。
       - name: Unityプロジェクトのパス長の確認
         run: |
@@ -717,16 +718,31 @@ jobs:
           }
 
           $Workspace = $env:GITHUB_WORKSPACE
+          # Unity プロジェクトはリポジトリの KillChordUnity/ にある。
+          $ProjectFolderName = "KillChordUnity"
+          $Project = Join-Path $Workspace $ProjectFolderName
+
+          # 構成変更前のビルドで作ったルートの Library が残っていれば、作り直さずに済むよう新しい場所へ移す。
+          $OldLibrary = Join-Path $Workspace "Library"
+          $NewLibrary = Join-Path $Project "Library"
+          if ((Test-Path -LiteralPath $OldLibrary) -and (Test-Path -LiteralPath $Project) -and -not (Test-Path -LiteralPath $NewLibrary)) {
+            Move-Item -LiteralPath $OldLibrary -Destination $NewLibrary -ErrorAction Stop
+            Write-Host "[INFO]: 構成変更前の Library を $NewLibrary へ移しました。"
+          } elseif ((Test-Path -LiteralPath $OldLibrary) -and (Test-Path -LiteralPath $NewLibrary)) {
+            Remove-Item -LiteralPath $OldLibrary -Recurse -Force -ErrorAction SilentlyContinue
+            Write-Host "[INFO]: 新しい場所に Library があるため、構成変更前のルートの Library を消しました。"
+          }
+
           # 260 文字の上限は Windows だけのもの。macOS ではそのまま Unity に渡す。
           if ($env:RUNNER_OS -ne "Windows") {
-            "UNITY_PROJECT_PATH=$Workspace" | Add-Content -Path $env:GITHUB_ENV
+            "UNITY_PROJECT_PATH=$Project" | Add-Content -Path $env:GITHUB_ENV
             Write-Host "[INFO]: $env:RUNNER_OS ランナーのため、パスの長さは確認せずそのまま Unity に渡します。"
             exit 0
           }
           $MaxProjectPathLength = 70
-          Write-Host "プロジェクトのパス: $Workspace（$($Workspace.Length) 文字、上限 $MaxProjectPathLength 文字）"
-          if ($Workspace.Length -le $MaxProjectPathLength) {
-            "UNITY_PROJECT_PATH=$Workspace" | Add-Content -Path $env:GITHUB_ENV
+          Write-Host "プロジェクトのパス: $Project（$($Project.Length) 文字、上限 $MaxProjectPathLength 文字）"
+          if ($Project.Length -le $MaxProjectPathLength) {
+            "UNITY_PROJECT_PATH=$Project" | Add-Content -Path $env:GITHUB_ENV
             Write-Host "[INFO]: そのまま Unity に渡します。"
             exit 0
           }
@@ -735,7 +751,7 @@ jobs:
           $Junction = Join-Path $JunctionRoot $env:RUNNER_NAME
           try {
             New-Item -ItemType Directory -Path $JunctionRoot -Force -ErrorAction Stop | Out-Null
-            $ReadmeSource = Join-Path $Workspace "BuildRunner\SKCBuilder-README.md"
+            $ReadmeSource = Join-Path $Workspace "KillChordUnity\BuildRunner\SKCBuilder-README.md"
             if (Test-Path -LiteralPath $ReadmeSource) {
               Copy-Item -LiteralPath $ReadmeSource -Destination (Join-Path $JunctionRoot "README.md") -Force
             }
@@ -749,10 +765,10 @@ jobs:
             }
             New-Item -ItemType Junction -Path $Junction -Target $Workspace -ErrorAction Stop | Out-Null
           } catch {
-            Write-Host "::error::プロジェクトのパスが $($Workspace.Length) 文字で長いため短い別名（$Junction）を作ろうとしましたが、失敗しました: $_。このままでは Unity がパスの長さの上限（260文字）でビルドに失敗します。ランナー $env:RUNNER_NAME の作業フォルダを短い場所に移してください（BuildRunner/README.md の「作業フォルダを短い場所に移す」）。"
+            Write-Host "::error::プロジェクトのパスが $($Project.Length) 文字で長いため短い別名（$Junction）を作ろうとしましたが、失敗しました: $_。このままでは Unity がパスの長さの上限（260文字）でビルドに失敗します。ランナー $env:RUNNER_NAME の作業フォルダを短い場所に移してください（KillChordUnity/BuildRunner/README.md の「作業フォルダを短い場所に移す」）。"
             exit 1
           }
-          "UNITY_PROJECT_PATH=$Junction" | Add-Content -Path $env:GITHUB_ENV
+          "UNITY_PROJECT_PATH=$(Join-Path $Junction $ProjectFolderName)" | Add-Content -Path $env:GITHUB_ENV
           Write-Host "[INFO]: パスが長いため、短い別名 $Junction（ジャンクション）から Unity を起動します。"
 
 # ==================================================================================================
@@ -805,7 +821,7 @@ jobs:
 
           Write-Host "::group::ビルド出力先パスの取得"
 
-          $SettingsPath = Join-Path $env:GITHUB_WORKSPACE "ProjectSettings/KillChord/AutoBuilderSettings.asset"
+          $SettingsPath = Join-Path $env:GITHUB_WORKSPACE "KillChordUnity/ProjectSettings/KillChord/AutoBuilderSettings.asset"
           if (-not (Test-Path $SettingsPath)) {
             Write-Host "::error::AutoBuilderSettings.asset が見つかりません: $SettingsPath"
             exit 1
@@ -904,7 +920,7 @@ jobs:
               exit 1
             }
 
-            $VersionFile  = Join-Path "${{ github.workspace }}" "ProjectSettings/ProjectVersion.txt"
+            $VersionFile  = Join-Path "${{ github.workspace }}" "KillChordUnity/ProjectSettings/ProjectVersion.txt"
             $VersionMatch = Select-String -Path $VersionFile -Pattern '^m_EditorVersion:\s*(\S+)'
             if (-not $VersionMatch) {
               Write-Host "[ERROR]: ProjectVersion.txt から m_EditorVersion を読み取れませんでした: $VersionFile"
@@ -1046,7 +1062,7 @@ jobs:
 
           Write-Host "見つかった aapt2 パス: $($Aapt2.FullName)"
 
-          $GradleTemplatePath = Join-Path $env:GITHUB_WORKSPACE "Assets/Plugins/Android/gradleTemplate.properties"
+          $GradleTemplatePath = Join-Path $env:GITHUB_WORKSPACE "KillChordUnity/Assets/Plugins/Android/gradleTemplate.properties"
           if (-not (Test-Path $GradleTemplatePath)) {
             Write-Host "::error::gradleTemplate.properties が見つかりません: $GradleTemplatePath"
             exit 1
@@ -1122,7 +1138,7 @@ jobs:
           $MinRequiredGB = 40
           # 事前クリーンアップと同じく、残っている Library の大きさを空きに足して判定する（作り直さずに済むぶん）。
           $MinFreeWithLibraryGB = 15
-          $KeptLibraryPath = Join-Path "${{ github.workspace }}" 'Library'
+          $KeptLibraryPath = Join-Path "${{ github.workspace }}" 'KillChordUnity\Library'
           $KeptLibraryGB = 0
           if (Test-Path -LiteralPath $KeptLibraryPath) {
             $KeptLibraryBytes = (Get-ChildItem -LiteralPath $KeptLibraryPath -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
@@ -1134,7 +1150,7 @@ jobs:
               [System.IO.Path]::DirectorySeparatorChar,
               [System.IO.Path]::AltDirectorySeparatorChar)
             $WorkspacePrefix = $WorkspaceRoot + [System.IO.Path]::DirectorySeparatorChar
-            $LibraryPath = [System.IO.Path]::GetFullPath((Join-Path $WorkspaceRoot "Library"))
+            $LibraryPath = [System.IO.Path]::GetFullPath((Join-Path $WorkspaceRoot "KillChordUnity\Library"))
             if (-not $LibraryPath.StartsWith($WorkspacePrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
               Write-Host "[ERROR]: Library の解決先がワークスペース外です: $LibraryPath"
               exit 1
@@ -1362,7 +1378,7 @@ jobs:
           # ==========================================
           Write-Host "::group::tar 直接展開によるパッケージのインストール"
 
-          $ProjectRoot = "${{ github.workspace }}"
+          $ProjectRoot = Join-Path "${{ github.workspace }}" "KillChordUnity"
           $Sep         = [System.IO.Path]::DirectorySeparatorChar
           # Windows の 260 文字制限を回避する接頭辞。他OSでは不要。
           $LongProjectRoot = if ($env:RUNNER_OS -eq "Windows") { "\\?\" + $ProjectRoot.TrimEnd('\') } else { $ProjectRoot.TrimEnd('/') }
@@ -1490,7 +1506,7 @@ jobs:
               $env:PATH = $ToolsPath + [System.IO.Path]::PathSeparator + $env:PATH
             }
             $NuGetCli = Get-Command nugetforunity -CommandType Application -ErrorAction Stop
-            & $NuGetCli.Source restore "${{ github.workspace }}"
+            & $NuGetCli.Source restore (Join-Path "${{ github.workspace }}" "KillChordUnity")
             $RestoreExitCode = $LASTEXITCODE
             if ($RestoreExitCode -ne 0) {
               throw "NuGet パッケージの復元に失敗しました (終了コード $RestoreExitCode)。"
@@ -1884,7 +1900,7 @@ jobs:
             return [Math]::Round($DriveInfo.Free / 1GB, 2)
           }
 
-          # 実行中のCPU使用率の手動切り替え（BuildRunner/SetBuildCpuMode.ps1）。処理は .github/scripts/BuildCpuMode.ps1 にある。
+          # 実行中のCPU使用率の手動切り替え（KillChordUnity/BuildRunner/SetBuildCpuMode.ps1）。処理は .github/scripts/BuildCpuMode.ps1 にある。
           # ワークフロー1ステップの run は21000文字の上限があるため、関数は外部スクリプトに置く。
           $RunnerWorkerId = $null
           if ($env:RUNNER_OS -eq "Windows") {
@@ -1896,7 +1912,7 @@ jobs:
             }
           }
           if ($RunnerWorkerId) {
-            Write-Host "[INFO]: CPU使用率は実行中に切り替えられます（BuildRunner/SetBuildCpuMode.ps1、Runner.Worker PID: $RunnerWorkerId）。"
+            Write-Host "[INFO]: CPU使用率は実行中に切り替えられます（KillChordUnity/BuildRunner/SetBuildCpuMode.ps1、Runner.Worker PID: $RunnerWorkerId）。"
           }
 
           # 手動切り替えがあれば @(割合, CPU数, マスク)、無ければ $null を返す
@@ -1926,7 +1942,7 @@ jobs:
               [System.IO.Path]::DirectorySeparatorChar,
               [System.IO.Path]::AltDirectorySeparatorChar)
             $WorkspacePrefix = $WorkspaceRoot + [System.IO.Path]::DirectorySeparatorChar
-            $LibraryPath = [System.IO.Path]::GetFullPath((Join-Path $WorkspaceRoot "Library"))
+            $LibraryPath = [System.IO.Path]::GetFullPath((Join-Path $WorkspaceRoot "KillChordUnity\Library"))
             if (-not $LibraryPath.StartsWith($WorkspacePrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
               throw "Library の解決先がワークスペース外です: $LibraryPath"
             }
@@ -2498,7 +2514,7 @@ jobs:
           # ただし clean_build が無効な通常運用時は、次回ビルドを高速化するために
           # あえて残しておく（事前クリーンアップ側も同じ方針で Library を保持している）。
           $Targets = @(
-            (Join-Path $Workspace "Builds"),
+            (Join-Path $Workspace "Build"),
             (Join-Path $env:RUNNER_TEMP "src_assets.zip"),
             (Join-Path $env:RUNNER_TEMP "UnityPackages"),
             # Secret から復元した Android の署名鍵（ランナーに残さない）。
@@ -2507,7 +2523,7 @@ jobs:
 
           if ($CleanBuild) {
             Write-Host "[INFO]: clean_build が有効なため Library も削除します。"
-            $Targets += (Join-Path $Workspace "Library")
+            $Targets += (Join-Path $Workspace "KillChordUnity\Library")
           } else {
             Write-Host "[INFO]: Library は次回ビルド高速化のため保持します。"
           }

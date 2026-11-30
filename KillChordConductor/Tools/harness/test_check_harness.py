@@ -16,7 +16,7 @@ class HarnessValidationTests(unittest.TestCase):
         self.write(".gemini/GEMINI.md", "@../AGENTS.md\n")
         self.write(".gemini/settings.json", json.dumps({
             "context": {"fileName": ["AGENTS.md", "GEMINI.md"]},
-            "mcpServers": {"spec": {"command": "python", "args": ["scripts/notion/spec_mcp.py"]}},
+            "mcpServers": {"spec": {"command": "python", "args": ["KillChordConductor/Tools/notion/spec_mcp.py"]}},
             "hooks": {"SessionStart": [{}], "BeforeTool": [{}]},
         }))
         self.write(".agents/hooks.json", json.dumps({
@@ -24,7 +24,7 @@ class HarnessValidationTests(unittest.TestCase):
             "unity-preflight": {"PreToolUse": [{}]},
         }))
         self.write(".agents/mcp_config.json", json.dumps({
-            "mcpServers": {"spec": {"command": "python", "args": ["scripts/notion/spec_mcp.py"]}},
+            "mcpServers": {"spec": {"command": "python", "args": ["KillChordConductor/Tools/notion/spec_mcp.py"]}},
         }))
         self.skill(".agents", "shared")
         self.skill(".agents", "skc-feature-flow")
@@ -62,12 +62,12 @@ class HarnessValidationTests(unittest.TestCase):
         self.assertEqual(2, sum("broken local link" in e for e in validate(self.root)[1]))
 
     def test_relative_link_with_fragment_is_resolved(self):
-        self.write("Assets/Scripts/DesignPhilosophy.md", "## Rules\n")
-        self.write("AGENTS.md", "[rules](Assets/Scripts/DesignPhilosophy.md#rules)")
+        self.write("KillChordUnity/Assets/Scripts/DesignPhilosophy.md", "## Rules\n")
+        self.write("AGENTS.md", "[rules](KillChordUnity/Assets/Scripts/DesignPhilosophy.md#rules)")
         self.assertEqual([], validate(self.root)[1])
 
     def test_missing_heading_is_rejected(self):
-        self.write("AGENTS.md", "[missing](Assets/Scripts/DesignPhilosophy.md#missing)")
+        self.write("AGENTS.md", "[missing](KillChordUnity/Assets/Scripts/DesignPhilosophy.md#missing)")
         self.assertTrue(any("broken heading link" in e for e in validate(self.root)[1]))
 
     def test_budget_growth_is_rejected(self):

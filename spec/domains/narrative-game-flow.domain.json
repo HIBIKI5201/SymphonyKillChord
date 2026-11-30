@@ -5,13 +5,13 @@
   "templateRules": [],
   "membership": [
     {
-      "pathPattern": "(^|/)Assets/Scripts/Runtime/[1-6]\\.[^/]+/OutGame/(Scenario|Screen|Title)/"
+      "pathPattern": "(^|/)KillChordUnity/Assets/Scripts/Runtime/[1-6]\\.[^/]+/OutGame/(Scenario|Screen|Title)/"
     },
     {
-      "pathPattern": "(^|/)Assets/Scripts/Runtime/[1-6]\\.[^/]+/Persistent/SceneManagement/"
+      "pathPattern": "(^|/)KillChordUnity/Assets/Scripts/Runtime/[1-6]\\.[^/]+/Persistent/SceneManagement/"
     },
     {
-      "pathPattern": "(^|/)Assets/Scripts/Runtime/[1-6]\\.[^/]+/OutGame/StageSelect/StageSelectOpenUseCase\\.cs$"
+      "pathPattern": "(^|/)KillChordUnity/Assets/Scripts/Runtime/[1-6]\\.[^/]+/OutGame/StageSelect/StageSelectOpenUseCase\\.cs$"
     }
   ],
   "source": "manual",

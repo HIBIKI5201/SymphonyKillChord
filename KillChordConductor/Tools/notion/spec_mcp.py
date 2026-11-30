@@ -11,7 +11,7 @@
   Claude Code: .mcp.json の "spec" サーバー
   Codex: .codex/config.toml の [mcp_servers.spec]
 手で確かめるとき:
-  echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | python scripts/notion/spec_mcp.py
+  echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | python KillChordConductor/Tools/notion/spec_mcp.py
 """
 import argparse
 import json

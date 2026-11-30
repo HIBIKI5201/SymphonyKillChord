@@ -1,15 +1,15 @@
-"""KillChord Conductor のスクリプト登録ファイル（Conductor/launcher-scripts.json）を調べる。
+"""KillChord Conductor のスクリプト登録ファイル（KillChordConductor/launcher-scripts.json）を調べる。
 
 - ダブルクリックで動かす入口（.bat / .command）が、登録ファイルに無ければ警告する（登録漏れ）。
   わざと登録しないものは、登録ファイルの "ignored" に {"path": ..., "reason": ...} で書く。
 - 登録したファイルがリポジトリに無ければ警告する（"localOnly": true のものは除く）。
 - 登録ファイルの書き方の誤り（必須の欄・id の重複・mode・bat に渡せない引数）はエラーにする。
-  同じ判定は C++ 側（Conductor/src/core/ScriptConfig.cpp）にもあり、アプリは誤りがあると一覧を出さない。
-- ホーム画面の登録（Conductor/home.json）は、C++ の単体テスト（ctest）で調べる。
+  同じ判定は C++ 側（KillChordConductor/src/core/ScriptConfig.cpp）にもあり、アプリは誤りがあると一覧を出さない。
+- ホーム画面の登録（KillChordConductor/home.json）は、C++ の単体テスト（ctest）で調べる。
 
 使い方:
-    python scripts/conductor/check_launcher_scripts.py            # 警告を出す（書き方の誤りだけ終了コード 1）
-    python scripts/conductor/check_launcher_scripts.py --strict   # 警告もあれば終了コード 1
+    python KillChordConductor/Tools/conductor/check_launcher_scripts.py            # 警告を出す（書き方の誤りだけ終了コード 1）
+    python KillChordConductor/Tools/conductor/check_launcher_scripts.py --strict   # 警告もあれば終了コード 1
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ import subprocess
 import sys
 from pathlib import Path, PurePosixPath
 
-CONFIG_PATH = "Conductor/launcher-scripts.json"
+CONFIG_PATH = "KillChordConductor/launcher-scripts.json"
 SUPPORTED_VERSION = 1
 ENTRY_PATTERNS = ("*.bat", "*.command")
 WINDOWS_EXTENSIONS = (".bat", ".cmd", ".ps1", ".exe")

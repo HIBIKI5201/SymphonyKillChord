@@ -169,7 +169,7 @@ namespace SinfoniaStudio.SinfoniaOperator
                         OperatorConfigKeys.NOTION_TOKEN);
                 }
 
-                Console.WriteLine($"[Main] 旧設定ファイルを読み込みました。{OperatorConfig.SHARED_SECRETS_CONFIG_RELATIVE_PATH}への移行を推奨します。");
+                Console.WriteLine($"[Main] 旧設定ファイルを読み込みました。{OperatorConfig.UNITY_PROJECT_FOLDER_NAME}/{OperatorConfig.SHARED_SECRETS_CONFIG_RELATIVE_PATH}への移行を推奨します。");
             }
 
             if (environmentConfigPath == null && secretsConfigPath == null && legacyConfigPath == null)

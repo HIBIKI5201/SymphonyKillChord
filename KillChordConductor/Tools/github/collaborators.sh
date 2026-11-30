@@ -65,7 +65,7 @@ if [ -z "$me" ]; then
 fi
 
 # --- 対象のリポジトリ ------------------------------------------------------
-cd "$(dirname "$0")/../.." || exit 1
+cd "$(dirname "$0")/../../.." || exit 1
 
 # GitHub の URL（https / ssh）から owner/name を取り出す。GitHub 以外なら空を返す。
 github_slug() {

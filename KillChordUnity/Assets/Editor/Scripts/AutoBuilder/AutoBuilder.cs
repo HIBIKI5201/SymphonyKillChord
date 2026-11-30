@@ -1,4 +1,5 @@
 using KillChord.Editor.SourceDataProvider.Core;
+using KillChord.Editor.Utility;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -174,13 +175,13 @@ namespace KillChord.Editor.AutoBuilder
             }
             else
             {
-                baseOutputDir = Path.Combine(Application.dataPath, "../Builds");
+                baseOutputDir = RepositoryPaths.FromRepositoryRoot("Build");
             }
 
-            // 相対パスが指定されている場合はプロジェクトルート基準で絶対化する
+            // 相対パスが指定されている場合はリポジトリのルート基準で絶対化する
             if (!Path.IsPathRooted(baseOutputDir))
             {
-                baseOutputDir = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), baseOutputDir));
+                baseOutputDir = RepositoryPaths.FromRepositoryRoot(baseOutputDir);
             }
 
             // 実行プロセスをAutoBuildExecuterへ委譲する。

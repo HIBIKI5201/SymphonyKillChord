@@ -5,12 +5,12 @@ import re
 import sys
 import unicodedata
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 LIMITS = {
     "AGENTS.md": 1600,
     "CLAUDE.md": 300,
     ".gemini/GEMINI.md": 300,
-    "Assets/Scripts/DesignPhilosophy.md": 2000,
+    "KillChordUnity/Assets/Scripts/DesignPhilosophy.md": 2000,
     ".agents/skills/skc-feature-flow/SKILL.md": 1400,
     ".claude/skills/skc-feature-flow/SKILL.md": 500,
     ".agents/skills/skc-session-spec-sync/SKILL.md": 1400,
@@ -26,9 +26,9 @@ DESCRIPTION_DIRS = [".claude/skills", ".agents/skills", ".codex/skills"]
 SHARED_SKILL_DIRS = [".agents/skills", ".codex/skills", ".gemini/skills"]
 VENDOR_PREFIXES = ("unity-", "new-unity-project")
 LINKED = [
-    "AGENTS.md", "Assets/Scripts/DesignPhilosophy.md",
-    "Assets/Scripts/CodeGuidelines.md",
-    "Assets/Scripts/DesignClassRoles.md", "Assets/Scripts/DesignExamples.md",
+    "AGENTS.md", "KillChordUnity/Assets/Scripts/DesignPhilosophy.md",
+    "KillChordUnity/Assets/Scripts/CodeGuidelines.md",
+    "KillChordUnity/Assets/Scripts/DesignClassRoles.md", "KillChordUnity/Assets/Scripts/DesignExamples.md",
     ".agents/skills/skc-code-guideline-check/SKILL.md",
     ".claude/skills/skc-feature-flow/SKILL.md",
     ".claude/skills/skc-session-spec-sync/SKILL.md",

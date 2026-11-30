@@ -39,7 +39,7 @@
     {
       "id": "cri-open",
       "title": "CRI Atom Craft を開く",
-      "note": "サウンドのプロジェクト（Sound/CRIAtomCraft）を開く",
+      "note": "サウンドのプロジェクト（KillChordCRI）を開く",
       "action": "cri-open",
       "roles": [
         "sound"

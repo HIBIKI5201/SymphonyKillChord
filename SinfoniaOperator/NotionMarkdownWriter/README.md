@@ -68,7 +68,7 @@ Notion API `2026-03-11` のMarkdown Content APIを使うため、ブロックJSO
 `people`（担当者など）は、カンマ区切りのNotionの表示名かユーザーIDで書きます。名前は空白の有無を無視して照合し、
 インテグレーションから見えるユーザー（`GET /users`）の中から探します。
 
-タスク・議事録・仕様検討フォーラムの行は、JSONから`scripts/notion/apply_entry.py`で作れます（`.claude/skills/skc-notion-entry`）。
+タスク・議事録・仕様検討フォーラムの行は、JSONから`KillChordConductor/Tools/notion/apply_entry.py`で作れます（`.claude/skills/skc-notion-entry`）。
 
 ```powershell
 ./NotionMarkdownWriter.exe create row.md --parent "<データベースのURL|ID>" --set "名前=ページ名" --set "ステータス=検討中" --confirm

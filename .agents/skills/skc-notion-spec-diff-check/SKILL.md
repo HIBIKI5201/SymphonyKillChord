@@ -69,7 +69,7 @@ exhaustively in one pass with reliable accuracy. Scope every run:
 
 For the scoped domain:
 
-1. Find the relevant Notion pages. Start with `python scripts/notion/spec_query.py search <feature>`
+1. Find the relevant Notion pages. Start with `python KillChordConductor/Tools/notion/spec_query.py search <feature>`
    and read each hit with `get <page id>` (add `--status` for the implementation list rows).
    Game-design-facing content is the 仕様リスト database (id `27d7c2c6-cc02-8131-aee3-cf5d08b0b03a`);
    technical/system specs (often written from the actual code, sometimes citing class names and
@@ -80,11 +80,11 @@ For the scoped domain:
    for the mapping. In the report, list the pages read and the mirror's last commit time, following
    the [reading steps](../../../Docs/agent/README.md#必要な資料だけを読む).
 2. Find the relevant implementation. Follow the layer structure from
-   [Assets/Scripts/DesignPhilosophy.md](../../../Assets/Scripts/DesignPhilosophy.md) (its Notion
+   [KillChordUnity/Assets/Scripts/DesignPhilosophy.md](../../../KillChordUnity/Assets/Scripts/DesignPhilosophy.md) (its Notion
    counterpart is the 設計思想 page, page id `31c7c2c6-cc02-80f3-92c0-e6929d962476`) — a feature's
    logic is usually spread across `1.Domain/`, `2.Application/`, `3.Adaptor/` under a matching
    folder name (e.g. `InGame/Mission/ClearCondition/`). Master data instances often live under
-   `Assets/Level/Data/Master/`.
+   `KillChordUnity/Assets/Level/Data/Master/`.
 3. For each spec statement, verify it against the code with a concrete citation (class/method
    exists at `path:line`, or doesn't). For each implemented behavior with no clear spec coverage,
    note where you looked for it and confirmed it's absent.

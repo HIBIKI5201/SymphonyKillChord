@@ -20,25 +20,29 @@ namespace KillChord.Editor.SinfoniaOperator
     {
         [FormerlySerializedAs("ConfigJsonPath")]
         [Tooltip("Bot本体(Exe)と共有する公開JSON設定ファイルへのパスです。" +
-            "プロジェクトルートからの相対パス、または絶対パスで指定します。")]
+            "リポジトリのルートからの相対パス、または絶対パスで指定します。")]
         public string EnvironmentConfigJsonPath = DEFAULT_ENVIRONMENT_CONFIG_JSON_PATH;
 
         [Tooltip("NotionとDiscordのトークンを保持する秘密JSON設定ファイルへのパスです。" +
-            "既定ではUnityのほかのエディタツールと共用するUserSettings/KillChord/secrets.jsonを使います。" +
-            "プロジェクトルートからの相対パス、または絶対パスで指定します。")]
+            "既定ではUnityのほかのエディタツールと共用するKillChordUnity/UserSettings/KillChord/secrets.jsonを使います。" +
+            "リポジトリのルートからの相対パス、または絶対パスで指定します。")]
         public string SecretsConfigJsonPath = DEFAULT_SECRETS_CONFIG_JSON_PATH;
 
         [Tooltip("作業ログに表示する名前です。空の場合はOSのユーザー名を使用します。")]
         public string WorkLogUserName;
 
-        /// <summary> 公開設定ファイルの既定パス（プロジェクトルートからの相対パス）。 </summary>
+        /// <summary> 公開設定ファイルの既定パス（リポジトリのルートからの相対パス）。 </summary>
         public const string DEFAULT_ENVIRONMENT_CONFIG_JSON_PATH = "SinfoniaOperator/sinfonia-operator.env.json";
 
-        /// <summary> 秘密設定ファイルの既定パス（プロジェクトルートからの相対パス）。Unityのほかのツールと共用する。 </summary>
-        public const string DEFAULT_SECRETS_CONFIG_JSON_PATH = OperatorConfig.SHARED_SECRETS_CONFIG_RELATIVE_PATH;
+        /// <summary> 秘密設定ファイルの既定パス（リポジトリのルートからの相対パス）。Unityのほかのツールと共用する。 </summary>
+        public const string DEFAULT_SECRETS_CONFIG_JSON_PATH =
+            RepositoryPaths.UNITY_PROJECT_FOLDER_NAME + "/" + OperatorConfig.SHARED_SECRETS_CONFIG_RELATIVE_PATH;
 
         /// <summary> 共通ファイルへ移す前の秘密設定ファイルのパス。移行期間中だけ読む。 </summary>
         public const string LEGACY_SECRETS_CONFIG_JSON_PATH = "SinfoniaOperator/sinfonia-operator.secrets.json";
+
+        /// <summary> Unity プロジェクトを KillChordUnity/ へ移す前の、共通秘密設定ファイルのパス。保存済みの設定を読み替えるために使う。 </summary>
+        public const string LEGACY_SHARED_SECRETS_CONFIG_JSON_PATH = "UserSettings/KillChord/secrets.json";
 
         /// <summary> 分割前の設定ファイルのパス。 </summary>
         public const string LEGACY_CONFIG_JSON_PATH = "SinfoniaOperator/sinfonia-operator.settings.json";

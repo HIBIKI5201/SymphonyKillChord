@@ -85,7 +85,7 @@ BotはDiscord Gatewayへのアウトバウンド接続だけを使用するた�
 - `SinfoniaOperator/deploy/download-embedding-model.sh`
 - `SinfoniaOperator/SpecSearchBot実装レポート.md`
 
-`.github/workflows/SinfoniaOperator.yml`は変更していない。開始時から存在した`Assets/Resources/PerformanceTestRun*.json`および`.meta`の未追跡ファイルにも変更を加えていない。
+`.github/workflows/SinfoniaOperator.yml`は変更していない。開始時から存在した`KillChordUnity/Assets/Resources/PerformanceTestRun*.json`および`.meta`の未追跡ファイルにも変更を加えていない。
 
 ## 検証結果
 

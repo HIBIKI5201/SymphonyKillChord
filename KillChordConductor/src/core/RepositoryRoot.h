@@ -6,7 +6,13 @@
 namespace skc::conductor
 {
     /// <summary>リポジトリのルートから見た、スクリプト登録ファイルの場所。</summary>
-    inline constexpr const char* SCRIPT_CONFIG_RELATIVE_PATH = "Conductor/launcher-scripts.json";
+    inline constexpr const char* SCRIPT_CONFIG_RELATIVE_PATH = "KillChordConductor/launcher-scripts.json";
+
+    /// <summary>リポジトリのルートから見た、Unity プロジェクトのフォルダ。</summary>
+    inline constexpr const char* UNITY_PROJECT_RELATIVE_PATH = "KillChordUnity";
+
+    /// <summary>リポジトリのルートから見た、CRI Atom Craft のプロジェクトのフォルダ（サブモジュール）。</summary>
+    inline constexpr const char* CRI_PROJECT_RELATIVE_PATH = "KillChordCRI";
 
     /// <summary>
     ///     指定のフォルダから上へたどり、スクリプト登録ファイルのあるリポジトリのルートを探す。

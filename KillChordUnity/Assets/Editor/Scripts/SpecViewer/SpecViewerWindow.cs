@@ -82,7 +82,7 @@ namespace KillChord.Editor.SpecViewer
         /// </summary>
         private void CreateGUI()
         {
-            string repositoryRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            string repositoryRoot = RepositoryPaths.RepositoryRoot;
             _mirror = new SpecMirror(repositoryRoot);
             _formatter = new SpecInlineFormatter(SpecViewerStyles.LinkColorHex, SpecViewerStyles.InlineCodeBackgroundHex);
             _formatter.SetPageTitleResolver(ResolvePageTitle);

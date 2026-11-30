@@ -9,7 +9,7 @@ namespace SinfoniaStudio.SinfoniaOperator.SpecSearch
 {
     /// <summary>
     ///     プロジェクト ドキュメントのミラーの目録（_catalog.jsonl）から、ページ本文に無い属性を補う。
-    ///     プロジェクト ドキュメントの窓口（scripts/notion/spec_query.py）と同じ目録を読み、所属DB・実装状態の解釈を揃える（#2396）。
+    ///     プロジェクト ドキュメントの窓口（KillChordConductor/Tools/notion/spec_query.py）と同じ目録を読み、所属DB・実装状態の解釈を揃える（#2396）。
     /// </summary>
     internal sealed class SpecCatalog
     {

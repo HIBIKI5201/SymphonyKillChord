@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/harness/unity-preflight.mjs\" --hook",
+            "command": "node \"$CLAUDE_PROJECT_DIR/KillChordConductor/Tools/harness/unity-preflight.mjs\" --hook",
             "timeout": 90
           }
         ]

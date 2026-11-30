@@ -1,6 +1,6 @@
 @echo off
 rem Double-click to delete local branches that are already merged into origin/develop (asks before deleting).
-rem Pass --dry-run to only list the candidates. The logic is scripts\git\clean-local-branches.sh,
+rem Pass --dry-run to only list the candidates. The logic is clean-local-branches.sh in this folder,
 rem run with the bash bundled in Git for Windows (the bash on PATH may be the WSL stub).
 setlocal
 set "GIT_BASH="
@@ -13,5 +13,5 @@ if not defined GIT_BASH (
   pause
   exit /b 1
 )
-"%GIT_BASH%" "%~dp0scripts/git/clean-local-branches.sh" %*
+"%GIT_BASH%" "%~dp0clean-local-branches.sh" %*
 pause

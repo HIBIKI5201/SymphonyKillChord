@@ -32,8 +32,8 @@ namespace KillChord.Editor.ProjectSetup
             EditorApplication.delayCall += ShowWindowIfNeeded;
         }
 
-        /// <summary> リポジトリのルート。 </summary>
-        public static string RepositoryRoot => Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+        /// <summary> リポジトリのルート。Unity プロジェクト（KillChordUnity/）の1つ上。 </summary>
+        public static string RepositoryRoot => Path.GetFullPath(Path.Combine(Application.dataPath, "..", ".."));
 
         /// <summary> ダブルクリックで実行するセットアップの入口のファイル名（実行中の OS 向け）。 </summary>
         public static string SetupEntryFileName =>
@@ -95,8 +95,8 @@ namespace KillChord.Editor.ProjectSetup
         private const string SESSION_KEY = "KillChord.ProjectSetupChecker.HasChecked";
         private const string WINDOWS_SETUP_FILE_NAME = "Setup.bat";
         private const string UNIX_SETUP_FILE_NAME = "Setup.command";
-        private const string CONFIG_RELATIVE_PATH = "PowerShell/ProjectSetup/project-setup.json";
-        private const string STATE_RELATIVE_PATH = "UserSettings/KillChord/ProjectSetupState.json";
+        private const string CONFIG_RELATIVE_PATH = "KillChordConductor/Tools/ProjectSetup/project-setup.json";
+        private const string STATE_RELATIVE_PATH = "KillChordUnity/UserSettings/KillChord/ProjectSetupState.json";
         private const string SUBMODULE_PATH_KEY = "path";
 
         /// <summary>

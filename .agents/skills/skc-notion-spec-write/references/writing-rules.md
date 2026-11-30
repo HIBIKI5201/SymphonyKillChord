@@ -1,7 +1,7 @@
 # プロジェクト ドキュメント ライティング規則
 
 正本はNotionの[プロジェクト ドキュメント ライティング規則](https://app.notion.com/p/2ae7c2c6cc02806cac67fa2af79e2a99)。
-page id は `2ae7c2c6-cc02-806c-ac67-fa2af79e2a99`。写しは `python scripts/notion/spec_query.py get <page id>` で読む（[読む手順](../../../../Docs/agent/README.md#必要な資料だけを読む)）。
+page id は `2ae7c2c6-cc02-806c-ac67-fa2af79e2a99`。写しは `python KillChordConductor/Tools/notion/spec_query.py get <page id>` で読む（[読む手順](../../../../Docs/agent/README.md#必要な資料だけを読む)）。
 ここはその要約であり、食い違ったらNotion側が正しい。
 
 プロジェクト ドキュメントのページを書くとき、および既存ページを更新するときに従う。
@@ -16,11 +16,11 @@ page id は `2ae7c2c6-cc02-806c-ac67-fa2af79e2a99`。写しは `python scripts/n
 
 ## 口調の変換
 
-既存の文書をである調へ揃えるときは `scripts/notion/apply_writing_rules.py` を使う。
+既存の文書をである調へ揃えるときは `KillChordConductor/Tools/notion/apply_writing_rules.py` を使う。
 口調の変換に加えて、リストと括弧内の句点も落とす。
 
 ```bash
-python scripts/notion/apply_writing_rules.py <対象.md> [<対象.md> ...]
+python KillChordConductor/Tools/notion/apply_writing_rules.py <対象.md> [<対象.md> ...]
 ```
 
 **変換後は必ず目視で確認する。** 機械変換のため、次の取りこぼしが起きうる。

@@ -549,7 +549,7 @@ function renderLaunchCards() {
       ].join("");
       const primary = loading || cri.project ? actionButton("cri-open", "CRI Atom Craft を開く", true, "play") : `<button class="btn primary" data-action="run-script" data-id="setup" data-preset="0">${icon("sparkle")}初期化して取る</button>`;
       return `<article class="launch-card cri">
-        <div class="launch-top"><span class="launch-icon">${icon("wave")}</span><div class="truncate"><div class="launch-title">CRI Atom Craft</div><div class="launch-desc">サウンドのプロジェクト（Sound/CRIAtomCraft）を開きます。</div></div></div>
+        <div class="launch-top"><span class="launch-icon">${icon("wave")}</span><div class="truncate"><div class="launch-title">CRI Atom Craft</div><div class="launch-desc">サウンドのプロジェクト（KillChordCRI）を開きます。</div></div></div>
         <div class="launch-state">${pills}</div>
         <div class="launch-actions">${primary}${cri.app || loading ? "" : `<button class="btn" data-action="pick" data-key="criAtomCraftPath">${icon("edit")}exe を選ぶ</button>`}</div>
       </article>`;

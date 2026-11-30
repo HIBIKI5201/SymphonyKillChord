@@ -9,8 +9,8 @@
 全文検索は、キーワードを全部含むファイルを、出現回数の多い順に並べる（rg -c で数えて並べるのと同じ）。
 
 使い方（リポジトリのルートから）:
-  python scripts/notion/eval_spec_query.py --source Docs/NotionSpecifications
-  python scripts/notion/eval_spec_query.py --source Docs/NotionSpecifications --json
+  python KillChordConductor/Tools/notion/eval_spec_query.py --source Docs/NotionSpecifications
+  python KillChordConductor/Tools/notion/eval_spec_query.py --source Docs/NotionSpecifications --json
 """
 import argparse
 import json

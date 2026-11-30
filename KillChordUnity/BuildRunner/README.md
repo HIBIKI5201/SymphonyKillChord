@@ -6,7 +6,7 @@
 - ランナーは Windows と macOS の PC で作れる。OS ごとに担当するビルドが決まっている（下の「OSごとの担当」）。
 - ビルドは OS ごとに同時に1つまで。同じ OS のランナーが何台あっても、空いている1台が順番に引き受ける。Windows と macOS のビルドは並行して進み、同じリリースにまとまる。
 - ランナー本体と登録情報はこのフォルダの中にできるが、`.gitignore` でリポジトリの管理対象から外している。
-- ビルドの作業フォルダは `BuildRunner\_work`（macOS は `BuildRunner/_work`）。Windows では、ランナーは `_work\SymphonyKillChord\SymphonyKillChord` という固定の形でリポジトリを取り出すのでパスが長くなりやすいが、Unity は 260 文字を超えるパスを扱えない。そこでワークフローが、ビルド先のパスが長いとき（70文字超）に短い別名 `<ドライブ>:\SKCBuilder\<ランナー名>`（ジャンクション）を作り、そこから Unity を起動する。`SKCBuilder` フォルダには説明の `README.md`（元は `SKCBuilder-README.md`）も置かれる。
+- ビルドの作業フォルダは `KillChordUnity\BuildRunner\_work`（macOS は `KillChordUnity/BuildRunner/_work`）。Windows では、ランナーは `_work\SymphonyKillChord\SymphonyKillChord` という固定の形でリポジトリを取り出すのでパスが長くなりやすいが、Unity は 260 文字を超えるパスを扱えない。そこでワークフローが、ビルド先のパスが長いとき（70文字超）に短い別名 `<ドライブ>:\SKCBuilder\<ランナー名>`（ジャンクション）を作り、そこから Unity を起動する。`SKCBuilder` フォルダには説明の `README.md`（元は `SKCBuilder-README.md`）も置かれる。
 
 | ファイル | 役割 |
 |---|---|
@@ -52,7 +52,7 @@
 | PowerShell 7（macOS のみ） | スクリプトとワークフローを PowerShell 7（`pwsh`）で動かす。`brew install powershell` で入れる |
 | Xcode（macOS のみ） | macOS・iOS のビルドに使う。App Store から入れて一度起動し、`xcode-select --install` でコマンドラインツールも入れる |
 | このリポジトリのクローン | ランナーは、クローンしたリポジトリの `BuildRunner` フォルダの中に作る |
-| Unity Hub と Unity | `ProjectSettings/ProjectVersion.txt` と同じバージョン。モジュールは、Windows では **Android Build Support**（OpenJDK、Android SDK & NDK Tools を含む）と **Windows Build Support (IL2CPP)**、macOS では **iOS Build Support** と **Mac Build Support (IL2CPP)** |
+| Unity Hub と Unity | `KillChordUnity/ProjectSettings/ProjectVersion.txt` と同じバージョン。モジュールは、Windows では **Android Build Support**（OpenJDK、Android SDK & NDK Tools を含む）と **Windows Build Support (IL2CPP)**、macOS では **iOS Build Support** と **Mac Build Support (IL2CPP)** |
 | Unity のライセンス | Unity Hub にサインインし、有効なライセンス（Personal でよい）があること |
 | 空き容量 | 80GB 以上（Unity の Library とビルド成果物で数十GB使う） |
 | GitHub CLI（`gh`） | なくてもよい。あると登録トークンの発行や、メニューでのビルド状況の表示に使える |
@@ -102,7 +102,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 
 ### 起動する
 
-`BuildRunner\start-runner.bat`（macOS は Finder で `BuildRunner/start-runner.command`）をダブルクリックする。起動前に次の項目をスキャンし、問題がなければ**そのウィンドウがランナーになる**。
+`KillChordUnity\BuildRunner\start-runner.bat`（macOS は Finder で `KillChordUnity/BuildRunner/start-runner.command`）をダブルクリックする。起動前に次の項目をスキャンし、問題がなければ**そのウィンドウがランナーになる**。
 
 | 種類 | 項目 |
 |---|---|
@@ -113,7 +113,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 
 ### 管理メニュー
 
-`BuildRunner\runner-menu.bat`（macOS は `BuildRunner/runner-menu.command`）をダブルクリックすると管理メニューが開く。macOS ではランナーや管理メニューが「ターミナル」のウィンドウで開く。
+`KillChordUnity\BuildRunner\runner-menu.bat`（macOS は `KillChordUnity/BuildRunner/runner-menu.command`）をダブルクリックすると管理メニューが開く。macOS ではランナーや管理メニューが「ターミナル」のウィンドウで開く。
 
 | 番号 | 操作 |
 |---|---|
@@ -125,7 +125,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 | 9 | ランナーの診断ログ（最後の20行）を見る |
 | S | セットアップ（`setup-runner.ps1` を実行） |
 
-ターミナルから直接実行もできる（例: `BuildRunner\runner-menu.bat cpu 100`、`status` / `start` / `runs` / `watch` / `log` / `setup`）。
+ターミナルから直接実行もできる（例: `KillChordUnity\BuildRunner\runner-menu.bat cpu 100`、`status` / `start` / `runs` / `watch` / `log` / `setup`）。
 
 ### 気をつけること
 
@@ -148,7 +148,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 gh workflow run BuildAndRelease.yml --repo HIBIKI5201/SymphonyKillChord --ref develop -f build_mode=Development -f build_variant=demo -f profile_android=false -f profile_windows=true -f profile_macos=false -f profile_ios=false -f cpu_usage_percent=100%
 ```
 
-- `build_variant` は `demo`（配布用体験版）、`release`（製品版）、`exhibition`（展示版）から選ぶ。展示版は体験版にタイマーとデータリセットを付けたもので、出展イベントの試遊台に入れる。`build_mode=Master` のときだけ選べ、AutoBuilder の Exhibition Master 枠（`Exhibition_Master_Windows` / `Exhibition_Master_Android`、出力先 `Builds/Exhibition/Master/`）でビルドする。体験版のゲームデータを使い、プロファイルにだけ `KILLCHORD_DEMO_EXHIBITION` を付ける。Android は試遊台へ直接入れられるよう APK を作る。
+- `build_variant` は `demo`（配布用体験版）、`release`（製品版）、`exhibition`（展示版）から選ぶ。展示版は体験版にタイマーとデータリセットを付けたもので、出展イベントの試遊台に入れる。`build_mode=Master` のときだけ選べ、AutoBuilder の Exhibition Master 枠（`Exhibition_Master_Windows` / `Exhibition_Master_Android`、出力先 `Build/Exhibition/Master/`）でビルドする。体験版のゲームデータを使い、プロファイルにだけ `KILLCHORD_DEMO_EXHIBITION` を付ける。Android は試遊台へ直接入れられるよう APK を作る。
 - `clean_build=true` を付けると Unity の Library を消して作り直す。トラブルのときだけ使う（Windows でも1時間以上延びる）。
 - タイムアウト: Android は 180 分、ほかは 120 分。
 
@@ -183,7 +183,7 @@ base64 にするには PowerShell で次を実行し、出たファイルの中�
 Windows だけの話（macOS にはパスの長さの上限がないので不要）。ふだんは不要（パスが長くても、ワークフローが短い別名を作って Unity を起動する）。ビルドが「短い別名（…）を作ろうとしましたが、失敗しました」というエラーで止まったときだけ、作業フォルダを短い場所に移す。登録し直す必要はない。
 
 1. ビルドが動いていないとき（メニューの状態が「待機中」）に、ランナーのウィンドウを閉じる。
-2. `BuildRunner\.runner` をメモ帳で開き、`"workFolder": "_work"` を短い場所に書き換える（例: `"workFolder": "C:\\SKCWork"`。`\` は2つ重ねる）。
+2. `KillChordUnity\BuildRunner\.runner` をメモ帳で開き、`"workFolder": "_work"` を短い場所に書き換える（例: `"workFolder": "C:\\SKCWork"`。`\` は2つ重ねる）。
 3. 今の作業フォルダの中身（`_work\SymphonyKillChord`）を新しい場所に移す。21GB ほどあり、同じドライブでも10分ほどかかる。移さなくてもよいが、その場合は最初のビルドで Library を作り直すので1時間ほど長くかかる。
 
    ```powershell

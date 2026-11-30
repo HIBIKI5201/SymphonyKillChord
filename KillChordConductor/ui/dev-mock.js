@@ -44,7 +44,7 @@
 
   const tiles = [
     { id: "unity-open", title: "Unity を開く", note: "このプロジェクトを、決められた版の Unity で開く", roles: ["programmer", "planner", "designer", "sound", "lead"], action: "unity-open", args: ["unity", "open"], command: "conductor unity open" },
-    { id: "cri-open", title: "CRI Atom Craft を開く", note: "サウンドのプロジェクト（Sound/CRIAtomCraft）を開く", roles: ["sound"], action: "cri-open", args: ["cri", "open"], command: "conductor cri open" },
+    { id: "cri-open", title: "CRI Atom Craft を開く", note: "サウンドのプロジェクト（KillChordCRI）を開く", roles: ["sound"], action: "cri-open", args: ["cri", "open"], command: "conductor cri open" },
     { id: "assets-open", title: "Drive の素材フォルダを開く", note: "Google Drive の SymphonyKillChord フォルダを開く", roles: ["designer", "sound", "planner"], action: "assets-open", args: ["assets", "open"], command: "conductor assets open" },
     { id: "assets-import", title: "Drive の素材を Unity へ取り込む", note: "開いている Unity で、Drive の素材を同期する", roles: ["designer", "sound"], action: "assets-import", args: ["assets", "import"], command: "conductor assets import" },
     { id: "docs-viewer", title: "仕様書ビューアを開く", note: "開いている Unity で、リポジトリの仕様書を読む", roles: ["planner", "programmer"], action: "docs-viewer", args: ["docs", "viewer"], command: "conductor docs viewer" },
@@ -72,9 +72,9 @@
       root: "C:\\Users\\you\\GameProject\\SymphonyKillChord",
       git: { error: "", branch: fresh ? "develop" : "feature/sound/boss-bgm/agent", upstream: "origin/develop", ahead: fresh ? 0 : 2, behind: fresh ? 14 : 3, changes: fresh ? 0 : 5 },
       submodules: [
-        { path: "Assets/AssetStoreTools", state: fresh ? "missing" : "ok" },
+        { path: "KillChordUnity/Assets/AssetStoreTools", state: fresh ? "missing" : "ok" },
         { path: "Docs/NotionSpecifications", state: fresh ? "missing" : "ok" },
-        { path: "Sound/CRIAtomCraft", state: fresh ? "missing" : "modified" },
+        { path: "KillChordCRI", state: fresh ? "missing" : "modified" },
       ],
       unity: { projectVersion: "6000.3.10f1", revision: "e35f0c77bd8e", cli: fresh ? "" : "C:\\Program Files\\Unity CLI\\unity.exe",
         editor: fresh ? "" : "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.10f1\\Editor\\Unity.exe", isOpen: false,
@@ -105,7 +105,7 @@
       case "version": return ok("conductor 1.1.0\n");
       case "unity open": return fresh ? fail(3, "Unity 6000.3.10f1 が見つかりません。conductor unity install で Unity Hub から入れてください。") : ok("Unity CLI で Unity 6000.3.10f1 を開いています。\n");
       case "unity install": return ok("Unity Hub で Unity 6000.3.10f1 を入れる画面を開きました。\n");
-      case "cri open": return fresh ? fail(3, "Sound/CRIAtomCraft に CRI Atom Craft のプロジェクトがありません。") : ok("CRI Atom Craft でプロジェクトを開いています。\n");
+      case "cri open": return fresh ? fail(3, "KillChordCRI に CRI Atom Craft のプロジェクトがありません。") : ok("CRI Atom Craft でプロジェクトを開いています。\n");
       case "assets open": return settings.driveFolder ? ok("Google Drive のフォルダを開きました。\n") : fail(3, "Google Drive の SymphonyKillChord フォルダが見つかりません。");
       case "assets import": return fail(3, "Unity でこのプロジェクトが開いていません。先に conductor unity open で開いてください。");
       case "docs viewer": return fail(3, "Unity でこのプロジェクトが開いていません。先に conductor unity open で開いてください。");
@@ -120,7 +120,7 @@
   function startCapture(runId) {
     const lines = [
       "== プロジェクトの初期化（確認だけ） ==", "", "[OK] git 2.47.1", "[OK] Git LFS 3.6.0",
-      fresh ? "[!!] サブモジュール Assets/AssetStoreTools を取っていません" : "[OK] サブモジュール 3 件",
+      fresh ? "[!!] サブモジュール KillChordUnity/Assets/AssetStoreTools を取っていません" : "[OK] サブモジュール 3 件",
       fresh ? "[!!] Unity CLI が入っていません" : "[OK] Unity CLI 1.4.2", "[OK] core.autocrlf = false", "",
       fresh ? "足りないものがあります。「プロジェクトを初期化する」で入れられます。" : "すべてそろっています。",
     ];

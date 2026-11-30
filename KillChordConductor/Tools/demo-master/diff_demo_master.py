@@ -14,7 +14,8 @@ import os
 import re
 import sys
 
-ROOT = Path(__file__).resolve().parents[2]
+# Unity プロジェクト（リポジトリのルート直下の KillChordUnity/）。パスはここからの相対で扱う。
+ROOT = Path(__file__).resolve().parents[3] / "KillChordUnity"
 GUID_LINE = re.compile(r"^guid:\s*([0-9a-f]{32})\s*$", re.MULTILINE)
 GUID_REF = re.compile(r"guid: ([0-9a-f]{32})")
 MAX_DIFF_LINES = 40
@@ -149,7 +150,7 @@ def write_summary(summary, pair_count, differing, filtered):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--changed", help="このPRで変わったファイルの一覧（1行1パス）。省略すると全ての対を見る")
+    parser.add_argument("--changed", help="このPRで変わったファイルの一覧（1行1パス、KillChordUnity/ からの相対）。省略すると全ての対を見る")
     args = parser.parse_args(argv)
     changed = None
     if args.changed:

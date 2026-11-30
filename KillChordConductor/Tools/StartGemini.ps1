@@ -1,5 +1,5 @@
-# スクリプトの1つ上のディレクトリ（プロジェクトルート）
-$targetDir = Join-Path $PSScriptRoot ".."
+# スクリプトの2つ上のディレクトリ（リポジトリのルート。スクリプトは KillChordConductor/Tools にある）
+$targetDir = Join-Path $PSScriptRoot "../.."
 
 # フルパス化
 $targetDir = Resolve-Path $targetDir
