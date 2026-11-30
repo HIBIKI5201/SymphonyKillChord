@@ -52,7 +52,8 @@ namespace KillChord.Runtime.Adaptor.InGame.Battle
             IAttackOcclusionViewModel attackOcclusion,
             float attackRotationSpeed,
             float attackCooldown,
-            AttackRecoveryBeats attackRecoveryBeats
+            AttackRecoveryBeats attackRecoveryBeats,
+            float moveRecoveryRate = 1f
         )
         {
             _attackIntervalEvaluator = attackIntervalEvaluator;
@@ -74,6 +75,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Battle
             _attackCooldownRemainig = 0d;
             _attackRecoveryBeats = attackRecoveryBeats;
             CurrentRecoveryBeats = attackRecoveryBeats.Value;
+            _moveRecoveryRate = Math.Max(1f, moveRecoveryRate);
         }
 
         /// <summary> プレイヤーが攻撃を実行したときに発火します。入力1回につき1回だけ発火します。 </summary>
@@ -90,6 +92,9 @@ namespace KillChord.Runtime.Adaptor.InGame.Battle
 
         /// <summary> 現在攻撃中かどうかを表すプロパティ。 </summary>
         public bool IsAttacking => _attackIntervalEvaluator.IsAttacking;
+
+        /// <summary> 攻撃硬直か移動硬直の最中で、移動できない場合はtrue。 </summary>
+        public bool IsMoveLocked => IsAttacking || _moveRecoveryRemaining > 0d;
 
         /// <summary> 回避後の攻撃クールダウン中かどうかを表すプロパティ。 </summary>
         public bool IsAttackCooldown => _attackCooldownRemainig > 0f;
@@ -195,7 +200,10 @@ namespace KillChord.Runtime.Adaptor.InGame.Battle
         public void StartAttackInterval(AttackRecoveryBeats recoveryBeats)
         {
             CurrentRecoveryBeats = recoveryBeats.Value;
-            _attackIntervalEvaluator.EvaluateInterval(recoveryBeats.ToInterval(_musicSyncState.BeatLength));
+            AttackInterval attackInterval = recoveryBeats.ToInterval(_musicSyncState.BeatLength);
+            _attackIntervalEvaluator.EvaluateInterval(attackInterval);
+            // 移動硬直は攻撃硬直と同時に始め、倍率の分だけ長く続ける。
+            _moveRecoveryRemaining = attackInterval.Value * _moveRecoveryRate;
         }
 
         /// <summary> 回避後の攻撃クールダウンを開始する。 </summary>
@@ -214,6 +222,11 @@ namespace KillChord.Runtime.Adaptor.InGame.Battle
                 {
                     _attackCooldownRemainig = 0f;
                 }
+            }
+
+            if (_moveRecoveryRemaining > 0d)
+            {
+                _moveRecoveryRemaining = Math.Max(0d, _moveRecoveryRemaining - deltaTime);
             }
 
             UpdatePendingHits(deltaTime);
@@ -480,6 +493,10 @@ namespace KillChord.Runtime.Adaptor.InGame.Battle
         private readonly PendingAttackEffectService _pendingAttackEffectService;
         private readonly IAttackOcclusionViewModel _attackOcclusion;
         private readonly AttackRecoveryBeats _attackRecoveryBeats;
+        /// <summary> 攻撃硬直に対する移動硬直の倍率です。1なら攻撃硬直と同じ長さです。 </summary>
+        private readonly float _moveRecoveryRate;
+        /// <summary> 移動硬直の残り秒数です。 </summary>
+        private double _moveRecoveryRemaining;
         private readonly List<TargetAreaHit> _hitTargets = new List<TargetAreaHit>();
         private readonly List<AttackTarget> _attackTargets = new List<AttackTarget>();
         private readonly List<AttackResult> _hitResults = new List<AttackResult>();

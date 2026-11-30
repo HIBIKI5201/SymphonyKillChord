@@ -12,8 +12,19 @@ namespace KillChord.Runtime.InfraStructure.InGame.Player
     [CreateAssetMenu(fileName = nameof(PlayerMoveSpecAsset), menuName = "KillChord/InGame/PlayerMoveSpecAsset")]
     public sealed class PlayerMoveSpecAsset : ScriptableObject
     {
-        /// <summary> 試遊の案で、通常攻撃とスキルの攻撃硬直に掛ける倍率。 </summary>
-        public float TunedRecoveryBeatsRate => _tunedRecoveryBeatsRate;
+        /// <summary>
+        ///     試遊の案で、スキルの攻撃硬直に掛ける倍率。通常攻撃の攻撃硬直を既定値から調整値へ変えた割合と同じにする。
+        /// </summary>
+        public float TunedRecoveryBeatsRate => _attackRecoveryBeats > 0f
+            ? _tunedAttackRecoveryBeats / _attackRecoveryBeats
+            : 1f;
+
+        /// <summary>
+        ///     試遊の案で、攻撃硬直に対する移動硬直の倍率。攻撃硬直のあと、この倍率の長さになるまで移動できない。
+        /// </summary>
+        public float TunedMoveRecoveryRate => _tunedAttackRecoveryBeats > 0f
+            ? Mathf.Max(1f, _tunedMoveRecoveryBeats / _tunedAttackRecoveryBeats)
+            : 1f;
 
         /// <summary> 通常攻撃の攻撃硬直の既定値（拍数）。 </summary>
         private const float DEFAULT_ATTACK_RECOVERY_BEATS = 0.25f;
@@ -46,8 +57,11 @@ namespace KillChord.Runtime.InfraStructure.InGame.Player
         [SerializeField, Min(0f), Tooltip("回避クールダウン（拍数）。議事録の案は4拍子の1拍。")]
         private float _tunedDodgeCooldownBeats = 1f;
 
-        [SerializeField, Min(1f), Tooltip("通常攻撃とスキルの攻撃硬直に掛ける倍率。")]
-        private float _tunedRecoveryBeatsRate = 2f;
+        [SerializeField, Min(0f), Tooltip("通常攻撃の攻撃硬直（拍数）。この間は次の攻撃ができない。スキルの攻撃硬直も同じ割合で変える。")]
+        private float _tunedAttackRecoveryBeats = 0.35f;
+
+        [SerializeField, Min(0f), Tooltip("通常攻撃の移動硬直（拍数）。攻撃してからこの間は移動できない。攻撃硬直より短い場合は攻撃硬直と同じ。")]
+        private float _tunedMoveRecoveryBeats = 0.5f;
 
         /// <summary> ScriptableObjectからドメインパラメータへ変換する。 </summary>
         public PlayerMoveSpec ToDomain()
@@ -77,7 +91,7 @@ namespace KillChord.Runtime.InfraStructure.InGame.Player
                 new DodgeDuration(_dodgeDuration),
                 new DodgeCooldown(bpm > 0d ? _tunedDodgeCooldownBeats * secondsPerBeat : _dodgeCooldown),
                 new AttackCooldown(_attackCooldown),
-                new AttackRecoveryBeats(_attackRecoveryBeats * _tunedRecoveryBeatsRate));
+                new AttackRecoveryBeats(_tunedAttackRecoveryBeats));
         }
     }
 }

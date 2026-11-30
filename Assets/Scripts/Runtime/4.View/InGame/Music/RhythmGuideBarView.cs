@@ -170,16 +170,55 @@ namespace KillChord.Runtime.View.InGame.Music
                 return Vector3.zero;
             }
 
-            Canvas canvas = GetComponentInParent<Canvas>();
-            RectTransform rootRect = canvas != null ? canvas.rootCanvas.transform as RectTransform : null;
+            RectTransform rootRect = GetRootCanvasRect();
             if (rootRect == null)
             {
                 return Vector3.zero;
             }
 
+            _isMovedToScreenCenter = true;
+            return MoveVertically(rootRect, rootRect.rect.center.y);
+        }
+
+        /// <summary>
+        ///     ゲージと赤枠の描画先を、基準のRectTransformの縦の中央と同じ高さへ動かす。
+        ///     試遊の案（スキルの一覧とゲージの上下を入れ替える）で使う。横の位置は変えない。
+        /// </summary>
+        /// <param name="reference"> 高さを合わせる基準です。 </param>
+        /// <returns> 動かした量（ワールド座標）。動かさなかった場合は0。 </returns>
+        public Vector3 MoveToHeightOf(RectTransform reference)
+        {
+            RectTransform rootRect = GetRootCanvasRect();
+            if (rootRect == null || reference == null)
+            {
+                return Vector3.zero;
+            }
+
+            Vector3 referenceCenter = reference.TransformPoint(reference.rect.center);
+            return MoveVertically(rootRect, rootRect.InverseTransformPoint(referenceCenter).y);
+        }
+
+        /// <summary>
+        ///     一番上のキャンバスのRectTransformを取得する。
+        /// </summary>
+        /// <returns> 一番上のキャンバスのRectTransform。見つからない場合はnull。 </returns>
+        private RectTransform GetRootCanvasRect()
+        {
+            Canvas canvas = GetComponentInParent<Canvas>();
+            return canvas != null ? canvas.rootCanvas.transform as RectTransform : null;
+        }
+
+        /// <summary>
+        ///     ゲージと赤枠の描画先を、キャンバスのローカル座標で指定した高さへ動かす。
+        /// </summary>
+        /// <param name="rootRect"> 一番上のキャンバスのRectTransformです。 </param>
+        /// <param name="localTargetY"> 動かす先の高さ（キャンバスのローカル座標）です。 </param>
+        /// <returns> 動かした量（ワールド座標）。 </returns>
+        private Vector3 MoveVertically(RectTransform rootRect, float localTargetY)
+        {
             // キャンバスの向きに合わせるため、キャンバスのローカル座標で縦だけの差を求めてから戻す。
             Vector3 localPosition = rootRect.InverseTransformPoint(transform.position);
-            Vector3 localDelta = new Vector3(0f, rootRect.rect.center.y - localPosition.y, 0f);
+            Vector3 localDelta = new Vector3(0f, localTargetY - localPosition.y, 0f);
             Vector3 worldDelta = rootRect.TransformVector(localDelta);
             transform.position += worldDelta;
             if (_targetBeatFrameRoot != null && !_targetBeatFrameRoot.IsChildOf(transform))
@@ -187,7 +226,6 @@ namespace KillChord.Runtime.View.InGame.Music
                 _targetBeatFrameRoot.position += worldDelta;
             }
 
-            _isMovedToScreenCenter = true;
             OnLayoutChanged?.Invoke();
             return worldDelta;
         }

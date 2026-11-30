@@ -1,6 +1,7 @@
 using KillChord.Runtime.Adaptor.InGame.Skill;
 using KillChord.Runtime.Composition.InGame.Bootstrap;
 using KillChord.Runtime.Composition.InGame.Sequence;
+using KillChord.Runtime.Composition.InGame.UI;
 using KillChord.Runtime.Domain.InGame.Music;
 using KillChord.Runtime.Domain.InGame.Skill;
 using KillChord.Runtime.Domain.Persistent.Experiment;
@@ -46,7 +47,8 @@ namespace KillChord.Runtime.Composition.InGame.Skill
             GaugeGazeExperimentSettings experimentSettings = new GaugeGazeExperimentSettingsStore().Load();
 
             // 試遊の案：リズムゲージを画面の中央に置く。スキル入力の表示はゲージと同じだけ動かして、並びを保つ。
-            if (experimentSettings.IsEnabled(GaugeGazeExperimentFeature.CenteredGauge))
+            bool isCenteredGauge = experimentSettings.IsEnabled(GaugeGazeExperimentFeature.CenteredGauge);
+            if (isCenteredGauge)
             {
                 _viewRoot.position += _rhythmGuideView.MoveToScreenCenter();
             }
@@ -55,6 +57,13 @@ namespace KillChord.Runtime.Composition.InGame.Skill
             _isEmphasisEnabled = experimentSettings.IsEnabled(GaugeGazeExperimentFeature.SkillGaugeEmphasis);
             if (_isEmphasisEnabled)
             {
+                // スキルの一覧を上へ動かす代わりにUI全体を下げ、ゲージをスキルの一覧があった高さに置く。
+                // スキルの一覧は、一覧の初期化が最初の行を作るときに、動かした後のゲージの上へ置く。
+                if (!isCenteredGauge && TryGetComponent(out SkillListUIInitializer skillListInitializer))
+                {
+                    _viewRoot.position += _rhythmGuideView.MoveToHeightOf(skillListInitializer.RowRect);
+                }
+
                 SkillGuideProgressLayout.MoveAboveGauge(_viewRoot, _rhythmGuideView.transform, _emphasisGap);
             }
             Partitura.Register(this, ServiceLifetimeEnum.Scene);
