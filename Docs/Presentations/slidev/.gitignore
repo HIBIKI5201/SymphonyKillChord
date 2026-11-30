@@ -1,0 +1,14 @@
+# Slidev ビルド成果物・依存パッケージ（テンプレートや作業コピー用）
+node_modules/
+dist/
+dist_*/
+*.pdf
+*.pptx
+notes*.json
+docs/audit_slides/
+docs/pptx_*/
+docs/*/
+__pycache__/
+*.py[cod]
+public/fonts/*.ttf
+public/fonts/*.ttc
