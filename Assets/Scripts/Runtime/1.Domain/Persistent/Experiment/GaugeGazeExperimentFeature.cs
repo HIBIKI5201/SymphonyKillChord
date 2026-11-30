@@ -49,5 +49,8 @@ namespace KillChord.Runtime.Domain.Persistent.Experiment
 
         /// <summary> リズムゲージの波を、伸びたブロックを立てたままにし、タイムアウトや入力でゲージが戻るときにまとめて戻す。 </summary>
         StandingWave = 1 << 12,
+
+        /// <summary> リズムUIの見た目の案：画面の外周の上の辺の中央から左右に分かれて進み、下の辺の中央で合流する半周のリングを出す。 </summary>
+        HalfScreenEdgeRing = 1 << 13,
     }
 }

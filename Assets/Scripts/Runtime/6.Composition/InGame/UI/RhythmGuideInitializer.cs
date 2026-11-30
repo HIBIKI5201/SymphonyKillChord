@@ -316,8 +316,9 @@ namespace KillChord.Runtime.Composition.InGame.UI
             DestroyRingView();
             bool isLargeRing = experimentSettings.IsEnabled(GaugeGazeExperimentFeature.LargeRing);
             bool isScreenEdgeRing = experimentSettings.IsEnabled(GaugeGazeExperimentFeature.ScreenEdgeRing);
-            _rhythmGuideView.SetGaugeHidden(isLargeRing || isScreenEdgeRing);
-            if (!isLargeRing && !isScreenEdgeRing)
+            bool isHalfScreenEdgeRing = experimentSettings.IsEnabled(GaugeGazeExperimentFeature.HalfScreenEdgeRing);
+            _rhythmGuideView.SetGaugeHidden(isLargeRing || isScreenEdgeRing || isHalfScreenEdgeRing);
+            if (!isLargeRing && !isScreenEdgeRing && !isHalfScreenEdgeRing)
             {
                 return;
             }
@@ -335,8 +336,11 @@ namespace KillChord.Runtime.Composition.InGame.UI
             ringObject.layer = _rhythmGuideView.gameObject.layer;
             ringObject.transform.SetParent(canvas.rootCanvas.transform, false);
             _ringView = ringObject.AddComponent<RhythmGuideRingView>();
+            RhythmGuideRingShape shape = isHalfScreenEdgeRing
+                ? RhythmGuideRingShape.HalfScreenEdge
+                : isScreenEdgeRing ? RhythmGuideRingShape.ScreenEdge : RhythmGuideRingShape.LargeCircle;
             _ringView.Initialize(
-                isScreenEdgeRing ? RhythmGuideRingShape.ScreenEdge : RhythmGuideRingShape.LargeCircle,
+                shape,
                 beatCount => _rhythmGuideView.TryGetBeatColor(beatCount, out Color color) ? color : Color.white,
                 _rhythmGuideView.LockedColor,
                 experimentSettings.IsEnabled(GaugeGazeExperimentFeature.OneBarGauge));

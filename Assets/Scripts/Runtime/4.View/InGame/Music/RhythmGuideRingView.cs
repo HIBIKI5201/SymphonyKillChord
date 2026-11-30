@@ -188,9 +188,6 @@ namespace KillChord.Runtime.View.InGame.Music
         /// <summary> 点いた区切りを弾ませる時間（秒）です。 </summary>
         private const float PULSE_DURATION = 0.15f;
 
-        /// <summary> 外周のリングで、画面の角を回る向きの数です。 </summary>
-        private const int EDGE_SIDE_COUNT = 4;
-
         private RhythmGuideRingShape _shape;
         private Func<int, Color> _beatColorResolver;
         private Color _lockedColor;
@@ -198,6 +195,10 @@ namespace KillChord.Runtime.View.InGame.Music
         private CanvasGroup _canvasGroup;
         private Image[] _segmentImages = Array.Empty<Image>();
         private RectTransform[] _segmentRectTransforms = Array.Empty<RectTransform>();
+        /// <summary> 半周の形で、左回りの側に置く区切りです。ほかの形では空のままです。 </summary>
+        private Image[] _mirrorImages = Array.Empty<Image>();
+        /// <summary> 半周の形で、左回りの側に置く区切りの位置です。 </summary>
+        private RectTransform[] _mirrorRectTransforms = Array.Empty<RectTransform>();
         private int[] _segmentZoneIndices = Array.Empty<int>();
         private bool[] _segmentJustFlags = Array.Empty<bool>();
         private float[] _segmentStartProgresses = Array.Empty<float>();
@@ -273,11 +274,22 @@ namespace KillChord.Runtime.View.InGame.Music
                 }
             }
 
+            for (int i = 0; i < _mirrorRectTransforms.Length; i++)
+            {
+                if (_mirrorRectTransforms[i] != null)
+                {
+                    Destroy(_mirrorRectTransforms[i].gameObject);
+                }
+            }
+
             int segmentCount = _zones.Length > 0 && _lengthInBars > 0f
                 ? Mathf.Max(1, Mathf.RoundToInt(STEPS_PER_BAR * _lengthInBars))
                 : 0;
             _segmentImages = new Image[segmentCount];
             _segmentRectTransforms = new RectTransform[segmentCount];
+            int mirrorCount = _shape == RhythmGuideRingShape.HalfScreenEdge ? segmentCount : 0;
+            _mirrorImages = new Image[mirrorCount];
+            _mirrorRectTransforms = new RectTransform[mirrorCount];
             _segmentZoneIndices = new int[segmentCount];
             _segmentJustFlags = new bool[segmentCount];
             _segmentStartProgresses = new float[segmentCount];
@@ -303,28 +315,57 @@ namespace KillChord.Runtime.View.InGame.Music
         /// <param name="segmentCount"> 区切りの数です。 </param>
         private void CreateSegment(int index, int segmentCount)
         {
-            GameObject segmentObject = new GameObject($"RingSegment_{index}", typeof(RectTransform), typeof(Image));
+            RectTransform segmentRect = CreateSegmentObject($"RingSegment_{index}", out Image image);
+            float thicknessRate = _segmentJustFlags[index] ? JUST_THICKNESS_RATE : 1f;
+            switch (_shape)
+            {
+                case RhythmGuideRingShape.ScreenEdge:
+                    PlaceOnScreenEdge(segmentRect, index, segmentCount, EDGE_THICKNESS * thicknessRate);
+                    break;
+                case RhythmGuideRingShape.HalfScreenEdge:
+                    PlaceOnHalfScreenEdge(segmentRect, index, segmentCount, EDGE_THICKNESS * thicknessRate);
+                    break;
+                default:
+                    PlaceOnCircle(segmentRect, index, segmentCount, CIRCLE_THICKNESS * thicknessRate);
+                    break;
+            }
+
+            _segmentImages[index] = image;
+            _segmentRectTransforms[index] = segmentRect;
+
+            if (_shape != RhythmGuideRingShape.HalfScreenEdge)
+            {
+                return;
+            }
+
+            // 左回りの側は、右回りの側を左右に反転した位置に置く。
+            RectTransform mirrorRect = CreateSegmentObject($"RingSegment_{index}_Left", out Image mirrorImage);
+            Vector2 position = segmentRect.anchoredPosition;
+            mirrorRect.anchoredPosition = new Vector2(-position.x, position.y);
+            mirrorRect.localRotation = Quaternion.Euler(0f, 0f, 180f - segmentRect.localEulerAngles.z);
+            mirrorRect.sizeDelta = segmentRect.sizeDelta;
+            _mirrorImages[index] = mirrorImage;
+            _mirrorRectTransforms[index] = mirrorRect;
+        }
+
+        /// <summary>
+        ///     区切りのオブジェクトを1つ作り、中心を基準にします。
+        /// </summary>
+        /// <param name="objectName"> オブジェクトの名前です。 </param>
+        /// <param name="image"> 作った区切りの画像です。 </param>
+        /// <returns> 作った区切りの位置です。 </returns>
+        private RectTransform CreateSegmentObject(string objectName, out Image image)
+        {
+            GameObject segmentObject = new GameObject(objectName, typeof(RectTransform), typeof(Image));
             segmentObject.layer = gameObject.layer;
             segmentObject.transform.SetParent(transform, false);
             RectTransform segmentRect = segmentObject.GetComponent<RectTransform>();
             segmentRect.anchorMin = new Vector2(0.5f, 0.5f);
             segmentRect.anchorMax = new Vector2(0.5f, 0.5f);
             segmentRect.pivot = new Vector2(0.5f, 0.5f);
-
-            float thicknessRate = _segmentJustFlags[index] ? JUST_THICKNESS_RATE : 1f;
-            if (_shape == RhythmGuideRingShape.ScreenEdge)
-            {
-                PlaceOnScreenEdge(segmentRect, index, segmentCount, EDGE_THICKNESS * thicknessRate);
-            }
-            else
-            {
-                PlaceOnCircle(segmentRect, index, segmentCount, CIRCLE_THICKNESS * thicknessRate);
-            }
-
-            Image image = segmentObject.GetComponent<Image>();
+            image = segmentObject.GetComponent<Image>();
             image.raycastTarget = false;
-            _segmentImages[index] = image;
-            _segmentRectTransforms[index] = segmentRect;
+            return segmentRect;
         }
 
         /// <summary>
@@ -357,37 +398,77 @@ namespace KillChord.Runtime.View.InGame.Music
         {
             float halfWidth = Mathf.Max(0f, _builtSize.x * 0.5f - EDGE_INSET);
             float halfHeight = Mathf.Max(0f, _builtSize.y * 0.5f - EDGE_INSET);
-            float perimeter = 4f * (halfWidth + halfHeight);
-            float distance = (index + 0.5f) / segmentCount * perimeter;
-            float length = Mathf.Max(1f, perimeter / segmentCount - SEGMENT_GAP);
 
             // 上の辺の右半分、右の辺、下の辺、左の辺、上の辺の左半分の順に、外周を時計回りにたどる。
-            Vector2[] corners =
+            Vector2[] path =
             {
+                new Vector2(0f, halfHeight),
                 new Vector2(halfWidth, halfHeight),
                 new Vector2(halfWidth, -halfHeight),
                 new Vector2(-halfWidth, -halfHeight),
                 new Vector2(-halfWidth, halfHeight),
+                new Vector2(0f, halfHeight),
             };
-            Vector2 start = new Vector2(0f, halfHeight);
-            Vector2 position = start;
-            float angle = 0f;
-            float remaining = distance;
-            for (int side = 0; side <= EDGE_SIDE_COUNT; side++)
+            PlaceAlongPath(segmentRect, path, index, segmentCount, thickness);
+        }
+
+        /// <summary>
+        ///     区切りを、画面の外周の右半分に沿って、上の辺の中央から下の辺の中央まで置きます。
+        ///     左半分には、同じ区切りを左右に反転して置きます。
+        /// </summary>
+        /// <param name="segmentRect"> 置く区切りです。 </param>
+        /// <param name="index"> 区切りの番号です。 </param>
+        /// <param name="segmentCount"> 区切りの数です。 </param>
+        /// <param name="thickness"> 区切りの太さです。 </param>
+        private void PlaceOnHalfScreenEdge(RectTransform segmentRect, int index, int segmentCount, float thickness)
+        {
+            float halfWidth = Mathf.Max(0f, _builtSize.x * 0.5f - EDGE_INSET);
+            float halfHeight = Mathf.Max(0f, _builtSize.y * 0.5f - EDGE_INSET);
+
+            // 上の辺の右半分、右の辺、下の辺の右半分の順にたどり、下の辺の中央で終わる。
+            Vector2[] path =
             {
-                Vector2 end = side < EDGE_SIDE_COUNT ? corners[side] : new Vector2(0f, halfHeight);
-                Vector2 direction = end - start;
+                new Vector2(0f, halfHeight),
+                new Vector2(halfWidth, halfHeight),
+                new Vector2(halfWidth, -halfHeight),
+                new Vector2(0f, -halfHeight),
+            };
+            PlaceAlongPath(segmentRect, path, index, segmentCount, thickness);
+        }
+
+        /// <summary>
+        ///     区切りを、折れ線の道のりを等分した位置に、道の向きに合わせて置きます。
+        /// </summary>
+        /// <param name="segmentRect"> 置く区切りです。 </param>
+        /// <param name="path"> 始点から終点までの折れ線の頂点です。 </param>
+        /// <param name="index"> 区切りの番号です。 </param>
+        /// <param name="segmentCount"> 区切りの数です。 </param>
+        /// <param name="thickness"> 区切りの太さです。 </param>
+        private static void PlaceAlongPath(RectTransform segmentRect, Vector2[] path, int index, int segmentCount, float thickness)
+        {
+            float pathLength = 0f;
+            for (int i = 1; i < path.Length; i++)
+            {
+                pathLength += (path[i] - path[i - 1]).magnitude;
+            }
+
+            float remaining = (index + 0.5f) / segmentCount * pathLength;
+            float length = Mathf.Max(1f, pathLength / segmentCount - SEGMENT_GAP);
+            Vector2 position = path[0];
+            float angle = 0f;
+            for (int i = 1; i < path.Length; i++)
+            {
+                Vector2 direction = path[i] - path[i - 1];
                 float sideLength = direction.magnitude;
-                if (remaining <= sideLength || side == EDGE_SIDE_COUNT)
+                if (remaining <= sideLength || i == path.Length - 1)
                 {
                     Vector2 normalized = sideLength > 0f ? direction / sideLength : Vector2.right;
-                    position = start + normalized * Mathf.Min(remaining, sideLength);
+                    position = path[i - 1] + normalized * Mathf.Min(remaining, sideLength);
                     angle = Mathf.Atan2(normalized.y, normalized.x) * Mathf.Rad2Deg;
                     break;
                 }
 
                 remaining -= sideLength;
-                start = end;
             }
 
             segmentRect.anchoredPosition = position;
@@ -474,11 +555,32 @@ namespace KillChord.Runtime.View.InGame.Music
                 }
 
                 bool isVisible = i >= _vanishedCount;
-                _segmentImages[i].enabled = isVisible;
-                if (isVisible)
+                Color color = isVisible ? GetSegmentColor(i, i < _litCount) : Color.clear;
+                ApplySegmentColor(_segmentImages[i], isVisible, color);
+                if (i < _mirrorImages.Length)
                 {
-                    _segmentImages[i].color = GetSegmentColor(i, i < _litCount);
+                    ApplySegmentColor(_mirrorImages[i], isVisible, color);
                 }
+            }
+        }
+
+        /// <summary>
+        ///     区切りの表示と色を変えます。
+        /// </summary>
+        /// <param name="image"> 変える区切りの画像です。 </param>
+        /// <param name="isVisible"> 出す場合はtrue。 </param>
+        /// <param name="color"> 出す場合の色です。 </param>
+        private static void ApplySegmentColor(Image image, bool isVisible, Color color)
+        {
+            if (image == null)
+            {
+                return;
+            }
+
+            image.enabled = isVisible;
+            if (isVisible)
+            {
+                image.color = color;
             }
         }
 
@@ -543,6 +645,21 @@ namespace KillChord.Runtime.View.InGame.Music
             {
                 sequence.Join(LMotion.Create(Color.white, segmentImage.color, PULSE_DURATION)
                     .BindToColor(segmentImage));
+            }
+
+            // 半周の形では、左回りの側も同じように弾ませる。
+            RectTransform mirrorRect = index < _mirrorRectTransforms.Length ? _mirrorRectTransforms[index] : null;
+            Image mirrorImage = index < _mirrorImages.Length ? _mirrorImages[index] : null;
+            if (mirrorRect != null && mirrorImage != null)
+            {
+                sequence.Join(LMotion.Punch.Create(Vector3.one, Vector3.one * PULSE_STRENGTH, PULSE_DURATION)
+                    .WithFrequency(1)
+                    .BindToLocalScale(mirrorRect));
+                if (isJustTiming)
+                {
+                    sequence.Join(LMotion.Create(Color.white, mirrorImage.color, PULSE_DURATION)
+                        .BindToColor(mirrorImage));
+                }
             }
 
             // ジャストのスロー演出中も同じ長さで見せるため、時間の倍率を無視する。
