@@ -2,7 +2,7 @@ https://hibiki5201.github.io/SymphonyKillChord/home/
 
 ## セットアップ
 
-1. Unity Hub で `ProjectSettings/ProjectVersion.txt` のバージョン（Android Build Support 付き）を入れる。
+1. Unity Hub で `KillChordUnity/ProjectSettings/ProjectVersion.txt` のバージョン（Android Build Support 付き）を入れる。
 2. リポジトリをクローンする。**フォルダ名は `SymphonyKillChord` のままにし、パスに日本語や空白を含めない。**（Unity と IDE はフォルダ名からソリューションを作るので、名前が違うと別名の `.slnx` ができる）
 3. リポジトリ直下のセットアップをダブルクリックする。
    - Windows: `Setup.bat`（PowerShell からなら `./PowerShell/ProjectSetup/Setup-Project.ps1`）
@@ -12,22 +12,22 @@ https://hibiki5201.github.io/SymphonyKillChord/home/
    - 直せない項目は、直し方を表示する。確認だけをするときは `Setup.bat -Check`（macOS / Linux は `./Setup.command -Check`）。
 4. Unity Hub からプロジェクトを開く。セットアップが済んでいないと、起動時に「プロジェクトのセットアップ」ウィンドウが出る。
 
-サブモジュールは次の3つで、どれも private リポジトリである（閲覧権限が必要。無ければリードに GitHub の招待を頼む）。必須は `Assets/AssetStoreTools` だけで、ほかは取得できなくてもセットアップは警告に留めて完了する（必須の一覧は `PowerShell/ProjectSetup/project-setup.json` の `RequiredSubmodules`）。
+サブモジュールは次の3つで、どれも private リポジトリである（閲覧権限が必要。無ければリードに GitHub の招待を頼む）。必須は `KillChordUnity/Assets/AssetStoreTools` だけで、ほかは取得できなくてもセットアップは警告に留めて完了する（必須の一覧は `KillChordConductor/Tools/ProjectSetup/project-setup.json` の `RequiredSubmodules`）。
 
 | パス | リポジトリ | 中身 | 必須 |
 | --- | --- | --- | --- |
-| `Assets/AssetStoreTools` | [SymphonyKillChord_AssetStoreTools](https://github.com/HIBIKI5201/SymphonyKillChord_AssetStoreTools) | 外部アセットと NuGet パッケージ。無いとコンパイルエラーになる | 必須 |
+| `KillChordUnity/Assets/AssetStoreTools` | [SymphonyKillChord_AssetStoreTools](https://github.com/HIBIKI5201/SymphonyKillChord_AssetStoreTools) | 外部アセットと NuGet パッケージ。無いとコンパイルエラーになる | 必須 |
 | `Docs/NotionSpecifications` | [SymphonyKillChord_Specifications](https://github.com/HIBIKI5201/SymphonyKillChord_Specifications) | Notion のプロジェクト ドキュメントの写し。CI が3時間ごとに更新する。仕様書ビューア・仕様検索で使う | 任意（警告） |
-| `Sound/CRIAtomCraft` | [SymphonyKillChord_CriAtomCraft](https://github.com/HIBIKI5201/SymphonyKillChord_CriAtomCraft) | CRI Atom Craft のサウンドの元データ。サウンドを編集する人だけ使う | 任意（警告） |
+| `KillChordCRI` | [SymphonyKillChord_CriAtomCraft](https://github.com/HIBIKI5201/SymphonyKillChord_CriAtomCraft) | CRI Atom Craft のサウンドの元データ。サウンドを編集する人だけ使う | 任意（警告） |
 
-セットアップの手順を増やしたら、`PowerShell/ProjectSetup/project-setup.json` の `SetupVersion` を上げる。既存のメンバーも、次に Unity を開いたときに再実行を促される。
+セットアップの手順を増やしたら、`KillChordConductor/Tools/ProjectSetup/project-setup.json` の `SetupVersion` を上げる。既存のメンバーも、次に Unity を開いたときに再実行を促される。
 
 ## プロジェクト管理アプリ KillChord Conductor（Windows）
 
 ルートの `KillChordConductor.exe` をダブルクリックすると、全役職の入口になる管理アプリが開く。ホームから Unity・CRI Atom Craft・Drive の素材・ドキュメント（Notion）を開け、プロジェクトの状態（ブランチ・未コミット・サブモジュール・Unity）と、直すべきことが並ぶ。役職を選ぶと、その役職がよく使う操作が前に並ぶ。スクリプト（初期化・ブランチの掃除・Android 端末へのインストール・ビルドランナーなど）は「すべての操作」にあり、`Ctrl+K` で言葉から探して動かせる。
 
-アプリは自分では何も実行せず、同じフォルダの CLI `conductor.exe` を呼ぶ。操作ごとに同じことをするコマンドが出るので、PowerShell から直接打っても動く（`.\conductor.exe --help`）。画面は Windows の WebView2 で出す。管理者が要るスクリプトだけ、実行のときに UAC の確認が出る。新しい `.bat` / `.command` を足したら `Conductor/launcher-scripts.json` にも登録する（詳しくは [Conductor/README.md](Conductor/README.md)）。
+アプリは自分では何も実行せず、同じフォルダの CLI `conductor.exe` を呼ぶ。操作ごとに同じことをするコマンドが出るので、PowerShell から直接打っても動く（`.\conductor.exe --help`）。画面は Windows の WebView2 で出す。管理者が要るスクリプトだけ、実行のときに UAC の確認が出る。新しい `.bat` / `.command` を足したら `KillChordConductor/launcher-scripts.json` にも登録する（詳しくは [KillChordConductor/README.md](KillChordConductor/README.md)）。
 
 ## Gemini CLI を使う
 
-リポジトリのルートで `gemini` を実行する。Windows では `PowerShell/StartGemini.ps1` を実行すると、ルートへ移動してから起動する。macOS / Linux はターミナルでルートへ移動して `gemini` を実行する。
+リポジトリのルートで `gemini` を実行する。Windows では `KillChordConductor/Tools/StartGemini.ps1` を実行すると、ルートへ移動してから起動する。macOS / Linux はターミナルでルートへ移動して `gemini` を実行する。

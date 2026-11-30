@@ -1,12 +1,12 @@
 ---
 name: skc-notion-entry
-description: "Add a row to the Notion タスクリスト, 議事録, or 仕様検討フォーラム with scripts/notion/apply_entry.py. Not for doc pages (use skc-notion-spec-write)."
+description: "Add a row to the Notion タスクリスト, 議事録, or 仕様検討フォーラム with KillChordConductor/Tools/notion/apply_entry.py. Not for doc pages (use skc-notion-spec-write)."
 ---
 
 # Notion への定型投稿（タスク・議事録・フォーラム）
 
-本文の Markdown や `--set` は自分で組み立てない。**JSON だけを書いて** `scripts/notion/apply_entry.py` に渡す。
-スクリプトがテンプレート（`scripts/notion/templates/*.json`）で検証し、本文とプロパティを組み立てて
+本文の Markdown や `--set` は自分で組み立てない。**JSON だけを書いて** `KillChordConductor/Tools/notion/apply_entry.py` に渡す。
+スクリプトがテンプレート（`KillChordConductor/Tools/notion/templates/*.json`）で検証し、本文とプロパティを組み立てて
 `NotionMarkdownWriter create` を呼ぶ。書き込みの規則は [skc-notion-spec-write](../skc-notion-spec-write/SKILL.md) と同じ。
 
 ## 絶対に守ること
@@ -18,12 +18,12 @@ description: "Add a row to the Notion タスクリスト, 議事録, or 仕様�
 ## 手順
 
 1. 作業用の JSON を書く（1件ならオブジェクト、まとめて登録するなら配列）。置き場所は Git の外（一時フォルダ）。
-2. 変換だけ確かめる: `python scripts/notion/apply_entry.py <JSON> --offline`
-3. dry-run（relation を解決し、Writer が作成先と本文を表示する）: `python scripts/notion/apply_entry.py <JSON>`
-4. ユーザーの承認後に作成: `python scripts/notion/apply_entry.py <JSON> --confirm`
+2. 変換だけ確かめる: `python KillChordConductor/Tools/notion/apply_entry.py <JSON> --offline`
+3. dry-run（relation を解決し、Writer が作成先と本文を表示する）: `python KillChordConductor/Tools/notion/apply_entry.py <JSON>`
+4. ユーザーの承認後に作成: `python KillChordConductor/Tools/notion/apply_entry.py <JSON> --confirm`
 
 どれか1件でも誤りがあれば、全件を送信前に止める。`--confirm` の途中で失敗したら、何件目まで作成済みかが表示される。
-選択肢がNotion側で変わった疑いがあるときは `python scripts/notion/apply_entry.py --check-templates` で比べる。
+選択肢がNotion側で変わった疑いがあるときは `python KillChordConductor/Tools/notion/apply_entry.py --check-templates` で比べる。
 
 ## JSON の形
 

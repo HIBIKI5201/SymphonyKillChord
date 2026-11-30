@@ -1,7 +1,7 @@
 <!--
 Unityプロジェクトに触れない変更（ドキュメント・Docs/agent・ワークフロー・.github・HomePage・SinfoniaOperatorなど）用のテンプレートです。
 見出しと必須チェックの文言は既定テンプレ（.github/PULL_REQUEST_TEMPLATE.md）と同じにしてください。develop向けDraft PRの自動生成と検証ワークフローが文言で照合します。
-Assets/ や ProjectSettings/ を変更した場合は、このテンプレではなく既定テンプレを使ってください。
+KillChordUnity/Assets/ や KillChordUnity/ProjectSettings/ を変更した場合は、このテンプレではなく既定テンプレを使ってください。
 -->
 
 ## 必須チェック（未チェックのPRは提出しないでください）

@@ -1,5 +1,5 @@
 [submodule "Assets/AssetStoreTools"]
-	path = Assets/AssetStoreTools
+	path = KillChordUnity/Assets/AssetStoreTools
 	url = ../SymphonyKillChord_AssetStoreTools.git
 	branch = main
 [submodule "Docs/NotionSpecifications"]
@@ -9,6 +9,6 @@
 	ignore = all
 	shallow = true
 [submodule "Sound/CRIAtomCraft"]
-	path = Sound/CRIAtomCraft
+	path = KillChordCRI
 	url = ../SymphonyKillChord_CriAtomCraft.git
 	branch = main

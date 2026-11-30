@@ -1,5 +1,5 @@
 {
-  "description": "AIのスキル・設定が読むNotionページの参照表（#1955）。パスは載せない。パスは Docs/NotionSpecifications/.notion-export-manifest.json から引く（python scripts/notion/spec_query.py path <id>）。ページを消す・統合する前に readers を確かめる。",
+  "description": "AIのスキル・設定が読むNotionページの参照表（#1955）。パスは載せない。パスは Docs/NotionSpecifications/.notion-export-manifest.json から引く（python KillChordConductor/Tools/notion/spec_query.py path <id>）。ページを消す・統合する前に readers を確かめる。",
   "pages": [
     { "id": "2a87c2c6-cc02-80f9-a10a-f0b72b95fbb3", "name": "rules/code-guidelines", "title": "コード規定",
       "readers": [".agents/skills/skc-code-guideline-check/SKILL.md"] },

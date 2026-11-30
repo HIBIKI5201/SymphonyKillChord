@@ -11,11 +11,11 @@ description: "Review Unity/C# changes in this repo against the coding guidelines
 
 レビュー開始時に、次の共通規則を読む。同じ版をこのセッションで既に読んでいれば再読は不要。
 
-- `Assets/Scripts/DesignPhilosophy.md`
-- `Assets/Scripts/CodeGuidelines.md`
+- `KillChordUnity/Assets/Scripts/DesignPhilosophy.md`
+- `KillChordUnity/Assets/Scripts/CodeGuidelines.md`
 - `references/source-routing.md`
 
-クラス責務は `Assets/Scripts/DesignClassRoles.md` の対象レイヤー節を読む。
+クラス責務は `KillChordUnity/Assets/Scripts/DesignClassRoles.md` の対象レイヤー節を読む。
 
 対象機能に関係するプロジェクト ドキュメントと用語ファイルだけを追加で読む。プロジェクト ドキュメント全体を無差別に読み込まない。
 

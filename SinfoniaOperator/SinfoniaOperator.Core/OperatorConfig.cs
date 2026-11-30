@@ -21,10 +21,13 @@ namespace SinfoniaStudio.SinfoniaOperator
         public const string LEGACY_CONFIG_FILE_NAME = "sinfonia-operator.settings.json";
 
         /// <summary>
-        ///     SinfoniaOperatorとUnityのエディタツールが共用する秘密設定ファイルの、リポジトリルートからの相対パス。
+        ///     SinfoniaOperatorとUnityのエディタツールが共用する秘密設定ファイルの、Unityプロジェクト（KillChordUnity/）からの相対パス。
         ///     UserSettingsはUnity標準のユーザーごとの設定置き場で、Gitの除外対象になっている。
         /// </summary>
         public const string SHARED_SECRETS_CONFIG_RELATIVE_PATH = "UserSettings/KillChord/secrets.json";
+
+        /// <summary> リポジトリのルートから見たUnityプロジェクトのフォルダ名。 </summary>
+        public const string UNITY_PROJECT_FOLDER_NAME = "KillChordUnity";
 
         /// <summary>
         ///     フラットなJSONファイル（{"KEY": "value", "ARRAY": ["value"], ...}）を読み込み、
@@ -90,7 +93,7 @@ namespace SinfoniaStudio.SinfoniaOperator
 
         /// <summary>
         ///     指定したディレクトリとその祖先から秘密設定ファイルを探す。
-        ///     共通ファイル（UserSettings/KillChord/secrets.json）を優先し、見つからない場合だけ
+        ///     共通ファイル（KillChordUnity/UserSettings/KillChord/secrets.json）を優先し、見つからない場合だけ
         ///     移行前の sinfonia-operator.secrets.json を探して移行を促すログを出す。
         /// </summary>
         /// <param name="startDirectories">探索を始めるディレクトリ。</param>
@@ -98,15 +101,17 @@ namespace SinfoniaStudio.SinfoniaOperator
         public static string? FindSecretsConfigFile(IEnumerable<string> startDirectories)
         {
             string[] directories = startDirectories.ToArray();
+            // リポジトリのルートからは KillChordUnity/ の中を、Unityプロジェクトの中からはそのまま探す。
             string sharedRelativePath = SHARED_SECRETS_CONFIG_RELATIVE_PATH.Replace('/', Path.DirectorySeparatorChar);
-            string? sharedPath = FindInAncestors(directories, sharedRelativePath);
+            string? sharedPath = FindInAncestors(directories, Path.Combine(UNITY_PROJECT_FOLDER_NAME, sharedRelativePath))
+                ?? FindInAncestors(directories, sharedRelativePath);
             if (sharedPath != null) { return sharedPath; }
 
             string? legacyPath = FindInAncestors(directories, SECRETS_CONFIG_FILE_NAME);
             if (legacyPath != null)
             {
                 OperatorLog.Write($"[OperatorConfig] 移行前の秘密設定ファイルを読み込みます: {legacyPath}\n" +
-                    $"リポジトリルートの{SHARED_SECRETS_CONFIG_RELATIVE_PATH}へ移動してください。" +
+                    $"{UNITY_PROJECT_FOLDER_NAME}/{SHARED_SECRETS_CONFIG_RELATIVE_PATH}へ移動してください。" +
                     "移動すると、SinfoniaOperatorの各CLIとUnityのエディタツールが同じファイルを使います。");
             }
 

@@ -23,8 +23,8 @@
 
 ## 3. 対象ページの探索と書き込み可否の確認
 
-1. まず MCP `spec` の `spec_search`（使えないときは `python scripts/notion/spec_query.py search <機能名・用語>`）で候補を絞る。
-2. 該当ページを `spec_get`（または `python scripts/notion/spec_query.py get <page id>`）で読み、現行記述と今回の実装差分を比較する。
+1. まず MCP `spec` の `spec_search`（使えないときは `python KillChordConductor/Tools/notion/spec_query.py search <機能名・用語>`）で候補を絞る。
+2. 該当ページを `spec_get`（または `python KillChordConductor/Tools/notion/spec_query.py get <page id>`）で読み、現行記述と今回の実装差分を比較する。
 3. [SinfoniaOperator/sinfonia-operator.env.json](../../../../SinfoniaOperator/sinfonia-operator.env.json) の `NOTION_WRITE_ALLOWED_ROOTS` 配下にあるか確認する。
    - 許可範囲内: `NotionMarkdownWriter` で `pull` → 編集 → `push`（dry-run）へ進む。
    - 許可範囲外: 勝手に許可リストへ足さず、「手動編集が必要なページ」として更新案だけをユーザーへ提示する。

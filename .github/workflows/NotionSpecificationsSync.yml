@@ -34,7 +34,7 @@ jobs:
         with:
           sparse-checkout: |
             SinfoniaOperator
-            scripts/notion
+            KillChordConductor/Tools/notion
           submodules: false
 
       - name: 仕様書リポジトリを取得
@@ -75,7 +75,7 @@ jobs:
         # 内容が変わらなければ同じ出力になるため、Notion側に変更がない回はコミットされない。ログは件数だけを表示する。
         # 目録の失敗でプロジェクト ドキュメントの同期を止めない（目録は前回のまま残る）。
         continue-on-error: true
-        run: python3 scripts/notion/build_spec_catalog.py --source "$SPEC_DIRECTORY"
+        run: python3 KillChordConductor/Tools/notion/build_spec_catalog.py --source "$SPEC_DIRECTORY"
 
       - name: プロジェクト ドキュメントの書き方を検査
         # 切れたリンク・範囲外のメンション・必須属性の空き・経緯の種別・ページの移動と消失を数える（#2359 P9）。
@@ -85,7 +85,7 @@ jobs:
         run: |
           previous="$RUNNER_TEMP/previous_catalog.jsonl"
           git -C "$SPEC_DIRECTORY" show HEAD:_catalog.jsonl > "$previous" 2>/dev/null || : > "$previous"
-          python3 scripts/notion/build_spec_catalog.py --source "$SPEC_DIRECTORY" --lint --previous "$previous"
+          python3 KillChordConductor/Tools/notion/build_spec_catalog.py --source "$SPEC_DIRECTORY" --lint --previous "$previous"
 
       - name: 仕様書リポジトリへpush
         working-directory: ${{ env.SPEC_DIRECTORY }}
@@ -105,4 +105,4 @@ jobs:
         # 目録の生成は失敗しても同期を止めない（上の continue-on-error）。そのときは古い目録が残り、ページと版がずれる。
         # pushの後で、目録が今のページから作り直した目録と同じかを確かめ、ずれていればこの実行を失敗にして気付けるようにする。
         # ログは件数だけを出す（ページタイトルは出さない）。
-        run: python3 scripts/notion/build_spec_catalog.py --source "$SPEC_DIRECTORY" --check
+        run: python3 KillChordConductor/Tools/notion/build_spec_catalog.py --source "$SPEC_DIRECTORY" --check
