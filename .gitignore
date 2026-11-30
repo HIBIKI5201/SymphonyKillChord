@@ -58,6 +58,7 @@ __pycache__/
 # AI デバッグ QA の証跡（skc-ai-debug-attack-queue）
 .ai-debug-qa/
 
-# Docs/ は基本 ignore。エージェント出力の Docs/agent/ だけは追跡する（構成は Docs/agent/README.md）
+# Docs/ は基本 ignore。Docs/agent/ と公式発表資料テンプレート Docs/Presentations/ を追跡する
 Docs/*
 !Docs/agent/
+!Docs/Presentations/
