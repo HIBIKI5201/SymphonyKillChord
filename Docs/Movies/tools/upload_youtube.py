@@ -77,7 +77,10 @@ def main():
     }
     save_meta(args.project, meta)
     if not args.keep:
-        os.remove(mp4)
+        try:
+            os.remove(mp4)
+        except OSError as e:  # プレーヤーなどが開いていると消せない。アップロードは済んでいるので止めない
+            print(f"MP4 を消せなかった（{e}）。不要なら手で消す: {mp4}")
     print(f"{meta['youtube']['url']}（公開設定: {meta['youtube']['privacy']}）を project.json に記録した")
 
 
