@@ -142,7 +142,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
 
         /// <summary> 試遊の案（移動・回避・硬直の調整）で、スキルの攻撃硬直に掛ける倍率です。案が無効なら1です。 </summary>
         public float SkillRecoveryBeatsRate => _playerConfig != null && IsMovementTuningEnabled()
-            ? _playerConfig.TunedRecoveryBeatsRate
+            ? _playerConfig.GetTunedRecoveryBeatsRate(LoadExperimentSettings().AttackRecoveryBeats)
             : 1f;
 
         /// <summary>
@@ -322,8 +322,10 @@ namespace KillChord.Runtime.Composition.InGame.Player
             }
 
             // 試遊の案（移動・回避・硬直の調整）が有効なら、調整した値を使う。
-            PlayerMoveSpec parameter = IsMovementTuningEnabled()
-                ? _playerConfig.ToTunedDomain(musicSyncState.Bpm)
+            GaugeGazeExperimentSettings experimentSettings = LoadExperimentSettings();
+            bool isMovementTuningEnabled = experimentSettings.IsEnabled(GaugeGazeExperimentFeature.MovementTuning);
+            PlayerMoveSpec parameter = isMovementTuningEnabled
+                ? _playerConfig.ToTunedDomain(musicSyncState.Bpm, experimentSettings.AttackRecoveryBeats)
                 : _playerConfig.ToDomain();
             ICameraTransform cameraTransform = ServiceLookup.GetOrNull<ICameraTransform>();
             PlayerInputView inputView = ServiceLookup.GetOrNull<PlayerInputView>();
@@ -381,7 +383,11 @@ namespace KillChord.Runtime.Composition.InGame.Player
                 (float)parameter.AttackRotationSpeed,
                 (float)parameter.AttackCooldown.Value,
                 parameter.AttackRecoveryBeats,
-                IsMovementTuningEnabled() ? _playerConfig.TunedMoveRecoveryRate : 1f);
+                isMovementTuningEnabled
+                    ? _playerConfig.GetTunedMoveRecoveryRate(
+                        experimentSettings.AttackRecoveryBeats,
+                        experimentSettings.MoveRecoveryBeats)
+                    : 1f);
             _moduleContainer.SetActionRestrictionState(actionRestrictionState);
             _moduleContainer.SetPlayerAttackController(playerAttackController);
 
@@ -757,8 +763,16 @@ namespace KillChord.Runtime.Composition.InGame.Player
         /// <returns> 有効な場合はtrue。 </returns>
         private static bool IsMovementTuningEnabled()
         {
-            return new GaugeGazeExperimentSettingsStore().Load()
-                .IsEnabled(GaugeGazeExperimentFeature.MovementTuning);
+            return LoadExperimentSettings().IsEnabled(GaugeGazeExperimentFeature.MovementTuning);
+        }
+
+        /// <summary>
+        ///     試遊の案の設定を読む。
+        /// </summary>
+        /// <returns> 読んだ設定。 </returns>
+        private static GaugeGazeExperimentSettings LoadExperimentSettings()
+        {
+            return new GaugeGazeExperimentSettingsStore().Load();
         }
     }
 }

@@ -10,7 +10,7 @@ namespace KillChord.Runtime.View.InGame.Music
 {
     /// <summary>
     ///     リズムガイドをリング型で描くViewです。試遊でリズムUIの見た目を見比べるために使います。
-    ///     1小節を24段階に分けた区切りを、時計回りに順に点けて進み具合を見せます。
+    ///     1小節を決めた数（既定は24段階）に分けた区切りを、時計回りに順に点けて進み具合を見せます。
     ///     スプライトを使わず、細長い四角を並べてリングを作ります。
     /// </summary>
     [AddComponentMenu("KillChord/View/Music/RhythmGuideRingView")]
@@ -23,10 +23,12 @@ namespace KillChord.Runtime.View.InGame.Music
         /// <param name="beatColorResolver"> 拍子から色を引く処理です。バー型のゲージと同じ色にします。 </param>
         /// <param name="lockedColor"> 攻撃硬直で入力できない範囲の色です。 </param>
         /// <param name="isOneBarGauge"> 1小節のゲージの案を有効にしている場合はtrue。 </param>
+        /// <param name="stepsPerBar"> 1小節を分ける区切りの数です。0以下なら既定の数にします。 </param>
         public void Initialize(RhythmGuideRingShape shape, Func<int, Color> beatColorResolver, Color lockedColor,
-            bool isOneBarGauge)
+            bool isOneBarGauge, int stepsPerBar)
         {
             _shape = shape;
+            _stepsPerBar = stepsPerBar > 0 ? stepsPerBar : DEFAULT_STEPS_PER_BAR;
             _beatColorResolver = beatColorResolver;
             _lockedColor = lockedColor;
             _isOneBarGauge = isOneBarGauge;
@@ -143,8 +145,8 @@ namespace KillChord.Runtime.View.InGame.Music
             }
         }
 
-        /// <summary> 1小節を分ける区切りの数です。 </summary>
-        private const int STEPS_PER_BAR = 24;
+        /// <summary> 分割数を決めていないときに、1小節を分ける区切りの数です。 </summary>
+        private const int DEFAULT_STEPS_PER_BAR = 24;
 
         /// <summary> 1小節を表す小節数です。 </summary>
         private const float ONE_BAR = 1f;
@@ -205,6 +207,9 @@ namespace KillChord.Runtime.View.InGame.Music
         private RhythmGuideZoneDto[] _zones = Array.Empty<RhythmGuideZoneDto>();
         private Vector2 _builtSize;
         private float _lengthInBars;
+
+        /// <summary> 1小節を分ける区切りの数です。 </summary>
+        private int _stepsPerBar = DEFAULT_STEPS_PER_BAR;
         private float _timeoutBarCount;
         private float _lockedBarProgress;
         private int? _targetBeatCount;
@@ -283,7 +288,7 @@ namespace KillChord.Runtime.View.InGame.Music
             }
 
             int segmentCount = _zones.Length > 0 && _lengthInBars > 0f
-                ? Mathf.Max(1, Mathf.RoundToInt(STEPS_PER_BAR * _lengthInBars))
+                ? Mathf.Max(1, Mathf.RoundToInt(_stepsPerBar * _lengthInBars))
                 : 0;
             _segmentImages = new Image[segmentCount];
             _segmentRectTransforms = new RectTransform[segmentCount];

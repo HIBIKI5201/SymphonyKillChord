@@ -304,7 +304,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
         {
             _rhythmGuideView.SetLookOptions(
                 experimentSettings.IsEnabled(GaugeGazeExperimentFeature.InwardGauge),
-                experimentSettings.IsEnabled(GaugeGazeExperimentFeature.TwentyFourStepGauge),
+                experimentSettings.GaugeStepsPerBar,
                 experimentSettings.IsEnabled(GaugeGazeExperimentFeature.JustBarDesign));
 
             // スキル入力の表示の初期化で動かし済みの場合、ここでは動かない。
@@ -343,7 +343,8 @@ namespace KillChord.Runtime.Composition.InGame.UI
                 shape,
                 beatCount => _rhythmGuideView.TryGetBeatColor(beatCount, out Color color) ? color : Color.white,
                 _rhythmGuideView.LockedColor,
-                experimentSettings.IsEnabled(GaugeGazeExperimentFeature.OneBarGauge));
+                experimentSettings.IsEnabled(GaugeGazeExperimentFeature.OneBarGauge),
+                experimentSettings.GaugeStepsPerBar);
         }
 
         /// <summary>

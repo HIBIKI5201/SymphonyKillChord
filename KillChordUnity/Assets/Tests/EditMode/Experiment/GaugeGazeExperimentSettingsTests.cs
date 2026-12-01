@@ -62,11 +62,76 @@ namespace KillChord.Tests.EditMode.Experiment
             GaugeGazeExperimentSettings settings = GaugeGazeExperimentSettings.CreateDefault()
                 .WithFeature(GaugeGazeExperimentFeature.CenteredGauge, true)
                 .WithFeature(GaugeGazeExperimentFeature.InwardGauge, true)
-                .WithFeature(GaugeGazeExperimentFeature.TwentyFourStepGauge, true);
+                .WithFeature(GaugeGazeExperimentFeature.JustBarDesign, true);
 
             Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.CenteredGauge), Is.True);
             Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.InwardGauge), Is.True);
-            Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.TwentyFourStepGauge), Is.True);
+            Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.JustBarDesign), Is.True);
+        }
+
+        /// <summary>
+        ///     リングの形を選び直すと、前のリングが外れ、ほかの値が残ることを確認します。
+        /// </summary>
+        [Test]
+        public void WithRing_ReplacesRingAndKeepsOtherValues()
+        {
+            GaugeGazeExperimentSettings settings = GaugeGazeExperimentSettings.CreateDefault()
+                .WithGaugeStepsPerBar(16)
+                .WithRing(GaugeGazeExperimentFeature.ScreenEdgeRing)
+                .WithRing(GaugeGazeExperimentFeature.HalfScreenEdgeRing);
+
+            Assert.That(settings.GetRing(), Is.EqualTo(GaugeGazeExperimentFeature.HalfScreenEdgeRing));
+            Assert.That(settings.GaugeStepsPerBar, Is.EqualTo(16));
+            Assert.That(settings.WithRing(GaugeGazeExperimentFeature.None).GetRing(),
+                Is.EqualTo(GaugeGazeExperimentFeature.None));
+        }
+
+        /// <summary>
+        ///     分割数と硬直の値が、案の切り替えで消えないことを確認します。
+        /// </summary>
+        [Test]
+        public void WithFeature_KeepsStepsAndRecoveryBeats()
+        {
+            GaugeGazeExperimentSettings settings = GaugeGazeExperimentSettings.CreateDefault()
+                .WithGaugeStepsPerBar(32)
+                .WithRecoveryBeats(0.4f, 0.6f)
+                .WithFeature(GaugeGazeExperimentFeature.CenteredGauge, true);
+
+            Assert.That(settings.GaugeStepsPerBar, Is.EqualTo(32));
+            Assert.That(settings.AttackRecoveryBeats, Is.EqualTo(0.4f));
+            Assert.That(settings.MoveRecoveryBeats, Is.EqualTo(0.6f));
+        }
+
+        /// <summary>
+        ///     範囲外の分割数と硬直が、使える値に収まることを確認します。
+        /// </summary>
+        [Test]
+        public void Constructor_ClampsOutOfRangeValues()
+        {
+            GaugeGazeExperimentSettings settings = new(
+                GaugeGazeExperimentSettings.DEFAULT_FEATURES,
+                -5,
+                -1f,
+                float.NaN);
+
+            Assert.That(settings.GaugeStepsPerBar, Is.EqualTo(GaugeGazeExperimentSettings.DEFAULT_GAUGE_STEPS_PER_BAR));
+            Assert.That(settings.AttackRecoveryBeats, Is.EqualTo(GaugeGazeExperimentSettings.USE_ASSET_RECOVERY_BEATS));
+            Assert.That(settings.MoveRecoveryBeats, Is.EqualTo(GaugeGazeExperimentSettings.USE_ASSET_RECOVERY_BEATS));
+            Assert.That(
+                settings.WithGaugeStepsPerBar(1000).GaugeStepsPerBar,
+                Is.EqualTo(GaugeGazeExperimentSettings.MAX_GAUGE_STEPS_PER_BAR));
+        }
+
+        /// <summary>
+        ///     分割数が違う設定は、等しくないと判定されることを確認します。
+        /// </summary>
+        [Test]
+        public void Equals_ComparesStepsPerBar()
+        {
+            GaugeGazeExperimentSettings settings = GaugeGazeExperimentSettings.CreateDefault();
+
+            Assert.That(settings.Equals(settings.WithGaugeStepsPerBar(24)), Is.False);
+            Assert.That(settings.Equals(GaugeGazeExperimentSettings.CreateDefault()), Is.True);
         }
     }
 }
