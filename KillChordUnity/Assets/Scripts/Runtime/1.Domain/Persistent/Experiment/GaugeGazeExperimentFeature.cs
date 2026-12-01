@@ -35,7 +35,10 @@ namespace KillChord.Runtime.Domain.Persistent.Experiment
         /// <summary> リズムUIの見た目の案：ゲージを外側から内側へ向かって伸ばす。 </summary>
         InwardGauge = 1 << 7,
 
-        /// <summary> リズムUIの見た目の案：1本のバーの横幅を広げ、1小節を24段階にする。 </summary>
+        /// <summary>
+        ///     旧版の保存値で使っていた、1小節を24段階にする案です。
+        ///     今は <see cref="GaugeGazeExperimentSettings.GaugeStepsPerBar"/> で分割数を選ぶため、保存値の読み替えにだけ使います。
+        /// </summary>
         TwentyFourStepGauge = 1 << 8,
 
         /// <summary> リズムUIの見た目の案：Justがあるバーを特別なデザインにし、今のJustの範囲のUIをなくす。 </summary>

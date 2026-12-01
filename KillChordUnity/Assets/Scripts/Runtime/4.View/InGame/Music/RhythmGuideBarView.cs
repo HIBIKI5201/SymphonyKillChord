@@ -136,12 +136,12 @@ namespace KillChord.Runtime.View.InGame.Music
         ///     リズムUIの見た目の案を設定する。試遊で見比べるために使う。<see cref="ConfigureZones"/> より前に呼ぶ。
         /// </summary>
         /// <param name="isInward"> ゲージを外側から内側へ伸ばす場合はtrue。 </param>
-        /// <param name="isTwentyFourStep"> 1本のバーの横幅を広げ、1小節を24段階にする場合はtrue。 </param>
+        /// <param name="stepsPerBar"> 1小節を等分する数。バーの横幅を広げて区切りを見せる。0以下なら既定の細かいバーにする。 </param>
         /// <param name="isJustBarDesign"> Justがあるバーを特別なデザインにし、Justの範囲のUIをなくす場合はtrue。 </param>
-        public void SetLookOptions(bool isInward, bool isTwentyFourStep, bool isJustBarDesign)
+        public void SetLookOptions(bool isInward, int stepsPerBar, bool isJustBarDesign)
         {
             _isInward = isInward;
-            _isTwentyFourStep = isTwentyFourStep;
+            _stepsPerBar = Mathf.Max(0, stepsPerBar);
             _isJustBarDesign = isJustBarDesign;
         }
 
@@ -485,9 +485,9 @@ namespace KillChord.Runtime.View.InGame.Music
                 return;
             }
 
-            // 24段階の案では、1小節を24個に等分した幅を基準にする。
-            int fixedGridCount = _isTwentyFourStep
-                ? Mathf.Max(1, Mathf.RoundToInt(TWENTY_FOUR_STEPS_PER_BAR * layoutLengthInBars))
+            // 分割数を決めた案では、1小節をその数に等分した幅を基準にする。
+            int fixedGridCount = IsFixedStep
+                ? Mathf.Max(1, Mathf.RoundToInt(_stepsPerBar * layoutLengthInBars))
                 : 0;
             _layout = new RhythmGuideLayout(halfWidth, _beatWidth, layoutLengthInBars, zones, fixedGridCount);
             CacheZones(zones);
@@ -760,10 +760,7 @@ namespace KillChord.Runtime.View.InGame.Music
         /// <summary> 横の塗りの、塗り始めの位置の数（左と右）。 </summary>
         private const int HORIZONTAL_FILL_ORIGIN_COUNT = 2;
 
-        /// <summary> 24段階の案で、1小節を分ける数。 </summary>
-        private const int TWENTY_FOUR_STEPS_PER_BAR = 24;
-
-        /// <summary> 24段階の案で、段の区切りが見えるように空けるバーどうしの隙間。 </summary>
+        /// <summary> 分割数を決めた案で、段の区切りが見えるように空けるバーどうしの隙間。 </summary>
         private const float STEP_GAP = 4f;
 
         /// <summary> Justのバーの案で、Justがあるバーの普段の高さに掛ける倍率。 </summary>
@@ -870,7 +867,11 @@ namespace KillChord.Runtime.View.InGame.Music
         private int[] _sceneFillOrigins = Array.Empty<int>();
         private bool _isVanishing;
         private bool _isInward;
-        private bool _isTwentyFourStep;
+        /// <summary> 1小節を等分する数。0なら既定の細かいバー。 </summary>
+        private int _stepsPerBar;
+
+        /// <summary> 1小節の分割数を決めた案で出しているか。 </summary>
+        private bool IsFixedStep => _stepsPerBar > 0;
         private bool _isJustBarDesign;
         private bool _isGaugeHidden;
         private bool _isMovedToScreenCenter;
@@ -1965,7 +1966,7 @@ namespace KillChord.Runtime.View.InGame.Music
                 float beatWidth = end - start;
                 // 外側から内側へ伸ばす案では、中心側の端の位置を末端から測る。
                 float innerEdge = _isInward ? _layout.HalfWidth - end : start;
-                float drawWidth = _isTwentyFourStep ? Mathf.Max(1f, beatWidth - STEP_GAP) : beatWidth;
+                float drawWidth = IsFixedStep ? Mathf.Max(1f, beatWidth - STEP_GAP) : beatWidth;
                 float height = beatHeight + GetRestSizeDelta(i) - _outTimingSizeDelta;
                 Color color = GetTargetColorForIndex(i);
 

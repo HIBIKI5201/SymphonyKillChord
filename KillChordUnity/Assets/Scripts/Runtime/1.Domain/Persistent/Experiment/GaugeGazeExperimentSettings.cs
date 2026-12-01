@@ -12,13 +12,44 @@ namespace KillChord.Runtime.Domain.Persistent.Experiment
         ///     有効にする案を指定して初期化します。
         /// </summary>
         /// <param name="enabledFeatures"> 有効にする案です。一覧にないビットは無視します。 </param>
-        public GaugeGazeExperimentSettings(GaugeGazeExperimentFeature enabledFeatures)
+        /// <param name="gaugeStepsPerBar"> リズムゲージの1小節の分割数です。0は既定の細かいバーです。 </param>
+        /// <param name="attackRecoveryBeats"> 攻撃硬直（拍数）です。0以下はアセットの値を使います。 </param>
+        /// <param name="moveRecoveryBeats"> 移動硬直（拍数）です。0以下はアセットの値を使います。 </param>
+        public GaugeGazeExperimentSettings(
+            GaugeGazeExperimentFeature enabledFeatures,
+            int gaugeStepsPerBar = DEFAULT_GAUGE_STEPS_PER_BAR,
+            float attackRecoveryBeats = USE_ASSET_RECOVERY_BEATS,
+            float moveRecoveryBeats = USE_ASSET_RECOVERY_BEATS)
         {
             EnabledFeatures = enabledFeatures & ALL_FEATURES;
+            GaugeStepsPerBar = Math.Clamp(gaugeStepsPerBar, DEFAULT_GAUGE_STEPS_PER_BAR, MAX_GAUGE_STEPS_PER_BAR);
+            AttackRecoveryBeats = NormalizeRecoveryBeats(attackRecoveryBeats);
+            MoveRecoveryBeats = NormalizeRecoveryBeats(moveRecoveryBeats);
         }
 
         /// <summary> 有効にしている案です。 </summary>
         public GaugeGazeExperimentFeature EnabledFeatures { get; }
+
+        /// <summary> リズムゲージの1小節の分割数です。0は既定の細かいバーです。 </summary>
+        public int GaugeStepsPerBar { get; }
+
+        /// <summary> 移動・回避・硬直の調整の案で使う攻撃硬直（拍数）です。0はアセットの値を使います。 </summary>
+        public float AttackRecoveryBeats { get; }
+
+        /// <summary> 移動・回避・硬直の調整の案で使う移動硬直（拍数）です。0はアセットの値を使います。 </summary>
+        public float MoveRecoveryBeats { get; }
+
+        /// <summary> 分割数を決めず、既定の細かいバーで出すことを表す値です。 </summary>
+        public const int DEFAULT_GAUGE_STEPS_PER_BAR = 0;
+
+        /// <summary> 1小節の分割数の上限です。 </summary>
+        public const int MAX_GAUGE_STEPS_PER_BAR = 96;
+
+        /// <summary> 硬直をアセットの値のままにすることを表す値です。 </summary>
+        public const float USE_ASSET_RECOVERY_BEATS = 0f;
+
+        /// <summary> 硬直（拍数）の上限です。 </summary>
+        public const float MAX_RECOVERY_BEATS = 4f;
 
         /// <summary> 議事録の値で試す、戦闘とゲージの案です。実験ブランチでは最初から有効にします。 </summary>
         public const GaugeGazeExperimentFeature DEFAULT_FEATURES =
@@ -40,7 +71,6 @@ namespace KillChord.Runtime.Domain.Persistent.Experiment
         public const GaugeGazeExperimentFeature LOOK_FEATURES =
             GaugeGazeExperimentFeature.CenteredGauge
             | GaugeGazeExperimentFeature.InwardGauge
-            | GaugeGazeExperimentFeature.TwentyFourStepGauge
             | GaugeGazeExperimentFeature.JustBarDesign
             | RING_FEATURES;
 
@@ -83,7 +113,48 @@ namespace KillChord.Runtime.Domain.Persistent.Experiment
             }
 
             features = isEnabled ? features | feature : features & ~feature;
-            return new GaugeGazeExperimentSettings(features);
+            return new GaugeGazeExperimentSettings(features, GaugeStepsPerBar, AttackRecoveryBeats, MoveRecoveryBeats);
+        }
+
+        /// <summary>
+        ///     リングの形を変えた設定を作ります。
+        /// </summary>
+        /// <param name="ringFeature"> 出すリングの案です。Noneならリングを出しません。 </param>
+        /// <returns> 変えた後の設定です。 </returns>
+        public GaugeGazeExperimentSettings WithRing(GaugeGazeExperimentFeature ringFeature)
+        {
+            GaugeGazeExperimentFeature features = (EnabledFeatures & ~RING_FEATURES) | (ringFeature & RING_FEATURES);
+            return new GaugeGazeExperimentSettings(features, GaugeStepsPerBar, AttackRecoveryBeats, MoveRecoveryBeats);
+        }
+
+        /// <summary>
+        ///     リズムゲージの1小節の分割数を変えた設定を作ります。
+        /// </summary>
+        /// <param name="stepsPerBar"> 1小節の分割数です。0は既定の細かいバーです。 </param>
+        /// <returns> 変えた後の設定です。 </returns>
+        public GaugeGazeExperimentSettings WithGaugeStepsPerBar(int stepsPerBar)
+        {
+            return new GaugeGazeExperimentSettings(EnabledFeatures, stepsPerBar, AttackRecoveryBeats, MoveRecoveryBeats);
+        }
+
+        /// <summary>
+        ///     移動・回避・硬直の調整の案で使う硬直を変えた設定を作ります。
+        /// </summary>
+        /// <param name="attackRecoveryBeats"> 攻撃硬直（拍数）です。0以下はアセットの値を使います。 </param>
+        /// <param name="moveRecoveryBeats"> 移動硬直（拍数）です。0以下はアセットの値を使います。 </param>
+        /// <returns> 変えた後の設定です。 </returns>
+        public GaugeGazeExperimentSettings WithRecoveryBeats(float attackRecoveryBeats, float moveRecoveryBeats)
+        {
+            return new GaugeGazeExperimentSettings(EnabledFeatures, GaugeStepsPerBar, attackRecoveryBeats, moveRecoveryBeats);
+        }
+
+        /// <summary>
+        ///     今のリングの形の案を取得します。
+        /// </summary>
+        /// <returns> 有効なリングの案です。リングを出さない場合はNoneです。 </returns>
+        public GaugeGazeExperimentFeature GetRing()
+        {
+            return EnabledFeatures & RING_FEATURES;
         }
 
         /// <summary>
@@ -93,7 +164,10 @@ namespace KillChord.Runtime.Domain.Persistent.Experiment
         /// <returns> 等しい場合はtrue。 </returns>
         public bool Equals(GaugeGazeExperimentSettings other)
         {
-            return EnabledFeatures == other.EnabledFeatures;
+            return EnabledFeatures == other.EnabledFeatures
+                && GaugeStepsPerBar == other.GaugeStepsPerBar
+                && AttackRecoveryBeats.Equals(other.AttackRecoveryBeats)
+                && MoveRecoveryBeats.Equals(other.MoveRecoveryBeats);
         }
 
         /// <summary>
@@ -112,7 +186,22 @@ namespace KillChord.Runtime.Domain.Persistent.Experiment
         /// <returns> ハッシュコードです。 </returns>
         public override int GetHashCode()
         {
-            return (int)EnabledFeatures;
+            return HashCode.Combine(EnabledFeatures, GaugeStepsPerBar, AttackRecoveryBeats, MoveRecoveryBeats);
+        }
+
+        /// <summary>
+        ///     硬直の値を、使える範囲に収めます。0以下や有限でない値はアセットの値を使う値にします。
+        /// </summary>
+        /// <param name="beats"> 硬直（拍数）です。 </param>
+        /// <returns> 収めた値です。 </returns>
+        private static float NormalizeRecoveryBeats(float beats)
+        {
+            if (!float.IsFinite(beats) || beats <= 0f)
+            {
+                return USE_ASSET_RECOVERY_BEATS;
+            }
+
+            return Math.Min(beats, MAX_RECOVERY_BEATS);
         }
     }
 }

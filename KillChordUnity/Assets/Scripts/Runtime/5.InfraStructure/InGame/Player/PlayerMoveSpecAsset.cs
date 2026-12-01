@@ -13,18 +13,31 @@ namespace KillChord.Runtime.InfraStructure.InGame.Player
     public sealed class PlayerMoveSpecAsset : ScriptableObject
     {
         /// <summary>
-        ///     試遊の案で、スキルの攻撃硬直に掛ける倍率。通常攻撃の攻撃硬直を既定値から調整値へ変えた割合と同じにする。
+        ///     試遊の案で、スキルの攻撃硬直に掛ける倍率を求める。通常攻撃の攻撃硬直を既定値から調整値へ変えた割合と同じにする。
         /// </summary>
-        public float TunedRecoveryBeatsRate => _attackRecoveryBeats > 0f
-            ? _tunedAttackRecoveryBeats / _attackRecoveryBeats
-            : 1f;
+        /// <param name="attackRecoveryBeatsOverride"> 裏世界で決めた攻撃硬直（拍数）。0以下ならアセットの値を使う。 </param>
+        /// <returns> スキルの攻撃硬直に掛ける倍率。 </returns>
+        public float GetTunedRecoveryBeatsRate(float attackRecoveryBeatsOverride)
+        {
+            return _attackRecoveryBeats > 0f
+                ? ResolveTunedAttackRecoveryBeats(attackRecoveryBeatsOverride) / _attackRecoveryBeats
+                : 1f;
+        }
 
         /// <summary>
-        ///     試遊の案で、攻撃硬直に対する移動硬直の倍率。攻撃硬直のあと、この倍率の長さになるまで移動できない。
+        ///     試遊の案で、攻撃硬直に対する移動硬直の倍率を求める。攻撃硬直のあと、この倍率の長さになるまで移動できない。
         /// </summary>
-        public float TunedMoveRecoveryRate => _tunedAttackRecoveryBeats > 0f
-            ? Mathf.Max(1f, _tunedMoveRecoveryBeats / _tunedAttackRecoveryBeats)
-            : 1f;
+        /// <param name="attackRecoveryBeatsOverride"> 裏世界で決めた攻撃硬直（拍数）。0以下ならアセットの値を使う。 </param>
+        /// <param name="moveRecoveryBeatsOverride"> 裏世界で決めた移動硬直（拍数）。0以下ならアセットの値を使う。 </param>
+        /// <returns> 攻撃硬直に対する移動硬直の倍率。 </returns>
+        public float GetTunedMoveRecoveryRate(float attackRecoveryBeatsOverride, float moveRecoveryBeatsOverride)
+        {
+            float attackRecoveryBeats = ResolveTunedAttackRecoveryBeats(attackRecoveryBeatsOverride);
+            float moveRecoveryBeats = moveRecoveryBeatsOverride > 0f ? moveRecoveryBeatsOverride : _tunedMoveRecoveryBeats;
+            return attackRecoveryBeats > 0f
+                ? Mathf.Max(1f, moveRecoveryBeats / attackRecoveryBeats)
+                : 1f;
+        }
 
         /// <summary> 通常攻撃の攻撃硬直の既定値（拍数）。 </summary>
         private const float DEFAULT_ATTACK_RECOVERY_BEATS = 0.25f;
@@ -80,8 +93,9 @@ namespace KillChord.Runtime.InfraStructure.InGame.Player
         ///     回避クールダウンは拍数で持つため、BPMから秒へ直す。
         /// </summary>
         /// <param name="bpm"> 戦闘のBPM。 </param>
+        /// <param name="attackRecoveryBeatsOverride"> 裏世界で決めた攻撃硬直（拍数）。0以下ならアセットの値を使う。 </param>
         /// <returns> 調整した値のドメインパラメータ。 </returns>
-        public PlayerMoveSpec ToTunedDomain(double bpm)
+        public PlayerMoveSpec ToTunedDomain(double bpm, float attackRecoveryBeatsOverride)
         {
             float secondsPerBeat = bpm > 0d ? (float)(MusicConstants.SECONDS_PER_MINUTE / bpm) : 0f;
             return new PlayerMoveSpec(
@@ -91,7 +105,17 @@ namespace KillChord.Runtime.InfraStructure.InGame.Player
                 new DodgeDuration(_dodgeDuration),
                 new DodgeCooldown(bpm > 0d ? _tunedDodgeCooldownBeats * secondsPerBeat : _dodgeCooldown),
                 new AttackCooldown(_attackCooldown),
-                new AttackRecoveryBeats(_tunedAttackRecoveryBeats));
+                new AttackRecoveryBeats(ResolveTunedAttackRecoveryBeats(attackRecoveryBeatsOverride)));
+        }
+
+        /// <summary>
+        ///     試遊の案で使う攻撃硬直（拍数）を決める。
+        /// </summary>
+        /// <param name="attackRecoveryBeatsOverride"> 裏世界で決めた攻撃硬直（拍数）。0以下ならアセットの値を使う。 </param>
+        /// <returns> 使う攻撃硬直（拍数）。 </returns>
+        private float ResolveTunedAttackRecoveryBeats(float attackRecoveryBeatsOverride)
+        {
+            return attackRecoveryBeatsOverride > 0f ? attackRecoveryBeatsOverride : _tunedAttackRecoveryBeats;
         }
     }
 }
