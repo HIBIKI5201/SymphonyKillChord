@@ -101,6 +101,7 @@ namespace KillChord.DebugWorld.Hub
         private const string RING_LABEL_TEXT = "リングの形";
         private const string ATTACK_RECOVERY_LABEL_TEXT = "攻撃硬直（拍）";
         private const string MOVE_RECOVERY_LABEL_TEXT = "移動硬直（拍）";
+        private const string USE_ASSET_SUFFIX_TEXT = "：アセットの値";
         private const string RESET_TEXT = "全ての案を既定に戻す";
         private const string DEFAULT_STEPS_TEXT = "既定（細かいバー）";
         private const string STEPS_TEXT_FORMAT = "{0}段階";
@@ -257,6 +258,21 @@ namespace KillChord.DebugWorld.Hub
             _ringDropdown.SetValueWithoutNotify(_ringDropdown.choices[FindRingIndex(_settings.GetRing())]);
             _attackRecoverySlider.SetValueWithoutNotify(_settings.AttackRecoveryBeats);
             _moveRecoverySlider.SetValueWithoutNotify(_settings.MoveRecoveryBeats);
+            UpdateRecoveryLabel(_attackRecoverySlider, ATTACK_RECOVERY_LABEL_TEXT, _settings.AttackRecoveryBeats);
+            UpdateRecoveryLabel(_moveRecoverySlider, MOVE_RECOVERY_LABEL_TEXT, _settings.MoveRecoveryBeats);
+        }
+
+        /// <summary>
+        ///     硬直のスライダーの表示名に、アセットの値を使っているかを出します。
+        /// </summary>
+        /// <param name="slider"> 表示名を変えるスライダーです。 </param>
+        /// <param name="label"> 元の表示名です。 </param>
+        /// <param name="beats"> 今の硬直（拍）です。0はアセットの値です。 </param>
+        private static void UpdateRecoveryLabel(Slider slider, string label, float beats)
+        {
+            slider.label = beats <= GaugeGazeExperimentSettings.USE_ASSET_RECOVERY_BEATS
+                ? label + USE_ASSET_SUFFIX_TEXT
+                : label;
         }
 
         /// <summary>
@@ -380,6 +396,7 @@ namespace KillChord.DebugWorld.Hub
                 showInputField = true,
             };
             slider.SetValueWithoutNotify(beats);
+            UpdateRecoveryLabel(slider, label, beats);
             ApplyFieldStyle(slider);
             return slider;
         }
