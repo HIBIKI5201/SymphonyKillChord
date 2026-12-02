@@ -6,10 +6,9 @@ using UnityEditor.AddressableAssets;
 using UnityEditor.AddressableAssets.Settings;
 using UnityEditor.AddressableAssets.Settings.GroupSchemas;
 using UnityEditor.Build;
+using UnityEditor.Build.Profile;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
-
-#if UNITY_ANDROID
 
 namespace KillChord.Editor.Addressables
 {
@@ -37,6 +36,9 @@ namespace KillChord.Editor.Addressables
 
             throw new BuildFailedException(CreateErrorMessage(errors));
         }
+
+        /// <summary> 展示用APKビルドを識別するScripting Defineシンボル名です。 </summary>
+        private const string EXHIBITION_DEFINE = "KILLCHORD_DEMO_EXHIBITION";
 
         /// <summary>
         ///     メニュー操作からストア配信用Addressables設定を検証します。
@@ -149,7 +151,7 @@ namespace KillChord.Editor.Addressables
         }
 
         /// <summary>
-        ///     Google Play向けリリースビルドがAAB形式か検証します。
+        ///     Google Play向けリリースビルドがAAB形式か検証します（展示用APKビルドは除外）。
         /// </summary>
         /// <param name="report"> ビルドレポートです。 </param>
         /// <param name="errors"> 検出したエラー一覧です。 </param>
@@ -161,11 +163,33 @@ namespace KillChord.Editor.Addressables
             }
 
             bool isDevelopmentBuild = EditorUserBuildSettings.development;
-
-            if (!isDevelopmentBuild && !EditorUserBuildSettings.buildAppBundle)
+            if (isDevelopmentBuild || EditorUserBuildSettings.buildAppBundle)
             {
-                errors.Add("Google Play向けリリースビルドはAAB形式に設定してください。");
+                return;
             }
+
+            if (IsExhibitionBuild())
+            {
+                return;
+            }
+
+            errors.Add("Google Play向けリリースビルドはAAB形式に設定してください。");
+        }
+
+        /// <summary>
+        ///     アクティブなBuildProfileまたはPlayerSettingsに展示用シンボルが含まれるか判定します。
+        /// </summary>
+        /// <returns> 展示用ビルドの場合は true です。 </returns>
+        private static bool IsExhibitionBuild()
+        {
+            BuildProfile activeProfile = BuildProfile.GetActiveBuildProfile();
+            if (activeProfile != null && Array.IndexOf(activeProfile.scriptingDefines, EXHIBITION_DEFINE) >= 0)
+            {
+                return true;
+            }
+
+            string defines = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Android);
+            return Array.IndexOf(defines.Split(';'), EXHIBITION_DEFINE) >= 0;
         }
 
         /// <summary>
@@ -180,5 +204,3 @@ namespace KillChord.Editor.Addressables
         }
     }
 }
-
-#endif

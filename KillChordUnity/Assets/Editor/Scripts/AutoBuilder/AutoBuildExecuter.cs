@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using KillChord.Editor.SourceDataProvider.Core;
 using KillChord.Editor.Utility;
 using UnityEditor;
+using UnityEditor.AddressableAssets.Settings;
 using UnityEditor.Build.Profile;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
@@ -601,12 +602,15 @@ namespace KillChord.Editor.AutoBuilder
                         }
 
                         BuildReport report;
+                        bool previousGenerateBuildLayout = ProjectConfigData.GenerateBuildLayout;
+                        ProjectConfigData.GenerateBuildLayout = true;
                         try
                         {
                             report = BuildPipeline.BuildPlayer(options);
                         }
                         finally
                         {
+                            ProjectConfigData.GenerateBuildLayout = previousGenerateBuildLayout;
                             AndroidReleaseSigning.Restore();
                             BuildVersionSettings.Restore();
                         }
@@ -622,6 +626,7 @@ namespace KillChord.Editor.AutoBuilder
                         {
                             Debug.Log(
                                 $"[{nameof(AutoBuildExecuter)}] Build Succeeded : {profile.name}");
+                            CopyBuildLayoutArtifact(session.OutputPath, profile.name);
                         }
                     }
                     catch (Exception exception)
@@ -753,6 +758,32 @@ namespace KillChord.Editor.AutoBuilder
 
             // 念のためさらに1フレーム待つ。
             await Awaitable.NextFrameAsync();
+        }
+
+        /// <summary>
+        ///     Addressablesが出力したbuildlayout.jsonをビルド成果物ルートへプロファイル名付きで保存します。
+        /// </summary>
+        /// <param name="outputRoot"> ZIPと同じ出力先ルートディレクトリです。 </param>
+        /// <param name="profileName"> ビルドプロファイル名です。 </param>
+        private static void CopyBuildLayoutArtifact(string outputRoot, string profileName)
+        {
+            string sourcePath = Path.Combine("Library", "com.unity.addressables", "buildlayout.json");
+            if (!File.Exists(sourcePath) || string.IsNullOrEmpty(outputRoot))
+            {
+                return;
+            }
+
+            try
+            {
+                Directory.CreateDirectory(outputRoot);
+                string destinationPath = Path.Combine(outputRoot, $"buildlayout_{profileName}.json");
+                File.Copy(sourcePath, destinationPath, true);
+                Debug.Log($"[{nameof(AutoBuildExecuter)}] Addressables Build Layoutを保存しました: {destinationPath}");
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning($"[{nameof(AutoBuildExecuter)}] Addressables Build Layoutのコピーに失敗しました: {exception.Message}");
+            }
         }
 
         /// <summary>
