@@ -285,6 +285,7 @@ jobs:
       matrix: ${{ steps.determine_hosts.outputs.matrix }}
       version: ${{ steps.resolve_version.outputs.version }}
       player_version: ${{ steps.resolve_version.outputs.player_version }}
+      is_rc: ${{ steps.resolve_version.outputs.is_rc }}
     env:
       AUTO_BUILD_VARIANT: ${{ vars.BUILD_VARIANT }}
       MACOS_RUNNER_ENABLED: ${{ vars.MACOS_RUNNER_ENABLED }}
@@ -397,7 +398,7 @@ jobs:
         run: |
           set -euo pipefail
           TAG_PATTERN='v[0-9]*.[0-9]*.[0-9]*'
-          is_version_tag() { [[ "$1" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; }
+          is_version_tag() { [[ "$1" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[1-9][0-9]*)?$ ]]; }
 
           exact_tag() {
             git tag --points-at "${TARGET_SHA}" --list "${TAG_PATTERN}" | while read -r T; do
@@ -438,11 +439,18 @@ jobs:
             fi
           fi
 
-          # Unity のプレイヤーへ入れる版は数字だけ（例: 3.2.4）。
-          PLAYER_VERSION=$(echo "${VERSION}" | sed -E 's/^v([0-9]+\.[0-9]+\.[0-9]+).*$/\1/')
+          # Unity のプレイヤーへ入れる版は数字（および -rc.N）だけ（例: 3.2.4、4.2.0-rc.1）。
+          if [[ "${VERSION}" =~ ^v([0-9]+\.[0-9]+\.[0-9]+-rc\.[1-9][0-9]*)$ ]]; then
+            PLAYER_VERSION="${BASH_REMATCH[1]}"
+            IS_RC="true"
+          else
+            PLAYER_VERSION=$(echo "${VERSION}" | sed -E 's/^v([0-9]+\.[0-9]+\.[0-9]+).*$/\1/')
+            IS_RC="false"
+          fi
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "player_version=${PLAYER_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "[INFO]: 版: ${VERSION}（プレイヤーの版: ${PLAYER_VERSION}）"
+          echo "is_rc=${IS_RC}" >> "$GITHUB_OUTPUT"
+          echo "[INFO]: 版: ${VERSION}（プレイヤーの版: ${PLAYER_VERSION}, RC: ${IS_RC}）"
 
   build-and-release:
     needs: [check, prepare]
@@ -472,6 +480,8 @@ jobs:
       GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
       GOOGLE_DRIVE_FOLDER_ID: ${{ secrets.GOOGLE_DRIVE_FOLDER_ID }}
       GDRIVE_ASSET_SEARCH_QUERY: ${{ vars.GDRIVE_ASSET_SEARCH_QUERY }}
+      GDRIVE_ASSET_EXPECTED_SHA256: ${{ vars.GDRIVE_ASSET_EXPECTED_SHA256 }}
+      SKIP_GDRIVE_ASSET_ZIP: ${{ vars.SKIP_GDRIVE_ASSET_ZIP }}
       UNITY_BUILD_OUTPUT_DIR: ''
       # Unityのパスは秘匿情報ではないためリポジトリ変数を使う。
       # 未設定の場合は .github/unity-paths.json から OS 別に自動解決される。
@@ -657,6 +667,7 @@ jobs:
         id: asset_store_tools
         env:
           HAS_DEPLOY_KEY: ${{ secrets.ASSET_STORE_TOOLS_DEPLOY_KEY != '' }}
+          PREPARE_BUILD_MODE: ${{ needs.prepare.outputs.build_mode }}
         run: |
           $Sha = git rev-parse HEAD:KillChordUnity/Assets/AssetStoreTools
           if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($Sha)) {
@@ -668,6 +679,9 @@ jobs:
           "has_key=$env:HAS_DEPLOY_KEY" | Add-Content -Path $env:GITHUB_OUTPUT
           if ($env:HAS_DEPLOY_KEY -eq 'true') {
             Write-Host "[INFO]: 素材サブモジュールを $Sha で取得します。"
+          } elseif ($env:PREPARE_BUILD_MODE -eq 'Master') {
+            Write-Host "::error::Master ビルドでは Secret ASSET_STORE_TOOLS_DEPLOY_KEY が必須です（サブモジュール $Sha の再現性を保証するため）。"
+            exit 1
           } else {
             Write-Host "::warning::Secret ASSET_STORE_TOOLS_DEPLOY_KEY が未登録のため、素材サブモジュール ($Sha) を取得せず、ランナーにある既存の KillChordUnity/Assets/AssetStoreTools でビルドします。後から足した素材が入らないおそれがあります。"
           }
@@ -1287,6 +1301,11 @@ jobs:
           # ==========================================
           # 1. 準備 および Google Drive からの ZIP ダウンロード
           # ==========================================
+          if ($env:SKIP_GDRIVE_ASSET_ZIP -eq 'true') {
+            Write-Host "[INFO]: 変数 SKIP_GDRIVE_ASSET_ZIP=true のため、Google Drive 外部 ZIP の展開をスキップしサブモジュール正本のみを使用します。"
+            "GDRIVE_ZIP_SUMMARY=skipped (SKIP_GDRIVE_ASSET_ZIP=true)" | Add-Content -Path $env:GITHUB_ENV
+            exit 0
+          }
           Write-Host "::group::Google Drive から ZIP をダウンロード"
 
           $ApiKey      = $env:GOOGLE_DRIVE_API_KEY
@@ -1341,6 +1360,16 @@ jobs:
           $ZipSizeMB = [Math]::Round((Get-Item $TempZipPath).Length / 1MB, 1)
           $ZipHash   = (Get-FileHash -Path $TempZipPath -Algorithm SHA256).Hash
           Write-Host "[OK]: ZIP のダウンロードが完了しました: $FileName ($ZipSizeMB MB, SHA-256 $ZipHash)"
+          if (-not [string]::IsNullOrWhiteSpace($env:GDRIVE_ASSET_EXPECTED_SHA256)) {
+            $ExpectedHash = $env:GDRIVE_ASSET_EXPECTED_SHA256.Trim().ToUpperInvariant()
+            if ($ZipHash.ToUpperInvariant() -ne $ExpectedHash) {
+              Write-Host "::error::外部 ZIP ($FileName) の SHA-256 が期待値と一致しません。期待: $ExpectedHash / 実際: $ZipHash"
+              Write-Host "::endgroup::"
+              exit 1
+            }
+            Write-Host "[INFO]: 外部 ZIP の SHA-256 が期待値と一致しました。"
+          }
+          "GDRIVE_ZIP_SUMMARY=$FileName ($ZipSizeMB MB, SHA-256 $ZipHash)" | Add-Content -Path $env:GITHUB_ENV
           Write-Host "::endgroup::"
 
           # ==========================================
@@ -1495,7 +1524,7 @@ jobs:
             $HasNuGetCli = @($ToolList | Where-Object { $_ -match '^\s*nugetforunity\.cli\s+' }).Count -gt 0
             if (-not $HasNuGetCli) {
               # PowerShell 5.1 の stderr リダイレクトによる例外化と、パイプ経由のログ欠落を防ぐ。
-              & dotnet tool install --global NuGetForUnity.Cli
+              & dotnet tool install --global NuGetForUnity.Cli --version 4.5.0
               $InstallExitCode = $LASTEXITCODE
               if ($InstallExitCode -ne 0) {
                 throw "NuGetForUnity.Cli のインストールに失敗しました (終了コード $InstallExitCode)。"
@@ -2204,6 +2233,137 @@ jobs:
             exit 1
           }
           Write-Host "::endgroup::"
+
+# ==================================================================================================
+
+      - name: Android 成果物の署名・版番号事後検証
+        id: verify_android
+        run: |
+          [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+          $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+          $PSDefaultParameterValues['*:Encoding'] = 'utf8'
+          $Summary = "not-applicable"
+          if ($env:SELECTED_PROFILES -notmatch '(?i)android') {
+            "summary=$Summary" | Add-Content -Path $env:GITHUB_OUTPUT
+            exit 0
+          }
+
+          $CleanOutputDir = $env:UNITY_BUILD_OUTPUT_DIR.Trim('"').Trim("'")
+          $ResolvedOutputDir = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($PWD, $CleanOutputDir))
+          $AndroidZip = Get-ChildItem -Path $ResolvedOutputDir -Filter "*Android*.zip" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $AndroidZip) {
+            "summary=skipped (Android zip not found)" | Add-Content -Path $env:GITHUB_OUTPUT
+            exit 0
+          }
+
+          $VerifyDir = Join-Path $env:RUNNER_TEMP ("android_verify_" + [System.IO.Path]::GetRandomFileName())
+          New-Item -ItemType Directory -Path $VerifyDir -Force | Out-Null
+          try {
+            Add-Type -AssemblyName System.IO.Compression.FileSystem
+            $Zip = [System.IO.Compression.ZipFile]::OpenRead($AndroidZip.FullName)
+            $TargetPath = $null
+            try {
+              $Entry = $Zip.Entries | Where-Object { $_.Name -match '\.(aab|apk)$' } | Select-Object -First 1
+              if ($Entry) {
+                $TargetPath = Join-Path $VerifyDir $Entry.Name
+                [System.IO.Compression.ZipFileExtensions]::ExtractToFile($Entry, $TargetPath, $true)
+              }
+            } finally {
+              $Zip.Dispose()
+            }
+
+            if (-not $TargetPath) {
+              $Summary = "skipped (no .aab/.apk inside zip)"
+              "summary=$Summary" | Add-Content -Path $env:GITHUB_OUTPUT
+              exit 0
+            }
+
+            $Jarsigner = Get-Command jarsigner -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+            $Keytool = Get-Command keytool -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($env:UNITY_EXE_PATH) {
+              $EditorDir = Split-Path $env:UNITY_EXE_PATH -Parent
+              $JdkBin = Join-Path $EditorDir 'Data/PlaybackEngines/AndroidPlayer/OpenJDK/bin'
+              if (-not $Jarsigner -and (Test-Path (Join-Path $JdkBin 'jarsigner.exe'))) { $Jarsigner = Get-Item (Join-Path $JdkBin 'jarsigner.exe') }
+              if (-not $Keytool -and (Test-Path (Join-Path $JdkBin 'keytool.exe'))) { $Keytool = Get-Item (Join-Path $JdkBin 'keytool.exe') }
+            }
+
+            $SignStatus = "jarsigner-unavailable"
+            if ($Jarsigner) {
+              $VerifyOut = & $Jarsigner.Source -verify $TargetPath 2>&1 | Out-String
+              if ($LASTEXITCODE -ne 0 -or $VerifyOut -notmatch 'jar verified') {
+                Write-Host "::error::Android 成果物 $([System.IO.Path]::GetFileName($TargetPath)) の署名検証に失敗しました: $VerifyOut"
+                if ($env:BUILD_MODE -eq 'Master') { exit 1 }
+                $SignStatus = "verify-failed"
+              } else {
+                $SignStatus = "jar-verified"
+              }
+            }
+
+            if ($Keytool) {
+              $CertOut = & $Keytool.Source -printcert -jarfile $TargetPath 2>&1 | Out-String
+              if ($LASTEXITCODE -eq 0 -and $CertOut -match 'CN=Android Debug') {
+                if ($env:BUILD_MODE -eq 'Master') {
+                  Write-Host "::error::Master Android ビルドにデバッグ署名（CN=Android Debug）が使われています。"
+                  exit 1
+                }
+                $SignStatus += " (debug-cert)"
+              } elseif ($LASTEXITCODE -eq 0) {
+                $Sha256Line = ($CertOut -split "`n" | Where-Object { $_ -match 'SHA256:' } | Select-Object -First 1)
+                if ($Sha256Line) { $SignStatus += " (" + $Sha256Line.Trim() + ")" }
+              }
+            }
+
+            $Summary = "$([System.IO.Path]::GetFileName($TargetPath)): $SignStatus, expected SKC_BUILD_VERSION=$env:SKC_BUILD_VERSION"
+            Write-Host "[INFO]: Android 検証結果: $Summary"
+            "summary=$Summary" | Add-Content -Path $env:GITHUB_OUTPUT
+          } finally {
+            Remove-Item -LiteralPath $VerifyDir -Recurse -Force -ErrorAction SilentlyContinue
+          }
+
+# ==================================================================================================
+
+      - name: ビルド入力マニフェストの生成
+        id: build_manifest
+        env:
+          ASSET_STORE_TOOLS_SHA: ${{ steps.asset_store_tools.outputs.sha }}
+          ANDROID_VERIFY_SUMMARY: ${{ steps.verify_android.outputs.summary }}
+        run: |
+          $UnityVer = (Get-Content -Path (Join-Path $PWD 'KillChordUnity/ProjectSettings/ProjectVersion.txt') -ErrorAction SilentlyContinue | Where-Object { $_ -match '^m_EditorVersion:' } | Select-Object -First 1) -replace '^m_EditorVersion:\s*', ''
+          $LockPath = Join-Path $PWD 'KillChordUnity/Packages/packages-lock.json'
+          $LockHash = if (Test-Path $LockPath) { (Get-FileHash -Path $LockPath -Algorithm SHA256).Hash } else { '' }
+          $Manifest = [ordered]@{
+            commitSha = "${{ github.event.pull_request.merge_commit_sha || github.sha }}"
+            assetStoreToolsSha = $env:ASSET_STORE_TOOLS_SHA
+            unityVersion = $UnityVer.Trim()
+            packagesLockSha256 = $LockHash
+            buildMode = $env:BUILD_MODE
+            buildVariant = $env:BUILD_VARIANT
+            version = $env:CURRENT_BUILD_VERSION
+            playerVersion = $env:SKC_BUILD_VERSION
+            selectedProfiles = $env:SELECTED_PROFILES
+            externalAssetZip = $(if ($env:GDRIVE_ZIP_SUMMARY) { $env:GDRIVE_ZIP_SUMMARY } else { 'unknown' })
+            androidVerification = $env:ANDROID_VERIFY_SUMMARY
+            generatedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
+          }
+          $ManifestPath = Join-Path $env:RUNNER_TEMP 'build-manifest.json'
+          [System.IO.File]::WriteAllText($ManifestPath, ($Manifest | ConvertTo-Json -Depth 5) + "`n", [System.Text.UTF8Encoding]::new($false))
+          "manifest_path=$ManifestPath" | Add-Content -Path $env:GITHUB_OUTPUT
+
+      - name: ビルド入力マニフェストのアップロード
+        if: always() && steps.build_manifest.outputs.manifest_path != ''
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: build-manifest-${{ matrix.host }}-${{ github.run_id }}
+          path: ${{ steps.build_manifest.outputs.manifest_path }}
+          if-no-files-found: ignore
+
+      - name: Addressables Build Layoutのアップロード
+        if: always() && env.UNITY_BUILD_OUTPUT_DIR != ''
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: build-layout-${{ matrix.host }}-${{ github.run_id }}
+          path: "${{ env.UNITY_BUILD_OUTPUT_DIR }}/buildlayout_*.json"
+          if-no-files-found: ignore
         
 # ==================================================================================================
 
@@ -2307,8 +2467,8 @@ jobs:
         with: &release_upload_options
           tag_name: ${{ steps.tag_gen.outputs.TAG_NAME }}
           name: ${{ steps.tag_gen.outputs.TAG_NAME }}
-          prerelease: ${{ steps.determine_mode.outputs.build_mode == 'Development' || steps.determine_mode.outputs.build_variant != 'release' }}
-          make_latest: ${{ steps.determine_mode.outputs.build_mode == 'Master' && steps.determine_mode.outputs.build_variant == 'release' }}
+          prerelease: ${{ steps.determine_mode.outputs.build_mode == 'Development' || steps.determine_mode.outputs.build_variant != 'release' || needs.prepare.outputs.is_rc == 'true' }}
+          make_latest: ${{ steps.determine_mode.outputs.build_mode == 'Master' && steps.determine_mode.outputs.build_variant == 'release' && needs.prepare.outputs.is_rc != 'true' && steps.unity_build.outputs.exit_code == '0' }}
           body: |
             Workflow Run #${{ github.run_id }} から自動生成されたビルド成果物（Artifact）です。
 
@@ -2318,6 +2478,13 @@ jobs:
 
             **ビルドモード:** ${{ steps.determine_mode.outputs.build_mode }}
             **ビルド種別:** ${{ steps.determine_mode.outputs.build_variant || 'development' }}
+            **版 / プレイヤー版:** `${{ needs.prepare.outputs.version }}` / `${{ needs.prepare.outputs.player_version }}`
+
+            **ビルド入力:**
+            - 本体コミット SHA: `${{ github.event.pull_request.merge_commit_sha || github.sha }}`
+            - AssetStoreTools サブモジュール SHA: `${{ steps.asset_store_tools.outputs.sha }}`
+            - 外部アセット ZIP: `${{ env.GDRIVE_ZIP_SUMMARY || 'unknown' }}`
+            - Android 署名・版検証: `${{ steps.verify_android.outputs.summary || 'not-applicable' }}`
 
             **ビルド結果:** ${{ steps.unity_build.outputs.exit_code == '0' && '全プロファイル成功' || format('一部のプロファイルが失敗しました（Unity終了コード: {0}）。本リリースには成功したプロファイルの成果物のみ含まれます。詳細はワークフロー実行のログを確認してください。', steps.unity_build.outputs.exit_code) }}
             **タイムアウトしたプロファイル:** ${{ steps.unity_build.outputs.timed_out_profiles || 'なし' }}

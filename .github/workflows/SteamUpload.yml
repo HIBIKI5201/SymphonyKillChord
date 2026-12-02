@@ -44,8 +44,8 @@ jobs:
     steps:
       - name: 入力の確認
         run: |
-          # タグは BuildAndRelease.yml が付ける <ビルドモード>-<ゲームデータ種別>-v<版> の形だけを受け付ける。
-          if ! [[ "$RELEASE_TAG" =~ ^(dev|master)-(demo|release|exhibition)-v[0-9]+(\.[0-9]+)*$ ]]; then
+          # タグは BuildAndRelease.yml が付ける <ビルドモード>-<ゲームデータ種別>-v<版>（-rc.N も許容）を受け付ける。
+          if ! [[ "$RELEASE_TAG" =~ ^(dev|master)-(demo|release|exhibition)-v[0-9]+(\.[0-9]+)*(-rc\.[1-9][0-9]*)?$ ]]; then
             echo "::error::release_tag の形式が正しくありません: $RELEASE_TAG"
             exit 1
           fi

@@ -14,6 +14,12 @@ on:
   schedule:
     # プロジェクト ドキュメントはNotion Specifications Syncが3時間ごとに更新する。毎日1回デプロイし直して、索引を最新のプロジェクト ドキュメントから作り直す。
     - cron: '0 19 * * *'  # 毎日 04:00 JST
+  workflow_run:
+    # 3時間ごとの仕様同期完了後に、最新仕様書から検索索引を自動再構築・配備する（#2362 P7）。
+    workflows:
+      - "[Bot] Notion Specifications Sync"
+    types:
+      - completed
   workflow_dispatch:
 
 permissions:
@@ -32,6 +38,7 @@ env:
 jobs:
   deploy:
     name: Oracle VMへデプロイ
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     environment: 'Sinfonia Operator'
     timeout-minutes: 45
@@ -75,11 +82,32 @@ jobs:
           (cd Docs/NotionSpecifications && find . -name '*.md' -not -path './.git/*' -not -path '*/assets/*' -print0 \
             | tar --create --null --files-from - --file - ) \
             | tar --extract --file - --directory artifacts/publish/specifications/Docs/NotionSpecifications
-          echo "プロジェクト ドキュメントを同梱しました（$(find artifacts/publish/specifications -name '*.md' | wc -l) ページ、$(git -C Docs/NotionSpecifications log -1 --format=%cI)）"
+          SPEC_SHA="$(git -C Docs/NotionSpecifications rev-parse HEAD)"
+          SPEC_COMMIT_AT="$(git -C Docs/NotionSpecifications log -1 --format=%cI)"
+          SPEC_PAGE_COUNT="$(find artifacts/publish/specifications -name '*.md' | wc -l)"
+          python3 - "$SPEC_SHA" "$SPEC_COMMIT_AT" "$GITHUB_SHA" "$GITHUB_EVENT_NAME" "$SPEC_PAGE_COUNT" <<'PY'
+          import datetime
+          import json
+          import sys
+          from pathlib import Path
+          spec_sha, spec_at, app_sha, event_name, page_count = sys.argv[1:]
+          payload = {
+              "specSha": spec_sha,
+              "specCommittedAt": spec_at,
+              "appSha": app_sha,
+              "triggerEvent": event_name,
+              "pageCount": int(page_count),
+              "packagedAtUtc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+          }
+          Path("artifacts/publish/spec-revision.json").write_text(
+              json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+          echo "プロジェクト ドキュメントを同梱しました（${SPEC_PAGE_COUNT} ページ、${SPEC_COMMIT_AT}、${SPEC_SHA:0:12}）"
           tar --create --gzip --file artifacts/sinfonia-operator.tar.gz \
             --directory artifacts/publish .
 
       - name: SSHを設定
+        id: setup_ssh
         env:
           ORACLE_HOST: ${{ secrets.ORACLE_HOST }}
           ORACLE_SSH_PRIVATE_KEY: ${{ secrets.ORACLE_SSH_PRIVATE_KEY }}
@@ -93,7 +121,38 @@ jobs:
           printf '%s\n' "$ORACLE_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/oracle_deploy_key ~/.ssh/known_hosts
 
+      - name: 配備要否を確認（仕様書版とアプリ版の一致時スキップ）
+        id: check_deployed
+        env:
+          ORACLE_HOST: ${{ secrets.ORACLE_HOST }}
+          ORACLE_SSH_USER: ${{ secrets.ORACLE_SSH_USER }}
+        run: |
+          : "${ORACLE_SSH_USER:?ORACLE_SSH_USER is required}"
+          LOCAL_SPEC_SHA="$(python3 -c "import json; print(json.load(open('artifacts/publish/spec-revision.json'))['specSha'])")"
+          LOCAL_APP_SHA="$(python3 -c "import json; print(json.load(open('artifacts/publish/spec-revision.json'))['appSha'])")"
+          REMOTE_REVISION="$(ssh -o BatchMode=yes -o IdentitiesOnly=yes \
+            -i ~/.ssh/oracle_deploy_key "$ORACLE_SSH_USER@$ORACLE_HOST" \
+            "cat '$DEPLOY_ROOT/publish/spec-revision.json' 2>/dev/null || true")"
+          IS_SAME="$(python3 - "$LOCAL_SPEC_SHA" "$LOCAL_APP_SHA" "$REMOTE_REVISION" <<'PY'
+          import json
+          import sys
+          local_spec, local_app, remote_raw = sys.argv[1:]
+          try:
+              remote = json.loads(remote_raw)
+              print("true" if remote.get("specSha") == local_spec and remote.get("appSha") == local_app else "false")
+          except Exception:
+              print("false")
+          PY
+          )"
+          if [ "$IS_SAME" = "true" ] && { [ "${{ github.event_name }}" = "workflow_run" ] || [ "${{ github.event_name }}" = "schedule" ]; }; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "[INFO]: VM 上の稼働版（spec=${LOCAL_SPEC_SHA:0:12}, app=${LOCAL_APP_SHA:0:12}）と一致するため再配備をスキップします。"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: パッケージを転送
+        if: steps.check_deployed.outputs.skip != 'true'
         env:
           ORACLE_HOST: ${{ secrets.ORACLE_HOST }}
           ORACLE_SSH_USER: ${{ secrets.ORACLE_SSH_USER }}
@@ -109,6 +168,7 @@ jobs:
             "$ORACLE_SSH_USER@$ORACLE_HOST:$DEPLOY_ROOT/incoming/"
 
       - name: リリースを切り替えて検証
+        if: steps.check_deployed.outputs.skip != 'true'
         env:
           ORACLE_HOST: ${{ secrets.ORACLE_HOST }}
           ORACLE_SSH_USER: ${{ secrets.ORACLE_SSH_USER }}

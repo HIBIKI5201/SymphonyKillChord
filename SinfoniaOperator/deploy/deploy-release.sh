@@ -38,8 +38,8 @@ rm -rf -- "$STAGING_DIRECTORY"
 mkdir -p "$STAGING_DIRECTORY"
 tar --extract --gzip --file "$PACKAGE_PATH" --directory "$STAGING_DIRECTORY"
 
-if [[ ! -f "$STAGING_DIRECTORY/SinfoniaOperator" || ! -f "$STAGING_DIRECTORY/SinfoniaOperator.dll" ]]; then
-  echo "[Deploy] published application is incomplete." >&2
+if [[ ! -f "$STAGING_DIRECTORY/SinfoniaOperator" || ! -f "$STAGING_DIRECTORY/SinfoniaOperator.dll" || ! -f "$STAGING_DIRECTORY/spec-revision.json" ]]; then
+  echo "[Deploy] published application or spec-revision.json is incomplete." >&2
   rm -rf -- "$STAGING_DIRECTORY"
   exit 1
 fi

@@ -44,6 +44,13 @@ PY
   "$STAGING_DIRECTORY/SinfoniaOperator" index "$STAGING_DIRECTORY/spec-search.index.json"
 )
 test -s "$STAGING_DIRECTORY/spec-index.bin"
+if [[ -f "$STAGING_DIRECTORY/spec-revision.json" ]]; then
+  python3 - "$STAGING_DIRECTORY/spec-revision.json" <<'PY'
+import json, pathlib, sys
+rev = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+print(f"[Deploy] indexed specification revision: spec={rev.get('specSha', '')[:12]} committedAt={rev.get('specCommittedAt', '')} pages={rev.get('pageCount', 0)}")
+PY
+fi
 rm -- "$STAGING_DIRECTORY/spec-search.index.json"
 # 索引を作った後はプロジェクト ドキュメントを残さない（稼働中のBotは索引だけを読む）。
 rm -rf -- "$SPECIFICATION_ROOT"
