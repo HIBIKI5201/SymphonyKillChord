@@ -1,0 +1,88 @@
+name: "[Release] Create RC Tag"
+
+# 公開候補（vX.Y.Z-rc.N）の注釈付きタグを作成し、対象コミット・サブモジュール・Unity版・プラットフォームを記録して固定する（#2418 P4）。
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'RC タグ名（例: v4.2.0-rc.1）'
+        required: true
+        type: string
+      ref:
+        description: 'タグを打つブランチまたはコミット SHA（既定: develop）'
+        required: true
+        default: 'develop'
+        type: string
+      platforms:
+        description: '対象プラットフォーム（例: Windows,Android）'
+        required: true
+        default: 'Windows,Android'
+        type: string
+      note:
+        description: '候補の目的・補足メモ'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  create-rc-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 入力形式の検証
+        run: |
+          if ! [[ "${{ inputs.version }}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-rc\.[1-9][0-9]*$ ]]; then
+            echo "::error::version は vX.Y.Z-rc.N の形式で指定してください（例: v4.2.0-rc.1）"
+            exit 1
+          fi
+
+      - name: ソースを取得
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+
+      - name: 注釈付き RC タグを作成して push
+        env:
+          RC_TAG: ${{ inputs.version }}
+          RC_PLATFORMS: ${{ inputs.platforms }}
+          RC_NOTE: ${{ inputs.note }}
+        run: |
+          set -euo pipefail
+          if git rev-parse -q --verify "refs/tags/${RC_TAG}" >/dev/null; then
+            echo "::error::タグ ${RC_TAG} は既に存在します。"
+            exit 1
+          fi
+
+          COMMIT_SHA="$(git rev-parse HEAD)"
+          ASSET_SHA="$(git rev-parse HEAD:KillChordUnity/Assets/AssetStoreTools)"
+          UNITY_VERSION="$(grep -E '^m_EditorVersion:' KillChordUnity/ProjectSettings/ProjectVersion.txt | sed -E 's/^m_EditorVersion:\s*//' || echo 'unknown')"
+          LOCK_HASH="$(sha256sum KillChordUnity/Packages/packages-lock.json | awk '{print $1}')"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          TAG_MESSAGE=$(cat <<EOF
+          Release Candidate ${RC_TAG}
+          commit_sha: ${COMMIT_SHA}
+          asset_store_tools_sha: ${ASSET_SHA}
+          unity_version: ${UNITY_VERSION}
+          packages_lock_sha256: ${LOCK_HASH}
+          platforms: ${RC_PLATFORMS}
+          note: ${RC_NOTE}
+          EOF
+          )
+
+          git tag -a "${RC_TAG}" -m "${TAG_MESSAGE}" "${COMMIT_SHA}"
+          git push origin "refs/tags/${RC_TAG}"
+
+          {
+            echo "### RC タグ ${RC_TAG} を作成しました"
+            echo "- commit_sha: \`${COMMIT_SHA}\`"
+            echo "- asset_store_tools_sha: \`${ASSET_SHA}\`"
+            echo "- unity_version: \`${UNITY_VERSION}\`"
+            echo "- packages_lock_sha256: \`${LOCK_HASH}\`"
+            echo "- platforms: \`${RC_PLATFORMS}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

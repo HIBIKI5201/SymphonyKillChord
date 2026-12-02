@@ -1,8 +1,38 @@
+import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { appendFile, mkdir, open, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
+import { promisify } from 'node:util';
 import { csharpString } from './qa-transport.mjs';
+
+const execFileAsync = promisify(execFile);
+
+/** Git コマンドを安全に実行し、失敗時は null を返す。 */
+async function readGitValue(args, cwd) {
+  try {
+    const { stdout } = await execFileAsync('git', args, { cwd, windowsHide: true });
+    return stdout.trim();
+  } catch {
+    return null;
+  }
+}
+
+/** 証跡サマリーに紐づけるリポジトリ版・仕様書版・作業状態（絶対パス非公開）を収集する。 */
+export async function collectQaProvenance(root = process.cwd(), snapshot = null) {
+  const gitSha = await readGitValue(['rev-parse', 'HEAD'], root);
+  const statusText = await readGitValue(['status', '--porcelain'], root);
+  const isDirty = statusText === null ? null : statusText.length > 0;
+  const specRevision = await readGitValue(['-C', join(root, 'Docs/NotionSpecifications'), 'log', '-1', '--format=%H %cI'], root);
+  const scene = snapshot?.sections?.scene?.available ? (snapshot.sections.scene.value?.name ?? snapshot.sections.scene.value?.sceneName ?? null) : (snapshot?.sceneName ?? null);
+  return {
+    gitSha,
+    isDirty,
+    specRevision: specRevision || null,
+    scene: scene || null,
+    evidenceKind: 'assisted-editor',
+  };
+}
 
 /** 有限の観測と攻撃列の反復を行い、項目IDに結び付いた証跡を追記保存する。 */
 export async function runAging(call, { seconds, repeat, queue, qa, signal }, root = process.cwd()) {
@@ -14,8 +44,9 @@ export async function runAging(call, { seconds, repeat, queue, qa, signal }, roo
   try { await lock.writeFile(JSON.stringify({ runId, pid: process.pid, directory })); }
   finally { await lock.close(); }
   const journal = join(directory, 'observations.jsonl');
+  const provenance = await collectQaProvenance(root, null);
   const summary = { schemaVersion: 1, runId, qa, queue, seconds, repeat, environment: 'UnityEditor',
-    state: 'Running', qaVerdict: 'Unverified', completedQueues: 0, cleanupErrors: [] };
+    ...provenance, state: 'Running', qaVerdict: 'Unverified', completedQueues: 0, cleanupErrors: [] };
   let attackId, monitorOwned = false, monitor, snapshot;
   const start = performance.now();
   let observationStart = start;
@@ -25,6 +56,10 @@ export async function runAging(call, { seconds, repeat, queue, qa, signal }, roo
     if (signal.aborted) { throw new Error('Cancelled before observation'); }
     snapshot = await call('AIDebugQaApi.GetSnapshotJson()');
     await record({ snapshot });
+    if (!summary.scene) {
+      const resolvedScene = snapshot?.sections?.scene?.available ? (snapshot.sections.scene.value?.name ?? snapshot.sections.scene.value?.sceneName ?? null) : (snapshot?.sceneName ?? null);
+      if (resolvedScene) { summary.scene = resolvedScene; }
+    }
     if (!snapshot.isPlaying || snapshot.isEditorPaused) { throw new Error('An unpaused PlayMode session is required'); }
     const activeQueue = await call('AIDebugAttackQueue.GetStatusJson()');
     if (activeQueue.state === 'Waiting') { throw new Error('An attack queue is already running'); }
