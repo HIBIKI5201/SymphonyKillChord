@@ -61,13 +61,18 @@ def main():
                     "tags": meta.get("tags", []), "categoryId": meta.get("category_id", "27")},  # 27 = 教育
         "status": {"privacyStatus": meta.get("privacy", "unlisted"), "selfDeclaredMadeForKids": False},
     }
-    req = youtube.videos().insert(part="snippet,status", body=body,
-                                  media_body=MediaFileUpload(mp4, chunksize=8 * 1024 * 1024, resumable=True))
+    media = MediaFileUpload(mp4, chunksize=8 * 1024 * 1024, resumable=True)
+    req = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
     res = None
     while res is None:
         status, res = req.next_chunk()
         if status:
             print(f"アップロード中 {status.progress() * 100:.0f}%")
+    stream = getattr(media, "stream", None)
+    if callable(stream):
+        fd = stream()
+        if fd is not None and not fd.closed:
+            fd.close()
     video_id = res["id"]
     meta["youtube"] = {
         "video_id": video_id,
