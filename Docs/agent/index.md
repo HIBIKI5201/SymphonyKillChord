@@ -40,6 +40,10 @@
 | `reports/2026-11-12_cli-launcher-and-spec-viewer.md` | CLIスクリプト（bat / command）を管理する Win32・C++ ツールと、仕様書の写しを表示する EditorWindow の設計検討（スクリプト一覧・管理者権限の評価・決定事項） |
 | `reports/2026-11-24_killchord-conductor-design.md` | ScriptLauncher を全役職の管理アプリ KillChord Conductor に作り直す設計（名前・GUI と CLI の層・役職・画面・段階と決定事項） |
 | `reports/2026-11-30_repository-root-restructure.md` | リポジトリ構成をルート統括型（KillChordUnity・KillChordCRI・Build・SinfoniaOperator・KillChordConductor）に変えた調査・決定・移行手順 |
+| `reports/2026-12-02_lead-ops-and-memory-audit.md` | Ruleset・二段階 PR 照合、個人メモリ 29 件の仕分け、一時出力区分・QA 証跡・P12 整理の監査レポート |
+| `reports/2026-12-02_build-layout-and-asset-budget.md` | Addressables `buildlayout.json` と `StreamingAssets` の実測解析・AAB 200 MiB 予算比較と削減方針 |
+| `handoffs/2026-12-02_rc-release-and-exhibition-procedure.md` | RC タグ固定（`vX.Y.Z-rc.N`）・展示用コピー・署名済み Android ビルド確認手順 |
+| `handoffs/2026-12-02_device-performance-baseline-protocol.md` | 実機性能基準計測（`#2100`）の端末確定・5 シナリオ計測プロトコルと記録テンプレート |
 
 ## 旧置き場から移したもの（Issue #2081）
 
