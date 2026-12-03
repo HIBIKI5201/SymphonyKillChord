@@ -21,8 +21,8 @@ MonoBehaviour:
       _id: 
       _hashId: 0
   - BeatType: 6
-    JustStartNormalized: 0.146875
-    JustEndNormalized: 0.178125
+    JustStartNormalized: 0.15104167
+    JustEndNormalized: 0.18229167
     IsNarrowRange: 1
     UnlockStageId:
       _id: stage_Tutorial2
@@ -35,8 +35,8 @@ MonoBehaviour:
       _id: 
       _hashId: 0
   - BeatType: 3
-    JustStartNormalized: 0.321875
-    JustEndNormalized: 0.353125
+    JustStartNormalized: 0.31770833
+    JustEndNormalized: 0.34895833
     IsNarrowRange: 1
     UnlockStageId:
       _id: stage_Tutorial2

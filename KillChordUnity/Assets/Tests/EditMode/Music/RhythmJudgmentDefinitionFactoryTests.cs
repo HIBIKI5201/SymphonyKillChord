@@ -44,12 +44,11 @@ namespace KillChord.Tests.EditMode.Music
 
             AssertRanges(definition, new[]
             {
-                (BeatType.Eight, 0f, 0.1390625f),
-                (BeatType.Six, 0.1390625f, 0.1859375f),
-                (BeatType.Eight, 0.1859375f, 0.1875f),
-                (BeatType.Four, 0.1875f, 0.3140625f),
-                (BeatType.Three, 0.3140625f, 0.3609375f),
-                (BeatType.Four, 0.3609375f, 0.375f),
+                (BeatType.Eight, 0f, 0.14322917f),
+                (BeatType.Six, 0.14322917f, 0.19010417f),
+                (BeatType.Four, 0.19010417f, 0.30989583f),
+                (BeatType.Three, 0.30989583f, 0.35677083f),
+                (BeatType.Four, 0.35677083f, 0.375f),
                 (BeatType.Two, 0.375f, 0.75f),
                 (BeatType.One, 0.75f, 1f),
             });
@@ -109,12 +108,12 @@ namespace KillChord.Tests.EditMode.Music
         {
             return new RhythmJudgmentDefinitionFactory(new[]
             {
-                new BeatJudgmentSetting(BeatType.Eight, 0.121875f, 0.153125f, false, default),
-                new BeatJudgmentSetting(BeatType.Six, 0.146875f, 0.178125f, true, UNLOCK_STAGE_ID),
-                new BeatJudgmentSetting(BeatType.Four, 0.246875f, 0.278125f, false, default),
-                new BeatJudgmentSetting(BeatType.Three, 0.321875f, 0.353125f, true, UNLOCK_STAGE_ID),
-                new BeatJudgmentSetting(BeatType.Two, 0.496875f, 0.528125f, false, default),
-                new BeatJudgmentSetting(BeatType.One, 0.996875f, 1.028125f, false, default),
+                new BeatJudgmentSetting(BeatType.Eight, 0.109375f, 0.140625f, false, default),
+                new BeatJudgmentSetting(BeatType.Six, 0.15104167f, 0.18229167f, true, UNLOCK_STAGE_ID),
+                new BeatJudgmentSetting(BeatType.Four, 0.234375f, 0.265625f, false, default),
+                new BeatJudgmentSetting(BeatType.Three, 0.31770833f, 0.34895833f, true, UNLOCK_STAGE_ID),
+                new BeatJudgmentSetting(BeatType.Two, 0.484375f, 0.515625f, false, default),
+                new BeatJudgmentSetting(BeatType.One, 0.984375f, 1.015625f, false, default),
             }, 1.5f);
         }
 
