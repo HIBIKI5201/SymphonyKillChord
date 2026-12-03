@@ -1,6 +1,8 @@
 using KillChord.Runtime.Domain.InGame.Enemy;
+using KillChord.Runtime.Domain.InGame.Mission;
 using KillChord.Runtime.Domain.OutGame.StageSelect;
 using KillChord.Runtime.InfraStructure.InGame.Enemy;
+using KillChord.Runtime.Utility.Identity;
 using System;
 using System.Collections.Generic;
 
@@ -30,6 +32,8 @@ namespace KillChord.DebugWorld.Battle
             }
 
             _baseStage = FindBaseStage(stageTree, battleSceneName);
+            _tutorialStage = FindStageByMission(
+                stageTree, new MissionId(DataIDHasher.Compute(MISSION_COLLECTION_KEY, TUTORIAL_MISSION_ID)));
             IReadOnlyList<EnemyDefinitionAsset> definitions = enemyDefinitionRepository.Definitions;
             for (int i = 0; i < definitions.Count; i++)
             {
@@ -64,6 +68,12 @@ namespace KillChord.DebugWorld.Battle
         /// <summary> 出撃先のステージが見つかった場合はtrueです。 </summary>
         public bool HasBaseStage => _baseStage != null;
 
+        /// <summary> チュートリアルのステージが見つかった場合はtrueです。 </summary>
+        public bool HasTutorialStage => _tutorialStage != null;
+
+        /// <summary> チュートリアルのステージです。見つからない場合はnullです。 </summary>
+        public BattleStageDefinition TutorialStage => _tutorialStage;
+
         /// <summary> 出撃先のステージ定義です。 </summary>
         public BattleStageDefinition BaseStage => _baseStage;
 
@@ -94,11 +104,36 @@ namespace KillChord.DebugWorld.Battle
             return true;
         }
 
+        private const string MISSION_COLLECTION_KEY = "Mission";
+        private const string TUTORIAL_MISSION_ID = "Tutorial";
+
         private readonly BattleStageDefinition _baseStage;
+        private readonly BattleStageDefinition _tutorialStage;
         private readonly List<EnemyDefinitionId> _enemyIds = new();
         private readonly List<string> _enemyNames = new();
         private readonly bool _hasBoss;
         private readonly EnemyDefinitionId _bossId;
+
+        /// <summary>
+        ///     指定したミッションを遊ぶバトルステージを探します。
+        /// </summary>
+        /// <param name="stageTree"> ステージツリーです。 </param>
+        /// <param name="missionId"> 探すミッションのIDです。 </param>
+        /// <returns> 見つかったステージ定義です。無い場合はnullです。 </returns>
+        private static BattleStageDefinition FindStageByMission(StageTree stageTree, MissionId missionId)
+        {
+            IReadOnlyList<StageNode> nodes = stageTree.Nodes;
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                if (nodes[i].Definition is BattleStageDefinition battleStage
+                    && battleStage.MissionId.Value == missionId.Value)
+                {
+                    return battleStage;
+                }
+            }
+
+            return null;
+        }
 
         /// <summary>
         ///     チュートリアル以外で、指定した戦闘シーンを使うバトルステージを探します。

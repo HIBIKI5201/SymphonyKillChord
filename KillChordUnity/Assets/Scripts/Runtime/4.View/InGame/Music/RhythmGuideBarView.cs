@@ -156,6 +156,22 @@ namespace KillChord.Runtime.View.InGame.Music
             {
                 _canvasGroup.alpha = 0f;
             }
+
+            // 進み具合のバーと対象の枠は、ブロックのCanvasGroupの外にあるため、まとめて隠す。
+            // 色の課題の成否の表示は、時計型のUIでも使うため隠さない。
+            SetOutsideGroupHidden(_targetBeatFrameRoot, isHidden);
+            if (_beatPositionImages == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _beatPositionImages.Length; i++)
+            {
+                if (_beatPositionImages[i] != null)
+                {
+                    SetOutsideGroupHidden(_beatPositionImages[i].transform, isHidden);
+                }
+            }
         }
 
         /// <summary>
@@ -2059,6 +2075,33 @@ namespace KillChord.Runtime.View.InGame.Music
             }
 
             return _zoneStarts.Length - 1;
+        }
+
+        /// <summary>
+        ///     ブロックのCanvasGroupの外にある表示を、CanvasGroupを足して隠すか戻す。
+        /// </summary>
+        /// <param name="target"> 隠す表示です。 </param>
+        /// <param name="isHidden"> 隠す場合はtrue。 </param>
+        private static void SetOutsideGroupHidden(Transform target, bool isHidden)
+        {
+            if (target == null)
+            {
+                return;
+            }
+
+            if (!target.TryGetComponent(out CanvasGroup group))
+            {
+                if (!isHidden)
+                {
+                    return;
+                }
+
+                group = target.gameObject.AddComponent<CanvasGroup>();
+                group.blocksRaycasts = false;
+                group.interactable = false;
+            }
+
+            group.alpha = isHidden ? 0f : 1f;
         }
     }
 }

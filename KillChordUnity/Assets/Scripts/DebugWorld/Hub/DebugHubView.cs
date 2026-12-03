@@ -18,11 +18,13 @@ namespace KillChord.DebugWorld.Hub
         /// <param name="enemyNames"> 敵テストで選べる敵の表示名の一覧です。 </param>
         /// <param name="isBattleAvailable"> 戦闘のテストを始められる場合はtrueです。 </param>
         /// <param name="isBossTestAvailable"> ボステストを始められる場合はtrueです。 </param>
+        /// <param name="isClockTutorialAvailable"> 時計型UIのチュートリアルを始められる場合はtrueです。 </param>
         public DebugHubView(
             VisualElement rootElement,
             IReadOnlyList<string> enemyNames,
             bool isBattleAvailable,
-            bool isBossTestAvailable)
+            bool isBossTestAvailable,
+            bool isClockTutorialAvailable)
         {
             _rootElement = rootElement ?? throw new ArgumentNullException(nameof(rootElement));
             List<string> choices = enemyNames?.ToList() ?? new List<string>();
@@ -51,6 +53,10 @@ namespace KillChord.DebugWorld.Hub
             _bossTestButton.SetEnabled(isBattleAvailable && isBossTestAvailable);
             _container.Add(_bossTestButton);
 
+            _clockTutorialButton = CreateButton(CLOCK_TUTORIAL_TEXT, HandleClockTutorialClicked);
+            _clockTutorialButton.SetEnabled(isClockTutorialAvailable);
+            _container.Add(_clockTutorialButton);
+
             _returnButton = CreateButton(RETURN_TEXT, HandleReturnClicked);
             _container.Add(_returnButton);
             _rootElement.Add(_container);
@@ -65,6 +71,9 @@ namespace KillChord.DebugWorld.Hub
 
         /// <summary> ボステストが選ばれたときに通知します。 </summary>
         public event Action OnBossTestRequested;
+
+        /// <summary> 時計型UIのチュートリアルが選ばれたときに通知します。 </summary>
+        public event Action OnClockTutorialRequested;
 
         /// <summary> タイトルへ戻るボタンが押されたときに通知します。 </summary>
         public event Action OnReturnRequested;
@@ -93,11 +102,13 @@ namespace KillChord.DebugWorld.Hub
             _playerControlTestButton.clicked -= HandlePlayerControlTestClicked;
             _enemyTestButton.clicked -= HandleEnemyTestClicked;
             _bossTestButton.clicked -= HandleBossTestClicked;
+            _clockTutorialButton.clicked -= HandleClockTutorialClicked;
             _returnButton.clicked -= HandleReturnClicked;
             _container.RemoveFromHierarchy();
             OnPlayerControlTestRequested = null;
             OnEnemyTestRequested = null;
             OnBossTestRequested = null;
+            OnClockTutorialRequested = null;
             OnReturnRequested = null;
         }
 
@@ -107,6 +118,7 @@ namespace KillChord.DebugWorld.Hub
         private const string ENEMY_LABEL_TEXT = "敵";
         private const string ENEMY_AMOUNT_LABEL_TEXT = "1回に出す数";
         private const string BOSS_TEST_TEXT = "ボステストへ出撃";
+        private const string CLOCK_TUTORIAL_TEXT = "時計型UIのチュートリアルを遊ぶ（攻撃の後にリズムゲージ）";
         private const string RETURN_TEXT = "タイトルへ戻る";
         private const int MIN_ENEMY_AMOUNT = 1;
         private const int MAX_ENEMY_AMOUNT = 20;
@@ -129,6 +141,7 @@ namespace KillChord.DebugWorld.Hub
         private readonly SliderInt _enemyAmountSlider;
         private readonly Button _enemyTestButton;
         private readonly Button _bossTestButton;
+        private readonly Button _clockTutorialButton;
         private readonly Button _returnButton;
 
         /// <summary>
@@ -158,6 +171,14 @@ namespace KillChord.DebugWorld.Hub
         private void HandleBossTestClicked()
         {
             OnBossTestRequested?.Invoke();
+        }
+
+        /// <summary>
+        ///     時計型UIのチュートリアルが選ばれたことを通知します。
+        /// </summary>
+        private void HandleClockTutorialClicked()
+        {
+            OnClockTutorialRequested?.Invoke();
         }
 
         /// <summary>

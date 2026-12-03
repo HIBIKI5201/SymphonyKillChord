@@ -51,7 +51,11 @@ namespace KillChord.Runtime.Adaptor.InGame.Music
 
         /// <summary>
         ///     拍子の目印から見たジャスト範囲を取得します。
-        ///     <para> 間隔で判定するときのジャスト範囲を、目印の位置からの差に直したものです。 </para>
+        ///     <para>
+        ///         間隔で判定するときのジャスト範囲と同じ幅を、目印を中心に前後へ取ります。
+        ///         間隔の判定のジャスト範囲は直前の入力から数えるため後ろへ寄せてありますが、
+        ///         時計型のUIは曲の小節そのものの位置で判定するため、目印の前後に均等に取ります。
+        ///     </para>
         /// </summary>
         /// <param name="beatCount"> 1小節に置く目印の数（拍子）です。 </param>
         /// <param name="startOffset"> 目印からジャスト範囲の始まりまでの差（小節単位）です。 </param>
@@ -73,9 +77,9 @@ namespace KillChord.Runtime.Adaptor.InGame.Music
                     continue;
                 }
 
-                float markInterval = 1f / beatCount;
-                startOffset = range.JustStartNormalized - markInterval;
-                endOffset = range.JustEndNormalized - markInterval;
+                float halfWidth = (range.JustEndNormalized - range.JustStartNormalized) * HALF;
+                startOffset = -halfWidth;
+                endOffset = halfWidth;
                 return true;
             }
 
@@ -92,6 +96,8 @@ namespace KillChord.Runtime.Adaptor.InGame.Music
             return TryGetWindow(beatCount, out float startOffset, out float endOffset)
                 && RhythmClockTiming.IsInMarkWindow(BarPhase, beatCount, startOffset, endOffset);
         }
+
+        private const float HALF = 0.5f;
 
         private readonly MusicSyncState _musicSyncState;
         private readonly RhythmJudgmentDefinition _judgmentDefinition;

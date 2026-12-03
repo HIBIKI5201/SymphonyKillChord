@@ -145,7 +145,6 @@ namespace KillChord.DebugWorld.Hub
             (GaugeGazeExperimentFeature.MovementTuning, "移動・回避・硬直の調整"),
             (GaugeGazeExperimentFeature.OneBarGauge, "1小節のゲージとタイムアウト"),
             (GaugeGazeExperimentFeature.StandingWave, "波を立てたままにし、タイムアウトで戻す"),
-            (GaugeGazeExperimentFeature.ClockTutorial, "時計型UIのチュートリアル（攻撃の後にリズムゲージ）"),
         };
 
         /// <summary> 見た目の欄に、プルダウンと一緒に並べるオン・オフの案と表示名です。 </summary>

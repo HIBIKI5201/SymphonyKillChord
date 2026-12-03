@@ -1,5 +1,4 @@
 using KillChord.Runtime.Adaptor.InGame.Battle;
-using KillChord.Runtime.Adaptor.InGame.Music;
 using KillChord.Runtime.Adaptor.InGame.Player;
 using KillChord.Runtime.Adaptor.InGame.Skill;
 using KillChord.Runtime.Adaptor.InGame.Target;
@@ -25,18 +24,18 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         /// <param name="missionEventController"> ミッション行動を通知するControllerです。 </param>
         /// <param name="comboHudPresenter"> コンボHUDへ現在のコンボ数を反映するPresenterです。 </param>
         /// <param name="isJustOnlyCombo"> Justのときだけコンボを増やし、Justを外すとコンボを終える場合はtrueです。 </param>
-        /// <param name="clockState">
-        ///     時計型のリズムUIの状態です。時計型のUIを出している間は、曲の小節の目印で攻撃の拍子を判定します。使わない場合はnull。
+        /// <param name="attackActionClassifier">
+        ///     1回の攻撃を、拍子の攻撃とJust攻撃の行動に分ける処理です。nullの場合は通常の間隔の判定を使います。
         /// </param>
         public MissionProgressRecorderController(
             MissionProgress missionProgress,
             MissionEventController missionEventController,
             ComboHudPresenter comboHudPresenter,
             bool isJustOnlyCombo = false,
-            RhythmClockState clockState = null)
+            IAttackActionClassifier attackActionClassifier = null)
         {
             _isJustOnlyCombo = isJustOnlyCombo;
-            _clockState = clockState;
+            _attackActionClassifier = attackActionClassifier ?? new IntervalAttackActionClassifier();
             _missionProgress = missionProgress
                 ?? throw new ArgumentNullException(nameof(missionProgress));
             _missionEventController = missionEventController
@@ -95,7 +94,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         public void Unbind()
         {
             // 保留中の攻撃の種類を消し、各イベントの購読を解除する。
-            _pendingAttackBeatKind = null;
+            _pendingAttackBeatType = null;
             _isPendingAttackJust = false;
 
             if (_playerEntity != null)
@@ -147,12 +146,6 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
             Unbind();
         }
 
-        /// <summary> 時計型のUIで目印を出す拍子です。3拍子と6拍子は使いません。 </summary>
-        private static readonly BeatType[] CLOCK_MARK_BEATS =
-        {
-            BeatType.One, BeatType.Two, BeatType.Four, BeatType.Eight,
-        };
-
         private readonly MissionProgress _missionProgress;
         private readonly MissionEventController _missionEventController;
         private CharacterEntity _playerEntity;
@@ -163,9 +156,9 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         private IMusicSyncService _musicSyncService;
         private ComboHudPresenter _comboHudPresenter;
         private readonly bool _isJustOnlyCombo;
-        private readonly RhythmClockState _clockState;
-        /// <summary> <see cref="HandleAttackExecuted"/>と一緒に通知する、保留中の拍子攻撃です。 </summary>
-        private MissionActionKind? _pendingAttackBeatKind;
+        private readonly IAttackActionClassifier _attackActionClassifier;
+        /// <summary> <see cref="HandleAttackExecuted"/>と一緒に通知する、保留中の攻撃の拍子です。 </summary>
+        private BeatType? _pendingAttackBeatType;
         /// <summary> 保留中の攻撃がJust攻撃だった場合はtrueです。 </summary>
         private bool _isPendingAttackJust;
         private readonly List<MissionActionKind> _attackActionBuffer = new();
@@ -213,7 +206,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         private void HandleAttackBeatExecuted(BeatType beatType, bool isJustHit)
         {
             _isPendingAttackJust = isJustHit;
-            _pendingAttackBeatKind = ToAttackBeatKind(beatType);
+            _pendingAttackBeatType = beatType;
         }
 
         /// <summary>
@@ -260,67 +253,17 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         {
             _attackActionBuffer.Clear();
 
-            // 時計型のUIを出している間は、間隔ではなく曲の小節の目印で拍子を判定し、Justは数えない。
-            if (_clockState != null && _clockState.IsClockMode)
+            // 拍子の攻撃とJust攻撃のどれに当たるかは、Compositionで差し込んだ判定に任せる。
+            if (_pendingAttackBeatType.HasValue)
             {
-                AddClockMarkActions();
-                _pendingAttackBeatKind = null;
-                _isPendingAttackJust = false;
-                _attackActionBuffer.Add(MissionActionKind.Attack);
-                _missionEventController.NotifyActionsPerformed(_attackActionBuffer);
-                return;
+                _attackActionClassifier.Classify(
+                    _pendingAttackBeatType.Value, _isPendingAttackJust, _attackActionBuffer);
             }
 
-            if (_pendingAttackBeatKind.HasValue
-                && _pendingAttackBeatKind.Value != MissionActionKind.Attack)
-            {
-                _attackActionBuffer.Add(_pendingAttackBeatKind.Value);
-            }
-
-            // Just攻撃は拍子の色を問わずに数える。
-            if (_isPendingAttackJust)
-            {
-                _attackActionBuffer.Add(MissionActionKind.JustAttack);
-            }
-
-            _pendingAttackBeatKind = null;
+            _pendingAttackBeatType = null;
             _isPendingAttackJust = false;
             _attackActionBuffer.Add(MissionActionKind.Attack);
             _missionEventController.NotifyActionsPerformed(_attackActionBuffer);
-        }
-
-        /// <summary>
-        ///     針が目印のジャスト範囲に入っている拍子の攻撃を、通知する行動に加えます。
-        /// </summary>
-        private void AddClockMarkActions()
-        {
-            for (int i = 0; i < CLOCK_MARK_BEATS.Length; i++)
-            {
-                BeatType beatType = CLOCK_MARK_BEATS[i];
-                if (_clockState.IsOnMark((int)beatType))
-                {
-                    _attackActionBuffer.Add(ToAttackBeatKind(beatType));
-                }
-            }
-        }
-
-        /// <summary>
-        ///     拍子を、その拍子の攻撃の行動に変換します。
-        /// </summary>
-        /// <param name="beatType"> 攻撃の拍子です。 </param>
-        /// <returns> 拍子の攻撃の行動です。対応がない場合は<see cref="MissionActionKind.Attack"/>です。 </returns>
-        private static MissionActionKind ToAttackBeatKind(BeatType beatType)
-        {
-            return beatType switch
-            {
-                BeatType.One => MissionActionKind.AttackOneBeat,
-                BeatType.Two => MissionActionKind.AttackTwoBeat,
-                BeatType.Three => MissionActionKind.AttackThreeBeat,
-                BeatType.Four => MissionActionKind.AttackFourBeat,
-                BeatType.Six => MissionActionKind.AttackSixBeat,
-                BeatType.Eight => MissionActionKind.AttackEightBeat,
-                _ => MissionActionKind.Attack,
-            };
         }
 
         /// <summary>

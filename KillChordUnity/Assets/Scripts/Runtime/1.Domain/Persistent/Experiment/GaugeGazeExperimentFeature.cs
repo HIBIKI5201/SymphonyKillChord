@@ -55,12 +55,5 @@ namespace KillChord.Runtime.Domain.Persistent.Experiment
 
         /// <summary> リズムUIの見た目の案：画面の外周の上の辺の中央から左右に分かれて進み、下の辺の中央で合流する半周のリングを出す。 </summary>
         HalfScreenEdgeRing = 1 << 13,
-
-        /// <summary>
-        ///     チュートリアルの案：攻撃のチュートリアルが終わるまでリズムゲージを隠し、
-        ///     代わりに小節に合わせて針が回る時計型のUIで、目印のタイミングに攻撃する練習をする。
-        ///     そのあとリズムゲージを出して、Just攻撃のチュートリアルを行う。
-        /// </summary>
-        ClockTutorial = 1 << 14,
     }
 }

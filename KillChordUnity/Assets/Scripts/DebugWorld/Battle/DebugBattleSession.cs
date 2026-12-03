@@ -1,4 +1,5 @@
 using KillChord.Runtime.Application.InGame.Enemy;
+using KillChord.Runtime.Application.InGame.Mission;
 using KillChord.Runtime.Application.Persistent.Savedata;
 using SymphonyFramework.Services;
 using System;
@@ -24,10 +25,29 @@ namespace KillChord.DebugWorld.Battle
         }
 
         /// <summary>
+        ///     ミッションの差し替えを登録し、次のインゲームで別のミッションを遊び、セーブを止めます。
+        /// </summary>
+        /// <param name="overrides"> 登録するミッションの差し替えです。 </param>
+        public static void BeginMission(DebugMissionOverrides overrides)
+        {
+            if (overrides == null) { throw new ArgumentNullException(nameof(overrides)); }
+
+            End();
+            Partitura.Register<IMissionDefinitionOverride>(overrides, ServiceLifetimeEnum.Persistent);
+            Partitura.Register<ISaveSuppression>(overrides, ServiceLifetimeEnum.Persistent);
+        }
+
+        /// <summary>
         ///     登録した戦闘設定を解除し、通常のゲームに戻します。
         /// </summary>
         public static void End()
         {
+            if (Partitura.TryGet(out IMissionDefinitionOverride missionOverride)
+                && missionOverride is DebugMissionOverrides)
+            {
+                Partitura.Unregister<IMissionDefinitionOverride>();
+            }
+
             if (Partitura.TryGet(out IEnemyWavesOverride wavesOverride)
                 && wavesOverride is DebugBattleOverrides)
             {
@@ -35,7 +55,7 @@ namespace KillChord.DebugWorld.Battle
             }
 
             if (Partitura.TryGet(out ISaveSuppression saveSuppression)
-                && saveSuppression is DebugBattleOverrides)
+                && saveSuppression is DebugBattleOverrides or DebugMissionOverrides)
             {
                 Partitura.Unregister<ISaveSuppression>();
             }
