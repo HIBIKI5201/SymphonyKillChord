@@ -14,43 +14,43 @@ MonoBehaviour:
   m_EditorClassIdentifier: KillChord.Structure::KillChord.Runtime.InfraStructure.RhythmGuideDefinitionAsset
   _beatSettings:
   - BeatType: 8
-    JustStartNormalized: 0.121875
-    JustEndNormalized: 0.153125
+    JustStartNormalized: 0.109375
+    JustEndNormalized: 0.140625
     IsNarrowRange: 0
     UnlockStageId:
       _id: 
       _hashId: 0
   - BeatType: 6
-    JustStartNormalized: 0.146875
-    JustEndNormalized: 0.178125
+    JustStartNormalized: 0.15104167
+    JustEndNormalized: 0.18229167
     IsNarrowRange: 1
     UnlockStageId:
       _id: stage_Tutorial2
       _hashId: -562443898
   - BeatType: 4
-    JustStartNormalized: 0.246875
-    JustEndNormalized: 0.278125
+    JustStartNormalized: 0.234375
+    JustEndNormalized: 0.265625
     IsNarrowRange: 0
     UnlockStageId:
       _id: 
       _hashId: 0
   - BeatType: 3
-    JustStartNormalized: 0.321875
-    JustEndNormalized: 0.353125
+    JustStartNormalized: 0.31770833
+    JustEndNormalized: 0.34895833
     IsNarrowRange: 1
     UnlockStageId:
       _id: stage_Tutorial2
       _hashId: -562443898
   - BeatType: 2
-    JustStartNormalized: 0.496875
-    JustEndNormalized: 0.528125
+    JustStartNormalized: 0.484375
+    JustEndNormalized: 0.515625
     IsNarrowRange: 0
     UnlockStageId:
       _id: 
       _hashId: 0
   - BeatType: 1
-    JustStartNormalized: 0.996875
-    JustEndNormalized: 1.028125
+    JustStartNormalized: 0.984375
+    JustEndNormalized: 1.015625
     IsNarrowRange: 0
     UnlockStageId:
       _id: 

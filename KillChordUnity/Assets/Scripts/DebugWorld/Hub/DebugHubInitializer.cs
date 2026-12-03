@@ -3,12 +3,14 @@ using KillChord.DebugWorld.Common;
 using KillChord.Runtime.Application.Persistent.SceneManagement;
 using KillChord.Runtime.Composition.OutGame.StageSelect;
 using KillChord.Runtime.Domain.InGame.Enemy;
+using KillChord.Runtime.Domain.InGame.Mission;
 using KillChord.Runtime.Domain.OutGame.StageSelect;
 using KillChord.Runtime.Domain.Persistent.Experiment;
 using KillChord.Runtime.InfraStructure.Addressables;
 using KillChord.Runtime.InfraStructure.InGame.Enemy;
 using KillChord.Runtime.InfraStructure.OutGame.StageSelect;
 using KillChord.Runtime.InfraStructure.Persistent.Experiment;
+using KillChord.Runtime.Utility.Identity;
 using SymphonyFramework.Services;
 using System;
 using System.Threading;
@@ -24,6 +26,10 @@ namespace KillChord.DebugWorld.Hub
     [AddComponentMenu("KillChord/Debug/Hub/DebugHubInitializer")]
     public sealed class DebugHubInitializer : MonoBehaviour
     {
+        private const string MISSION_COLLECTION_KEY = "Mission";
+        /// <summary> 時計型UIのチュートリアルのミッションIDです。 </summary>
+        private const string CLOCK_TUTORIAL_MISSION_ID = "Tutorial_Clock";
+
         [SerializeField, Tooltip("ハブ画面を表示するUIDocument。")]
         private UIDocument _uiDocument;
 
@@ -87,6 +93,7 @@ namespace KillChord.DebugWorld.Hub
             _view.OnPlayerControlTestRequested -= HandlePlayerControlTestRequested;
             _view.OnEnemyTestRequested -= HandleEnemyTestRequested;
             _view.OnBossTestRequested -= HandleBossTestRequested;
+            _view.OnClockTutorialRequested -= HandleClockTutorialRequested;
             _view.OnReturnRequested -= HandleReturnRequested;
             _view.Dispose();
             _view = null;
@@ -140,6 +147,23 @@ namespace KillChord.DebugWorld.Hub
         }
 
         /// <summary>
+        ///     チュートリアルのステージへ出撃し、時計型UIのチュートリアルを遊びます。セーブは止めます。
+        /// </summary>
+        private void HandleClockTutorialRequested()
+        {
+            if (_catalog == null || !_catalog.HasTutorialStage)
+            {
+                Debug.LogError($"[{nameof(DebugHubInitializer)}] チュートリアルのステージが見つかりません。", this);
+                return;
+            }
+
+            MissionId clockTutorialId = new(DataIDHasher.Compute(MISSION_COLLECTION_KEY, CLOCK_TUTORIAL_MISSION_ID));
+            _ = SortieAsync(
+                _catalog.TutorialStage,
+                () => DebugBattleSession.BeginMission(new DebugMissionOverrides(clockTutorialId)));
+        }
+
+        /// <summary>
         ///     タイトルへ戻るよう求められたら、ハブシーンを閉じてタイトルシーンを開きます。
         /// </summary>
         private async void HandleReturnRequested()
@@ -171,17 +195,32 @@ namespace KillChord.DebugWorld.Hub
         ///     <para> 戦闘が終わるとハブシーンへ戻ります。 </para>
         /// </summary>
         /// <param name="overrides"> 登録する戦闘設定です。 </param>
-        private async Task SortieAsync(DebugBattleOverrides overrides)
+        private Task SortieAsync(DebugBattleOverrides overrides)
         {
-            if (_catalog == null || !_catalog.HasBaseStage || !TryBeginTransition())
+            if (_catalog == null || !_catalog.HasBaseStage)
+            {
+                return Task.CompletedTask;
+            }
+
+            return SortieAsync(_catalog.BaseStage, () => DebugBattleSession.Begin(overrides));
+        }
+
+        /// <summary>
+        ///     戦闘設定を登録し、指定したステージへ出撃します。
+        ///     <para> 戦闘が終わるとハブシーンへ戻ります。 </para>
+        /// </summary>
+        /// <param name="stage"> 出撃先のステージです。 </param>
+        /// <param name="beginSession"> 戦闘設定を登録する処理です。 </param>
+        private async Task SortieAsync(BattleStageDefinition stage, Action beginSession)
+        {
+            if (stage == null || !TryBeginTransition())
             {
                 return;
             }
 
             try
             {
-                BattleStageDefinition stage = _catalog.BaseStage;
-                DebugBattleSession.Begin(overrides);
+                beginSession.Invoke();
                 if (!BattleSortieSelectionStateResolver.CreateSelectionService()
                         .TryPrepareBattleSortie(stage, gameObject.scene.name))
                 {
@@ -276,10 +315,12 @@ namespace KillChord.DebugWorld.Hub
                 _uiDocument.rootVisualElement,
                 _catalog?.EnemyNames,
                 isBattleAvailable,
-                isBossTestAvailable);
+                isBossTestAvailable,
+                _catalog != null && _catalog.HasTutorialStage);
             _view.OnPlayerControlTestRequested += HandlePlayerControlTestRequested;
             _view.OnEnemyTestRequested += HandleEnemyTestRequested;
             _view.OnBossTestRequested += HandleBossTestRequested;
+            _view.OnClockTutorialRequested += HandleClockTutorialRequested;
             _view.OnReturnRequested += HandleReturnRequested;
 
             // 試遊で案ごとに比べられるよう、ゲージ注視の改善案の切り替え欄を出す。
