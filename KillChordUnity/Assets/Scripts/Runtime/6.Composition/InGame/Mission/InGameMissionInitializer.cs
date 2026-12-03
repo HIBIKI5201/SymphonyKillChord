@@ -956,16 +956,25 @@ namespace KillChord.Runtime.Composition.InGame.Mission
         ///     実際に遊ぶミッションのIDを決めます。
         ///     <para>
         ///         開発用の画面から別のミッションが指定され、その定義がある場合は、そのミッションにします。
-        ///         それ以外は選ばれたIDのままにします。クリアの記録などは、選ばれたミッションのIDのまま扱います。
+        ///         指定されたミッションが一覧にない場合は警告を出し、選ばれたIDのままにします。
+        ///         クリアの記録などは、選ばれたミッションのIDのまま扱います。
         ///     </para>
         /// </summary>
         /// <param name="selectedMissionId"> アウトゲームで選ばれたミッションのIDです。 </param>
         /// <returns> 定義を作るミッションのIDです。 </returns>
         private MissionId ResolvePlayMissionId(MissionId selectedMissionId)
         {
-            if (!Partitura.TryGet(out IMissionDefinitionOverride missionOverride)
-                || !_loadedMissionDefinitionRepository.TryGetAsset(missionOverride.MissionId, out _))
+            if (!Partitura.TryGet(out IMissionDefinitionOverride missionOverride))
             {
+                return selectedMissionId;
+            }
+
+            if (!_loadedMissionDefinitionRepository.TryGetAsset(missionOverride.MissionId, out _))
+            {
+                Debug.LogWarning(
+                    $"[{nameof(InGameMissionInitializer)}] 指定されたミッションがミッションの一覧にないため、選ばれたミッションを遊びます。"
+                    + $" 指定されたMissionId: {missionOverride.MissionId.Value}",
+                    this);
                 return selectedMissionId;
             }
 
