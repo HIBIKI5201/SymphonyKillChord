@@ -1,5 +1,6 @@
 using KillChord.DebugWorld.Battle;
 using KillChord.DebugWorld.Common;
+using KillChord.DebugWorld.Scenario;
 using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -37,8 +38,9 @@ namespace KillChord.DebugWorld.Title
                 return;
             }
 
-            // 戦闘からポーズでタイトルへ戻った場合も、裏世界の戦闘設定を外す。
+            // 戦闘からポーズでタイトルへ戻った場合も、裏世界の戦闘・シナリオ設定を外す。
             DebugBattleSession.End();
+            DebugScenarioSession.End();
 
             // ハブシーンがビルドに無いProfileでは、開けない入口を出さない。
             if (!DebugWorldSceneChanger.CanOpenHub())
