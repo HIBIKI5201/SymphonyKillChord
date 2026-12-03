@@ -1,5 +1,6 @@
 using KillChord.Runtime.Adaptor;
 using KillChord.Runtime.Adaptor.InGame.Mission;
+using KillChord.Runtime.Adaptor.InGame.Music;
 using KillChord.Runtime.Adaptor.InGame.StageSelect;
 using KillChord.Runtime.Adaptor.InGame.Target;
 using KillChord.Runtime.Adaptor.OutGame.Scenario;
@@ -83,9 +84,9 @@ namespace KillChord.Runtime.Composition.InGame.Mission
                 return false;
             }
 
-            // 選択されたミッションの定義を作る。
+            // 選択されたミッションの定義を作る。試遊の案によっては、チュートリアルを差分のミッションに差し替える。
             if (!_loadedMissionDefinitionRepository.TryCreateMissionDefinition(
-                    selectedMissionState.CurrentMissionId,
+                    ResolvePlayMissionId(selectedMissionState.CurrentMissionId),
                     _loadedEnemyMissionKeyRepository,
                     out _resolvedMissionDefinition))
             {
@@ -154,7 +155,17 @@ namespace KillChord.Runtime.Composition.InGame.Mission
                 return false;
             }
 
-            _moduleContainer = new MissionModuleContainer(missionRuntimeService, missionEventController);
+            // 時計型のリズムUIの状態は、ステップ進入時アクションで切り替え、リズムガイドの初期化で表示に結合する。
+            MusicSyncModuleContainer musicSyncModuleContainer = ServiceLookup.GetOrNull<MusicSyncModuleContainer>();
+            _rhythmClockState = musicSyncModuleContainer?.MusicSyncState != null
+                && musicSyncModuleContainer.MusicSyncService?.RhythmJudgmentDefinition != null
+                    ? new RhythmClockState(
+                        musicSyncModuleContainer.MusicSyncState,
+                        musicSyncModuleContainer.MusicSyncService.RhythmJudgmentDefinition)
+                    : null;
+
+            _moduleContainer = new MissionModuleContainer(
+                missionRuntimeService, missionEventController, _rhythmClockState);
             Partitura.Register(_moduleContainer, ServiceLifetimeEnum.Persistent);
             _isModuleRegistered = true;
             return true;
@@ -195,7 +206,8 @@ namespace KillChord.Runtime.Composition.InGame.Mission
                     _moduleContainer.MissionRuntimeService.MissionProgress,
                     _moduleContainer.MissionEventController,
                     _comboHudPresenter,
-                    IsExperimentEnabled(GaugeGazeExperimentFeature.JustOnlyCombo));
+                    IsExperimentEnabled(GaugeGazeExperimentFeature.JustOnlyCombo),
+                    _rhythmClockState);
             recorderController.Bind(
                 playerModuleContainer.PlayerEntity,
                 playerModuleContainer.PlayerController,
@@ -231,6 +243,10 @@ namespace KillChord.Runtime.Composition.InGame.Mission
                 new SetEnemyInvincibleStepEntryActionExecutor(enemyModuleContainer.EnemyInvincibilityRegistry),
                 new PlayVoiceStepEntryActionExecutor(_missionVoiceSource)
             };
+            if (_rhythmClockState != null)
+            {
+                entryActionExecutors.Add(new SetRhythmClockStepEntryActionExecutor(_rhythmClockState));
+            }
             if (!TryInitializeDialogue(entryActionExecutors))
             {
                 return false;
@@ -384,6 +400,7 @@ namespace KillChord.Runtime.Composition.InGame.Mission
 
             Partitura.Unregister<MissionModuleContainer>();
             _moduleContainer = null;
+            _rhythmClockState = null;
             _isModuleRegistered = false;
         }
 
@@ -405,7 +422,8 @@ namespace KillChord.Runtime.Composition.InGame.Mission
                 playerModuleContainer.PlayerAttackSignal,
                 () => Partitura.TryGet(out MissionRuntimeService mission) ? mission : null,
                 selectedBattleStageState,
-                _tutorialAttackFeedbackView);
+                _tutorialAttackFeedbackView,
+                _rhythmClockState);
             _tutorialSkillFeedbackPresenter = new TutorialSkillFeedbackPresenter(
                 () => Partitura.TryGet(out MissionRuntimeService mission) ? mission : null,
                 selectedBattleStageState,
@@ -489,6 +507,13 @@ namespace KillChord.Runtime.Composition.InGame.Mission
             }
         }
 
+        /// <summary> ミッションIDのCollectionKeyです。 </summary>
+        private const string MISSION_COLLECTION_KEY = "Mission";
+        /// <summary> チュートリアルのミッションIDです。 </summary>
+        private const string TUTORIAL_MISSION_ID = "Tutorial";
+        /// <summary> 時計型UIのチュートリアルの差分のミッションIDです。 </summary>
+        private const string CLOCK_TUTORIAL_MISSION_ID = "Tutorial_Clock";
+
         [SerializeField, Tooltip("ミッション情報を表示するHUDのビュー。")] private MissionHudView _missionHudView;
         [SerializeField, Tooltip("ミッションの更新処理を行うループのビュー。")] private MissionLoopView _missionLoopView;
         [SerializeField, Tooltip("目標ステップの説明ポップアップを表示するビュー。未設定の場合はポップアップ機能を使用しない。")] private MissionStepPopupView _missionStepPopupView;
@@ -525,6 +550,7 @@ namespace KillChord.Runtime.Composition.InGame.Mission
         private bool _registeredMissionEventController;
         private bool _isModuleRegistered;
         private MissionModuleContainer _moduleContainer;
+        private RhythmClockState _rhythmClockState;
         private MissionProgressRecorderController _recorderController;
         private TutorialAttackFeedbackPresenter _tutorialAttackFeedbackPresenter;
         private TutorialSkillFeedbackPresenter _tutorialSkillFeedbackPresenter;
@@ -934,6 +960,31 @@ namespace KillChord.Runtime.Composition.InGame.Mission
             }
 
             return true;
+        }
+
+        /// <summary>
+        ///     実際に遊ぶミッションのIDを決めます。
+        ///     <para>
+        ///         試遊の案（時計型UIのチュートリアル）が有効なとき、チュートリアルを差分のミッションに差し替えます。
+        ///         差分のミッションがない場合や、ほかのミッションでは、選ばれたIDのままにします。
+        ///         クリアの記録などは、選ばれたミッションのIDのまま扱います。
+        ///     </para>
+        /// </summary>
+        /// <param name="selectedMissionId"> アウトゲームで選ばれたミッションのIDです。 </param>
+        /// <returns> 定義を作るミッションのIDです。 </returns>
+        private MissionId ResolvePlayMissionId(MissionId selectedMissionId)
+        {
+            if (!IsExperimentEnabled(GaugeGazeExperimentFeature.ClockTutorial)
+                || selectedMissionId.Value != DataIDHasher.Compute(MISSION_COLLECTION_KEY, TUTORIAL_MISSION_ID))
+            {
+                return selectedMissionId;
+            }
+
+            MissionId clockTutorialId = new MissionId(
+                DataIDHasher.Compute(MISSION_COLLECTION_KEY, CLOCK_TUTORIAL_MISSION_ID));
+            return _loadedMissionDefinitionRepository.TryGetAsset(clockTutorialId, out _)
+                ? clockTutorialId
+                : selectedMissionId;
         }
 
         /// <summary>
