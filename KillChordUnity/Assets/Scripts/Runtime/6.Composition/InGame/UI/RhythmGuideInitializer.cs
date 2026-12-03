@@ -7,6 +7,7 @@ using KillChord.Runtime.Adaptor.InGame.Target;
 using KillChord.Runtime.Adaptor.Persistent.Environment;
 using KillChord.Runtime.Application.InGame.Music;
 using KillChord.Runtime.Composition.InGame.Bootstrap;
+using KillChord.Runtime.Composition.InGame.Mission;
 using KillChord.Runtime.Composition.InGame.Music;
 using KillChord.Runtime.Composition.InGame.Player;
 using KillChord.Runtime.Composition.InGame.Sequence;
@@ -161,6 +162,11 @@ namespace KillChord.Runtime.Composition.InGame.UI
             _rhythmGuideViewModel?.Dispose();
             _rhythmGuideViewModel = new RhythmGuideViewModel(_rhythmGuideView, presenter, _ringView);
 
+            // チュートリアルの時計型のリズムUIは、ステップ進入時アクションで切り替わったときに出し入れする。
+            BindRhythmClock(
+                () => TutorialAttackTargetQuery.GetTargetBeatCount(
+                    selectedBattleStageState, missionRuntimeServiceProvider.Invoke()));
+
             if (_rhythmGuidePostEffectView == null || _effectConfig == null)
             {
                 Debug.LogError($"[{nameof(RhythmGuideInitializer)}] 全画面演出Viewまたは演出設定が未設定です。", this);
@@ -250,6 +256,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
         /// </summary>
         public override void Shutdown()
         {
+            UnbindRhythmClock();
             _rhythmGuideViewModel?.Dispose();
             _rhythmGuideViewModel = null;
             _postEffectPresenter?.Dispose();
@@ -284,6 +291,10 @@ namespace KillChord.Runtime.Composition.InGame.UI
         [SerializeField, SourceDataAddress] private string _hapticsConfigKey;
         [Tooltip("試遊の案（ゲージの波を小さく）で、ブロックの伸び縮みの差に掛ける倍率。")]
         [SerializeField, Range(0f, 1f)] private float _reducedWaveScale = 0.35f;
+        [Tooltip("チュートリアルの時計型のリズムUIの円の半径（キャンバスの単位）。")]
+        [SerializeField, Min(40f)] private float _clockRadius = 120f;
+        [Tooltip("チュートリアルの時計型のリズムUIの中心の位置。画面の下の中央から見た位置（キャンバスの単位）。")]
+        [SerializeField] private Vector2 _clockPosition = new Vector2(0f, 300f);
 
         private bool _isRegisteredToPlayDirector;
         private RhythmGuideViewModel _rhythmGuideViewModel;
@@ -295,6 +306,11 @@ namespace KillChord.Runtime.Composition.InGame.UI
         private GamepadHapticsView _gamepadHapticsView;
         private GamepadHapticsConfig _loadedHapticsConfig;
         private RhythmGuideRingView _ringView;
+        private bool _isRingActive;
+        private RhythmClockState _clockState;
+        private Func<int?> _clockTargetBeatCountProvider;
+        private RhythmClockView _clockView;
+        private RhythmClockViewModel _clockViewModel;
 
         /// <summary>
         ///     試遊で見比べるリズムUIの見た目の案を、最初の描画の前に反映する。
@@ -317,8 +333,9 @@ namespace KillChord.Runtime.Composition.InGame.UI
             bool isLargeRing = experimentSettings.IsEnabled(GaugeGazeExperimentFeature.LargeRing);
             bool isScreenEdgeRing = experimentSettings.IsEnabled(GaugeGazeExperimentFeature.ScreenEdgeRing);
             bool isHalfScreenEdgeRing = experimentSettings.IsEnabled(GaugeGazeExperimentFeature.HalfScreenEdgeRing);
-            _rhythmGuideView.SetGaugeHidden(isLargeRing || isScreenEdgeRing || isHalfScreenEdgeRing);
-            if (!isLargeRing && !isScreenEdgeRing && !isHalfScreenEdgeRing)
+            _isRingActive = isLargeRing || isScreenEdgeRing || isHalfScreenEdgeRing;
+            _rhythmGuideView.SetGaugeHidden(_isRingActive);
+            if (!_isRingActive)
             {
                 return;
             }
@@ -328,6 +345,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
             if (canvas == null)
             {
                 Debug.LogWarning($"[{nameof(RhythmGuideInitializer)}] キャンバスが見つからないため、リング型の案を出せません。", this);
+                _isRingActive = false;
                 _rhythmGuideView.SetGaugeHidden(false);
                 return;
             }
@@ -345,6 +363,93 @@ namespace KillChord.Runtime.Composition.InGame.UI
                 _rhythmGuideView.LockedColor,
                 experimentSettings.IsEnabled(GaugeGazeExperimentFeature.OneBarGauge),
                 experimentSettings.GaugeStepsPerBar);
+        }
+
+        /// <summary>
+        ///     ミッションの時計型のリズムUIの状態を購読し、今の状態を表示へ反映する。
+        /// </summary>
+        /// <param name="targetBeatCountProvider"> 今の課題の拍子を返す処理です。 </param>
+        private void BindRhythmClock(Func<int?> targetBeatCountProvider)
+        {
+            UnbindRhythmClock();
+            _clockState = ServiceLookup.GetOrNull<MissionModuleContainer>()?.RhythmClockState;
+            if (_clockState == null)
+            {
+                return;
+            }
+
+            _clockTargetBeatCountProvider = targetBeatCountProvider;
+            _clockState.OnClockModeChanged += HandleClockModeChanged;
+            HandleClockModeChanged(_clockState.IsClockMode);
+        }
+
+        /// <summary>
+        ///     時計型のリズムUIの購読を解除し、作ったViewを破棄する。
+        /// </summary>
+        private void UnbindRhythmClock()
+        {
+            if (_clockState != null)
+            {
+                _clockState.OnClockModeChanged -= HandleClockModeChanged;
+                _clockState = null;
+            }
+
+            _clockViewModel?.Dispose();
+            _clockViewModel = null;
+            _clockTargetBeatCountProvider = null;
+            if (_clockView != null)
+            {
+                Destroy(_clockView.gameObject);
+                _clockView = null;
+            }
+        }
+
+        /// <summary>
+        ///     時計型のUIを出すかが変わったとき、時計を出し入れし、リズムゲージを隠すかを切り替える。
+        /// </summary>
+        /// <param name="isClockMode"> 時計型のUIを出す場合はtrue。 </param>
+        private void HandleClockModeChanged(bool isClockMode)
+        {
+            if (isClockMode)
+            {
+                EnsureClockView();
+            }
+
+            _rhythmGuideView.SetGaugeHidden(isClockMode || _isRingActive);
+            if (_ringView != null)
+            {
+                _ringView.gameObject.SetActive(!isClockMode);
+            }
+        }
+
+        /// <summary>
+        ///     時計型のリズムUIのViewを、まだなければ作る。リズムゲージと同じキャンバスの一番上の階層に置く。
+        /// </summary>
+        private void EnsureClockView()
+        {
+            if (_clockView != null || _clockState == null)
+            {
+                return;
+            }
+
+            Canvas canvas = _rhythmGuideView.GetComponentInParent<Canvas>();
+            if (canvas == null)
+            {
+                Debug.LogWarning($"[{nameof(RhythmGuideInitializer)}] キャンバスが見つからないため、時計型のリズムUIを出せません。", this);
+                return;
+            }
+
+            GameObject clockObject = new GameObject(nameof(RhythmClockView), typeof(RectTransform));
+            clockObject.layer = _rhythmGuideView.gameObject.layer;
+            clockObject.transform.SetParent(canvas.rootCanvas.transform, false);
+            _clockView = clockObject.AddComponent<RhythmClockView>();
+            _clockView.Initialize(
+                _clockRadius,
+                _clockPosition,
+                beatCount => _rhythmGuideView.TryGetBeatColor(beatCount, out Color color) ? color : Color.white);
+            _clockViewModel = new RhythmClockViewModel(
+                _clockView,
+                new RhythmClockPresenter(_clockState, _clockTargetBeatCountProvider));
         }
 
         /// <summary>

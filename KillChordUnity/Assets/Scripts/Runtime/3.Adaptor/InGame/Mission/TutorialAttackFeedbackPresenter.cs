@@ -1,4 +1,5 @@
 using KillChord.Runtime.Adaptor.InGame.Battle;
+using KillChord.Runtime.Adaptor.InGame.Music;
 using KillChord.Runtime.Adaptor.InGame.StageSelect;
 using KillChord.Runtime.Application.InGame.Mission;
 using System;
@@ -17,12 +18,17 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         /// <param name="missionRuntimeServiceProvider"> 現在有効なミッションを取得します。 </param>
         /// <param name="selectedBattleStageState"> チュートリアル判定に使う選択中ステージです。 </param>
         /// <param name="view"> 成功・失敗の表示先です。 </param>
+        /// <param name="clockState">
+        ///     時計型のリズムUIの状態です。時計型のUIを出している間は、針が目印のジャスト範囲にあるかで成否を決めます。使わない場合はnull。
+        /// </param>
         public TutorialAttackFeedbackPresenter(
             IPlayerAttackSignal attackSignal,
             Func<MissionRuntimeService> missionRuntimeServiceProvider,
             SelectedBattleStageState selectedBattleStageState,
-            ITutorialAttackFeedbackView view)
+            ITutorialAttackFeedbackView view,
+            RhythmClockState clockState = null)
         {
+            _clockState = clockState;
             _attackSignal = attackSignal ?? throw new ArgumentNullException(nameof(attackSignal));
             _missionRuntimeServiceProvider = missionRuntimeServiceProvider
                 ?? throw new ArgumentNullException(nameof(missionRuntimeServiceProvider));
@@ -50,6 +56,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         private readonly Func<MissionRuntimeService> _missionRuntimeServiceProvider;
         private readonly SelectedBattleStageState _selectedBattleStageState;
         private readonly ITutorialAttackFeedbackView _view;
+        private readonly RhythmClockState _clockState;
         private IPlayerAttackSignal _attackSignal;
 
         /// <summary>
@@ -63,6 +70,13 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
                 _selectedBattleStageState, _missionRuntimeServiceProvider.Invoke());
             if (!targetBeatCount.HasValue)
             {
+                return;
+            }
+
+            // 時計型のUIでは、針が目印のジャスト範囲にあるかで成否を決める。Perfectの表示はしない。
+            if (_clockState != null && _clockState.IsClockMode)
+            {
+                _view.ShowFeedback(_clockState.IsOnMark(targetBeatCount.Value));
                 return;
             }
 

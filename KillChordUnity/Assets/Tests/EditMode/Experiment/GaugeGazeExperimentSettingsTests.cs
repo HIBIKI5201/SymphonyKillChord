@@ -19,6 +19,7 @@ namespace KillChord.Tests.EditMode.Experiment
             Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.SkillJustBonus), Is.True);
             Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.OneBarGauge), Is.True);
             Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.StandingWave), Is.True);
+            Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.ClockTutorial), Is.True);
             Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.CenteredGauge), Is.False);
             Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.LargeRing), Is.False);
         }

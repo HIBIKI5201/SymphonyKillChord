@@ -1,4 +1,5 @@
 using KillChord.Runtime.Adaptor.InGame.Battle;
+using KillChord.Runtime.Adaptor.InGame.Music;
 using KillChord.Runtime.Adaptor.InGame.Player;
 using KillChord.Runtime.Adaptor.InGame.Skill;
 using KillChord.Runtime.Adaptor.InGame.Target;
@@ -24,13 +25,18 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         /// <param name="missionEventController"> ミッション行動を通知するControllerです。 </param>
         /// <param name="comboHudPresenter"> コンボHUDへ現在のコンボ数を反映するPresenterです。 </param>
         /// <param name="isJustOnlyCombo"> Justのときだけコンボを増やし、Justを外すとコンボを終える場合はtrueです。 </param>
+        /// <param name="clockState">
+        ///     時計型のリズムUIの状態です。時計型のUIを出している間は、曲の小節の目印で攻撃の拍子を判定します。使わない場合はnull。
+        /// </param>
         public MissionProgressRecorderController(
             MissionProgress missionProgress,
             MissionEventController missionEventController,
             ComboHudPresenter comboHudPresenter,
-            bool isJustOnlyCombo = false)
+            bool isJustOnlyCombo = false,
+            RhythmClockState clockState = null)
         {
             _isJustOnlyCombo = isJustOnlyCombo;
+            _clockState = clockState;
             _missionProgress = missionProgress
                 ?? throw new ArgumentNullException(nameof(missionProgress));
             _missionEventController = missionEventController
@@ -141,6 +147,12 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
             Unbind();
         }
 
+        /// <summary> 時計型のUIで目印を出す拍子です。3拍子と6拍子は使いません。 </summary>
+        private static readonly BeatType[] CLOCK_MARK_BEATS =
+        {
+            BeatType.One, BeatType.Two, BeatType.Four, BeatType.Eight,
+        };
+
         private readonly MissionProgress _missionProgress;
         private readonly MissionEventController _missionEventController;
         private CharacterEntity _playerEntity;
@@ -151,6 +163,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         private IMusicSyncService _musicSyncService;
         private ComboHudPresenter _comboHudPresenter;
         private readonly bool _isJustOnlyCombo;
+        private readonly RhythmClockState _clockState;
         /// <summary> <see cref="HandleAttackExecuted"/>と一緒に通知する、保留中の拍子攻撃です。 </summary>
         private MissionActionKind? _pendingAttackBeatKind;
         /// <summary> 保留中の攻撃がJust攻撃だった場合はtrueです。 </summary>
@@ -200,16 +213,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         private void HandleAttackBeatExecuted(BeatType beatType, bool isJustHit)
         {
             _isPendingAttackJust = isJustHit;
-            _pendingAttackBeatKind = beatType switch
-            {
-                BeatType.One => MissionActionKind.AttackOneBeat,
-                BeatType.Two => MissionActionKind.AttackTwoBeat,
-                BeatType.Three => MissionActionKind.AttackThreeBeat,
-                BeatType.Four => MissionActionKind.AttackFourBeat,
-                BeatType.Six => MissionActionKind.AttackSixBeat,
-                BeatType.Eight => MissionActionKind.AttackEightBeat,
-                _ => MissionActionKind.Attack,
-            };
+            _pendingAttackBeatKind = ToAttackBeatKind(beatType);
         }
 
         /// <summary>
@@ -256,6 +260,17 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         {
             _attackActionBuffer.Clear();
 
+            // 時計型のUIを出している間は、間隔ではなく曲の小節の目印で拍子を判定し、Justは数えない。
+            if (_clockState != null && _clockState.IsClockMode)
+            {
+                AddClockMarkActions();
+                _pendingAttackBeatKind = null;
+                _isPendingAttackJust = false;
+                _attackActionBuffer.Add(MissionActionKind.Attack);
+                _missionEventController.NotifyActionsPerformed(_attackActionBuffer);
+                return;
+            }
+
             if (_pendingAttackBeatKind.HasValue
                 && _pendingAttackBeatKind.Value != MissionActionKind.Attack)
             {
@@ -272,6 +287,40 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
             _isPendingAttackJust = false;
             _attackActionBuffer.Add(MissionActionKind.Attack);
             _missionEventController.NotifyActionsPerformed(_attackActionBuffer);
+        }
+
+        /// <summary>
+        ///     針が目印のジャスト範囲に入っている拍子の攻撃を、通知する行動に加えます。
+        /// </summary>
+        private void AddClockMarkActions()
+        {
+            for (int i = 0; i < CLOCK_MARK_BEATS.Length; i++)
+            {
+                BeatType beatType = CLOCK_MARK_BEATS[i];
+                if (_clockState.IsOnMark((int)beatType))
+                {
+                    _attackActionBuffer.Add(ToAttackBeatKind(beatType));
+                }
+            }
+        }
+
+        /// <summary>
+        ///     拍子を、その拍子の攻撃の行動に変換します。
+        /// </summary>
+        /// <param name="beatType"> 攻撃の拍子です。 </param>
+        /// <returns> 拍子の攻撃の行動です。対応がない場合は<see cref="MissionActionKind.Attack"/>です。 </returns>
+        private static MissionActionKind ToAttackBeatKind(BeatType beatType)
+        {
+            return beatType switch
+            {
+                BeatType.One => MissionActionKind.AttackOneBeat,
+                BeatType.Two => MissionActionKind.AttackTwoBeat,
+                BeatType.Three => MissionActionKind.AttackThreeBeat,
+                BeatType.Four => MissionActionKind.AttackFourBeat,
+                BeatType.Six => MissionActionKind.AttackSixBeat,
+                BeatType.Eight => MissionActionKind.AttackEightBeat,
+                _ => MissionActionKind.Attack,
+            };
         }
 
         /// <summary>
