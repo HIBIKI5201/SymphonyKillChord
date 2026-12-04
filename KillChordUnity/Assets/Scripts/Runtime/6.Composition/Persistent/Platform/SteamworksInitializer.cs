@@ -9,7 +9,8 @@ namespace KillChord.Runtime.Composition.Persistent.Platform
     ///     <para>
     ///         Steam以外から起動されたマスタービルドは、Steamクライアント経由で起動し直すために終了する。
     ///         Steamに接続できなくてもゲームの起動は止めない。
-    ///         Steam版以外（体験版・展示版・ほかのプラットフォーム）では何もしない。
+    ///         Steam 版の体験版（KILLCHORD_STEAM_DEMO）は、体験版アプリの AppID で接続する。
+    ///         Steam版以外（配布用の体験版・展示版・ほかのプラットフォーム）では何もしない。
     ///     </para>
     /// </summary>
     [AddComponentMenu("KillChord/Composition/Platform/SteamworksInitializer")]
@@ -32,7 +33,7 @@ namespace KillChord.Runtime.Composition.Persistent.Platform
                 return true;
             }
 
-            _client = new SteamworksClient(_appId);
+            _client = new SteamworksClient(GetAppId());
 
             // 開発ビルドとエディタはSteamの外から動かすため、起動し直さない。
             if (!UnityEngine.Application.isEditor && !Debug.isDebugBuild && _client.ShouldRestartThroughSteam())
@@ -57,7 +58,23 @@ namespace KillChord.Runtime.Composition.Persistent.Platform
         [SerializeField, Tooltip("SteamのAppID。Steamworksで発行された値を設定する。")]
         private uint _appId = 5766870;
 
+        [SerializeField, Tooltip("Steamで配る体験版アプリのAppID。Steam版の体験版ビルドだけが使う。")]
+        private uint _demoAppId = 5816320;
+
         private SteamworksClient _client;
+
+        /// <summary>
+        ///     このビルドが接続するAppIDを取得します。
+        /// </summary>
+        /// <returns> Steam版の体験版は体験版アプリのAppID、それ以外は製品版のAppID。 </returns>
+        private uint GetAppId()
+        {
+#if KILLCHORD_STEAM_DEMO
+            return _demoAppId;
+#else
+            return _appId;
+#endif
+        }
 
         /// <summary>
         ///     Steamのコールバックを毎フレーム処理します。
