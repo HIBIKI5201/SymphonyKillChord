@@ -80,6 +80,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
             // ミッションの進行に関わるイベントを購読する。
             _playerEntity.OnDamageTaken += HandleDamageTaken;
             _playerController.OnMoved += HandleMoved;
+            _playerController.OnMovedDistance += HandleMovedDistance;
             _playerController.OnDodgeSucceeded += HandleDodgeSucceeded;
             _attackController.OnAttackExecuted += HandleAttackExecuted;
             _attackController.OnAttackBeatExecuted += HandleAttackBeatExecuted;
@@ -111,6 +112,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
             if (_playerController != null)
             {
                 _playerController.OnMoved -= HandleMoved;
+                _playerController.OnMovedDistance -= HandleMovedDistance;
                 _playerController.OnDodgeSucceeded -= HandleDodgeSucceeded;
             }
 
@@ -184,6 +186,13 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         private void HandleMoved()
         {
             _missionEventController.NotifyActionPerformed(MissionActionKind.Move);
+        }
+
+        /// <summary> プレイヤーが移動した距離を記録します。 </summary>
+        /// <param name="distance"> 移動した距離（m）です。 </param>
+        private void HandleMovedDistance(float distance)
+        {
+            _missionProgress.RecordMovedDistance(distance);
         }
 
         /// <summary> ロックオン入力で対象を捉えたことをMissionへ通知します。攻撃時の自動ロックオンは数えません。 </summary>

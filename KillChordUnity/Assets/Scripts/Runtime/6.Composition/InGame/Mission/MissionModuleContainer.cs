@@ -14,14 +14,17 @@ namespace KillChord.Runtime.Composition.InGame.Mission
         /// </summary>
         /// <param name="missionRuntimeService"> ミッション実行時サービスです。 </param>
         /// <param name="missionEventController"> ミッションイベント制御です。 </param>
+        /// <param name="hudVisibilityState"> 目標ステップで個別に隠すインゲームのUIの状態です。 </param>
         /// <param name="rhythmClockState"> チュートリアルで出す時計型のリズムUIの状態です。使わない場合はnull。 </param>
         public MissionModuleContainer(
             MissionRuntimeService missionRuntimeService,
             MissionEventController missionEventController,
+            MissionHudVisibilityState hudVisibilityState,
             RhythmClockState rhythmClockState = null)
         {
             MissionRuntimeService = missionRuntimeService;
             MissionEventController = missionEventController;
+            HudVisibilityState = hudVisibilityState;
             RhythmClockState = rhythmClockState;
         }
 
@@ -30,6 +33,9 @@ namespace KillChord.Runtime.Composition.InGame.Mission
 
         /// <summary> ミッションイベント制御です。 </summary>
         public MissionEventController MissionEventController { get; }
+
+        /// <summary> 目標ステップで個別に隠すインゲームのUIの状態です。 </summary>
+        public MissionHudVisibilityState HudVisibilityState { get; }
 
         /// <summary> チュートリアルで出す時計型のリズムUIの状態です。使わない場合はnull。 </summary>
         public RhythmClockState RhythmClockState { get; }

@@ -129,11 +129,10 @@ MonoBehaviour:
         _actionKind: 0
         _requiredCount: 1
     - rid: 4420578705146123
-      type: {class: ActionRepeatCountClearConditionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
+      type: {class: MovedDistanceClearConditionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
       data:
-        _inspectorSummary: "Move\u30921\u56DE\u4EE5\u4E0A\u884C\u3046\u6761\u4EF6"
-        _actionKind: 3
-        _requiredCount: 1
+        _inspectorSummary: "5m以上移動する条件"
+        _requiredDistance: 5
     - rid: 4420578705146125
       type: {class: PopupClearConditionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
       data:
@@ -414,7 +413,7 @@ MonoBehaviour:
     - rid: 900169900000000001
       type: {class: PlayerBuffClearConditionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
       data:
-        _inspectorSummary: "プレイヤーBuff付与(1件) + ActionRepeatCountClearConditionAsset"
+        _inspectorSummary: "プレイヤーBuff付与(1件) + MovedDistanceClearConditionAsset"
         _innerCondition:
           rid: 4420578705146123
         _buffs:

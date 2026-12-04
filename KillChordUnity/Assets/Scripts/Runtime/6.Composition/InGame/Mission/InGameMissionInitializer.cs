@@ -159,8 +159,10 @@ namespace KillChord.Runtime.Composition.InGame.Mission
             // 状態はステップ進入時アクションで切り替え、リズムガイドの初期化で表示に結合する。
             BuildAttackActionClassifier(missionRuntimeService.MissionDefinition);
 
+            // 目標ステップで個別に隠すUIの状態は、どのミッションでも用意する。UIの初期化で表示に結合する。
+            _hudVisibilityState = new MissionHudVisibilityState();
             _moduleContainer = new MissionModuleContainer(
-                missionRuntimeService, missionEventController, _rhythmClockState);
+                missionRuntimeService, missionEventController, _hudVisibilityState, _rhythmClockState);
             Partitura.Register(_moduleContainer, ServiceLifetimeEnum.Persistent);
             _isModuleRegistered = true;
             return true;
@@ -236,7 +238,8 @@ namespace KillChord.Runtime.Composition.InGame.Mission
                 new SetSkillExecutionEnabledStepEntryActionExecutor(playerModuleContainer.PlayerActionRestrictionState),
                 new ToggleEnemyBattleAiStepEntryActionExecutor(enemyModuleContainer.EnemyBattleAIRegistry),
                 new SetEnemyInvincibleStepEntryActionExecutor(enemyModuleContainer.EnemyInvincibilityRegistry),
-                new PlayVoiceStepEntryActionExecutor(_missionVoiceSource)
+                new PlayVoiceStepEntryActionExecutor(_missionVoiceSource),
+                new SetHudVisibilityStepEntryActionExecutor(_hudVisibilityState)
             };
             if (_rhythmClockState != null)
             {
@@ -540,6 +543,7 @@ namespace KillChord.Runtime.Composition.InGame.Mission
         private bool _isModuleRegistered;
         private MissionModuleContainer _moduleContainer;
         private RhythmClockState _rhythmClockState;
+        private MissionHudVisibilityState _hudVisibilityState;
         private IAttackActionClassifier _attackActionClassifier;
         private MissionProgressRecorderController _recorderController;
         private TutorialAttackFeedbackPresenter _tutorialAttackFeedbackPresenter;
