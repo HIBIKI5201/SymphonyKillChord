@@ -357,12 +357,25 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
                 string scenarioSceneName = gameObject.scene.name;
                 SelectedScenarioState selectedScenarioState = _selectedScenarioState;
                 int selectionRevision = selectedScenarioState.SelectionRevision;
+                string customReturnSceneName = selectedScenarioState.HasCustomReturnScene
+                    ? selectedScenarioState.ReturnSceneName
+                    : null;
 
-                bool transitioned = _outGameSortieController != null
-                    ? await _outGameSortieController.ReturnFromScenarioAsync(
+                bool transitioned;
+                if (!string.IsNullOrWhiteSpace(customReturnSceneName))
+                {
+                    transitioned = await ReturnToCustomSceneAsync(scenarioSceneName, customReturnSceneName);
+                }
+                else if (_outGameSortieController != null)
+                {
+                    transitioned = await _outGameSortieController.ReturnFromScenarioAsync(
                         scenarioSceneName,
-                        _returnSceneName)
-                    : await ReturnToUnloadedOutGameAsync(scenarioSceneName);
+                        _returnSceneName);
+                }
+                else
+                {
+                    transitioned = await ReturnToUnloadedOutGameAsync(scenarioSceneName);
+                }
 
                 if (!transitioned)
                 {
@@ -413,6 +426,21 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
         }
 
         /// <summary>
+        ///     カスタム帰還先が指定されたシナリオを終了し、指定シーンへ戻ります。
+        /// </summary>
+        /// <param name="scenarioSceneName"> 終了するシナリオシーン名です。 </param>
+        /// <param name="returnSceneName"> 帰還先のシーン名です。 </param>
+        /// <returns> 帰還に成功した場合はtrueです。 </returns>
+        private Task<bool> ReturnToCustomSceneAsync(string scenarioSceneName, string returnSceneName)
+        {
+            // シナリオ専用の入力を解除してから帰還先シーンへ切り替える。
+            _inputComposition.GetInputMapController.EnableCommonWith(InputMapNames.OutGame);
+            return _sceneTransitionController.ChangeSceneWithPersistentLifetimeAsync(
+                scenarioSceneName,
+                returnSceneName);
+        }
+
+        /// <summary>
         ///     タイトルから直接開いたシナリオを終了し、OutGameを新たにロードします。
         /// </summary>
         /// <param name="scenarioSceneName"> 終了するシナリオシーン名です。 </param>
@@ -439,6 +467,13 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
         /// <param name="stageDefinition"> 完了したシナリオステージ定義。</param>
         private async Task CompleteScenarioStageAsync(ScenarioStageDefinition stageDefinition)
         {
+            // 保存を止める状態が登録されていれば、クリア記録も報酬付与も行わない。
+            if (Partitura.TryGet(out ISaveSuppression saveSuppression)
+                && saveSuppression.IsSaveSuppressed)
+            {
+                return;
+            }
+
             if (stageDefinition == null || _stageProgressSaveDataService == null)
             {
                 return;
@@ -459,6 +494,12 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
         /// <returns> 実行結果。 </returns>
         private async Task<ScenarioTransitionResult> TryExecutePendingNodeTransitionAsync()
         {
+            if ((Partitura.TryGet(out ISaveSuppression saveSuppression) && saveSuppression.IsSaveSuppressed)
+                || _selectedScenarioState.HasCustomReturnScene)
+            {
+                return ScenarioTransitionResult.None;
+            }
+
             PendingNodeTransitionState pending = _pendingNodeTransitionState;
             OutGameSortieController sortie = _outGameSortieController;
             if (pending == null

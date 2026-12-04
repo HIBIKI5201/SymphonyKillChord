@@ -48,6 +48,12 @@ namespace KillChord.Runtime.Adaptor.OutGame.Scenario
         /// <summary> タイトルから開始したオープニングチュートリアルの場合はtrueです。 </summary>
         public bool IsOpeningTutorialScenario { get; private set; }
 
+        /// <summary> カスタム帰還先のシーン名です。指定されていない場合は空文字列です。 </summary>
+        public string ReturnSceneName => _returnSceneName;
+
+        /// <summary> カスタム帰還先のシーン名が指定されている場合はtrueです。 </summary>
+        public bool HasCustomReturnScene => !string.IsNullOrWhiteSpace(_returnSceneName);
+
         /// <summary>
         ///     シナリオを選択します。
         /// </summary>
@@ -59,7 +65,25 @@ namespace KillChord.Runtime.Adaptor.OutGame.Scenario
                 throw new ArgumentNullException(nameof(stageDefinition));
             }
 
-            ApplySelection(stageDefinition, false);
+            ApplySelection(stageDefinition, false, string.Empty);
+        }
+
+        /// <summary>
+        ///     帰還先シーンを指定してシナリオを選択します。
+        /// </summary>
+        /// <param name="stageDefinition"> 選択するシナリオステージ定義。</param>
+        /// <param name="returnSceneName"> シナリオ終了後に戻るシーン名。</param>
+        public void SelectScenario(ScenarioStageDefinition stageDefinition, string returnSceneName)
+        {
+            if (stageDefinition == null)
+            {
+                throw new ArgumentNullException(nameof(stageDefinition));
+            }
+
+            string normalizedReturnSceneName = string.IsNullOrWhiteSpace(returnSceneName)
+                ? string.Empty
+                : returnSceneName;
+            ApplySelection(stageDefinition, false, normalizedReturnSceneName);
         }
 
         /// <summary>
@@ -73,7 +97,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.Scenario
                 throw new ArgumentNullException(nameof(stageDefinition));
             }
 
-            ApplySelection(stageDefinition, true);
+            ApplySelection(stageDefinition, true, string.Empty);
         }
 
         /// <summary>
@@ -81,7 +105,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.Scenario
         /// </summary>
         public void Clear()
         {
-            ApplySelection(null, false);
+            ApplySelection(null, false, string.Empty);
         }
 
         /// <summary>
@@ -101,6 +125,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.Scenario
         }
 
         private ScenarioStageDefinition _currentStageDefinition;
+        private string _returnSceneName = string.Empty;
         private int _selectionRevision;
 
         /// <summary>
@@ -108,10 +133,15 @@ namespace KillChord.Runtime.Adaptor.OutGame.Scenario
         /// </summary>
         /// <param name="stageDefinition"> 選択するシナリオステージ定義。解除する場合はnull。</param>
         /// <param name="isOpeningTutorialScenario"> オープニングチュートリアルのシナリオの場合はtrue。</param>
-        private void ApplySelection(ScenarioStageDefinition stageDefinition, bool isOpeningTutorialScenario)
+        /// <param name="returnSceneName"> 終了後のカスタム帰還先シーン名。指定しない場合は空文字列。</param>
+        private void ApplySelection(
+            ScenarioStageDefinition stageDefinition,
+            bool isOpeningTutorialScenario,
+            string returnSceneName)
         {
             _currentStageDefinition = stageDefinition;
             IsOpeningTutorialScenario = isOpeningTutorialScenario;
+            _returnSceneName = returnSceneName ?? string.Empty;
             _selectionRevision++;
             OnSelectionChanged?.Invoke();
         }

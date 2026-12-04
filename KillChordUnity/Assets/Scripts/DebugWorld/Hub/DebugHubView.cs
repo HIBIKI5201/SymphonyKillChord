@@ -18,14 +18,19 @@ namespace KillChord.DebugWorld.Hub
         /// <param name="enemyNames"> 敵テストで選べる敵の表示名の一覧です。 </param>
         /// <param name="isBattleAvailable"> 戦闘のテストを始められる場合はtrueです。 </param>
         /// <param name="isBossTestAvailable"> ボステストを始められる場合はtrueです。 </param>
+        /// <param name="scenarioNames"> ストーリーテストで選べる話数の一覧です。 </param>
+        /// <param name="isScenarioAvailable"> ストーリーを再生できる場合はtrueです。 </param>
         public DebugHubView(
             VisualElement rootElement,
             IReadOnlyList<string> enemyNames,
             bool isBattleAvailable,
-            bool isBossTestAvailable)
+            bool isBossTestAvailable,
+            IReadOnlyList<string> scenarioNames,
+            bool isScenarioAvailable)
         {
             _rootElement = rootElement ?? throw new ArgumentNullException(nameof(rootElement));
             List<string> choices = enemyNames?.ToList() ?? new List<string>();
+            List<string> scenarioChoices = scenarioNames?.ToList() ?? new List<string>();
 
             _container = CreateContainer();
             _container.Add(CreateHeader());
@@ -51,6 +56,16 @@ namespace KillChord.DebugWorld.Hub
             _bossTestButton.SetEnabled(isBattleAvailable && isBossTestAvailable);
             _container.Add(_bossTestButton);
 
+            _scenarioDropdown = new DropdownField(
+                SCENARIO_LABEL_TEXT,
+                scenarioChoices,
+                scenarioChoices.Count > 0 ? 0 : -1);
+            _scenarioTestButton = CreateButton(SCENARIO_TEST_TEXT, HandleScenarioTestClicked);
+            _container.Add(CreateScenarioTestSection(_scenarioDropdown, _scenarioTestButton));
+            bool canSelectScenario = isScenarioAvailable && scenarioChoices.Count > 0;
+            _scenarioDropdown.SetEnabled(canSelectScenario);
+            _scenarioTestButton.SetEnabled(canSelectScenario);
+
             _returnButton = CreateButton(RETURN_TEXT, HandleReturnClicked);
             _container.Add(_returnButton);
             _rootElement.Add(_container);
@@ -65,6 +80,9 @@ namespace KillChord.DebugWorld.Hub
 
         /// <summary> ボステストが選ばれたときに通知します。 </summary>
         public event Action OnBossTestRequested;
+
+        /// <summary> ストーリーテストが選ばれたときに、ストーリーの一覧の位置を通知します。 </summary>
+        public event Action<int> OnScenarioTestRequested;
 
         /// <summary> タイトルへ戻るボタンが押されたときに通知します。 </summary>
         public event Action OnReturnRequested;
@@ -93,11 +111,13 @@ namespace KillChord.DebugWorld.Hub
             _playerControlTestButton.clicked -= HandlePlayerControlTestClicked;
             _enemyTestButton.clicked -= HandleEnemyTestClicked;
             _bossTestButton.clicked -= HandleBossTestClicked;
+            _scenarioTestButton.clicked -= HandleScenarioTestClicked;
             _returnButton.clicked -= HandleReturnClicked;
             _container.RemoveFromHierarchy();
             OnPlayerControlTestRequested = null;
             OnEnemyTestRequested = null;
             OnBossTestRequested = null;
+            OnScenarioTestRequested = null;
             OnReturnRequested = null;
         }
 
@@ -107,6 +127,8 @@ namespace KillChord.DebugWorld.Hub
         private const string ENEMY_LABEL_TEXT = "敵";
         private const string ENEMY_AMOUNT_LABEL_TEXT = "1回に出す数";
         private const string BOSS_TEST_TEXT = "ボステストへ出撃";
+        private const string SCENARIO_LABEL_TEXT = "ストーリー";
+        private const string SCENARIO_TEST_TEXT = "ストーリーを再生";
         private const string RETURN_TEXT = "タイトルへ戻る";
         private const int MIN_ENEMY_AMOUNT = 1;
         private const int MAX_ENEMY_AMOUNT = 20;
@@ -129,6 +151,8 @@ namespace KillChord.DebugWorld.Hub
         private readonly SliderInt _enemyAmountSlider;
         private readonly Button _enemyTestButton;
         private readonly Button _bossTestButton;
+        private readonly DropdownField _scenarioDropdown;
+        private readonly Button _scenarioTestButton;
         private readonly Button _returnButton;
 
         /// <summary>
@@ -158,6 +182,19 @@ namespace KillChord.DebugWorld.Hub
         private void HandleBossTestClicked()
         {
             OnBossTestRequested?.Invoke();
+        }
+
+        /// <summary>
+        ///     選んでいるストーリーの再生が選ばれたことを通知します。
+        /// </summary>
+        private void HandleScenarioTestClicked()
+        {
+            if (_scenarioDropdown.index < 0)
+            {
+                return;
+            }
+
+            OnScenarioTestRequested?.Invoke(_scenarioDropdown.index);
         }
 
         /// <summary>
@@ -211,6 +248,40 @@ namespace KillChord.DebugWorld.Hub
             SliderInt enemyAmountSlider,
             Button enemyTestButton)
         {
+            VisualElement section = CreateSectionContainer();
+            enemyDropdown.style.fontSize = FIELD_FONT_SIZE;
+            enemyAmountSlider.style.fontSize = FIELD_FONT_SIZE;
+            enemyTestButton.style.width = StyleKeyword.Auto;
+            section.Add(enemyDropdown);
+            section.Add(enemyAmountSlider);
+            section.Add(enemyTestButton);
+            return section;
+        }
+
+        /// <summary>
+        ///     ストーリーの選択と再生ボタンを1つの枠にまとめます。
+        /// </summary>
+        /// <param name="scenarioDropdown"> ストーリーの選択欄です。 </param>
+        /// <param name="scenarioTestButton"> 再生ボタンです。 </param>
+        /// <returns> 作った枠です。 </returns>
+        private static VisualElement CreateScenarioTestSection(
+            DropdownField scenarioDropdown,
+            Button scenarioTestButton)
+        {
+            VisualElement section = CreateSectionContainer();
+            scenarioDropdown.style.fontSize = FIELD_FONT_SIZE;
+            scenarioTestButton.style.width = StyleKeyword.Auto;
+            section.Add(scenarioDropdown);
+            section.Add(scenarioTestButton);
+            return section;
+        }
+
+        /// <summary>
+        ///     複数の項目をまとめる枠を作ります。
+        /// </summary>
+        /// <returns> 作った枠です。 </returns>
+        private static VisualElement CreateSectionContainer()
+        {
             VisualElement section = new();
             section.style.width = BUTTON_WIDTH;
             section.style.marginTop = BUTTON_MARGIN;
@@ -220,13 +291,6 @@ namespace KillChord.DebugWorld.Hub
             section.style.paddingTop = SECTION_PADDING;
             section.style.paddingBottom = SECTION_PADDING;
             section.style.backgroundColor = SECTION_COLOR;
-
-            enemyDropdown.style.fontSize = FIELD_FONT_SIZE;
-            enemyAmountSlider.style.fontSize = FIELD_FONT_SIZE;
-            enemyTestButton.style.width = StyleKeyword.Auto;
-            section.Add(enemyDropdown);
-            section.Add(enemyAmountSlider);
-            section.Add(enemyTestButton);
             return section;
         }
 
