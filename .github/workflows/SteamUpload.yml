@@ -7,6 +7,7 @@ name: "[CI/CD] Steam Upload"
 # 必要な Secrets（Environment: Steam）:
 #   STEAM_USERNAME   ... ビルドのアップロード専用の Steam アカウント名
 #   STEAM_CONFIG_VDF ... そのアカウントで steamcmd にログインした後の config/config.vdf を base64 にしたもの
+#                        （改行や BOM が混じっていても、base64 にしていない中身そのままでも受け付ける）
 #                        （Steam Guard の確認を省くため。失効したら作り直す）
 # 設定ファイル: .github/steam/app_build.vdf（AppID 5766870、Windows 用デポ 5766871）
 
@@ -97,8 +98,24 @@ jobs:
           STEAMCMD_DIR="$RUNNER_TEMP/steamcmd"
           mkdir -p "$STEAMCMD_DIR/config"
           curl -sSfL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz | tar -xz -C "$STEAMCMD_DIR"
-          echo "$STEAM_CONFIG_VDF" | base64 -d > "$STEAMCMD_DIR/config/config.vdf"
-          chmod 600 "$STEAMCMD_DIR/config/config.vdf"
+          VDF_PATH="$STEAMCMD_DIR/config/config.vdf"
+          # Windows の PowerShell で登録すると、改行（CRLF）や BOM が混じることがあるため、取り除いてから戻す。
+          # base64 にせず、config.vdf の中身をそのまま登録した場合も受け付ける。
+          if printf '%s' "$STEAM_CONFIG_VDF" | tr -d '\r\n\t \357\273\277' | base64 -d > "$VDF_PATH" 2>/dev/null \
+            && grep -q '"InstallConfigStore"' "$VDF_PATH"; then
+            :
+          elif printf '%s' "$STEAM_CONFIG_VDF" | grep -q '"InstallConfigStore"'; then
+            printf '%s\n' "$STEAM_CONFIG_VDF" | tr -d '\r' > "$VDF_PATH"
+          else
+            : > "$VDF_PATH"
+            echo "::error::Secret STEAM_CONFIG_VDF を config.vdf に戻せません。config.vdf を base64 にした文字列か、config.vdf の中身をそのまま登録してください。"
+            exit 1
+          fi
+          chmod 600 "$VDF_PATH"
+          # Linux の steamcmd は ~/Steam を作業場所にし、ログイン情報を ~/Steam/config/config.vdf から読む。
+          mkdir -p "$HOME/Steam/config"
+          cp "$VDF_PATH" "$HOME/Steam/config/config.vdf"
+          chmod 600 "$HOME/Steam/config/config.vdf"
           echo "STEAMCMD_DIR=$STEAMCMD_DIR" >> "$GITHUB_ENV"
 
       - name: ビルド設定の生成
@@ -127,4 +144,4 @@ jobs:
 
       - name: 認証情報の削除
         if: always()
-        run: rm -f "$RUNNER_TEMP/steamcmd/config/config.vdf"
+        run: rm -f "$RUNNER_TEMP/steamcmd/config/config.vdf" "$HOME/Steam/config/config.vdf"
