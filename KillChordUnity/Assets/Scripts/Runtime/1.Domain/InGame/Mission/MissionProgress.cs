@@ -17,6 +17,7 @@ namespace KillChord.Runtime.Domain.InGame.Mission
             _enemyKillRecord = new EnemyKillRecord();
             _actionRecord = new MissionActionRecord();
             _damageTaken = new MissionDamageTaken(0f);
+            _movedDistance = new MissionMovedDistance(0f);
             _maxCombo = new MissionMaxCombo(0);
             _usedWeaponIds = new HashSet<string>(System.StringComparer.Ordinal);
             _endReason = MissionEndReason.None;
@@ -30,6 +31,8 @@ namespace KillChord.Runtime.Domain.InGame.Mission
         public MissionActionRecord ActionRecord => _actionRecord;
         /// <summary> 累計被ダメージを取得します。 </summary>
         public MissionDamageTaken DamageTaken => _damageTaken;
+        /// <summary> プレイヤーが移動した距離の合計を取得します。 </summary>
+        public MissionMovedDistance MovedDistance => _movedDistance;
         /// <summary> 使用した武器種類数を取得します。 </summary>
         public MissionWeaponVariety WeaponVariety => new(_usedWeaponIds.Count);
         /// <summary> 最大コンボ数を取得します。 </summary>
@@ -77,6 +80,15 @@ namespace KillChord.Runtime.Domain.InGame.Mission
         public void RecordDamageTaken(float damage)
         {
             _damageTaken = _damageTaken.Add(damage);
+        }
+
+        /// <summary>
+        ///     プレイヤーが移動した距離を記録します。
+        /// </summary>
+        /// <param name="distance"> 移動した距離（m）です。 </param>
+        public void RecordMovedDistance(float distance)
+        {
+            _movedDistance = _movedDistance.Add(distance);
         }
 
         /// <summary>
@@ -154,6 +166,8 @@ namespace KillChord.Runtime.Domain.InGame.Mission
         private readonly MissionActionRecord _actionRecord;
         private readonly HashSet<string> _usedWeaponIds;
         private MissionDamageTaken _damageTaken;
+        /// <summary> 移動した距離の合計。 </summary>
+        private MissionMovedDistance _movedDistance;
         private MissionMaxCombo _maxCombo;
         private ComboCount _comboCount;
 

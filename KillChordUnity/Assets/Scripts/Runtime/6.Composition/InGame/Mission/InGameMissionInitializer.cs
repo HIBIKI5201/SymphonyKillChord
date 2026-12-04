@@ -159,8 +159,10 @@ namespace KillChord.Runtime.Composition.InGame.Mission
             // 状態はステップ進入時アクションで切り替え、リズムガイドの初期化で表示に結合する。
             BuildAttackActionClassifier(missionRuntimeService.MissionDefinition);
 
+            // 目標ステップで個別に隠すUIの状態は、どのミッションでも用意する。UIの初期化で表示に結合する。
+            _hudVisibilityState = new MissionHudVisibilityState();
             _moduleContainer = new MissionModuleContainer(
-                missionRuntimeService, missionEventController, _rhythmClockState);
+                missionRuntimeService, missionEventController, _hudVisibilityState, _rhythmClockState);
             Partitura.Register(_moduleContainer, ServiceLifetimeEnum.Persistent);
             _isModuleRegistered = true;
             return true;
@@ -236,7 +238,8 @@ namespace KillChord.Runtime.Composition.InGame.Mission
                 new SetSkillExecutionEnabledStepEntryActionExecutor(playerModuleContainer.PlayerActionRestrictionState),
                 new ToggleEnemyBattleAiStepEntryActionExecutor(enemyModuleContainer.EnemyBattleAIRegistry),
                 new SetEnemyInvincibleStepEntryActionExecutor(enemyModuleContainer.EnemyInvincibilityRegistry),
-                new PlayVoiceStepEntryActionExecutor(_missionVoiceSource)
+                new PlayVoiceStepEntryActionExecutor(_missionVoiceSource),
+                new SetHudVisibilityStepEntryActionExecutor(_hudVisibilityState)
             };
             if (_rhythmClockState != null)
             {
@@ -540,6 +543,7 @@ namespace KillChord.Runtime.Composition.InGame.Mission
         private bool _isModuleRegistered;
         private MissionModuleContainer _moduleContainer;
         private RhythmClockState _rhythmClockState;
+        private MissionHudVisibilityState _hudVisibilityState;
         private IAttackActionClassifier _attackActionClassifier;
         private MissionProgressRecorderController _recorderController;
         private TutorialAttackFeedbackPresenter _tutorialAttackFeedbackPresenter;
@@ -956,16 +960,25 @@ namespace KillChord.Runtime.Composition.InGame.Mission
         ///     実際に遊ぶミッションのIDを決めます。
         ///     <para>
         ///         開発用の画面から別のミッションが指定され、その定義がある場合は、そのミッションにします。
-        ///         それ以外は選ばれたIDのままにします。クリアの記録などは、選ばれたミッションのIDのまま扱います。
+        ///         指定されたミッションが一覧にない場合は警告を出し、選ばれたIDのままにします。
+        ///         クリアの記録などは、選ばれたミッションのIDのまま扱います。
         ///     </para>
         /// </summary>
         /// <param name="selectedMissionId"> アウトゲームで選ばれたミッションのIDです。 </param>
         /// <returns> 定義を作るミッションのIDです。 </returns>
         private MissionId ResolvePlayMissionId(MissionId selectedMissionId)
         {
-            if (!Partitura.TryGet(out IMissionDefinitionOverride missionOverride)
-                || !_loadedMissionDefinitionRepository.TryGetAsset(missionOverride.MissionId, out _))
+            if (!Partitura.TryGet(out IMissionDefinitionOverride missionOverride))
             {
+                return selectedMissionId;
+            }
+
+            if (!_loadedMissionDefinitionRepository.TryGetAsset(missionOverride.MissionId, out _))
+            {
+                Debug.LogWarning(
+                    $"[{nameof(InGameMissionInitializer)}] 指定されたミッションがミッションの一覧にないため、選ばれたミッションを遊びます。"
+                    + $" 指定されたMissionId: {missionOverride.MissionId.Value}",
+                    this);
                 return selectedMissionId;
             }
 

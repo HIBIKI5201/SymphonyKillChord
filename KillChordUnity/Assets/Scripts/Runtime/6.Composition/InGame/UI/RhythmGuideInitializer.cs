@@ -14,6 +14,7 @@ using KillChord.Runtime.Composition.InGame.Sequence;
 using KillChord.Runtime.Composition.InGame.Target;
 using KillChord.Runtime.Composition.Persistent.Environment;
 using KillChord.Runtime.Domain.InGame.Character;
+using KillChord.Runtime.Domain.InGame.Mission.StepEntryAction;
 using KillChord.Runtime.Domain.Persistent.Experiment;
 using KillChord.Runtime.InfraStructure.Addressables;
 using KillChord.Runtime.InfraStructure.Persistent.Experiment;
@@ -166,6 +167,8 @@ namespace KillChord.Runtime.Composition.InGame.UI
             BindRhythmClock(
                 () => TutorialAttackTargetQuery.GetTargetBeatCount(
                     selectedBattleStageState, missionRuntimeServiceProvider.Invoke()));
+            // 目標ステップでリズムゲージを隠す指定も、ゲージの出し入れに加える。
+            BindHudVisibility();
 
             if (_rhythmGuidePostEffectView == null || _effectConfig == null)
             {
@@ -256,6 +259,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
         /// </summary>
         public override void Shutdown()
         {
+            UnbindHudVisibility();
             UnbindRhythmClock();
             _rhythmGuideViewModel?.Dispose();
             _rhythmGuideViewModel = null;
@@ -311,6 +315,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
         private Func<int?> _clockTargetBeatCountProvider;
         private RhythmClockView _clockView;
         private RhythmClockViewModel _clockViewModel;
+        private MissionHudVisibilityState _hudVisibilityState;
 
         /// <summary>
         ///     試遊で見比べるリズムUIの見た目の案を、最初の描画の前に反映する。
@@ -384,6 +389,36 @@ namespace KillChord.Runtime.Composition.InGame.UI
         }
 
         /// <summary>
+        ///     目標ステップでUIを個別に隠す状態を購読し、今の状態をリズムゲージへ反映する。
+        /// </summary>
+        private void BindHudVisibility()
+        {
+            UnbindHudVisibility();
+            _hudVisibilityState = ServiceLookup.GetOrNull<MissionModuleContainer>()?.HudVisibilityState;
+            if (_hudVisibilityState == null)
+            {
+                return;
+            }
+
+            _hudVisibilityState.OnVisibilityChanged += ApplyGaugeVisibility;
+            ApplyGaugeVisibility();
+        }
+
+        /// <summary>
+        ///     目標ステップでUIを個別に隠す状態の購読を解除する。
+        /// </summary>
+        private void UnbindHudVisibility()
+        {
+            if (_hudVisibilityState == null)
+            {
+                return;
+            }
+
+            _hudVisibilityState.OnVisibilityChanged -= ApplyGaugeVisibility;
+            _hudVisibilityState = null;
+        }
+
+        /// <summary>
         ///     時計型のリズムUIの購読を解除し、作ったViewを破棄する。
         /// </summary>
         private void UnbindRhythmClock()
@@ -415,10 +450,21 @@ namespace KillChord.Runtime.Composition.InGame.UI
                 EnsureClockView();
             }
 
-            _rhythmGuideView.SetGaugeHidden(isClockMode || _isRingActive);
+            ApplyGaugeVisibility();
+        }
+
+        /// <summary>
+        ///     時計型のUI、リング型の案、目標ステップでの指定から、リズムゲージとリングを出すかを決めて反映する。
+        /// </summary>
+        private void ApplyGaugeVisibility()
+        {
+            bool isClockMode = _clockState != null && _clockState.IsClockMode;
+            bool isGaugeAllowed = _hudVisibilityState == null
+                || _hudVisibilityState.IsVisible(MissionHudElement.RhythmGauge);
+            _rhythmGuideView.SetGaugeHidden(isClockMode || _isRingActive || !isGaugeAllowed);
             if (_ringView != null)
             {
-                _ringView.gameObject.SetActive(!isClockMode);
+                _ringView.gameObject.SetActive(!isClockMode && isGaugeAllowed);
             }
         }
 

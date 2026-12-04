@@ -29,7 +29,7 @@ MonoBehaviour:
       rid: 900169900000000001
     _guideMessageText: "\u30B9\u30C6\u30A3\u30C3\u30AF(<size=24>{input.move}</size>)\u3067\u79FB\u52D5\u3057\u3066\u307F\u3088\u3046\u3002"
     _entryActions:
-    - rid: 900300000000000001
+    - rid: 900300000000000006
   - _condition:
       rid: 900169900000000003
     _guideMessageText: "\u79FB\u52D5\u3068\u56DE\u907F\u306B\u3064\u3044\u3066"
@@ -49,7 +49,8 @@ MonoBehaviour:
   - _condition:
       rid: 900169900000000011
     _guideMessageText: "\u653B\u6483(<size=24>{input.attack_button}</size>)\u3092\u3057\u3066\u307F\u3088\u3046"
-    _entryActions: []
+    _entryActions:
+    - rid: 900300000000000001
   - _condition:
       rid: 900169900000000013
     _guideMessageText: "\u7DD1\u306E\u30BF\u30A4\u30DF\u30F3\u30B0\u3067\u653B\u6483(<size=24>{input.attack_button}</size>)\u3057\u3066\u307F\u3088\u3046\u3002"
@@ -89,6 +90,7 @@ MonoBehaviour:
     _guideMessageText: "\u30B8\u30E3\u30B9\u30C8\u653B\u6483\u306E\u7A2E\u985E\u306B\u3064\u3044\u3066"
     _entryActions:
     - rid: 900300000000000002
+    - rid: 900300000000000007
   - _condition:
       rid: 900300000000000003
     _guideMessageText: "リズムゲージを見て、ジャストのタイミングで攻撃(<size=24>{input.attack_button}</size>)してみよう。"
@@ -98,6 +100,7 @@ MonoBehaviour:
     _guideMessageText: "\u30AD\u30EB\u30B3\u30FC\u30C9\u306B\u3064\u3044\u3066"
     _entryActions:
     - rid: 7260318751720735100
+    - rid: 900300000000000008
   - _condition:
       rid: 4420609062207874
     _guideMessageText: "\u30AD\u30EB\u30B3\u30FC\u30C9(<size=24>{input.attack_button}</size>)\u3092\u767A\u52D5\u3057\u3066\u307F\u3088\u3046\u3002"
@@ -135,11 +138,10 @@ MonoBehaviour:
         _actionKind: 0
         _requiredCount: 1
     - rid: 4420578705146123
-      type: {class: ActionRepeatCountClearConditionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
+      type: {class: MovedDistanceClearConditionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
       data:
-        _inspectorSummary: "Move\u30921\u56DE\u4EE5\u4E0A\u884C\u3046\u6761\u4EF6"
-        _actionKind: 3
-        _requiredCount: 1
+        _inspectorSummary: "5m以上移動する条件"
+        _requiredDistance: 5
     - rid: 4420578705146125
       type: {class: PopupClearConditionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
       data:
@@ -420,7 +422,7 @@ MonoBehaviour:
     - rid: 900169900000000001
       type: {class: PlayerBuffClearConditionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
       data:
-        _inspectorSummary: "プレイヤーBuff付与(1件) + ActionRepeatCountClearConditionAsset"
+        _inspectorSummary: "プレイヤーBuff付与(1件) + MovedDistanceClearConditionAsset"
         _innerCondition:
           rid: 4420578705146123
         _buffs:
@@ -725,3 +727,21 @@ MonoBehaviour:
         _inspectorSummary: "JustAttackを3回以上行う条件"
         _actionKind: 13
         _requiredCount: 3
+    - rid: 900300000000000006
+      type: {class: SetHudVisibilityStepEntryActionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
+      data:
+        _inspectorSummary: "RhythmGauge, SkillList, SkillInputProgressを隠す"
+        _elements: 7
+        _isVisible: 0
+    - rid: 900300000000000007
+      type: {class: SetHudVisibilityStepEntryActionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
+      data:
+        _inspectorSummary: "RhythmGaugeを出す"
+        _elements: 1
+        _isVisible: 1
+    - rid: 900300000000000008
+      type: {class: SetHudVisibilityStepEntryActionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
+      data:
+        _inspectorSummary: "SkillList, SkillInputProgressを出す"
+        _elements: 6
+        _isVisible: 1

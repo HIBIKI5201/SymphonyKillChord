@@ -1,10 +1,13 @@
 using KillChord.Runtime.Adaptor.InGame.Skill;
 using KillChord.Runtime.Composition.InGame.Bootstrap;
+using KillChord.Runtime.Composition.InGame.Mission;
 using KillChord.Runtime.Composition.InGame.Sequence;
+using KillChord.Runtime.Domain.InGame.Mission.StepEntryAction;
 using KillChord.Runtime.Domain.InGame.Music;
 using KillChord.Runtime.Domain.InGame.Skill;
 using KillChord.Runtime.Domain.Persistent.Experiment;
 using KillChord.Runtime.InfraStructure.Persistent.Experiment;
+using KillChord.Runtime.View.InGame.Mission;
 using KillChord.Runtime.View.InGame.Music;
 using KillChord.Runtime.View.InGame.Skill;
 using SymphonyFramework.Services;
@@ -61,8 +64,19 @@ namespace KillChord.Runtime.Composition.InGame.UI
         }
 
         /// <inheritdoc/>
+        public override bool Ready()
+        {
+            // 目標ステップで個別に隠せるよう、ミッションの状態と結合する。
+            _visibilityViewModel?.Dispose();
+            _visibilityViewModel = MissionHudVisibilityBinding.BindOrNull(_rowRoot, MissionHudElement.SkillList);
+            return true;
+        }
+
+        /// <inheritdoc/>
         public override void Shutdown()
         {
+            _visibilityViewModel?.Dispose();
+            _visibilityViewModel = null;
             if (_isRegistered)
                 Partitura.Unregister(this);
         }
@@ -114,6 +128,8 @@ namespace KillChord.Runtime.Composition.InGame.UI
         private bool _isRegistered;
         private bool _isEmphasisEnabled;
         private bool _isJustBonusRowEnabled;
+        /// <summary> 目標ステップで一覧を隠すViewModel。ミッションが無い場合はnull。 </summary>
+        private HudElementVisibilityViewModel _visibilityViewModel;
 
         /// <summary>
         ///     試遊の案に合わせた行Prefabから、1スキル分の行を生成する。
