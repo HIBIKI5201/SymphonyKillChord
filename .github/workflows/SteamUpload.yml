@@ -112,6 +112,10 @@ jobs:
             exit 1
           fi
           chmod 600 "$VDF_PATH"
+          # Linux の steamcmd は ~/Steam を作業場所にし、ログイン情報を ~/Steam/config/config.vdf から読む。
+          mkdir -p "$HOME/Steam/config"
+          cp "$VDF_PATH" "$HOME/Steam/config/config.vdf"
+          chmod 600 "$HOME/Steam/config/config.vdf"
           echo "STEAMCMD_DIR=$STEAMCMD_DIR" >> "$GITHUB_ENV"
 
       - name: ビルド設定の生成
@@ -140,4 +144,4 @@ jobs:
 
       - name: 認証情報の削除
         if: always()
-        run: rm -f "$RUNNER_TEMP/steamcmd/config/config.vdf"
+        run: rm -f "$RUNNER_TEMP/steamcmd/config/config.vdf" "$HOME/Steam/config/config.vdf"
