@@ -9,13 +9,15 @@ name: "[CI/CD] Steam Upload"
 #   STEAM_CONFIG_VDF ... そのアカウントで steamcmd にログインした後の config/config.vdf を base64 にしたもの
 #                        （改行や BOM が混じっていても、base64 にしていない中身そのままでも受け付ける）
 #                        （Steam Guard の確認を省くため。失効したら作り直す）
-# 設定ファイル: .github/steam/app_build.vdf（AppID 5766870、Windows 用デポ 5766871）
+# 設定ファイル（タグのゲームデータ種別で選ぶ）:
+#   release   ... .github/steam/app_build.vdf（製品版 AppID 5766870、Windows 用デポ 5766871）
+#   steamdemo ... .github/steam/app_build_demo.vdf（体験版 AppID 5816320、Windows 用デポ 5816321）
 
 on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'アップロードするリリースのタグ（例: master-release-v3.1.7）'
+        description: 'アップロードするリリースのタグ（例: master-release-v3.1.7、master-steamdemo-v4.2.0）'
         required: true
         type: string
       steam_branch:
@@ -46,10 +48,15 @@ jobs:
       - name: 入力の確認
         run: |
           # タグは BuildAndRelease.yml が付ける <ビルドモード>-<ゲームデータ種別>-v<版>（-rc.N も許容）を受け付ける。
-          if ! [[ "$RELEASE_TAG" =~ ^(dev|master)-(demo|release|exhibition)-v[0-9]+(\.[0-9]+)*(-rc\.[1-9][0-9]*)?$ ]]; then
-            echo "::error::release_tag の形式が正しくありません: $RELEASE_TAG"
+          # Steam へ上げるのは、製品版（release）と Steam 版の体験版（steamdemo）だけ。どちらも Steam 連携が入っている。
+          if ! [[ "$RELEASE_TAG" =~ ^(dev|master)-(release|steamdemo)-v[0-9]+(\.[0-9]+)*(-rc\.[1-9][0-9]*)?$ ]]; then
+            echo "::error::release_tag の形式が正しくありません。製品版（release）か Steam 版の体験版（steamdemo）のタグを指定してください: $RELEASE_TAG"
             exit 1
           fi
+          case "$RELEASE_TAG" in
+            *-steamdemo-v*) echo "APP_BUILD_VDF=.github/steam/app_build_demo.vdf" >> "$GITHUB_ENV" ;;
+            *)              echo "APP_BUILD_VDF=.github/steam/app_build.vdf" >> "$GITHUB_ENV" ;;
+          esac
 
       - name: 設定ファイルの取得
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -129,7 +136,7 @@ jobs:
               -e "s|__CONTENT_ROOT__|$CONTENT_ROOT|" \
               -e "s|__BUILD_OUTPUT__|$RUNNER_TEMP/steam_output|" \
               -e "s|__SET_LIVE__|$SET_LIVE|" \
-              .github/steam/app_build.vdf > "$RUNNER_TEMP/app_build.vdf"
+              "$APP_BUILD_VDF" > "$RUNNER_TEMP/app_build.vdf"
           cat "$RUNNER_TEMP/app_build.vdf"
 
       - name: Steam へのアップロード
