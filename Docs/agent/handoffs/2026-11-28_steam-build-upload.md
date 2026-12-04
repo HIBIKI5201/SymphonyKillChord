@@ -2,22 +2,26 @@
 
 Steam 版（AppID 5766870）のビルドを CI でアップロードし、Valve のビルド審査に出すまでの手順と、2026-11-28 時点の状況をまとめる。
 
-## 2026-11-28 時点の状況
+## 2026-12-05 時点の状況
 
 | 項目 | 状態 |
 | --- | --- |
-| ストアページ | チェックリスト完了。「レビューの準備完了」はヒビキさんが押す |
+| ストアページ | 2026-12-05（日本時間）に「近日登場」として公開済み |
 | 予定リリース日 | 2027-01-29（仮）。ストアの表示は「近日登場」 |
 | デポ | 5766871「Symphony Kill Chord Content」。4 つのパッケージから参照済み。`.github/steam/app_build.vdf` と一致 |
 | インストールフォルダ | `Symphony Kill Chord` |
 | 起動オプション | `Symphony Kill Chord.exe`、Windows、64 ビットのみ（Steamworks で公開済み） |
 | 再頒布可能コンポーネント | 「不要」にチェック（Unity の Windows プレイヤーは VC++ ランタイムを同梱しないで動くため） |
-| Steamworks SDK | Steamworks.NET を組み込み済み（develop Draft #2888、未コンパイル確認） |
-| アップロード用 CI | `.github/workflows/SteamUpload.yml`（#2888 に含む） |
+| Steamworks SDK | Steamworks.NET を組み込み済み（#2888 で develop にマージ済み） |
+| アップロード用 CI | `.github/workflows/SteamUpload.yml`（develop にマージ済み） |
+| アップロード用アカウント | 作成済み。steamcmd のログインと、Environment「Steam」の Secrets 2 件の登録まで済み（2026-12-05、`gh secret list` で確認） |
+| Release ビルド | 2026-12-05 に develop から Release の Master（Windows）を CI で開始した。終わったら手順 5 へ進む |
 
-exe 名は AutoBuilder が `Application.productName + ".exe"` で決める（`Assets/Editor/Scripts/AutoBuilder/AutoBuildExecuter.cs`）。productName を変えたら、Steamworks の起動オプションも直す。
+exe 名は AutoBuilder が `Application.productName + ".exe"` で決める（`KillChordUnity/Assets/Editor/Scripts/AutoBuilder/AutoBuildExecuter.cs`）。productName を変えたら、Steamworks の起動オプションも直す。
 
 ## ビルド審査までの手順
+
+手順 1・3・4 は 2026-12-05 までに済んだ。
 
 ### 1. #2888 を develop に入れてコンパイルを確認する（ヒビキさん）
 
