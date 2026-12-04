@@ -9,7 +9,7 @@ namespace KillChord.Editor.AutoBuilder
 {
     /// <summary>
     ///     オートビルダーの設定を保持するクラス。
-    ///     種別（Release / Demo / Exhibition）とビルドモード（Master / Develop、展示版は Master だけ）の組み合わせごとに枠を持ちます。
+    ///     種別（Release / Demo / Exhibition / SteamDemo）とビルドモード（Master / Develop、展示版は Master だけ）の組み合わせごとに枠を持ちます。
     /// </summary>
     [FilePath(
         ProviderConst.PROJECT_SETTINGS_PATH + nameof(AutoBuilderSettings) + ProviderConst.ASSET_EXT,
@@ -43,6 +43,12 @@ namespace KillChord.Editor.AutoBuilder
         [FormerlySerializedAs("DemoExhibitionBuildProfiles")]
         public BuildProfile[] ExhibitionMasterBuildProfiles;
 
+        public string SteamDemoMasterPath;
+        public BuildProfile[] SteamDemoMasterBuildProfiles;
+
+        public string SteamDemoDevelopPath;
+        public BuildProfile[] SteamDemoDevelopBuildProfiles;
+
         /// <summary> 画面表示とCLIで扱う自動ビルドの枠一覧です。 </summary>
         internal static readonly AutoBuildSlot[] SLOTS =
         {
@@ -51,6 +57,8 @@ namespace KillChord.Editor.AutoBuilder
             new(AutoBuildVariant.Demo, AutoBuildMode.Master, nameof(DemoMasterPath), nameof(DemoMasterBuildProfiles)),
             new(AutoBuildVariant.Demo, AutoBuildMode.Development, nameof(DemoDevelopPath), nameof(DemoDevelopBuildProfiles)),
             new(AutoBuildVariant.Exhibition, AutoBuildMode.Master, nameof(ExhibitionMasterPath), nameof(ExhibitionMasterBuildProfiles)),
+            new(AutoBuildVariant.SteamDemo, AutoBuildMode.Master, nameof(SteamDemoMasterPath), nameof(SteamDemoMasterBuildProfiles)),
+            new(AutoBuildVariant.SteamDemo, AutoBuildMode.Development, nameof(SteamDemoDevelopPath), nameof(SteamDemoDevelopBuildProfiles)),
         };
 
         /// <summary>
@@ -171,6 +179,8 @@ namespace KillChord.Editor.AutoBuilder
                 (AutoBuildVariant.Demo, AutoBuildMode.Master) => DemoMasterPath,
                 (AutoBuildVariant.Demo, AutoBuildMode.Development) => DemoDevelopPath,
                 (AutoBuildVariant.Exhibition, AutoBuildMode.Master) => ExhibitionMasterPath,
+                (AutoBuildVariant.SteamDemo, AutoBuildMode.Master) => SteamDemoMasterPath,
+                (AutoBuildVariant.SteamDemo, AutoBuildMode.Development) => SteamDemoDevelopPath,
                 _ => null,
             };
         }
@@ -189,6 +199,8 @@ namespace KillChord.Editor.AutoBuilder
                 (AutoBuildVariant.Demo, AutoBuildMode.Master) => DemoMasterBuildProfiles,
                 (AutoBuildVariant.Demo, AutoBuildMode.Development) => DemoDevelopBuildProfiles,
                 (AutoBuildVariant.Exhibition, AutoBuildMode.Master) => ExhibitionMasterBuildProfiles,
+                (AutoBuildVariant.SteamDemo, AutoBuildMode.Master) => SteamDemoMasterBuildProfiles,
+                (AutoBuildVariant.SteamDemo, AutoBuildMode.Development) => SteamDemoDevelopBuildProfiles,
                 _ => null,
             };
         }

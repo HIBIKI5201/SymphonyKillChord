@@ -12,8 +12,8 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Platform
     /// <summary>
     ///     Steamworks APIの初期化・コールバック処理・終了を行う。
     ///     <para>
-    ///         Steam版（ビルドプロファイルで KILLCHORD_STEAM を定義した Release の Windows）だけでSteamに接続する。
-    ///         体験版・展示版やほかのプラットフォームでは何もしない。
+    ///         Steam版（ビルドプロファイルで KILLCHORD_STEAM を定義した Windows。製品版と、Steam で配る体験版）だけでSteamに接続する。
+    ///         配布用の体験版・展示版やほかのプラットフォームでは何もしない。
     ///     </para>
     /// </summary>
     public sealed class SteamworksClient

@@ -33,6 +33,7 @@ on:
           - demo
           - release
           - exhibition
+          - steamdemo
       profile_android:
         description: 'Android'
         type: boolean
@@ -316,8 +317,13 @@ jobs:
             $env:AUTO_BUILD_VARIANT
           }
           $BuildVariant = ([string]$BuildVariant).Trim().ToLowerInvariant()
-          if ($BuildVariant -notin @("demo", "release", "exhibition")) {
-            Write-Host "::error::ゲームデータ種別には demo、release、exhibition のいずれかを指定してください。現在値: '$BuildVariant'"
+          if ($BuildVariant -notin @("demo", "release", "exhibition", "steamdemo")) {
+            Write-Host "::error::ゲームデータ種別には demo、release、exhibition、steamdemo のいずれかを指定してください。現在値: '$BuildVariant'"
+            exit 1
+          }
+          # steamdemo は Steam で配る体験版（体験版データ＋Steam 連携、体験版アプリの AppID）。Windows のプロファイルだけを持つ。
+          if ($BuildVariant -eq "steamdemo" -and "${{ github.event_name }}" -eq "workflow_dispatch" -and "${{ inputs.profile_windows }}" -ne "true") {
+            Write-Host "::error::Steam 版の体験版（steamdemo）は Windows だけをビルドします。Windows にチェックを入れてください。"
             exit 1
           }
           # exhibition は出展イベント用の展示版（体験版データ＋タイマー・データリセット有効）。配布しないMaster相当のビルドだけを作る。
@@ -846,6 +852,7 @@ jobs:
             "demo"       { $VariantKey = "Demo" }
             "release"    { $VariantKey = "Release" }
             "exhibition" { $VariantKey = "Exhibition" }
+            "steamdemo"  { $VariantKey = "SteamDemo" }
             default {
               Write-Host "::error::未知の BUILD_VARIANT です: $env:BUILD_VARIANT"
               exit 1
@@ -2497,7 +2504,7 @@ jobs:
             5. **Unity ビルド処理**: ${{ steps.determine_mode.outputs.build_mode }} ビルドプロファイルをプロファイルごとに別の Unity バッチプロセスで実行（各プロファイルのタイムアウトは2時間）。
 
             **ビルド対象プロファイル:**
-            - ビルドプロファイル枠: ${{ format('{0}{1}', steps.determine_mode.outputs.build_variant == 'exhibition' && 'Exhibition' || steps.determine_mode.outputs.build_variant == 'demo' && 'Demo' || 'Release', steps.determine_mode.outputs.build_mode == 'Development' && 'Develop' || 'Master') }}BuildProfiles
+            - ビルドプロファイル枠: ${{ format('{0}{1}', steps.determine_mode.outputs.build_variant == 'exhibition' && 'Exhibition' || steps.determine_mode.outputs.build_variant == 'steamdemo' && 'SteamDemo' || steps.determine_mode.outputs.build_variant == 'demo' && 'Demo' || 'Release', steps.determine_mode.outputs.build_mode == 'Development' && 'Develop' || 'Master') }}BuildProfiles
           files: "${{ steps.tag_gen.outputs.ASSET_PREFIX }}-*-${{ steps.tag_gen.outputs.VERSION }}.zip"
           fail_on_unmatched_files: true
           overwrite_files: true
