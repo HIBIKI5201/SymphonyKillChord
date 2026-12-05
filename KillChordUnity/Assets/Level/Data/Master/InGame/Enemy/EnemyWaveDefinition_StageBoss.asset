@@ -28,7 +28,7 @@ MonoBehaviour:
         _hashId: -454697840
       EnemyAmount: 2
       _legacyEnemyType: 0
-    WaveDuration: 30
+    WaveDuration: 35
     StageEffects: []
     SpawnPointCandidates: []
   - Details:
@@ -42,7 +42,7 @@ MonoBehaviour:
         _hashId: -313234560
       EnemyAmount: 1
       _legacyEnemyType: 0
-    WaveDuration: 30
+    WaveDuration: 35
     StageEffects: []
     SpawnPointCandidates: []
   - Details:
@@ -56,7 +56,7 @@ MonoBehaviour:
         _hashId: -313234560
       EnemyAmount: 2
       _legacyEnemyType: 0
-    WaveDuration: 30
+    WaveDuration: 35
     StageEffects: []
     SpawnPointCandidates: []
   _loop: 1
