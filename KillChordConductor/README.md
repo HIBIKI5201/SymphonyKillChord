@@ -130,7 +130,7 @@
     { "id": "unity-open", "title": "Unity を開く", "action": "unity-open", "roles": ["sound"] }
   ],
   "links": [
-    { "id": "specs", "title": "仕様リスト", "note": "説明", "url": "https://www.notion.so/..." }
+    { "id": "specs", "title": "仕様リスト", "note": "説明", "url": "https://lying-foxglove-81a.notion.site/..." }
   ]
 }
 ```

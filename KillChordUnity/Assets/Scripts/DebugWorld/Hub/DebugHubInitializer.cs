@@ -1,5 +1,7 @@
 using KillChord.DebugWorld.Battle;
 using KillChord.DebugWorld.Common;
+using KillChord.DebugWorld.Scenario;
+using KillChord.Runtime.Adaptor.OutGame.Scenario;
 using KillChord.Runtime.Application.Persistent.SceneManagement;
 using KillChord.Runtime.Composition.OutGame.StageSelect;
 using KillChord.Runtime.Domain.InGame.Enemy;
@@ -42,21 +44,26 @@ namespace KillChord.DebugWorld.Hub
         [SerializeField, Tooltip("個別の敵定義リポジトリの Addressables キー。")]
         private string _enemyDefinitionRepositoryKey = "EnemyDefinitionRepository";
 
+        [SerializeField, Tooltip("裏世界から再生できるシナリオステージの一覧。")]
+        private ScenarioStageAsset[] _scenarioStageAssets;
+
         private DebugHubView _view;
         private DebugExperimentPanelView _experimentPanelView;
         private readonly GaugeGazeExperimentSettingsStore _experimentSettingsStore = new();
         private DebugBattleCatalog _catalog;
+        private DebugScenarioCatalog _scenarioCatalog;
         private bool _isTransitioning;
 
         private async void Start()
         {
-            // ハブに戻ってきたら、前の戦闘設定を外して通常のゲームに戻す。
+            // ハブに戻ってきたら、前の戦闘・シナリオ設定を外して通常のゲームに戻す。
             DebugBattleSession.End();
+            DebugScenarioSession.End();
 
             bool isSuccess = false;
             try
             {
-                _catalog = await TryLoadCatalogAsync(destroyCancellationToken);
+                await LoadCatalogsAsync(destroyCancellationToken);
                 isSuccess = TryCreateView();
             }
             catch (OperationCanceledException)
@@ -94,6 +101,7 @@ namespace KillChord.DebugWorld.Hub
             _view.OnEnemyTestRequested -= HandleEnemyTestRequested;
             _view.OnBossTestRequested -= HandleBossTestRequested;
             _view.OnClockTutorialRequested -= HandleClockTutorialRequested;
+            _view.OnScenarioTestRequested -= HandleScenarioTestRequested;
             _view.OnReturnRequested -= HandleReturnRequested;
             _view.Dispose();
             _view = null;
@@ -161,6 +169,24 @@ namespace KillChord.DebugWorld.Hub
             _ = SortieAsync(
                 _catalog.TutorialStage,
                 () => DebugBattleSession.BeginMission(new DebugMissionOverrides(clockTutorialId)));
+        }
+
+        /// <summary>
+        ///     選んだストーリーを再生するシナリオシーンへ移ります。
+        /// </summary>
+        /// <param name="scenarioIndex"> ストーリーの一覧の位置です。 </param>
+        private void HandleScenarioTestRequested(int scenarioIndex)
+        {
+            if (_scenarioCatalog == null
+                || !_scenarioCatalog.TryGetScenario(scenarioIndex, out ScenarioStageDefinition scenarioStage))
+            {
+                Debug.LogError(
+                    $"[{nameof(DebugHubInitializer)}] 選んだストーリーが見つかりません。Index: {scenarioIndex}",
+                    this);
+                return;
+            }
+
+            _ = StartScenarioAsync(scenarioStage);
         }
 
         /// <summary>
@@ -250,12 +276,66 @@ namespace KillChord.DebugWorld.Hub
         }
 
         /// <summary>
-        ///     出撃先と敵の一覧を Addressables から読み込みます。
+        ///     選んだシナリオを登録し、シナリオシーンへ移ります。
+        ///     <para> 再生が終わるとハブシーンへ戻ります。 </para>
+        /// </summary>
+        /// <param name="stage"> 再生するシナリオステージ定義です。 </param>
+        private async Task StartScenarioAsync(ScenarioStageDefinition stage)
+        {
+            if (stage == null || !TryBeginTransition())
+            {
+                return;
+            }
+
+            SelectedScenarioState selectedScenarioState = null;
+            try
+            {
+                if (!Partitura.TryGet(out selectedScenarioState))
+                {
+                    selectedScenarioState = new SelectedScenarioState();
+                    if (!Partitura.Register(selectedScenarioState, ServiceLifetimeEnum.Persistent))
+                    {
+                        Debug.LogError(
+                            $"[{nameof(DebugHubInitializer)}] {nameof(SelectedScenarioState)} を登録できませんでした。",
+                            this);
+                        EndTransition();
+                        return;
+                    }
+                }
+
+                DebugScenarioSession.Begin();
+                selectedScenarioState.SelectScenario(stage, gameObject.scene.name);
+
+                string targetSceneName = string.IsNullOrWhiteSpace(stage.TargetSceneName)
+                    ? DebugWorldSceneNames.SCENARIO
+                    : stage.TargetSceneName;
+                // シナリオシーンは自前でロード画面を閉じないため、通常のシーン遷移を使う。
+                bool isSuccess = await DebugWorldSceneChanger.ChangeSceneAsync(
+                    gameObject.scene.name,
+                    targetSceneName);
+                if (!isSuccess)
+                {
+                    selectedScenarioState.Clear();
+                    DebugScenarioSession.End();
+                    EndTransition();
+                }
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception, this);
+                selectedScenarioState?.Clear();
+                DebugScenarioSession.End();
+                EndTransition();
+            }
+        }
+
+        /// <summary>
+        ///     戦闘テスト用とストーリー再生用のカタログを読み込みます。
         /// </summary>
         /// <param name="cancellationToken"> キャンセルトークンです。 </param>
-        /// <returns> 読み込んだ一覧です。失敗した場合はnullです。 </returns>
-        private async Task<DebugBattleCatalog> TryLoadCatalogAsync(CancellationToken cancellationToken)
+        private async Task LoadCatalogsAsync(CancellationToken cancellationToken)
         {
+            StageTree stageTree = null;
             try
             {
                 StageTreeAsset stageTreeAsset =
@@ -268,22 +348,27 @@ namespace KillChord.DebugWorld.Hub
                     await _enemyDefinitionRepositoryKey.LoadAssetAsync<EnemyDefinitionRepository>(
                         this,
                         cancellationToken);
-                if (stageTreeAsset == null || waveDefinitionRepository == null || enemyDefinitionRepository == null)
+
+                if (stageTreeAsset != null && waveDefinitionRepository != null)
+                {
+                    stageTree = stageTreeAsset.Create(waveDefinitionRepository);
+                }
+
+                if (stageTree == null || enemyDefinitionRepository == null)
                 {
                     Debug.LogError($"[{nameof(DebugHubInitializer)}] 戦闘テスト用のデータを読み込めませんでした。", this);
-                    return null;
                 }
-
-                DebugBattleCatalog catalog = new(
-                    stageTreeAsset.Create(waveDefinitionRepository),
-                    enemyDefinitionRepository,
-                    DebugWorldSceneNames.BATTLE);
-                if (!catalog.HasBaseStage)
+                else
                 {
-                    Debug.LogError($"[{nameof(DebugHubInitializer)}] 出撃先にできるバトルステージがありません。", this);
+                    _catalog = new DebugBattleCatalog(
+                        stageTree,
+                        enemyDefinitionRepository,
+                        DebugWorldSceneNames.BATTLE);
+                    if (!_catalog.HasBaseStage)
+                    {
+                        Debug.LogError($"[{nameof(DebugHubInitializer)}] 出撃先にできるバトルステージがありません。", this);
+                    }
                 }
-
-                return catalog;
             }
             catch (OperationCanceledException)
             {
@@ -291,10 +376,11 @@ namespace KillChord.DebugWorld.Hub
             }
             catch (Exception exception)
             {
-                // 戦闘テストを使えなくても、ハブ画面とタイトルへ戻る操作は使えるようにする。
+                // 戦闘テストを使えなくても、ストーリー再生とタイトルへ戻る操作は使えるようにする。
                 Debug.LogException(exception, this);
-                return null;
             }
+
+            _scenarioCatalog = new DebugScenarioCatalog(_scenarioStageAssets, stageTree);
         }
 
         /// <summary>
@@ -311,15 +397,19 @@ namespace KillChord.DebugWorld.Hub
 
             bool isBattleAvailable = _catalog != null && _catalog.HasBaseStage;
             bool isBossTestAvailable = _catalog != null && _catalog.HasBoss;
+            bool isScenarioAvailable = _scenarioCatalog != null && _scenarioCatalog.HasScenarios;
             _view = new DebugHubView(
                 _uiDocument.rootVisualElement,
                 _catalog?.EnemyNames,
                 isBattleAvailable,
                 isBossTestAvailable,
-                _catalog != null && _catalog.HasTutorialStage);
+                _catalog != null && _catalog.HasTutorialStage,
+                _scenarioCatalog?.ScenarioNames,
+                isScenarioAvailable);
             _view.OnPlayerControlTestRequested += HandlePlayerControlTestRequested;
             _view.OnEnemyTestRequested += HandleEnemyTestRequested;
             _view.OnBossTestRequested += HandleBossTestRequested;
+            _view.OnScenarioTestRequested += HandleScenarioTestRequested;
             _view.OnClockTutorialRequested += HandleClockTutorialRequested;
             _view.OnReturnRequested += HandleReturnRequested;
 

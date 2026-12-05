@@ -17,8 +17,8 @@ namespace KillChord.Editor.AutoBuilder
         /// <summary>
         /// 【GitHub Actions 用エントリポイント】
         /// Unity -batchMode -executeMethod KillChord.Editor.AutoBuilder.AutoBuilder.RunFromCli
-        ///     -gameDataVariant release|demo|exhibition [-buildMode Development|Master] [-selectedProfiles Windows,Android]
-        ///     exhibition（展示版）は Master だけを持ちます。
+        ///     -gameDataVariant release|demo|exhibition|steamdemo [-buildMode Development|Master] [-selectedProfiles Windows,Android]
+        ///     exhibition（展示版）は Master だけを持ちます。steamdemo は Steam で配る体験版です。
         /// </summary>
         public static void RunFromCli()
         {
@@ -92,6 +92,9 @@ namespace KillChord.Editor.AutoBuilder
         /// <summary> 展示版のビルドプロファイルだけに設定するコンパイルシンボルです。 </summary>
         private const string EXHIBITION_DEFINE = "KILLCHORD_DEMO_EXHIBITION";
 
+        /// <summary> Steam で配る体験版のビルドプロファイルだけに設定するコンパイルシンボルです。 </summary>
+        private const string STEAM_DEMO_DEFINE = "KILLCHORD_STEAM_DEMO";
+
         /// <summary>
         ///     コマンドライン引数から指定された値を取得します。
         /// </summary>
@@ -114,7 +117,7 @@ namespace KillChord.Editor.AutoBuilder
         ///     種別とモードで決まる枠のビルドプロファイルを順番にビルドする。
         /// </summary>
         /// <param name="isBatchMode"> true の場合、バッチモードでの実行と判定し、ビルド完了後にエディタを終了する。 </param>
-        /// <param name="gameDataVariant"> release、demo、exhibition（展示版）のいずれか。必須です。 </param>
+        /// <param name="gameDataVariant"> release、demo、exhibition（展示版）、steamdemo（Steam 版の体験版）のいずれか。必須です。 </param>
         /// <param name="buildMode"> "Development" または "Master"。null または空文字時は種別にある Development と Master をビルドする。 </param>
         /// <param name="selectedProfiles"> カンマ区切りのプロファイル名。指定時は該当名のみへさらに絞り込む。 </param>
         private static void PerformMultipleBuilds(
@@ -191,7 +194,7 @@ namespace KillChord.Editor.AutoBuilder
         /// <summary>
         ///     コマンドライン引数のゲームデータ種別を解釈します。
         /// </summary>
-        /// <param name="gameDataVariant"> release、demo、exhibition のいずれかです。 </param>
+        /// <param name="gameDataVariant"> release、demo、exhibition、steamdemo のいずれかです。 </param>
         /// <param name="variant"> 解釈した種別です。 </param>
         /// <returns> 解釈できた場合は true です。 </returns>
         private static bool TryParseVariant(string gameDataVariant, out AutoBuildVariant variant)
@@ -203,7 +206,7 @@ namespace KillChord.Editor.AutoBuilder
             }
 
             Debug.LogError(
-                $"[{nameof(AutoBuilder)}] Build requires -gameDataVariant release, demo or exhibition. Value: '{gameDataVariant ?? string.Empty}'");
+                $"[{nameof(AutoBuilder)}] Build requires -gameDataVariant release, demo, exhibition or steamdemo. Value: '{gameDataVariant ?? string.Empty}'");
             return false;
         }
 
@@ -303,7 +306,7 @@ namespace KillChord.Editor.AutoBuilder
 
         /// <summary>
         ///     枠へ登録されたプロファイルのシンボルが、枠の種別と一致しているか確認します。
-        ///     ゲームデータ（KILLCHORD_DEMO の有無）に加え、展示版のシンボルは展示版の枠のプロファイルだけが持つことを確かめます。
+        ///     ゲームデータ（KILLCHORD_DEMO の有無）に加え、展示版と Steam 版体験版のシンボルは、それぞれの枠のプロファイルだけが持つことを確かめます。
         /// </summary>
         /// <param name="profiles"> 確認するビルドプロファイルです。 </param>
         /// <param name="variant"> 枠の種別です。 </param>
@@ -314,26 +317,42 @@ namespace KillChord.Editor.AutoBuilder
                 ? GameDataVariant.Release
                 : GameDataVariant.Demo;
             bool isExhibitionExpected = variant == AutoBuildVariant.Exhibition;
+            bool isSteamDemoExpected = variant == AutoBuildVariant.SteamDemo;
 
             bool isValid = true;
             foreach (BuildProfile profile in profiles)
             {
                 GameDataVariant profileDataVariant = GameDataVariantProfiles.GetVariant(profile);
-                bool isExhibitionProfile = profile.scriptingDefines != null
-                    && profile.scriptingDefines.Contains(EXHIBITION_DEFINE, StringComparer.Ordinal);
-                if (profileDataVariant == expectedDataVariant && isExhibitionProfile == isExhibitionExpected)
+                bool isExhibitionProfile = HasDefine(profile, EXHIBITION_DEFINE);
+                bool isSteamDemoProfile = HasDefine(profile, STEAM_DEMO_DEFINE);
+                if (profileDataVariant == expectedDataVariant
+                    && isExhibitionProfile == isExhibitionExpected
+                    && isSteamDemoProfile == isSteamDemoExpected)
                 {
                     continue;
                 }
 
                 string exhibitionNote = isExhibitionProfile ? " with " + EXHIBITION_DEFINE : string.Empty;
+                string steamDemoNote = isSteamDemoProfile ? " with " + STEAM_DEMO_DEFINE : string.Empty;
                 Debug.LogError(
                     $"[{nameof(AutoBuilder)}] {profile.name} is registered in the {variant} slot, " +
-                    $"but its scripting defines indicate {profileDataVariant}{exhibitionNote}.");
+                    $"but its scripting defines indicate {profileDataVariant}{exhibitionNote}{steamDemoNote}.");
                 isValid = false;
             }
 
             return isValid;
+        }
+
+        /// <summary>
+        ///     ビルドプロファイルが指定したコンパイルシンボルを持つか判定します。
+        /// </summary>
+        /// <param name="profile"> 判定するビルドプロファイルです。 </param>
+        /// <param name="define"> コンパイルシンボルです。 </param>
+        /// <returns> 持つ場合は true です。 </returns>
+        private static bool HasDefine(BuildProfile profile, string define)
+        {
+            return profile.scriptingDefines != null
+                && profile.scriptingDefines.Contains(define, StringComparer.Ordinal);
         }
 
         /// <summary>

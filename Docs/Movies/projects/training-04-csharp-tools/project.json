@@ -1,0 +1,17 @@
+{
+  "title": "Symphony Kill Chord 新規メンバー研修 第4章 設計で使う C# の道具",
+  "description": "interface、コンストラクタ注入（DI）、値オブジェクト（readonly struct）、DTO（readonly ref struct / in）、Task と Awaitable、ReactiveProperty の使いどころを解説します。\n\nVOICEVOX:ずんだもん\nVOICEVOX:四国めたん",
+  "tags": [
+    "Unity",
+    "C#",
+    "研修"
+  ],
+  "privacy": "unlisted",
+  "notion_page_id": "4207c2c6-cc02-81a6-a243-f67e06b4a13a",
+  "youtube": {
+    "video_id": "-MOUgMbXU9c",
+    "url": "https://youtu.be/-MOUgMbXU9c",
+    "privacy": "unlisted",
+    "uploaded_at": "2026-12-01"
+  }
+}
