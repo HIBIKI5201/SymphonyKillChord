@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "spec": {
+      "command": "python",
+      "args": [
+        "KillChordConductor/Tools/notion/spec_mcp.py"
+      ]
+    }
+  }
+}

@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85625acbabd549f080e9b621c889f688, type: 3}
+  m_Name: BattleStage_09
+  m_EditorClassIdentifier: KillChord.Structure::KillChord.Runtime.InfraStructure.OutGame.StageSelect.BattleStageAsset
+  _plannerMemo: "\u30b9\u30c6\u30fc\u30b8\u65b9\u91dd: \u30b9\u30c6\u30fc\u30b89 \u901a\u5e38\u6226\u95d8\u30fb\u6bb2\u6ec5\u6226\u3002\u4e0d\u7a4f\u306a\u96f0\u56f2\u6c17\u30fb\u30dc\u30b9\u767b\u5834\u6697\u793a\u306e\u4e2d\u3001\u307b\u307c\u5168\u30b9\u30ad\u30eb\u3092\u89e3\u653e\u3057\u6700\u9069\u7de8\u6210\u3092\u8a66\u3059\u5834\u3002Discord\u5236\u7d04: \u540c\u6642\u6700\u59278\u4f53\u3002"
+  _stageId:
+    _id: stage_09
+    _hashId: 1894583502
+  _isInitiallyUnlocked: 0
+  _stageName: "\u30b9\u30c6\u30fc\u30b809\u300c\u6b8b\u97ff\u300d"
+  _flavorText: "\u4e0d\u7a4f\u306a\u6c17\u914d\u306e\u6f02\u3046\u5e02\u8857\u5730\u3067\u3001\u89e3\u653e\u3057\u305f\u5168\u30b9\u30ad\u30eb\u3092\u8a66\u3057\u6700\u9069\u306a\u7de8\u6210\u3067\u6575\u4e3b\u529b\u90e8\u968a\u3092\u6bb2\u6ec5\u305b\u3088\u3002"
+  _targetSceneName: InGame
+  _firstClearRewards:
+  - _resourceId:
+      _id: SkillLevelupPoint
+      _hashId: 1374829010
+    _amount: 7
+  - _resourceId:
+      _id: ResearchPoint
+      _hashId: -806205115
+    _amount: 50
+  _clearRewards:
+  - _resourceId:
+      _id: SkillLevelupPoint
+      _hashId: 1374829010
+    _amount: 3
+  - _resourceId:
+      _id: ResearchPoint
+      _hashId: -806205115
+    _amount: 25
+  _isTutorial: 0
+  _enemyWaveDefinitionId:
+    _id: enemy_wave_09
+    _hashId: 310037201
+  _missionDefinitionId:
+    _id: Stage09
+    _hashId: 1391215096

@@ -10,9 +10,9 @@ on:
     # 実行を作ると、ビルド中の実行の後ろで待たされたうえ、先に待っているゲームのビルドを
     # 後続ビルドとして打ち切らせてしまうため。範囲は check ジョブの変更チェックと揃える。
     paths:
-      - 'Assets/**'
-      - 'Packages/**'
-      - 'ProjectSettings/**'
+      - 'KillChordUnity/Assets/**'
+      - 'KillChordUnity/Packages/**'
+      - 'KillChordUnity/ProjectSettings/**'
 
   workflow_dispatch:
     inputs:
@@ -33,6 +33,7 @@ on:
           - demo
           - release
           - exhibition
+          - steamdemo
       profile_android:
         description: 'Android'
         type: boolean
@@ -207,7 +208,7 @@ jobs:
             echo "[Decision]: should_run=true (最終リリースが $HOURS hours前の分、Threshold ${RELEASE_THRESHOLD_HOURS}hours 超過)"
           fi
 
-      # 前回のリリースから今回のマージまでに、Unityプロジェクト（Assets / Packages / ProjectSettings）の
+      # 前回のリリースから今回のマージまでに、Unityプロジェクト（KillChordUnity の Assets / Packages / ProjectSettings）の
       # 変更が無ければビルドしない。PR自体の差分はトリガーの paths で絞っているが、経過時間の条件で
       # 見送られたUnityの変更を次のビルドに含めるため、ここでは前回のリリースを起点にする。
       - name: Unityプロジェクトの変更をチェック
@@ -253,7 +254,7 @@ jobs:
             exit 0
           fi
 
-          UNITY_FILES=$(echo "$RESPONSE" | jq -r '.files[] | [.filename, (.previous_filename // empty)] | .[]' | grep -E '^(Assets|Packages|ProjectSettings)/' | sort -u || true)
+          UNITY_FILES=$(echo "$RESPONSE" | jq -r '.files[] | [.filename, (.previous_filename // empty)] | .[]' | grep -E '^KillChordUnity/(Assets|Packages|ProjectSettings)/' | sort -u || true)
           UNITY_COUNT=$(echo -n "$UNITY_FILES" | grep -c '' || true)
           echo "[INFO]: 変更ファイル: ${FILE_COUNT} 件 (うちUnityプロジェクト: ${UNITY_COUNT} 件)"
 
@@ -285,6 +286,7 @@ jobs:
       matrix: ${{ steps.determine_hosts.outputs.matrix }}
       version: ${{ steps.resolve_version.outputs.version }}
       player_version: ${{ steps.resolve_version.outputs.player_version }}
+      is_rc: ${{ steps.resolve_version.outputs.is_rc }}
     env:
       AUTO_BUILD_VARIANT: ${{ vars.BUILD_VARIANT }}
       MACOS_RUNNER_ENABLED: ${{ vars.MACOS_RUNNER_ENABLED }}
@@ -315,8 +317,13 @@ jobs:
             $env:AUTO_BUILD_VARIANT
           }
           $BuildVariant = ([string]$BuildVariant).Trim().ToLowerInvariant()
-          if ($BuildVariant -notin @("demo", "release", "exhibition")) {
-            Write-Host "::error::ゲームデータ種別には demo、release、exhibition のいずれかを指定してください。現在値: '$BuildVariant'"
+          if ($BuildVariant -notin @("demo", "release", "exhibition", "steamdemo")) {
+            Write-Host "::error::ゲームデータ種別には demo、release、exhibition、steamdemo のいずれかを指定してください。現在値: '$BuildVariant'"
+            exit 1
+          }
+          # steamdemo は Steam で配る体験版（体験版データ＋Steam 連携、体験版アプリの AppID）。Windows のプロファイルだけを持つ。
+          if ($BuildVariant -eq "steamdemo" -and "${{ github.event_name }}" -eq "workflow_dispatch" -and "${{ inputs.profile_windows }}" -ne "true") {
+            Write-Host "::error::Steam 版の体験版（steamdemo）は Windows だけをビルドします。Windows にチェックを入れてください。"
             exit 1
           }
           # exhibition は出展イベント用の展示版（体験版データ＋タイマー・データリセット有効）。配布しないMaster相当のビルドだけを作る。
@@ -330,7 +337,7 @@ jobs:
           "build_variant=$BuildVariant" | Add-Content -Path $env:GITHUB_OUTPUT
           "tag_prefix=$TagPrefix"       | Add-Content -Path $env:GITHUB_OUTPUT
 
-      # OSごとに担当するプロファイルを決める（BuildRunner/README.md「OSごとの担当」）。
+      # OSごとに担当するプロファイルを決める（KillChordUnity/BuildRunner/README.md「OSごとの担当」）。
       # - Windows ランナー: Android と Windows
       # - macOS ランナー: macOS と iOS。常時起動の Mac がないとジョブが待ち続け、後続のビルドも止まるため、
       #   リポジトリ変数 MACOS_RUNNER_ENABLED が true のときだけ割り当てる。
@@ -397,7 +404,7 @@ jobs:
         run: |
           set -euo pipefail
           TAG_PATTERN='v[0-9]*.[0-9]*.[0-9]*'
-          is_version_tag() { [[ "$1" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; }
+          is_version_tag() { [[ "$1" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[1-9][0-9]*)?$ ]]; }
 
           exact_tag() {
             git tag --points-at "${TARGET_SHA}" --list "${TAG_PATTERN}" | while read -r T; do
@@ -429,7 +436,7 @@ jobs:
               echo "::error::${TARGET_SHA} の祖先に版タグ（v<メジャー>.<マイナー>.<パッチ>）がありません。develop へのマージで版タグが付くまでビルドできません。"
               exit 1
             fi
-            if git diff --quiet "${BASE_TAG}" "${TARGET_SHA}" -- Assets Packages ProjectSettings; then
+            if git diff --quiet "${BASE_TAG}" "${TARGET_SHA}" -- KillChordUnity/Assets KillChordUnity/Packages KillChordUnity/ProjectSettings; then
               VERSION="${BASE_TAG}"
               echo "[INFO]: ${BASE_TAG} からUnityプロジェクトに変更が無いため、同じ版 ${VERSION} でビルドします。"
             else
@@ -438,11 +445,18 @@ jobs:
             fi
           fi
 
-          # Unity のプレイヤーへ入れる版は数字だけ（例: 3.2.4）。
-          PLAYER_VERSION=$(echo "${VERSION}" | sed -E 's/^v([0-9]+\.[0-9]+\.[0-9]+).*$/\1/')
+          # Unity のプレイヤーへ入れる版は数字（および -rc.N）だけ（例: 3.2.4、4.2.0-rc.1）。
+          if [[ "${VERSION}" =~ ^v([0-9]+\.[0-9]+\.[0-9]+-rc\.[1-9][0-9]*)$ ]]; then
+            PLAYER_VERSION="${BASH_REMATCH[1]}"
+            IS_RC="true"
+          else
+            PLAYER_VERSION=$(echo "${VERSION}" | sed -E 's/^v([0-9]+\.[0-9]+\.[0-9]+).*$/\1/')
+            IS_RC="false"
+          fi
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "player_version=${PLAYER_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "[INFO]: 版: ${VERSION}（プレイヤーの版: ${PLAYER_VERSION}）"
+          echo "is_rc=${IS_RC}" >> "$GITHUB_OUTPUT"
+          echo "[INFO]: 版: ${VERSION}（プレイヤーの版: ${PLAYER_VERSION}, RC: ${IS_RC}）"
 
   build-and-release:
     needs: [check, prepare]
@@ -472,6 +486,8 @@ jobs:
       GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
       GOOGLE_DRIVE_FOLDER_ID: ${{ secrets.GOOGLE_DRIVE_FOLDER_ID }}
       GDRIVE_ASSET_SEARCH_QUERY: ${{ vars.GDRIVE_ASSET_SEARCH_QUERY }}
+      GDRIVE_ASSET_EXPECTED_SHA256: ${{ vars.GDRIVE_ASSET_EXPECTED_SHA256 }}
+      SKIP_GDRIVE_ASSET_ZIP: ${{ vars.SKIP_GDRIVE_ASSET_ZIP }}
       UNITY_BUILD_OUTPUT_DIR: ''
       # Unityのパスは秘匿情報ではないためリポジトリ変数を使う。
       # 未設定の場合は .github/unity-paths.json から OS 別に自動解決される。
@@ -507,6 +523,8 @@ jobs:
           $Workspace = "${{ github.workspace }}"
           $CleanBuild = $env:CLEAN_BUILD -eq 'true'
           $MinimumBuildFreeSpaceGB = 40
+          # Library を残すときも、ビルド中の Library の増分・成果物・Gradle のために最低限この空きを要る。
+          $MinimumFreeSpaceWithLibraryGB = 15
           Write-Host "対象プロジェクトフォルダ: $Workspace"
           Write-Host "[INFO]: clean_build = $CleanBuild"
 
@@ -519,8 +537,18 @@ jobs:
                 $WorkspaceDrive = (Get-Item -LiteralPath $Workspace).PSDrive
                 $DriveInfo = Get-PSDrive -Name $WorkspaceDrive.Name
                 $FreeSpaceGB = [Math]::Round($DriveInfo.Free / 1GB, 2)
-                $ShouldRemoveLibrary = $CleanBuild -or $FreeSpaceGB -lt $MinimumBuildFreeSpaceGB
-                Write-Host "[INFO]: クリーンアップ前の空き容量: $FreeSpaceGB GB（ビルド開始必要量: $MinimumBuildFreeSpaceGB GB）"
+                # 40 GB は Library を一から作るときの必要量。Library が残っていれば、その大きさのぶんは作り直さずに済むので、
+                # 「空き + Library の大きさ」で判定する。消すと毎回1時間ほどかけて作り直しになるため。
+                $LibraryGB = 0
+                $ExistingLibraryPath = Join-Path $Workspace 'KillChordUnity\Library'
+                if (-not $CleanBuild -and (Test-Path -LiteralPath $ExistingLibraryPath)) {
+                  $LibraryBytes = (Get-ChildItem -LiteralPath $ExistingLibraryPath -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
+                  $LibraryGB = [Math]::Round([double]$LibraryBytes / 1GB, 2)
+                }
+                $ShouldRemoveLibrary = $CleanBuild -or
+                  ($FreeSpaceGB + $LibraryGB) -lt $MinimumBuildFreeSpaceGB -or
+                  $FreeSpaceGB -lt $MinimumFreeSpaceWithLibraryGB
+                Write-Host "[INFO]: クリーンアップ前の空き容量: $FreeSpaceGB GB、既存の Library: $LibraryGB GB（ビルド開始必要量: 空き + Library で $MinimumBuildFreeSpaceGB GB、かつ空き $MinimumFreeSpaceWithLibraryGB GB 以上）"
 
                 if ($ShouldRemoveLibrary) {
                   if ($CleanBuild) {
@@ -531,6 +559,7 @@ jobs:
                   git -c core.longpaths=true clean -ffdx
                 } else {
                   Write-Host "[INFO]: Library はビルド高速化のため保持します（トラブル時は workflow_dispatch の clean_build を有効にして実行してください）。"
+                  # 構成変更（Unity プロジェクトを KillChordUnity/ へ移動）前のルートの Library も残し、checkout 後に移す。
                   git -c core.longpaths=true clean -ffdx -e Library/
                 }
                 if ($LASTEXITCODE -ne 0) {
@@ -545,7 +574,8 @@ jobs:
                 $DriveInfo = Get-PSDrive -Name $WorkspaceDrive.Name
                 $FreeSpaceGB = [Math]::Round($DriveInfo.Free / 1GB, 2)
                 Write-Host "[INFO]: クリーンアップ後の空き容量: $FreeSpaceGB GB"
-                if ($FreeSpaceGB -lt $MinimumBuildFreeSpaceGB) {
+                $RemainingLibraryGB = if ($ShouldRemoveLibrary) { 0 } else { $LibraryGB }
+                if (($FreeSpaceGB + $RemainingLibraryGB) -lt $MinimumBuildFreeSpaceGB -or $FreeSpaceGB -lt $MinimumFreeSpaceWithLibraryGB) {
                   Write-Host "[ERROR]: Library 清掃後も必要な空き容量 $MinimumBuildFreeSpaceGB GBを確保できません。"
                   exit 1
                 }
@@ -634,7 +664,7 @@ jobs:
           # Library の削除可否は直前の事前クリーンアップで判断するため、checkout では削除しない。
           clean: false
 
-      # 素材サブモジュール（Assets/AssetStoreTools）を、本体が記録しているコミットで取得する（#2771）。
+      # 素材サブモジュール（KillChordUnity/Assets/AssetStoreTools）を、本体が記録しているコミットで取得する（#2771）。
       # Deploy Key はリポジトリごとなので、本体とは別に取得する（ValidateUnityEditMode.yml と同じ形）。
       # 以前は取得しておらず、ランナーに手で置いた古いコピーのままビルドしていたため、後から足した素材
       # （チュートリアルのポップアップ画像など）がビルドに入らず白く表示された。
@@ -643,10 +673,11 @@ jobs:
         id: asset_store_tools
         env:
           HAS_DEPLOY_KEY: ${{ secrets.ASSET_STORE_TOOLS_DEPLOY_KEY != '' }}
+          PREPARE_BUILD_MODE: ${{ needs.prepare.outputs.build_mode }}
         run: |
-          $Sha = git rev-parse HEAD:Assets/AssetStoreTools
+          $Sha = git rev-parse HEAD:KillChordUnity/Assets/AssetStoreTools
           if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($Sha)) {
-            Write-Host "::error::Assets/AssetStoreTools のサブモジュールのコミットを読めませんでした。"
+            Write-Host "::error::KillChordUnity/Assets/AssetStoreTools のサブモジュールのコミットを読めませんでした。"
             exit 1
           }
           $Sha = $Sha.Trim()
@@ -654,8 +685,11 @@ jobs:
           "has_key=$env:HAS_DEPLOY_KEY" | Add-Content -Path $env:GITHUB_OUTPUT
           if ($env:HAS_DEPLOY_KEY -eq 'true') {
             Write-Host "[INFO]: 素材サブモジュールを $Sha で取得します。"
+          } elseif ($env:PREPARE_BUILD_MODE -eq 'Master') {
+            Write-Host "::error::Master ビルドでは Secret ASSET_STORE_TOOLS_DEPLOY_KEY が必須です（サブモジュール $Sha の再現性を保証するため）。"
+            exit 1
           } else {
-            Write-Host "::warning::Secret ASSET_STORE_TOOLS_DEPLOY_KEY が未登録のため、素材サブモジュール ($Sha) を取得せず、ランナーにある既存の Assets/AssetStoreTools でビルドします。後から足した素材が入らないおそれがあります。"
+            Write-Host "::warning::Secret ASSET_STORE_TOOLS_DEPLOY_KEY が未登録のため、素材サブモジュール ($Sha) を取得せず、ランナーにある既存の KillChordUnity/Assets/AssetStoreTools でビルドします。後から足した素材が入らないおそれがあります。"
           }
 
       # 素材には 260 文字を超えるパスのファイルがあり、Windows の git は core.longpaths なしでは
@@ -675,7 +709,7 @@ jobs:
         with:
           repository: ${{ github.repository_owner }}/SymphonyKillChord_AssetStoreTools
           ref: ${{ steps.asset_store_tools.outputs.sha }}
-          path: Assets/AssetStoreTools
+          path: KillChordUnity/Assets/AssetStoreTools
           ssh-key: ${{ secrets.ASSET_STORE_TOOLS_DEPLOY_KEY }}
           persist-credentials: false
           # 取得し直すたびに全素材を消さないよう、既存の取得結果は残して差分だけ更新する。
@@ -684,13 +718,13 @@ jobs:
 # ==================================================================================================
 
       # Unity は 260 文字を超えるパスを扱えず、作業フォルダが深いと Library\PackageCache の深いファイルで
-      # ビルドが失敗する（BuildRunner/README.md「作業フォルダを短い場所に移す」）。Unity に渡すプロジェクトの
+      # ビルドが失敗する（KillChordUnity/BuildRunner/README.md「作業フォルダを短い場所に移す」）。Unity に渡すプロジェクトの
       # パス（UNITY_PROJECT_PATH）をここで決める。ランナーの作業フォルダは <作業フォルダ>\<リポジトリ名>\<リポジトリ名>
       # という固定の形で深くなりやすいため、長い場合は短い別名から Unity を起動する。
       # - 70 文字以内ならそのまま使う。
       # - 長い場合は <ドライブ>:\SKCBuilder\<ランナー名> にジャンクションを作って使う。Unity は別名のまま
       #   プロジェクトを開くので、パスの長さの上限を避けられる（2026-10 に Windows ビルドで確認）。
-      #   SKCBuilder には、このフォルダの説明（BuildRunner/SKCBuilder-README.md）を README.md として置く。
+      #   SKCBuilder には、このフォルダの説明（KillChordUnity/BuildRunner/SKCBuilder-README.md）を README.md として置く。
       # - ジャンクションを作れなかったときは、直し方を表示して止める。
       - name: Unityプロジェクトのパス長の確認
         run: |
@@ -704,16 +738,31 @@ jobs:
           }
 
           $Workspace = $env:GITHUB_WORKSPACE
+          # Unity プロジェクトはリポジトリの KillChordUnity/ にある。
+          $ProjectFolderName = "KillChordUnity"
+          $Project = Join-Path $Workspace $ProjectFolderName
+
+          # 構成変更前のビルドで作ったルートの Library が残っていれば、作り直さずに済むよう新しい場所へ移す。
+          $OldLibrary = Join-Path $Workspace "Library"
+          $NewLibrary = Join-Path $Project "Library"
+          if ((Test-Path -LiteralPath $OldLibrary) -and (Test-Path -LiteralPath $Project) -and -not (Test-Path -LiteralPath $NewLibrary)) {
+            Move-Item -LiteralPath $OldLibrary -Destination $NewLibrary -ErrorAction Stop
+            Write-Host "[INFO]: 構成変更前の Library を $NewLibrary へ移しました。"
+          } elseif ((Test-Path -LiteralPath $OldLibrary) -and (Test-Path -LiteralPath $NewLibrary)) {
+            Remove-Item -LiteralPath $OldLibrary -Recurse -Force -ErrorAction SilentlyContinue
+            Write-Host "[INFO]: 新しい場所に Library があるため、構成変更前のルートの Library を消しました。"
+          }
+
           # 260 文字の上限は Windows だけのもの。macOS ではそのまま Unity に渡す。
           if ($env:RUNNER_OS -ne "Windows") {
-            "UNITY_PROJECT_PATH=$Workspace" | Add-Content -Path $env:GITHUB_ENV
+            "UNITY_PROJECT_PATH=$Project" | Add-Content -Path $env:GITHUB_ENV
             Write-Host "[INFO]: $env:RUNNER_OS ランナーのため、パスの長さは確認せずそのまま Unity に渡します。"
             exit 0
           }
           $MaxProjectPathLength = 70
-          Write-Host "プロジェクトのパス: $Workspace（$($Workspace.Length) 文字、上限 $MaxProjectPathLength 文字）"
-          if ($Workspace.Length -le $MaxProjectPathLength) {
-            "UNITY_PROJECT_PATH=$Workspace" | Add-Content -Path $env:GITHUB_ENV
+          Write-Host "プロジェクトのパス: $Project（$($Project.Length) 文字、上限 $MaxProjectPathLength 文字）"
+          if ($Project.Length -le $MaxProjectPathLength) {
+            "UNITY_PROJECT_PATH=$Project" | Add-Content -Path $env:GITHUB_ENV
             Write-Host "[INFO]: そのまま Unity に渡します。"
             exit 0
           }
@@ -722,7 +771,7 @@ jobs:
           $Junction = Join-Path $JunctionRoot $env:RUNNER_NAME
           try {
             New-Item -ItemType Directory -Path $JunctionRoot -Force -ErrorAction Stop | Out-Null
-            $ReadmeSource = Join-Path $Workspace "BuildRunner\SKCBuilder-README.md"
+            $ReadmeSource = Join-Path $Workspace "KillChordUnity\BuildRunner\SKCBuilder-README.md"
             if (Test-Path -LiteralPath $ReadmeSource) {
               Copy-Item -LiteralPath $ReadmeSource -Destination (Join-Path $JunctionRoot "README.md") -Force
             }
@@ -736,10 +785,10 @@ jobs:
             }
             New-Item -ItemType Junction -Path $Junction -Target $Workspace -ErrorAction Stop | Out-Null
           } catch {
-            Write-Host "::error::プロジェクトのパスが $($Workspace.Length) 文字で長いため短い別名（$Junction）を作ろうとしましたが、失敗しました: $_。このままでは Unity がパスの長さの上限（260文字）でビルドに失敗します。ランナー $env:RUNNER_NAME の作業フォルダを短い場所に移してください（BuildRunner/README.md の「作業フォルダを短い場所に移す」）。"
+            Write-Host "::error::プロジェクトのパスが $($Project.Length) 文字で長いため短い別名（$Junction）を作ろうとしましたが、失敗しました: $_。このままでは Unity がパスの長さの上限（260文字）でビルドに失敗します。ランナー $env:RUNNER_NAME の作業フォルダを短い場所に移してください（KillChordUnity/BuildRunner/README.md の「作業フォルダを短い場所に移す」）。"
             exit 1
           }
-          "UNITY_PROJECT_PATH=$Junction" | Add-Content -Path $env:GITHUB_ENV
+          "UNITY_PROJECT_PATH=$(Join-Path $Junction $ProjectFolderName)" | Add-Content -Path $env:GITHUB_ENV
           Write-Host "[INFO]: パスが長いため、短い別名 $Junction（ジャンクション）から Unity を起動します。"
 
 # ==================================================================================================
@@ -792,7 +841,7 @@ jobs:
 
           Write-Host "::group::ビルド出力先パスの取得"
 
-          $SettingsPath = Join-Path $env:GITHUB_WORKSPACE "ProjectSettings/KillChord/AutoBuilderSettings.asset"
+          $SettingsPath = Join-Path $env:GITHUB_WORKSPACE "KillChordUnity/ProjectSettings/KillChord/AutoBuilderSettings.asset"
           if (-not (Test-Path $SettingsPath)) {
             Write-Host "::error::AutoBuilderSettings.asset が見つかりません: $SettingsPath"
             exit 1
@@ -803,6 +852,7 @@ jobs:
             "demo"       { $VariantKey = "Demo" }
             "release"    { $VariantKey = "Release" }
             "exhibition" { $VariantKey = "Exhibition" }
+            "steamdemo"  { $VariantKey = "SteamDemo" }
             default {
               Write-Host "::error::未知の BUILD_VARIANT です: $env:BUILD_VARIANT"
               exit 1
@@ -891,7 +941,7 @@ jobs:
               exit 1
             }
 
-            $VersionFile  = Join-Path "${{ github.workspace }}" "ProjectSettings/ProjectVersion.txt"
+            $VersionFile  = Join-Path "${{ github.workspace }}" "KillChordUnity/ProjectSettings/ProjectVersion.txt"
             $VersionMatch = Select-String -Path $VersionFile -Pattern '^m_EditorVersion:\s*(\S+)'
             if (-not $VersionMatch) {
               Write-Host "[ERROR]: ProjectVersion.txt から m_EditorVersion を読み取れませんでした: $VersionFile"
@@ -1033,7 +1083,7 @@ jobs:
 
           Write-Host "見つかった aapt2 パス: $($Aapt2.FullName)"
 
-          $GradleTemplatePath = Join-Path $env:GITHUB_WORKSPACE "Assets/Plugins/Android/gradleTemplate.properties"
+          $GradleTemplatePath = Join-Path $env:GITHUB_WORKSPACE "KillChordUnity/Assets/Plugins/Android/gradleTemplate.properties"
           if (-not (Test-Path $GradleTemplatePath)) {
             Write-Host "::error::gradleTemplate.properties が見つかりません: $GradleTemplatePath"
             exit 1
@@ -1107,12 +1157,21 @@ jobs:
           Write-Host "プロジェクトが配置されているドライブ ($($WorkspaceDrive.Name):) の残り空き容量: $FreeSpaceGB GB"
 
           $MinRequiredGB = 40
-          if ($FreeSpaceGB -lt $MinRequiredGB) {
+          # 事前クリーンアップと同じく、残っている Library の大きさを空きに足して判定する（作り直さずに済むぶん）。
+          $MinFreeWithLibraryGB = 15
+          $KeptLibraryPath = Join-Path "${{ github.workspace }}" 'KillChordUnity\Library'
+          $KeptLibraryGB = 0
+          if (Test-Path -LiteralPath $KeptLibraryPath) {
+            $KeptLibraryBytes = (Get-ChildItem -LiteralPath $KeptLibraryPath -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
+            $KeptLibraryGB = [Math]::Round([double]$KeptLibraryBytes / 1GB, 2)
+            Write-Host "[INFO]: 残っている Library: $KeptLibraryGB GB"
+          }
+          if (($FreeSpaceGB + $KeptLibraryGB) -lt $MinRequiredGB -or $FreeSpaceGB -lt $MinFreeWithLibraryGB) {
             $WorkspaceRoot = [System.IO.Path]::GetFullPath("${{ github.workspace }}").TrimEnd(
               [System.IO.Path]::DirectorySeparatorChar,
               [System.IO.Path]::AltDirectorySeparatorChar)
             $WorkspacePrefix = $WorkspaceRoot + [System.IO.Path]::DirectorySeparatorChar
-            $LibraryPath = [System.IO.Path]::GetFullPath((Join-Path $WorkspaceRoot "Library"))
+            $LibraryPath = [System.IO.Path]::GetFullPath((Join-Path $WorkspaceRoot "KillChordUnity\Library"))
             if (-not $LibraryPath.StartsWith($WorkspacePrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
               Write-Host "[ERROR]: Library の解決先がワークスペース外です: $LibraryPath"
               exit 1
@@ -1124,10 +1183,11 @@ jobs:
               $DriveInfo = Get-PSDrive -Name $WorkspaceDrive.Name
               $FreeSpaceGB = [Math]::Round($DriveInfo.Free / 1GB, 2)
               Write-Host "[INFO]: Library 清掃後の空き容量: $FreeSpaceGB GB"
+              $KeptLibraryGB = 0
             }
           }
 
-          if ($FreeSpaceGB -lt $MinRequiredGB) {
+          if (($FreeSpaceGB + $KeptLibraryGB) -lt $MinRequiredGB -or $FreeSpaceGB -lt $MinFreeWithLibraryGB) {
             Write-Host "[ERROR]: ビルドに必要な空き容量 $MinRequiredGB GBを確保できません。現在の空き容量: $FreeSpaceGB GB"
             exit 1
           } else {
@@ -1248,6 +1308,11 @@ jobs:
           # ==========================================
           # 1. 準備 および Google Drive からの ZIP ダウンロード
           # ==========================================
+          if ($env:SKIP_GDRIVE_ASSET_ZIP -eq 'true') {
+            Write-Host "[INFO]: 変数 SKIP_GDRIVE_ASSET_ZIP=true のため、Google Drive 外部 ZIP の展開をスキップしサブモジュール正本のみを使用します。"
+            "GDRIVE_ZIP_SUMMARY=skipped (SKIP_GDRIVE_ASSET_ZIP=true)" | Add-Content -Path $env:GITHUB_ENV
+            exit 0
+          }
           Write-Host "::group::Google Drive から ZIP をダウンロード"
 
           $ApiKey      = $env:GOOGLE_DRIVE_API_KEY
@@ -1302,6 +1367,16 @@ jobs:
           $ZipSizeMB = [Math]::Round((Get-Item $TempZipPath).Length / 1MB, 1)
           $ZipHash   = (Get-FileHash -Path $TempZipPath -Algorithm SHA256).Hash
           Write-Host "[OK]: ZIP のダウンロードが完了しました: $FileName ($ZipSizeMB MB, SHA-256 $ZipHash)"
+          if (-not [string]::IsNullOrWhiteSpace($env:GDRIVE_ASSET_EXPECTED_SHA256)) {
+            $ExpectedHash = $env:GDRIVE_ASSET_EXPECTED_SHA256.Trim().ToUpperInvariant()
+            if ($ZipHash.ToUpperInvariant() -ne $ExpectedHash) {
+              Write-Host "::error::外部 ZIP ($FileName) の SHA-256 が期待値と一致しません。期待: $ExpectedHash / 実際: $ZipHash"
+              Write-Host "::endgroup::"
+              exit 1
+            }
+            Write-Host "[INFO]: 外部 ZIP の SHA-256 が期待値と一致しました。"
+          }
+          "GDRIVE_ZIP_SUMMARY=$FileName ($ZipSizeMB MB, SHA-256 $ZipHash)" | Add-Content -Path $env:GITHUB_ENV
           Write-Host "::endgroup::"
 
           # ==========================================
@@ -1339,7 +1414,7 @@ jobs:
           # ==========================================
           Write-Host "::group::tar 直接展開によるパッケージのインストール"
 
-          $ProjectRoot = "${{ github.workspace }}"
+          $ProjectRoot = Join-Path "${{ github.workspace }}" "KillChordUnity"
           $Sep         = [System.IO.Path]::DirectorySeparatorChar
           # Windows の 260 文字制限を回避する接頭辞。他OSでは不要。
           $LongProjectRoot = if ($env:RUNNER_OS -eq "Windows") { "\\?\" + $ProjectRoot.TrimEnd('\') } else { $ProjectRoot.TrimEnd('/') }
@@ -1456,7 +1531,7 @@ jobs:
             $HasNuGetCli = @($ToolList | Where-Object { $_ -match '^\s*nugetforunity\.cli\s+' }).Count -gt 0
             if (-not $HasNuGetCli) {
               # PowerShell 5.1 の stderr リダイレクトによる例外化と、パイプ経由のログ欠落を防ぐ。
-              & dotnet tool install --global NuGetForUnity.Cli
+              & dotnet tool install --global NuGetForUnity.Cli --version 4.5.0
               $InstallExitCode = $LASTEXITCODE
               if ($InstallExitCode -ne 0) {
                 throw "NuGetForUnity.Cli のインストールに失敗しました (終了コード $InstallExitCode)。"
@@ -1467,7 +1542,7 @@ jobs:
               $env:PATH = $ToolsPath + [System.IO.Path]::PathSeparator + $env:PATH
             }
             $NuGetCli = Get-Command nugetforunity -CommandType Application -ErrorAction Stop
-            & $NuGetCli.Source restore "${{ github.workspace }}"
+            & $NuGetCli.Source restore (Join-Path "${{ github.workspace }}" "KillChordUnity")
             $RestoreExitCode = $LASTEXITCODE
             if ($RestoreExitCode -ne 0) {
               throw "NuGet パッケージの復元に失敗しました (終了コード $RestoreExitCode)。"
@@ -1485,11 +1560,14 @@ jobs:
       - name: Android 署名鍵の準備
         # Google Play はデバッグ署名の APK/AAB を受け付けないため、Android はアップロード鍵で署名する。
         # 鍵は Secret ANDROID_KEYSTORE_BASE64（base64）をランナーの一時フォルダへ復元するか、
-        # 変数 ANDROID_KEYSTORE_PATH（ランナーPC上の鍵ファイルの絶対パス）を使う。パスワードは Unity ビルドの手順にだけ渡す。
+        # 変数 ANDROID_KEYSTORE_PATH（ランナーPC上の鍵ファイルの絶対パス）を使う。
+        # パスワードは keytool で鍵が開けるかを確かめるためだけに使い、値はログに出さない。
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PATH: ${{ vars.ANDROID_KEYSTORE_PATH }}
-          # パスワードの値はこの手順へ渡さず、登録されているかだけを見る。
+          SKC_CHECK_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          SKC_CHECK_KEYALIAS_NAME: ${{ secrets.ANDROID_KEYALIAS_NAME || vars.ANDROID_KEYALIAS_NAME }}
+          SKC_CHECK_KEYALIAS_PASS: ${{ secrets.ANDROID_KEYALIAS_PASS }}
           HAS_ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS != '' }}
           HAS_ANDROID_KEYALIAS_NAME: ${{ secrets.ANDROID_KEYALIAS_NAME != '' || vars.ANDROID_KEYALIAS_NAME != '' }}
           HAS_ANDROID_KEYALIAS_PASS: ${{ secrets.ANDROID_KEYALIAS_PASS != '' }}
@@ -1542,8 +1620,6 @@ jobs:
             exit 0
           }
 
-          "SKC_ANDROID_KEYSTORE_PATH=$KeystorePath" | Add-Content -Path $env:GITHUB_ENV
-
           # 鍵のほかに要る Secret が、このジョブから見えているかを確かめる。
           # 名前の違い・Variables への登録・別の Environment への登録だと、ここで空になる。
           $Missing = @()
@@ -1559,7 +1635,61 @@ jobs:
             }
           } else {
             Write-Host "[INFO]: 署名に要る Secret はすべて登録されています。"
+
+            # 鍵・別名・パスワードの組み合わせで本当に鍵が開けるかを、Unity ビルドの前に確かめる。
+            # 合わないと Gradle の signReleaseBundle で約1時間後に失敗し、理由もログに残らないため。
+            $Keytool = $null
+            if ($env:UNITY_EXE_PATH) {
+              $EditorDir = Split-Path $env:UNITY_EXE_PATH -Parent
+              $Candidates = @(
+                (Join-Path $EditorDir 'Data/PlaybackEngines/AndroidPlayer/OpenJDK/bin/keytool.exe'),
+                (Join-Path (Split-Path $EditorDir -Parent) 'PlaybackEngines/AndroidPlayer/OpenJDK/bin/keytool.exe')
+              )
+              $Keytool = $Candidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+            }
+            if (-not $Keytool) {
+              $Command = Get-Command keytool -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+              if ($Command) { $Keytool = $Command.Source }
+            }
+
+            if (-not $Keytool) {
+              Write-Host "[WARN]: keytool が見つからないため、署名鍵が開けるかの確認を省略します。"
+            } else {
+              # パスワードはコマンドラインに載せず、:env で環境変数から読ませる。
+              # keytool の標準エラーを例外にしないよう、この間だけ Continue にする。
+              $PreviousErrorAction = $ErrorActionPreference
+              $ErrorActionPreference = 'Continue'
+              $KeyCheckErrors = @()
+              $ListOutput = & $Keytool -list -keystore $KeystorePath -storepass:env SKC_CHECK_KEYSTORE_PASS -alias $env:SKC_CHECK_KEYALIAS_NAME 2>&1 | Out-String
+              if ($LASTEXITCODE -ne 0) {
+                $KeyCheckErrors += "鍵ファイル・ANDROID_KEYSTORE_PASS・ANDROID_KEYALIAS_NAME の組み合わせで開けません（keytool: $($ListOutput.Trim())）"
+              } else {
+                # 秘密鍵まで読めるかを、署名要求を作って確かめる（ANDROID_KEYALIAS_PASS の確認）。
+                $CsrPath = Join-Path $env:RUNNER_TEMP 'skc-keycheck.csr'
+                $CsrOutput = & $Keytool -certreq -keystore $KeystorePath -storepass:env SKC_CHECK_KEYSTORE_PASS -alias $env:SKC_CHECK_KEYALIAS_NAME -keypass:env SKC_CHECK_KEYALIAS_PASS -file $CsrPath 2>&1 | Out-String
+                if ($LASTEXITCODE -ne 0) {
+                  $KeyCheckErrors += "ANDROID_KEYALIAS_PASS で秘密鍵を読めません（keytool: $($CsrOutput.Trim())）"
+                }
+                Remove-Item -LiteralPath $CsrPath -Force -ErrorAction SilentlyContinue
+              }
+              $ErrorActionPreference = $PreviousErrorAction
+
+              if ($KeyCheckErrors.Count -gt 0) {
+                $KeyCheckText = $KeyCheckErrors -join ' / '
+                if ($env:BUILD_MODE -eq 'Master') {
+                  Write-Host "::error::署名鍵を開けません: $KeyCheckText。Secret の値（前後の空白・改行も含む）と、ANDROID_KEYSTORE_BASE64 の元のファイルを確かめてください。Android はビルドしません。"
+                  Write-Host "::endgroup::"
+                  exit 1
+                }
+                Write-Host "[WARN]: 署名鍵を開けないため、Android はデバッグ署名でビルドします: $KeyCheckText"
+                Write-Host "::endgroup::"
+                exit 0
+              }
+              Write-Host "[INFO]: 署名鍵・別名・パスワードの組み合わせで鍵を開けることを確かめました。"
+            }
           }
+
+          "SKC_ANDROID_KEYSTORE_PATH=$KeystorePath" | Add-Content -Path $env:GITHUB_ENV
           Write-Host "::endgroup::"
 
 # ==================================================================================================
@@ -1806,7 +1936,7 @@ jobs:
             return [Math]::Round($DriveInfo.Free / 1GB, 2)
           }
 
-          # 実行中のCPU使用率の手動切り替え（BuildRunner/SetBuildCpuMode.ps1）。処理は .github/scripts/BuildCpuMode.ps1 にある。
+          # 実行中のCPU使用率の手動切り替え（KillChordUnity/BuildRunner/SetBuildCpuMode.ps1）。処理は .github/scripts/BuildCpuMode.ps1 にある。
           # ワークフロー1ステップの run は21000文字の上限があるため、関数は外部スクリプトに置く。
           $RunnerWorkerId = $null
           if ($env:RUNNER_OS -eq "Windows") {
@@ -1818,7 +1948,7 @@ jobs:
             }
           }
           if ($RunnerWorkerId) {
-            Write-Host "[INFO]: CPU使用率は実行中に切り替えられます（BuildRunner/SetBuildCpuMode.ps1、Runner.Worker PID: $RunnerWorkerId）。"
+            Write-Host "[INFO]: CPU使用率は実行中に切り替えられます（KillChordUnity/BuildRunner/SetBuildCpuMode.ps1、Runner.Worker PID: $RunnerWorkerId）。"
           }
 
           # 手動切り替えがあれば @(割合, CPU数, マスク)、無ければ $null を返す
@@ -1848,7 +1978,7 @@ jobs:
               [System.IO.Path]::DirectorySeparatorChar,
               [System.IO.Path]::AltDirectorySeparatorChar)
             $WorkspacePrefix = $WorkspaceRoot + [System.IO.Path]::DirectorySeparatorChar
-            $LibraryPath = [System.IO.Path]::GetFullPath((Join-Path $WorkspaceRoot "Library"))
+            $LibraryPath = [System.IO.Path]::GetFullPath((Join-Path $WorkspaceRoot "KillChordUnity\Library"))
             if (-not $LibraryPath.StartsWith($WorkspacePrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
               throw "Library の解決先がワークスペース外です: $LibraryPath"
             }
@@ -2110,6 +2240,137 @@ jobs:
             exit 1
           }
           Write-Host "::endgroup::"
+
+# ==================================================================================================
+
+      - name: Android 成果物の署名・版番号事後検証
+        id: verify_android
+        run: |
+          [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+          $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+          $PSDefaultParameterValues['*:Encoding'] = 'utf8'
+          $Summary = "not-applicable"
+          if ($env:SELECTED_PROFILES -notmatch '(?i)android') {
+            "summary=$Summary" | Add-Content -Path $env:GITHUB_OUTPUT
+            exit 0
+          }
+
+          $CleanOutputDir = $env:UNITY_BUILD_OUTPUT_DIR.Trim('"').Trim("'")
+          $ResolvedOutputDir = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($PWD, $CleanOutputDir))
+          $AndroidZip = Get-ChildItem -Path $ResolvedOutputDir -Filter "*Android*.zip" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $AndroidZip) {
+            "summary=skipped (Android zip not found)" | Add-Content -Path $env:GITHUB_OUTPUT
+            exit 0
+          }
+
+          $VerifyDir = Join-Path $env:RUNNER_TEMP ("android_verify_" + [System.IO.Path]::GetRandomFileName())
+          New-Item -ItemType Directory -Path $VerifyDir -Force | Out-Null
+          try {
+            Add-Type -AssemblyName System.IO.Compression.FileSystem
+            $Zip = [System.IO.Compression.ZipFile]::OpenRead($AndroidZip.FullName)
+            $TargetPath = $null
+            try {
+              $Entry = $Zip.Entries | Where-Object { $_.Name -match '\.(aab|apk)$' } | Select-Object -First 1
+              if ($Entry) {
+                $TargetPath = Join-Path $VerifyDir $Entry.Name
+                [System.IO.Compression.ZipFileExtensions]::ExtractToFile($Entry, $TargetPath, $true)
+              }
+            } finally {
+              $Zip.Dispose()
+            }
+
+            if (-not $TargetPath) {
+              $Summary = "skipped (no .aab/.apk inside zip)"
+              "summary=$Summary" | Add-Content -Path $env:GITHUB_OUTPUT
+              exit 0
+            }
+
+            $Jarsigner = Get-Command jarsigner -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+            $Keytool = Get-Command keytool -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($env:UNITY_EXE_PATH) {
+              $EditorDir = Split-Path $env:UNITY_EXE_PATH -Parent
+              $JdkBin = Join-Path $EditorDir 'Data/PlaybackEngines/AndroidPlayer/OpenJDK/bin'
+              if (-not $Jarsigner -and (Test-Path (Join-Path $JdkBin 'jarsigner.exe'))) { $Jarsigner = Get-Item (Join-Path $JdkBin 'jarsigner.exe') }
+              if (-not $Keytool -and (Test-Path (Join-Path $JdkBin 'keytool.exe'))) { $Keytool = Get-Item (Join-Path $JdkBin 'keytool.exe') }
+            }
+
+            $SignStatus = "jarsigner-unavailable"
+            if ($Jarsigner) {
+              $VerifyOut = & $Jarsigner.Source -verify $TargetPath 2>&1 | Out-String
+              if ($LASTEXITCODE -ne 0 -or $VerifyOut -notmatch 'jar verified') {
+                Write-Host "::error::Android 成果物 $([System.IO.Path]::GetFileName($TargetPath)) の署名検証に失敗しました: $VerifyOut"
+                if ($env:BUILD_MODE -eq 'Master') { exit 1 }
+                $SignStatus = "verify-failed"
+              } else {
+                $SignStatus = "jar-verified"
+              }
+            }
+
+            if ($Keytool) {
+              $CertOut = & $Keytool.Source -printcert -jarfile $TargetPath 2>&1 | Out-String
+              if ($LASTEXITCODE -eq 0 -and $CertOut -match 'CN=Android Debug') {
+                if ($env:BUILD_MODE -eq 'Master') {
+                  Write-Host "::error::Master Android ビルドにデバッグ署名（CN=Android Debug）が使われています。"
+                  exit 1
+                }
+                $SignStatus += " (debug-cert)"
+              } elseif ($LASTEXITCODE -eq 0) {
+                $Sha256Line = ($CertOut -split "`n" | Where-Object { $_ -match 'SHA256:' } | Select-Object -First 1)
+                if ($Sha256Line) { $SignStatus += " (" + $Sha256Line.Trim() + ")" }
+              }
+            }
+
+            $Summary = "$([System.IO.Path]::GetFileName($TargetPath)): $SignStatus, expected SKC_BUILD_VERSION=$env:SKC_BUILD_VERSION"
+            Write-Host "[INFO]: Android 検証結果: $Summary"
+            "summary=$Summary" | Add-Content -Path $env:GITHUB_OUTPUT
+          } finally {
+            Remove-Item -LiteralPath $VerifyDir -Recurse -Force -ErrorAction SilentlyContinue
+          }
+
+# ==================================================================================================
+
+      - name: ビルド入力マニフェストの生成
+        id: build_manifest
+        env:
+          ASSET_STORE_TOOLS_SHA: ${{ steps.asset_store_tools.outputs.sha }}
+          ANDROID_VERIFY_SUMMARY: ${{ steps.verify_android.outputs.summary }}
+        run: |
+          $UnityVer = (Get-Content -Path (Join-Path $PWD 'KillChordUnity/ProjectSettings/ProjectVersion.txt') -ErrorAction SilentlyContinue | Where-Object { $_ -match '^m_EditorVersion:' } | Select-Object -First 1) -replace '^m_EditorVersion:\s*', ''
+          $LockPath = Join-Path $PWD 'KillChordUnity/Packages/packages-lock.json'
+          $LockHash = if (Test-Path $LockPath) { (Get-FileHash -Path $LockPath -Algorithm SHA256).Hash } else { '' }
+          $Manifest = [ordered]@{
+            commitSha = "${{ github.event.pull_request.merge_commit_sha || github.sha }}"
+            assetStoreToolsSha = $env:ASSET_STORE_TOOLS_SHA
+            unityVersion = $UnityVer.Trim()
+            packagesLockSha256 = $LockHash
+            buildMode = $env:BUILD_MODE
+            buildVariant = $env:BUILD_VARIANT
+            version = $env:CURRENT_BUILD_VERSION
+            playerVersion = $env:SKC_BUILD_VERSION
+            selectedProfiles = $env:SELECTED_PROFILES
+            externalAssetZip = $(if ($env:GDRIVE_ZIP_SUMMARY) { $env:GDRIVE_ZIP_SUMMARY } else { 'unknown' })
+            androidVerification = $env:ANDROID_VERIFY_SUMMARY
+            generatedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
+          }
+          $ManifestPath = Join-Path $env:RUNNER_TEMP 'build-manifest.json'
+          [System.IO.File]::WriteAllText($ManifestPath, ($Manifest | ConvertTo-Json -Depth 5) + "`n", [System.Text.UTF8Encoding]::new($false))
+          "manifest_path=$ManifestPath" | Add-Content -Path $env:GITHUB_OUTPUT
+
+      - name: ビルド入力マニフェストのアップロード
+        if: always() && steps.build_manifest.outputs.manifest_path != ''
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: build-manifest-${{ matrix.host }}-${{ github.run_id }}
+          path: ${{ steps.build_manifest.outputs.manifest_path }}
+          if-no-files-found: ignore
+
+      - name: Addressables Build Layoutのアップロード
+        if: always() && env.UNITY_BUILD_OUTPUT_DIR != ''
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: build-layout-${{ matrix.host }}-${{ github.run_id }}
+          path: "${{ env.UNITY_BUILD_OUTPUT_DIR }}/buildlayout_*.json"
+          if-no-files-found: ignore
         
 # ==================================================================================================
 
@@ -2213,8 +2474,8 @@ jobs:
         with: &release_upload_options
           tag_name: ${{ steps.tag_gen.outputs.TAG_NAME }}
           name: ${{ steps.tag_gen.outputs.TAG_NAME }}
-          prerelease: ${{ steps.determine_mode.outputs.build_mode == 'Development' || steps.determine_mode.outputs.build_variant != 'release' }}
-          make_latest: ${{ steps.determine_mode.outputs.build_mode == 'Master' && steps.determine_mode.outputs.build_variant == 'release' }}
+          prerelease: ${{ steps.determine_mode.outputs.build_mode == 'Development' || steps.determine_mode.outputs.build_variant != 'release' || needs.prepare.outputs.is_rc == 'true' }}
+          make_latest: ${{ steps.determine_mode.outputs.build_mode == 'Master' && steps.determine_mode.outputs.build_variant == 'release' && needs.prepare.outputs.is_rc != 'true' && steps.unity_build.outputs.exit_code == '0' }}
           body: |
             Workflow Run #${{ github.run_id }} から自動生成されたビルド成果物（Artifact）です。
 
@@ -2224,6 +2485,13 @@ jobs:
 
             **ビルドモード:** ${{ steps.determine_mode.outputs.build_mode }}
             **ビルド種別:** ${{ steps.determine_mode.outputs.build_variant || 'development' }}
+            **版 / プレイヤー版:** `${{ needs.prepare.outputs.version }}` / `${{ needs.prepare.outputs.player_version }}`
+
+            **ビルド入力:**
+            - 本体コミット SHA: `${{ github.event.pull_request.merge_commit_sha || github.sha }}`
+            - AssetStoreTools サブモジュール SHA: `${{ steps.asset_store_tools.outputs.sha }}`
+            - 外部アセット ZIP: `${{ env.GDRIVE_ZIP_SUMMARY || 'unknown' }}`
+            - Android 署名・版検証: `${{ steps.verify_android.outputs.summary || 'not-applicable' }}`
 
             **ビルド結果:** ${{ steps.unity_build.outputs.exit_code == '0' && '全プロファイル成功' || format('一部のプロファイルが失敗しました（Unity終了コード: {0}）。本リリースには成功したプロファイルの成果物のみ含まれます。詳細はワークフロー実行のログを確認してください。', steps.unity_build.outputs.exit_code) }}
             **タイムアウトしたプロファイル:** ${{ steps.unity_build.outputs.timed_out_profiles || 'なし' }}
@@ -2236,7 +2504,7 @@ jobs:
             5. **Unity ビルド処理**: ${{ steps.determine_mode.outputs.build_mode }} ビルドプロファイルをプロファイルごとに別の Unity バッチプロセスで実行（各プロファイルのタイムアウトは2時間）。
 
             **ビルド対象プロファイル:**
-            - ビルドプロファイル枠: ${{ format('{0}{1}', steps.determine_mode.outputs.build_variant == 'exhibition' && 'Exhibition' || steps.determine_mode.outputs.build_variant == 'demo' && 'Demo' || 'Release', steps.determine_mode.outputs.build_mode == 'Development' && 'Develop' || 'Master') }}BuildProfiles
+            - ビルドプロファイル枠: ${{ format('{0}{1}', steps.determine_mode.outputs.build_variant == 'exhibition' && 'Exhibition' || steps.determine_mode.outputs.build_variant == 'steamdemo' && 'SteamDemo' || steps.determine_mode.outputs.build_variant == 'demo' && 'Demo' || 'Release', steps.determine_mode.outputs.build_mode == 'Development' && 'Develop' || 'Master') }}BuildProfiles
           files: "${{ steps.tag_gen.outputs.ASSET_PREFIX }}-*-${{ steps.tag_gen.outputs.VERSION }}.zip"
           fail_on_unmatched_files: true
           overwrite_files: true
@@ -2420,7 +2688,7 @@ jobs:
           # ただし clean_build が無効な通常運用時は、次回ビルドを高速化するために
           # あえて残しておく（事前クリーンアップ側も同じ方針で Library を保持している）。
           $Targets = @(
-            (Join-Path $Workspace "Builds"),
+            (Join-Path $Workspace "Build"),
             (Join-Path $env:RUNNER_TEMP "src_assets.zip"),
             (Join-Path $env:RUNNER_TEMP "UnityPackages"),
             # Secret から復元した Android の署名鍵（ランナーに残さない）。
@@ -2429,7 +2697,7 @@ jobs:
 
           if ($CleanBuild) {
             Write-Host "[INFO]: clean_build が有効なため Library も削除します。"
-            $Targets += (Join-Path $Workspace "Library")
+            $Targets += (Join-Path $Workspace "KillChordUnity\Library")
           } else {
             Write-Host "[INFO]: Library は次回ビルド高速化のため保持します。"
           }

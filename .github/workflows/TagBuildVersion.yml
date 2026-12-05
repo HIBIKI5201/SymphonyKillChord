@@ -14,9 +14,9 @@ on:
     types: [ closed ]
     # ゲーム内容（Unityプロジェクト）を変えたPRだけ版を上げる。範囲は BuildAndRelease.yml のトリガーと揃える。
     paths:
-      - 'Assets/**'
-      - 'Packages/**'
-      - 'ProjectSettings/**'
+      - 'KillChordUnity/Assets/**'
+      - 'KillChordUnity/Packages/**'
+      - 'KillChordUnity/ProjectSettings/**'
 
 permissions: {}
 

@@ -1,0 +1,5 @@
+{
+  "SetupVersion": 4,
+  "RepositoryFolderName": "SymphonyKillChord",
+  "RequiredSubmodules": ["KillChordUnity/Assets/AssetStoreTools"]
+}

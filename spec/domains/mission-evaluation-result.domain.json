@@ -5,7 +5,7 @@
   "templateRules": [],
   "membership": [
     {
-      "pathPattern": "(^|/)Assets/Scripts/Runtime/[1-6]\\.[^/]+/InGame/(Mission|Result)/"
+      "pathPattern": "(^|/)KillChordUnity/Assets/Scripts/Runtime/[1-6]\\.[^/]+/InGame/(Mission|Result)/"
     }
   ],
   "source": "manual",

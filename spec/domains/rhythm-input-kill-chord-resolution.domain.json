@@ -5,13 +5,13 @@
   "templateRules": [],
   "membership": [
     {
-      "pathPattern": "(^|/)Assets/Scripts/Runtime/[1-6]\\.[^/]+/InGame/Music/(BeatType|Rhythm|MusicTimingCalculator)"
+      "pathPattern": "(^|/)KillChordUnity/Assets/Scripts/Runtime/[1-6]\\.[^/]+/InGame/Music/(BeatType|Rhythm|MusicTimingCalculator)"
     },
     {
-      "pathPattern": "(^|/)Assets/Scripts/Runtime/[1-6]\\.[^/]+/InGame/Skill/(SkillPattern|SkillRhythm|SkillCheck|SkillExecution|SkillInput|SkillUseCase)"
+      "pathPattern": "(^|/)KillChordUnity/Assets/Scripts/Runtime/[1-6]\\.[^/]+/InGame/Skill/(SkillPattern|SkillRhythm|SkillCheck|SkillExecution|SkillInput|SkillUseCase)"
     },
     {
-      "pathPattern": "(^|/)Assets/Scripts/Runtime/1\\.Domain/InGame/Skill/SkillDefinition\\.cs$"
+      "pathPattern": "(^|/)KillChordUnity/Assets/Scripts/Runtime/1\\.Domain/InGame/Skill/SkillDefinition\\.cs$"
     }
   ],
   "source": "manual",

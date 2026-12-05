@@ -1,0 +1,24 @@
+"AppBuild"
+{
+	"AppID" "5816320"
+	"Desc" "__BUILD_DESC__"
+	"ContentRoot" "__CONTENT_ROOT__"
+	"BuildOutput" "__BUILD_OUTPUT__"
+	"SetLive" "__SET_LIVE__"
+	"Depots"
+	{
+		"5816321"
+		{
+			"FileMapping"
+			{
+				"LocalPath" "*"
+				"DepotPath" "."
+				"recursive" "1"
+			}
+			"FileExclusion" "*.pdb"
+			"FileExclusion" "*_BurstDebugInformation_DoNotShip*"
+			"FileExclusion" "*_BackUpThisFolder_ButDontShipItWithYourGame*"
+			"FileExclusion" "steam_appid.txt"
+		}
+	}
+}

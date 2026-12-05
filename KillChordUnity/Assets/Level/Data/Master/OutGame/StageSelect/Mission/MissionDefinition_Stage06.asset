@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f368caefeeb82b439f56866e03ca24a, type: 3}
+  m_Name: MissionDefinition_Stage06
+  m_EditorClassIdentifier: KillChord.Structure::KillChord.Runtime.InfraStructure.InGame.Mission.MissionDefinitionAsset
+  _plannerMemo: "\u30b9\u30c6\u30fc\u30b8\u65b9\u91dd: \u9ad8\u96e3\u6613\u5ea6\u6226\u30fb\u8010\u4e45\u6226\u3002\u5305\u56f2\u3055\u308c\u305fSymphony\u304c\u653b\u6483\u306b\u8010\u3048\u3001\u30b9\u30ad\u30eb\u69cb\u6210\u30fb\u6539\u9020\u3068\u767a\u52d5\u306e\u91cd\u8981\u6027\u3092\u78ba\u4fe1\u3055\u305b\u308b\u3002"
+  _missionId:
+    _id: Stage06
+    _hashId: -1034724247
+  _displayName: "\u9ad8\u96e3\u6613\u5ea6\u30fb\u8010\u4e45\u6226"
+  _mainMissionText: "\u6226\u5834\u3067150\u79d2\u9593\u751f\u304d\u6b8b\u308c"
+  _defeatTips:
+  - "\u5371\u967a\u306a\u653b\u6483\u306f\u8ddd\u96e2\u3092\u53d6\u3063\u3066\u56de\u907f\u3057\u3088\u3046"
+  - "\u30b9\u30ad\u30eb\u306e\u6539\u9020\u3092\u3057\u3066\u307f\u3088\u3046\uff01"
+  _overrideEquippedSkillIds: []
+  _clearConditionSteps:
+  - _condition:
+      rid: 8200100000000000101
+    _guideMessageText: 
+    _entryActions: []
+  _failCondition:
+    rid: 8200100000000000102
+  _evaluationConditions:
+  - rid: 8200100000000000201
+  - rid: 8200100000000000202
+  - rid: 8200100000000000203
+  references:
+    version: 2
+    RefIds:
+    - rid: 8200100000000000101
+      type: {class: ElapsedTimeClearConditionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
+      data:
+        _inspectorSummary: "150\u79d2\u751f\u5b58\u3059\u308b\u6761\u4ef6"
+        _requiredElapsedTime: 150
+    - rid: 8200100000000000102
+      type: {class: PlayerDeadFailConditionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
+      data:
+        _inspectorSummary: "\u30d7\u30ec\u30a4\u30e4\u30fc\u304c\u6b7b\u3093\u3060\u3089\u5931\u6557\u3059\u308b\u6761\u4ef6"
+    - rid: 8200100000000000201
+      type: {class: DamageTakenEvaluationConditionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
+      data:
+        _evaluationId: damage_60
+        _displayText: "\u7d2f\u8a08\u88ab\u30c0\u30e1\u30fc\u30b860\u4ee5\u4e0b"
+        _inspectorSummary: "\u7d2f\u8a08\u88ab\u30c0\u30e1\u30fc\u30b8\u304c60\u4ee5\u4e0b\u3067\u3042\u308b\u6761\u4ef6"
+        _maximumDamage: 60
+    - rid: 8200100000000000202
+      type: {class: WeaponVarietyEvaluationConditionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
+      data:
+        _evaluationId: weapon_2
+        _displayText: "\u6b66\u5668\u30922\u7a2e\u985e\u4ee5\u4e0a\u4f7f\u7528"
+        _inspectorSummary: "2\u7a2e\u985e\u4ee5\u4e0a\u306e\u6b66\u5668\u3092\u4f7f\u7528\u3059\u308b\u6761\u4ef6"
+        _requiredVariety: 2
+    - rid: 8200100000000000203
+      type: {class: ComboEvaluationConditionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
+      data:
+        _evaluationId: combo_30
+        _displayText: "\u6700\u5927\u30b3\u30f3\u30dc30\u4ee5\u4e0a"
+        _inspectorSummary: "\u6700\u5927\u30b3\u30f3\u30dc\u6570\u304c30\u4ee5\u4e0a\u3067\u3042\u308b\u6761\u4ef6"
+        _requiredCombo: 30

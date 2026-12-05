@@ -25,12 +25,16 @@ gh run watch $(gh run list --workflow AutoCreateMasterBranch.yml --branch featur
 git ls-remote --heads origin feature/<段階>/<作業名>/master
 ```
 
+- **状態確認の原則（PR・自動化の競合防止）**:
+  - 追加 `push` 前に既存 PR の `state`（`OPEN` / `MERGED` / `CLOSED`）と `headRefOid` を `gh pr view` で確認し、マージ済み PR を更新対象と誤認しない。
+  - `AutoCreateMasterBranch.yml` 実行時は他の作業の run を拾わないよう `--branch <自分のブランチ>` で特定し、生成された `master` の SHA が自分の分岐元と一致しているか確認する。
+
 ## 2. 実装してコミットする
 
-- 規約: `Assets/Scripts/DesignPhilosophy.md`、`Assets/Scripts/CodeGuidelines.md`。
+- 規約: `KillChordUnity/Assets/Scripts/DesignPhilosophy.md`、`KillChordUnity/Assets/Scripts/CodeGuidelines.md`。
 - 上の分担表に沿って、ほかのスキルを呼ぶ。
 - コミットは作業ブランチ上でだけ行う。`master` を直接編集しない。
-- stage するのは作業で触ったパスだけにする（`git add -A` をリポジトリ全体に使わない）。`Assets/AssetStoreTools` などサブモジュールの dirty 状態を巻き込まないため。
+- stage するのは作業で触ったパスだけにする（`git add -A` をリポジトリ全体に使わない）。`KillChordUnity/Assets/AssetStoreTools` などサブモジュールの dirty 状態を巻き込まないため。
 - Python でファイルを一括書き換えるときは、`rb`/`wb` か `newline=""` を使う（CRLF が壊れて、ファイル全体が差分になるのを防ぐ）。
 - コミットメッセージの末尾には、会話で指定された Co-Authored-By 行を付ける。
 
