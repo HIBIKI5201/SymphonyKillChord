@@ -1,0 +1,6 @@
+# 書き出し（音声・MP4・各自の PC で作る .ymmp）はコミットしない。MP4 は YouTube に上げて URL だけ残す
+/output/
+# YouTube の OAuth クライアントとトークン
+/.secrets/
+__pycache__/
+*.py[cod]

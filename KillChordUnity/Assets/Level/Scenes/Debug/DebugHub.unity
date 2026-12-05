@@ -242,6 +242,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: KillChord.DebugWorld::KillChord.DebugWorld.Hub.DebugHubInitializer
   _uiDocument: {fileID: 1633138346}
+  _stageTreeAssetKey: StageTreeAsset
+  _enemyWaveDefinitionRepositoryKey: EnemyWaveDefinitionRepository
+  _enemyDefinitionRepositoryKey: EnemyDefinitionRepository
+  _scenarioStageAssets:
+  - {fileID: 11400000, guid: 4821ac1dab24aec45bdaa99f61322c14, type: 2}
+  - {fileID: 11400000, guid: e3bb375abbc0199449b48165f5970e8d, type: 2}
+  - {fileID: 11400000, guid: 6cafa1d51c08ff04ba12450adad2045b, type: 2}
+  - {fileID: 11400000, guid: ddc5b3b8a18ba2540803a34402a18ec3, type: 2}
+  - {fileID: 11400000, guid: fe6660e68f1c5c24eb70d8d24db1e51f, type: 2}
+  - {fileID: 11400000, guid: d3560052e19793940a392c6e3b293e91, type: 2}
+  - {fileID: 11400000, guid: 65f4f0343f444ba488f7c65c82c19c71, type: 2}
+  - {fileID: 11400000, guid: bb3c72c10228c944cbb49bd605d9a01d, type: 2}
+  - {fileID: 11400000, guid: 9c8fcab14b263c54689f8fe301add1d8, type: 2}
+  - {fileID: 11400000, guid: 5792627af717ca64da30d7b7c68be073, type: 2}
+  - {fileID: 11400000, guid: d6e3a6f041c96b549a6cfddd10d39e1a, type: 2}
+  - {fileID: 11400000, guid: 3455a31c71e42e449ab0c365fda51f88, type: 2}
 --- !u!114 &1633138346
 MonoBehaviour:
   m_ObjectHideFlags: 0

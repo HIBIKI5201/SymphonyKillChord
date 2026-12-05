@@ -36,3 +36,9 @@ MonoBehaviour:
   ExhibitionMasterBuildProfiles:
   - {fileID: 11400000, guid: 792e8441176449ffb8c8ec2bbc09cd2e, type: 2}
   - {fileID: 11400000, guid: b809d977acb546359932318d21f2f371, type: 2}
+  SteamDemoMasterPath: Build/SteamDemo/Master/
+  SteamDemoMasterBuildProfiles:
+  - {fileID: 11400000, guid: 7b3890494ed041c88b4c536127a64542, type: 2}
+  SteamDemoDevelopPath: Build/SteamDemo/Dev/
+  SteamDemoDevelopBuildProfiles:
+  - {fileID: 11400000, guid: 3836d543d87b44d0bd3c6eb88747e880, type: 2}

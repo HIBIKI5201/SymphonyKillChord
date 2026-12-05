@@ -7,10 +7,22 @@
   "deployment_branch_policy": null,
   "can_admins_bypass": true,
   "variables": {
-    "BUILD_VARIANT": "ビルドのバリアント（例: demo）",
+    "AUTO_BUILD_VARIANT": "自動ビルド時のバリアント（demo / release / exhibition）",
+    "BUILD_VARIANT": "旧表記のビルドバリアント変数（AUTO_BUILD_VARIANT へ移行）",
+    "GDRIVE_ASSET_SEARCH_QUERY": "Google Drive 外部 ZIP 検索クエリ",
+    "GDRIVE_ASSET_EXPECTED_SHA256": "外部 ZIP の期待 SHA-256（指定時は不一致でビルド停止）",
+    "SKIP_GDRIVE_ASSET_ZIP": "true のとき Google Drive 外部 ZIP 展開をスキップしサブモジュール正本のみ使用",
+    "MACOS_RUNNER_ENABLED": "true のとき macOS ランナー（MacOS / iOS）をビルド対象に含める",
+    "UNITY_EXE_PATH": "任意の Unity 実行ファイルパス上書き（未設定時は unity-paths.json から解決）",
+    "ANDROID_KEYALIAS_NAME": "Android アップロード鍵のエイリアス名（Secret 側を優先）",
     "SINFONIA_VARIABLE_UPDATER_CLIENT_ID": "未参照。GitHub App sinfonia-variable-updater の Client ID（版を v タグに移したため、どのワークフローも使っていない）"
   },
   "secrets": {
+    "ASSET_STORE_TOOLS_DEPLOY_KEY": "非公開サブモジュール SymphonyKillChord_AssetStoreTools 取得用 Deploy Key（Master では必須）",
+    "ANDROID_KEYSTORE_BASE64": "Android アップロード鍵（.jks）の Base64",
+    "ANDROID_KEYSTORE_PASS": "Android Keystore パスワード",
+    "ANDROID_KEYALIAS_NAME": "Android アップロード鍵エイリアス名",
+    "ANDROID_KEYALIAS_PASS": "Android 鍵エイリアスパスワード",
     "GOOGLE_DRIVE_API_KEY": "ビルド前に展開する unitypackage を Google Drive から取得するための API キー",
     "GOOGLE_DRIVE_FOLDER_ID": "unitypackage を置いている Google Drive フォルダの ID",
     "SINFONIA_VARIABLE_UPDATER_PRIVATE_KEY": "未参照。GitHub App sinfonia-variable-updater の秘密鍵（.pem の中身）"

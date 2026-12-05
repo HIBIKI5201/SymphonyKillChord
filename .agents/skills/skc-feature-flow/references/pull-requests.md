@@ -34,6 +34,8 @@ gh run watch $(gh run list --workflow AutoCreateDevelopPullRequest.yml --limit 1
 gh pr list --head feature/<段階>/<作業名>/master --base develop --state open --json number,url,isDraft
 ```
 
+- 待機中に `AutoCreateDevelopPullRequest.yml` が `action: none` や失敗になった場合、または `gh pr list` で対象 Draft PR が出ない場合だけ [復旧](recovery.md) を読む。自動生成 Draft の存在だけを受入完了とみなさず、必ず PR URL と必須チェック欄・本文の反映を確認する。
+
 ## 5. develop 向け Draft PR の本文を確かめる
 
 ワークフロー（処理本体は `.github/scripts/BuildDevelopPullRequest.js`）が、`master` に取り込まれていて develop にまだ入っていない PR の本文から、テンプレ構成の本文を組み立てる。

@@ -13,5 +13,8 @@ namespace KillChord.DebugWorld.Common
 
         /// <summary> 裏世界の戦闘で使う戦闘シーンの名前です。 </summary>
         public const string BATTLE = "Stage_01";
+
+        /// <summary> 裏世界から再生するシナリオシーンの名前です。 </summary>
+        public const string SCENARIO = "Scenario";
     }
 }

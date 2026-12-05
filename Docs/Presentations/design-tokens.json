@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "Symphony Kill Chord Presentation Design Tokens",
+  "version": "1.0.0",
+  "sourceDecks": [
+    "審査会/slidev (サウンド同期LT)",
+    "G-Lab成果発表/slidev (57人の学生チームが、1年でTGSに立つまで)"
+  ],
+  "canvas": {
+    "aspectRatio": "16/9",
+    "widthPx": 1280,
+    "heightPx": 720,
+    "widthInch": 13.333333,
+    "heightInch": 7.5,
+    "paddingPx": {
+      "top": 40,
+      "right": 56,
+      "bottom": 56,
+      "left": 56
+    }
+  },
+  "colors": {
+    "bg": "#0e0f14",
+    "panel": "#1a1c24",
+    "panel2": "#15161d",
+    "line": "#3c404e",
+    "text": "#f2f2f2",
+    "body": "#c9ccd6",
+    "muted": "#969aa8",
+    "white": "#ffffff",
+    "logoBoxBg": "#f6f7fb",
+    "accents": {
+      "red": "#e6283c",
+      "orange": "#ff8a1f",
+      "yellow": "#ffd21f",
+      "green": "#3ddc84",
+      "cyan": "#3ec8f0",
+      "blue": "#3b6cff",
+      "purple": "#a65cff"
+    }
+  },
+  "sectionAccentGuidelines": [
+    { "role": "表紙・まとめ・最重要テーマ（SKCレッド）", "token": "red", "hex": "#e6283c" },
+    { "role": "導入・概要・作品紹介", "token": "cyan", "hex": "#3ec8f0" },
+    { "role": "ルール・体制・課題提起", "token": "orange", "hex": "#ff8a1f" },
+    { "role": "仕組み・ツール・技術・成果", "token": "green", "hex": "#3ddc84" },
+    { "role": "情報設計・ドキュメント・分析", "token": "blue", "hex": "#3b6cff" },
+    { "role": "実践・展示・今後の展望", "token": "purple", "hex": "#a65cff" },
+    { "role": "強調ハイライト・注意喚起", "token": "yellow", "hex": "#ffd21f" }
+  ],
+  "typography": {
+    "fontFamily": "BIZ UDPGothic",
+    "fallbackFonts": ["Yu Gothic UI", "Meiryo", "sans-serif"],
+    "scalePx": {
+      "coverTitle": 58,
+      "coverSubtitle": 26,
+      "coverMeta": 18,
+      "sectionNumber": 150,
+      "sectionHead": 60,
+      "sectionSub": 26,
+      "chip": 15,
+      "slideTitle": 38,
+      "cardTitle": 27,
+      "cardTitleCompact": 23,
+      "body": 18,
+      "bodyCompact": 15,
+      "takeaway": 23,
+      "statNumber": 88,
+      "footer": 13
+    }
+  },
+  "pacing": {
+    "targetCharsPerMinMin": 240,
+    "targetCharsPerMinMax": 330,
+    "gifSlideCharsPerMinMin": 210,
+    "gifSlideCharsPerMinMax": 260,
+    "sectionDividerSeconds": 5
+  },
+  "gifSpec": {
+    "widthPx": 1280,
+    "heightPx": 640,
+    "supersample": 2,
+    "onceInitialStillMs": 50,
+    "slideCardWidthPx": 900,
+    "slideCardHeightPx": 450
+  }
+}
