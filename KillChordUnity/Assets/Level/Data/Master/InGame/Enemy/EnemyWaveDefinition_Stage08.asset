@@ -21,26 +21,26 @@ MonoBehaviour:
     - EnemyDefinitionId:
         _id: enemy_infantry_default
         _hashId: -454697840
-      EnemyAmount: 5
+      EnemyAmount: 3
       _legacyEnemyType: 0
     - EnemyDefinitionId:
         _id: enemy_artillery_default
         _hashId: -313234560
       EnemyAmount: 2
       _legacyEnemyType: 0
-    WaveDuration: 20
+    WaveDuration: 25
     StageEffects: []
     SpawnPointCandidates: []
   - Details:
     - EnemyDefinitionId:
         _id: enemy_infantry_default
         _hashId: -454697840
-      EnemyAmount: 4
+      EnemyAmount: 3
       _legacyEnemyType: 0
     - EnemyDefinitionId:
         _id: enemy_artillery_default
         _hashId: -313234560
-      EnemyAmount: 3
+      EnemyAmount: 2
       _legacyEnemyType: 0
     - EnemyDefinitionId:
         _id: enemy_artillery_marked
@@ -54,14 +54,19 @@ MonoBehaviour:
     - EnemyDefinitionId:
         _id: enemy_infantry_default
         _hashId: -454697840
-      EnemyAmount: 6
+      EnemyAmount: 3
       _legacyEnemyType: 0
     - EnemyDefinitionId:
         _id: enemy_artillery_default
         _hashId: -313234560
       EnemyAmount: 3
       _legacyEnemyType: 0
-    WaveDuration: 25
+    - EnemyDefinitionId:
+        _id: enemy_artillery_marked
+        _hashId: -1476855641
+      EnemyAmount: 1
+      _legacyEnemyType: 0
+    WaveDuration: 30
     StageEffects: []
     SpawnPointCandidates: []
   - Details:
@@ -73,7 +78,7 @@ MonoBehaviour:
     - EnemyDefinitionId:
         _id: enemy_artillery_default
         _hashId: -313234560
-      EnemyAmount: 4
+      EnemyAmount: 1
       _legacyEnemyType: 0
     - EnemyDefinitionId:
         _id: enemy_artillery_marked
@@ -83,27 +88,8 @@ MonoBehaviour:
     WaveDuration: 30
     StageEffects: []
     SpawnPointCandidates: []
-  - Details:
-    - EnemyDefinitionId:
-        _id: enemy_infantry_default
-        _hashId: -454697840
-      EnemyAmount: 6
-      _legacyEnemyType: 0
-    - EnemyDefinitionId:
-        _id: enemy_artillery_default
-        _hashId: -313234560
-      EnemyAmount: 4
-      _legacyEnemyType: 0
-    - EnemyDefinitionId:
-        _id: enemy_artillery_marked
-        _hashId: -1476855641
-      EnemyAmount: 2
-      _legacyEnemyType: 0
-    WaveDuration: 40
-    StageEffects: []
-    SpawnPointCandidates: []
-  _loop: 0
-  _loopStart: 0
+  _loop: 1
+  _loopStart: 1
   references:
     version: 2
     RefIds: []

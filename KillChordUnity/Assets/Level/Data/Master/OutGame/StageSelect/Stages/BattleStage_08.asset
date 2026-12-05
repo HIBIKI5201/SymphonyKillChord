@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 85625acbabd549f080e9b621c889f688, type: 3}
   m_Name: BattleStage_08
   m_EditorClassIdentifier: KillChord.Structure::KillChord.Runtime.InfraStructure.OutGame.StageSelect.BattleStageAsset
-  _plannerMemo: 
+  _plannerMemo: "\u30b9\u30c6\u30fc\u30b8\u65b9\u91dd: \u30b9\u30c6\u30fc\u30b88 \u901a\u5e38\u6226\u95d8\u30fb\u8010\u4e45\u6226\u3002Prelude\u8996\u70b9\u3067\u6838\u5fc3\u306b\u8feb\u308b\u30b7\u30fc\u30f3\u3002\u8010\u4e45\u6226\u306e\u6700\u9069\u884c\u52d5\u3092\u8003\u3048\u59cb\u3081\u3055\u305b\u308b\u3002Discord\u5236\u7d04: \u540c\u6642\u6700\u59277\u4f53\u3002"
   _stageId:
     _id: stage_08
     _hashId: 132791384
   _isInitiallyUnlocked: 0
-  _stageName: "\u30B9\u30C6\u30FC\u30B808\u300C\u65A5\u5019\u300D"
-  _flavorText: "\uFF08\u4EEE\uFF09\u6575\u306E\u65A5\u5019\u90E8\u968A\u306B\u6C17\u4ED8\u304B\u308C\u308B\u524D\u306B\u3001\u6642\u9593\u5185\u306B\u6BB2\u6EC5\u3059\u308B\u3002"
+  _stageName: "\u30b9\u30c6\u30fc\u30b808\u300c\u65a5\u5019\u300d"
+  _flavorText: "\u6575\u306e\u6838\u5fc3\u306b\u8feb\u308b\u4e2d\u3001\u6ce2\u72b6\u653b\u6483\u304c\u62bc\u3057\u5bc4\u305b\u308b\u3002\u6700\u9069\u306a\u7acb\u3061\u56de\u308a\u3067\u5305\u56f2\u7db2\u3092\u51cc\u304e\u5207\u308c\u3002"
   _targetSceneName: InGame
   _firstClearRewards:
   - _resourceId:
