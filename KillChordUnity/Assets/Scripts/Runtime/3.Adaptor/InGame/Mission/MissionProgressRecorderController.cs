@@ -23,11 +23,19 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         /// <param name="missionProgress"> 記録対象です。 </param>
         /// <param name="missionEventController"> ミッション行動を通知するControllerです。 </param>
         /// <param name="comboHudPresenter"> コンボHUDへ現在のコンボ数を反映するPresenterです。 </param>
+        /// <param name="isJustOnlyCombo"> Justのときだけコンボを増やし、Justを外すとコンボを終える場合はtrueです。 </param>
+        /// <param name="attackActionClassifier">
+        ///     1回の攻撃を、拍子の攻撃とJust攻撃の行動に分ける処理です。nullの場合は通常の間隔の判定を使います。
+        /// </param>
         public MissionProgressRecorderController(
             MissionProgress missionProgress,
             MissionEventController missionEventController,
-            ComboHudPresenter comboHudPresenter)
+            ComboHudPresenter comboHudPresenter,
+            bool isJustOnlyCombo = false,
+            IAttackActionClassifier attackActionClassifier = null)
         {
+            _isJustOnlyCombo = isJustOnlyCombo;
+            _attackActionClassifier = attackActionClassifier ?? new IntervalAttackActionClassifier();
             _missionProgress = missionProgress
                 ?? throw new ArgumentNullException(nameof(missionProgress));
             _missionEventController = missionEventController
@@ -72,6 +80,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
             // ミッションの進行に関わるイベントを購読する。
             _playerEntity.OnDamageTaken += HandleDamageTaken;
             _playerController.OnMoved += HandleMoved;
+            _playerController.OnMovedDistance += HandleMovedDistance;
             _playerController.OnDodgeSucceeded += HandleDodgeSucceeded;
             _attackController.OnAttackExecuted += HandleAttackExecuted;
             _attackController.OnAttackBeatExecuted += HandleAttackBeatExecuted;
@@ -86,7 +95,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         public void Unbind()
         {
             // 保留中の攻撃の種類を消し、各イベントの購読を解除する。
-            _pendingAttackBeatKind = null;
+            _pendingAttackBeatType = null;
             _isPendingAttackJust = false;
 
             if (_playerEntity != null)
@@ -103,6 +112,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
             if (_playerController != null)
             {
                 _playerController.OnMoved -= HandleMoved;
+                _playerController.OnMovedDistance -= HandleMovedDistance;
                 _playerController.OnDodgeSucceeded -= HandleDodgeSucceeded;
             }
 
@@ -147,8 +157,10 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         private TargetSystemController _targetSystemController;
         private IMusicSyncService _musicSyncService;
         private ComboHudPresenter _comboHudPresenter;
-        /// <summary> <see cref="HandleAttackExecuted"/>と一緒に通知する、保留中の拍子攻撃です。 </summary>
-        private MissionActionKind? _pendingAttackBeatKind;
+        private readonly bool _isJustOnlyCombo;
+        private readonly IAttackActionClassifier _attackActionClassifier;
+        /// <summary> <see cref="HandleAttackExecuted"/>と一緒に通知する、保留中の攻撃の拍子です。 </summary>
+        private BeatType? _pendingAttackBeatType;
         /// <summary> 保留中の攻撃がJust攻撃だった場合はtrueです。 </summary>
         private bool _isPendingAttackJust;
         private readonly List<MissionActionKind> _attackActionBuffer = new();
@@ -176,6 +188,13 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
             _missionEventController.NotifyActionPerformed(MissionActionKind.Move);
         }
 
+        /// <summary> プレイヤーが移動した距離を記録します。 </summary>
+        /// <param name="distance"> 移動した距離（m）です。 </param>
+        private void HandleMovedDistance(float distance)
+        {
+            _missionProgress.RecordMovedDistance(distance);
+        }
+
         /// <summary> ロックオン入力で対象を捉えたことをMissionへ通知します。攻撃時の自動ロックオンは数えません。 </summary>
         private void HandleLockOnInputPerformed()
         {
@@ -196,16 +215,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         private void HandleAttackBeatExecuted(BeatType beatType, bool isJustHit)
         {
             _isPendingAttackJust = isJustHit;
-            _pendingAttackBeatKind = beatType switch
-            {
-                BeatType.One => MissionActionKind.AttackOneBeat,
-                BeatType.Two => MissionActionKind.AttackTwoBeat,
-                BeatType.Three => MissionActionKind.AttackThreeBeat,
-                BeatType.Four => MissionActionKind.AttackFourBeat,
-                BeatType.Six => MissionActionKind.AttackSixBeat,
-                BeatType.Eight => MissionActionKind.AttackEightBeat,
-                _ => MissionActionKind.Attack,
-            };
+            _pendingAttackBeatType = beatType;
         }
 
         /// <summary>
@@ -230,9 +240,12 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         private void HandleAttackExecuted(string weaponId, bool hasHit)
         {
             _missionProgress.RecordWeaponUse(weaponId);
+            // 通知で保留中のJustの状態が消えるため、先に取っておく。
+            bool isJust = _isPendingAttackJust;
             NotifyAttackActions();
 
-            if (!hasHit)
+            // Justのときだけコンボを増やす案では、Justを外した攻撃でコンボを終える。
+            if (!hasHit || (_isJustOnlyCombo && !isJust))
             {
                 _missionProgress.ResetCombo();
                 _comboHudPresenter.Present(_missionProgress.ComboCount.Value);
@@ -249,19 +262,14 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         {
             _attackActionBuffer.Clear();
 
-            if (_pendingAttackBeatKind.HasValue
-                && _pendingAttackBeatKind.Value != MissionActionKind.Attack)
+            // 拍子の攻撃とJust攻撃のどれに当たるかは、Compositionで差し込んだ判定に任せる。
+            if (_pendingAttackBeatType.HasValue)
             {
-                _attackActionBuffer.Add(_pendingAttackBeatKind.Value);
+                _attackActionClassifier.Classify(
+                    _pendingAttackBeatType.Value, _isPendingAttackJust, _attackActionBuffer);
             }
 
-            // Just攻撃は拍子の色を問わずに数える。
-            if (_isPendingAttackJust)
-            {
-                _attackActionBuffer.Add(MissionActionKind.JustAttack);
-            }
-
-            _pendingAttackBeatKind = null;
+            _pendingAttackBeatType = null;
             _isPendingAttackJust = false;
             _attackActionBuffer.Add(MissionActionKind.Attack);
             _missionEventController.NotifyActionsPerformed(_attackActionBuffer);

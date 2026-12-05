@@ -14,8 +14,8 @@ namespace KillChord.Runtime.View.InGame.Music
     /// <summary>
     ///     AC風リズムガイドのビート表示と判定ゾーンを描画するViewです。
     /// </summary>
-    [AddComponentMenu("KillChord/View/Music/ACLikeRhythmGuideView")]
-    public sealed class ACLikeRhythmGuideView : MonoBehaviour, IGameplayControllable, IRhythmGuideBeatViewModel, IRhythmGuideTargetFeedbackViewModel,
+    [AddComponentMenu("KillChord/View/Music/RhythmGuideBarView")]
+    public sealed class RhythmGuideBarView : MonoBehaviour, IGameplayControllable, IRhythmGuideBeatViewModel, IRhythmGuideTargetFeedbackViewModel,
         IRhythmGuideJustHitFeedbackViewModel
     {
         /// <summary> ガイド表示の更新タイミングを通知します。 </summary>
@@ -32,6 +32,9 @@ namespace KillChord.Runtime.View.InGame.Music
 
         /// <summary> 音楽同期サービスから受け取った現在のジャスト成否。 </summary>
         public bool IsOnJustTiming { get; private set; }
+
+        /// <summary> 攻撃硬直で入力できない範囲の色。 </summary>
+        public Color LockedColor => _lockedColor;
 
         /// <summary>
         ///     ゲームプレイ開始を購読側へ通知する。
@@ -56,6 +59,12 @@ namespace KillChord.Runtime.View.InGame.Music
         /// <param name="hasTarget"> 攻撃目標の有無。 </param>
         public void SetAlpha(bool hasTarget)
         {
+            if (_isGaugeHidden)
+            {
+                _canvasGroup.alpha = 0f;
+                return;
+            }
+
             _canvasGroup.alpha = hasTarget ? _targetAlpha : _noTargetAlpha;
         }
 
@@ -90,6 +99,151 @@ namespace KillChord.Runtime.View.InGame.Music
 
             _lockedBarProgress = lockedBarProgress;
             UpdateBeatColors();
+        }
+
+        /// <summary>
+        ///     ゲージの波（ブロックの伸び縮み）の大きさに倍率を掛ける。試遊の案（ゲージの波を小さく）で使う。
+        ///     判定の情報量は保つため、伸び縮みの差だけを小さくし、色や範囲は変えない。
+        /// </summary>
+        /// <param name="waveScale"> 伸び縮みの差に掛ける倍率（0〜1）。 </param>
+        public void SetWaveScale(float waveScale)
+        {
+            _waveScale = Mathf.Clamp01(waveScale);
+        }
+
+        /// <summary>
+        ///     ゲージの長さを1小節にし、伸びきったあとはタイムアウトまで中央から消していく表示にするかを設定する。
+        ///     試遊の案（1小節のゲージとタイムアウト）で使う。<see cref="ConfigureZones"/> より前に呼ぶ。
+        /// </summary>
+        /// <param name="isEnabled"> 1小節のゲージにする場合はtrue。 </param>
+        public void SetOneBarGaugeMode(bool isEnabled)
+        {
+            _isOneBarGauge = isEnabled;
+        }
+
+        /// <summary>
+        ///     波を立てたままにするかを設定する。試遊の案（波を立てたままにし、タイムアウトで戻す）で使う。
+        ///     有効なときは、進捗が通ったブロックを伸ばしたままにし、ゲージが中央へ戻るとき（タイムアウトや入力）にまとめて戻す。
+        ///     1小節のゲージの「中央から消す」表示の代わりになるため、消す表示は行わない。
+        /// </summary>
+        /// <param name="isEnabled"> 波を立てたままにする場合はtrue。 </param>
+        public void SetStandingWave(bool isEnabled)
+        {
+            _isStandingWave = isEnabled;
+        }
+
+        /// <summary>
+        ///     リズムUIの見た目の案を設定する。試遊で見比べるために使う。<see cref="ConfigureZones"/> より前に呼ぶ。
+        /// </summary>
+        /// <param name="isInward"> ゲージを外側から内側へ伸ばす場合はtrue。 </param>
+        /// <param name="stepsPerBar"> 1小節を等分する数。バーの横幅を広げて区切りを見せる。0以下なら既定の細かいバーにする。 </param>
+        /// <param name="isJustBarDesign"> Justがあるバーを特別なデザインにし、Justの範囲のUIをなくす場合はtrue。 </param>
+        public void SetLookOptions(bool isInward, int stepsPerBar, bool isJustBarDesign)
+        {
+            _isInward = isInward;
+            _stepsPerBar = Mathf.Max(0, stepsPerBar);
+            _isJustBarDesign = isJustBarDesign;
+        }
+
+        /// <summary>
+        ///     ゲージを隠すかを設定する。リング型の案を見比べるとき、バーのゲージを隠すために使う。
+        /// </summary>
+        /// <param name="isHidden"> 隠す場合はtrue。 </param>
+        public void SetGaugeHidden(bool isHidden)
+        {
+            _isGaugeHidden = isHidden;
+            if (isHidden)
+            {
+                _canvasGroup.alpha = 0f;
+            }
+
+            // 進み具合のバーと対象の枠は、ブロックのCanvasGroupの外にあるため、まとめて隠す。
+            // 色の課題の成否の表示は、時計型のUIでも使うため隠さない。
+            SetOutsideGroupHidden(_targetBeatFrameRoot, isHidden);
+            if (_beatPositionImages == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _beatPositionImages.Length; i++)
+            {
+                if (_beatPositionImages[i] != null)
+                {
+                    SetOutsideGroupHidden(_beatPositionImages[i].transform, isHidden);
+                }
+            }
+        }
+
+        /// <summary>
+        ///     ゲージと赤枠の描画先を、画面の縦の中央へ動かす。試遊の案（ゲージを画面の中央に）で使う。
+        ///     2回目以降は動かさない。
+        /// </summary>
+        /// <returns> 動かした量（ワールド座標）。動かさなかった場合は0。 </returns>
+        public Vector3 MoveToScreenCenter()
+        {
+            if (_isMovedToScreenCenter)
+            {
+                return Vector3.zero;
+            }
+
+            RectTransform rootRect = GetRootCanvasRect();
+            if (rootRect == null)
+            {
+                return Vector3.zero;
+            }
+
+            _isMovedToScreenCenter = true;
+            return MoveVertically(rootRect, rootRect.rect.center.y);
+        }
+
+        /// <summary>
+        ///     ゲージと赤枠の描画先を、基準のRectTransformの縦の中央と同じ高さへ動かす。
+        ///     試遊の案（スキルの一覧とゲージの上下を入れ替える）で使う。横の位置は変えない。
+        /// </summary>
+        /// <param name="reference"> 高さを合わせる基準です。 </param>
+        /// <returns> 動かした量（ワールド座標）。動かさなかった場合は0。 </returns>
+        public Vector3 MoveToHeightOf(RectTransform reference)
+        {
+            RectTransform rootRect = GetRootCanvasRect();
+            if (rootRect == null || reference == null)
+            {
+                return Vector3.zero;
+            }
+
+            Vector3 referenceCenter = reference.TransformPoint(reference.rect.center);
+            return MoveVertically(rootRect, rootRect.InverseTransformPoint(referenceCenter).y);
+        }
+
+        /// <summary>
+        ///     一番上のキャンバスのRectTransformを取得する。
+        /// </summary>
+        /// <returns> 一番上のキャンバスのRectTransform。見つからない場合はnull。 </returns>
+        private RectTransform GetRootCanvasRect()
+        {
+            Canvas canvas = GetComponentInParent<Canvas>();
+            return canvas != null ? canvas.rootCanvas.transform as RectTransform : null;
+        }
+
+        /// <summary>
+        ///     ゲージと赤枠の描画先を、キャンバスのローカル座標で指定した高さへ動かす。
+        /// </summary>
+        /// <param name="rootRect"> 一番上のキャンバスのRectTransformです。 </param>
+        /// <param name="localTargetY"> 動かす先の高さ（キャンバスのローカル座標）です。 </param>
+        /// <returns> 動かした量（ワールド座標）。 </returns>
+        private Vector3 MoveVertically(RectTransform rootRect, float localTargetY)
+        {
+            // キャンバスの向きに合わせるため、キャンバスのローカル座標で縦だけの差を求めてから戻す。
+            Vector3 localPosition = rootRect.InverseTransformPoint(transform.position);
+            Vector3 localDelta = new Vector3(0f, localTargetY - localPosition.y, 0f);
+            Vector3 worldDelta = rootRect.TransformVector(localDelta);
+            transform.position += worldDelta;
+            if (_targetBeatFrameRoot != null && !_targetBeatFrameRoot.IsChildOf(transform))
+            {
+                _targetBeatFrameRoot.position += worldDelta;
+            }
+
+            OnLayoutChanged?.Invoke();
+            return worldDelta;
         }
 
         /// <summary>
@@ -184,6 +338,23 @@ namespace KillChord.Runtime.View.InGame.Music
         }
 
         /// <summary>
+        ///     判定ゾーンの番号から、そのゾーンの拍子の色を取得する。
+        /// </summary>
+        /// <param name="zoneIndex"> 判定ゾーンのインデックス。 </param>
+        /// <param name="color"> 拍子の色。取得できない場合は既定値。 </param>
+        /// <returns> 取得できた場合はtrue。 </returns>
+        private bool TryGetZoneColorByIndex(int zoneIndex, out Color color)
+        {
+            color = default;
+            if (zoneIndex < 0 || zoneIndex >= _zoneBeatCounts.Length)
+            {
+                return false;
+            }
+
+            return TryGetBeatColor(_zoneBeatCounts[zoneIndex], out color);
+        }
+
+        /// <summary>
         ///     指定ブロックが属する判定ゾーンの色を、対象外ビートの減光を適用せずに取得する。
         ///     判定ゾーンが未構築などで解決できない場合はfalseを返す。
         /// </summary>
@@ -193,17 +364,15 @@ namespace KillChord.Runtime.View.InGame.Music
         /// <returns> 取得できた場合はtrue。 </returns>
         private bool TryGetZoneColor(int blockIndex, out Color color, out int zoneIndex)
         {
-            color = default;
             zoneIndex = GetBeatSectionIndex(blockIndex);
 
             // 判定ゾーン未構築時はGetBeatSectionIndexが-1を返すため、色を解決できない状態として扱う。
-            if (zoneIndex < 0 || zoneIndex >= _beatColor.Length)
+            if (!TryGetZoneColorByIndex(zoneIndex, out color))
             {
                 zoneIndex = -1;
                 return false;
             }
 
-            color = _beatColor[zoneIndex];
             return true;
         }
 
@@ -248,7 +417,16 @@ namespace KillChord.Runtime.View.InGame.Music
                 return _lockedColor;
             }
 
-            return ApplyTargetDim(color, zoneIndex);
+            color = ApplyTargetDim(color, zoneIndex);
+            if (IsJustBlock(blockIndex))
+            {
+                // Justがあるバーは白へ寄せ、範囲の帯の代わりにバーそのもので位置を伝える。
+                Color blended = Color.Lerp(color, Color.white, JUST_BAR_WHITE_BLEND);
+                blended.a = color.a;
+                return blended;
+            }
+
+            return color;
         }
 
         /// <summary>
@@ -294,17 +472,14 @@ namespace KillChord.Runtime.View.InGame.Music
         private Color GetJustOutlineColor(int zoneIndex)
         {
             Color outlineColor = _effectConfig.JustOutlineColor;
-            if (_beatColor == null ||
-                !_targetBeatCount.HasValue ||
-                zoneIndex < 0 ||
-                zoneIndex >= _zoneBeatCounts.Length ||
-                zoneIndex >= _beatColor.Length ||
+            if (!_targetBeatCount.HasValue ||
+                !TryGetZoneColorByIndex(zoneIndex, out Color zoneColor) ||
                 _zoneBeatCounts[zoneIndex] == _targetBeatCount.Value)
             {
                 return outlineColor;
             }
 
-            outlineColor.a = ApplyTargetDim(_beatColor[zoneIndex], zoneIndex).a;
+            outlineColor.a = ApplyTargetDim(zoneColor, zoneIndex).a;
             return outlineColor;
         }
 
@@ -315,15 +490,22 @@ namespace KillChord.Runtime.View.InGame.Music
         /// <param name="guideLengthInBars"> 判定側と共有するタイムアウト小節数。 </param>
         public void ConfigureZones(IReadOnlyList<RhythmGuideZoneDto> zones, float guideLengthInBars)
         {
+            // 1小節のゲージでは、ゲージの長さを1小節にし、残りのタイムアウトまでは中央から消す表示に使う。
+            _timeoutBarCount = guideLengthInBars;
+            float layoutLengthInBars = _isOneBarGauge ? Mathf.Min(ONE_BAR, guideLengthInBars) : guideLengthInBars;
             float halfWidth = CalculateHalfWidth();
             bool layoutChanged = !Mathf.Approximately(_layout.HalfWidth, halfWidth)
-                || !Mathf.Approximately(_layout.LengthInBars, guideLengthInBars);
+                || !Mathf.Approximately(_layout.LengthInBars, layoutLengthInBars);
             if (!layoutChanged && !NeedsRebuild(zones))
             {
                 return;
             }
 
-            _layout = new RhythmGuideLayout(halfWidth, _beatWidth, guideLengthInBars, zones);
+            // 分割数を決めた案では、1小節をその数に等分した幅を基準にする。
+            int fixedGridCount = IsFixedStep
+                ? Mathf.Max(1, Mathf.RoundToInt(_stepsPerBar * layoutLengthInBars))
+                : 0;
+            _layout = new RhythmGuideLayout(halfWidth, _beatWidth, layoutLengthInBars, zones, fixedGridCount);
             CacheZones(zones);
             RebuildBeatRectTransforms();
         }
@@ -345,6 +527,14 @@ namespace KillChord.Runtime.View.InGame.Music
                 return;
             }
 
+            // ゲージが中央へ戻った（タイムアウトや入力）ときは、立てていた波をまとめて戻す。
+            if (_isStandingWave && normalizeOffset + STANDING_WAVE_RESET_THRESHOLD < _lastNormalizeOffset)
+            {
+                ReturnStandingWave();
+            }
+
+            _lastNormalizeOffset = normalizeOffset;
+
             // 進捗、Just、色帯とアイコンは同じ実描画幅を使う。
             float gaugeNormalized = _layout.GetNormalizedProgress(normalizeOffset);
 
@@ -353,11 +543,26 @@ namespace KillChord.Runtime.View.InGame.Music
                 _beatPositionImages[i].fillAmount = gaugeNormalized;
             }
 
+            if (_isOneBarGauge && !_isStandingWave)
+            {
+                UpdateVanish(normalizeOffset);
+            }
+
             int activeIndex = _layout.GetBlockIndex(normalizeOffset);
             if (activeIndex == _currentOpenIndex && wasJustTiming == isJustTiming && !beatChanged)
             {
                 return;
             }
+
+            // 1フレームで複数のブロックを通り過ぎたときも、間のブロックを立てて波を途切れさせない。
+            if (_isStandingWave && activeIndex > _currentOpenIndex + 1)
+            {
+                for (int i = Math.Max(0, _currentOpenIndex + 1); i < activeIndex; i++)
+                {
+                    SetBeatAnimation(i, false);
+                }
+            }
+
             SetBeatAnimation(activeIndex, isJustTiming);
             _currentOpenIndex = activeIndex;
             UpdateCurrentBeatColor();
@@ -380,7 +585,7 @@ namespace KillChord.Runtime.View.InGame.Music
             {
                 if (_zoneBeatCounts[i] == beatType)
                 {
-                    xPosition = _layout.GetPosition((_justStarts[i] + _justEnds[i]) * 0.5f);
+                    xPosition = ToDisplayDistance(_layout.GetPosition((_justStarts[i] + _justEnds[i]) * 0.5f));
                     return true;
                 }
             }
@@ -422,10 +627,10 @@ namespace KillChord.Runtime.View.InGame.Music
                 lastBlock++;
             }
 
-            float start = _layout.GetBlockBoundary(firstBlock);
-            float end = _layout.GetBlockBoundary(lastBlock + 1);
+            float start = ToDisplayDistance(_layout.GetBlockBoundary(firstBlock));
+            float end = ToDisplayDistance(_layout.GetBlockBoundary(lastBlock + 1));
             xPosition = (start + end) * 0.5f;
-            width = end - start;
+            width = Mathf.Abs(end - start);
             return true;
         }
 
@@ -451,15 +656,26 @@ namespace KillChord.Runtime.View.InGame.Music
             _handles[openIndex].TryComplete();
             Color beatColor = GetTargetColorForIndex(openIndex);
 
+            if (_isStandingWave)
+            {
+                // 立てたままにする案では、伸ばしたあと縮めずに、ゲージが戻るまでそのままにする。
+                _standingFlags[openIndex] = true;
+                float standingSizeDelta = GetStandingSizeDelta(openIndex);
+                _handles[openIndex] = isJustTiming
+                    ? CreateJustTimingMotion(openIndex, beatColor, standingSizeDelta)
+                    : CreateStandingMotion(openIndex, standingSizeDelta);
+                return;
+            }
+
             if (isJustTiming)
             {
-                _handles[openIndex] = CreateJustTimingMotion(openIndex, beatColor);
+                _handles[openIndex] = CreateJustTimingMotion(openIndex, beatColor, GetRestSizeDelta(openIndex));
                 return;
             }
 
             // ジャストタイミングは上で処理済みのため、ここは常に通常タイミングの縮小モーション。
             Ease ease = _effectConfig.NormalTimingEase;
-            _handles[openIndex] = CreateNormalTimingMotion(openIndex, _inTimingSizeDelta, ease);
+            _handles[openIndex] = CreateNormalTimingMotion(openIndex, ScaleWave(_inTimingSizeDelta), ease);
         }
 
         /// <summary>
@@ -475,21 +691,15 @@ namespace KillChord.Runtime.View.InGame.Music
         {
             color = default;
 
-            if (_beatColor == null || _beatColor.Length == 0)
+            // 色は拍子ごとに決まっている。判定ゾーンの数や並びが変わっても、同じ拍子は同じ色にする。
+            int colorIndex = Array.IndexOf(BEAT_COUNTS_IN_COLOR_ORDER, beatCount);
+            if (_beatColor == null || colorIndex < 0 || colorIndex >= _beatColor.Length)
             {
                 return false;
             }
 
-            for (int i = 0; i < _zoneBeatCounts.Length && i < _beatColor.Length; i++)
-            {
-                if (_zoneBeatCounts[i] == beatCount)
-                {
-                    color = _beatColor[i];
-                    return true;
-                }
-            }
-
-            return false;
+            color = _beatColor[colorIndex];
+            return true;
         }
 
         /// <summary>
@@ -505,12 +715,12 @@ namespace KillChord.Runtime.View.InGame.Music
             // 境界上や初回入力の色も判定側の値を使い、ブロックの丸めで変えない。
             int zoneIndex = _currentBeatCount.HasValue
                 ? Array.IndexOf(_zoneBeatCounts, _currentBeatCount.Value) : -1;
-            if (zoneIndex < 0 || _beatColor == null || zoneIndex >= _beatColor.Length)
+            if (!TryGetZoneColorByIndex(zoneIndex, out Color zoneColor))
             {
                 return;
             }
 
-            Color color = ApplyTargetDim(_beatColor[zoneIndex], zoneIndex);
+            Color color = ApplyTargetDim(zoneColor, zoneIndex);
 
             for (int i = 0; i < _currentBeatColorImages.Length; i++)
             {
@@ -554,15 +764,35 @@ namespace KillChord.Runtime.View.InGame.Music
         /// <summary> チュートリアル対象枠の色。 </summary>
         private static readonly Color TARGET_BEAT_FRAME_COLOR = Color.red;
 
-        [Space]
+        /// <summary> _beatColor の並びに対応する拍子。全ての拍子を解放したときの判定ゾーンの並びと同じ。 </summary>
+        private static readonly int[] BEAT_COUNTS_IN_COLOR_ORDER = { 8, 6, 4, 3, 2, 1 };
 
+        /// <summary> 進捗がこれより大きく戻ったら、ゲージが中央へ戻ったとみなす（ゲージ全体に対する割合）。 </summary>
+        private const float STANDING_WAVE_RESET_THRESHOLD = 0.05f;
+
+        /// <summary> 1小節のゲージの長さ（小節）。 </summary>
+        private const float ONE_BAR = 1f;
+
+        /// <summary> 横の塗りの、塗り始めの位置の数（左と右）。 </summary>
+        private const int HORIZONTAL_FILL_ORIGIN_COUNT = 2;
+
+        /// <summary> 分割数を決めた案で、段の区切りが見えるように空けるバーどうしの隙間。 </summary>
+        private const float STEP_GAP = 4f;
+
+        /// <summary> Justのバーの案で、Justがあるバーの普段の高さに掛ける倍率。 </summary>
+        private const float JUST_BAR_HEIGHT_RATE = 1.8f;
+
+        /// <summary> Justのバーの案で、Justがあるバーの色を白へ寄せる割合。 </summary>
+        private const float JUST_BAR_WHITE_BLEND = 0.5f;
+
+        [Space]
         [SerializeField, Tooltip("ジャストタイミング演出の設定。")]
-        private ACLikeRhythmGuideEffectConfig _effectConfig;
+        private RhythmGuideBarEffectConfig _effectConfig;
 
         [SerializeField, Tooltip("ジャスト成立時に鳴らす専用SEのSource。未設定ならSEは鳴らさない。クリティカルのSEとは別のキューを設定する。")]
         private SoundEffectSource _justHitSoundSource;
 
-        [Tooltip("ビートの色。判定ゾーンの順番に対応します。")]
+        [Tooltip("ビートの色。8・6・4・3・2・1拍子の順に対応します。未解放の拍子があっても、同じ拍子は同じ色になります。")]
         [SerializeField] private Color[] _beatColor;
 
         [SerializeField, Tooltip("攻撃硬直で入力できない範囲のビートの色。")]
@@ -637,6 +867,32 @@ namespace KillChord.Runtime.View.InGame.Music
         private float _lockedBarProgress;
         private RhythmGuideLayout _layout;
         private Canvas _rootCanvas;
+        /// <summary> 波の伸び縮みの差に掛ける倍率。1なら設定どおりの大きさ。 </summary>
+        private float _waveScale = 1f;
+        private bool _isOneBarGauge;
+        /// <summary> 波を立てたままにする案を使うときはtrue。 </summary>
+        private bool _isStandingWave;
+        /// <summary> 波を立てたままにする案で、伸ばしたままにしているブロック。 </summary>
+        private bool[] _standingFlags = Array.Empty<bool>();
+        /// <summary> 前のフレームの進捗。ゲージが中央へ戻ったことを見分けるために使う。 </summary>
+        private float _lastNormalizeOffset;
+        private float _timeoutBarCount;
+        /// <summary> 1小節のゲージで、中央から消したブロックの数。 </summary>
+        private int _vanishedBlockCount;
+        /// <summary> シーンに置いたときの進捗Imageの塗り始めの位置。見た目の案で向きを変える前の値。 </summary>
+        private int[] _sceneFillOrigins = Array.Empty<int>();
+        private bool _isVanishing;
+        private bool _isInward;
+        /// <summary> 1小節を等分する数。0なら既定の細かいバー。 </summary>
+        private int _stepsPerBar;
+
+        /// <summary> 1小節の分割数を決めた案で出しているか。 </summary>
+        private bool IsFixedStep => _stepsPerBar > 0;
+        private bool _isJustBarDesign;
+        private bool _isGaugeHidden;
+        private bool _isMovedToScreenCenter;
+        /// <summary> Justのバーの案で、ブロックごとにJustがあるかを表す。 </summary>
+        private bool[] _justBlockFlags = Array.Empty<bool>();
 
         /// <summary>
         ///     演出設定の設定漏れを検知し、ビートGUIを構築する。
@@ -645,13 +901,14 @@ namespace KillChord.Runtime.View.InGame.Music
         {
             Canvas canvas = GetComponentInParent<Canvas>();
             _rootCanvas = canvas != null ? canvas.rootCanvas : null;
+            CaptureSceneFillOrigins();
             if (_targetBeatFrameRoot == null)
             {
-                Debug.LogError($"[{nameof(ACLikeRhythmGuideView)}] チュートリアル対象枠の描画先が未設定です。", this);
+                Debug.LogError($"[{nameof(RhythmGuideBarView)}] チュートリアル対象枠の描画先が未設定です。", this);
             }
             if (_effectConfig == null)
             {
-                Debug.LogWarning($"[{nameof(ACLikeRhythmGuideView)}] ジャストタイミング演出設定が未設定です。", this);
+                Debug.LogWarning($"[{nameof(RhythmGuideBarView)}] ジャストタイミング演出設定が未設定です。", this);
             }
 
             RebuildBeatRectTransforms();
@@ -694,6 +951,7 @@ namespace KillChord.Runtime.View.InGame.Music
         {
             ClearGeneratedBeatObjects();
             RebuildBlockSectionIndices();
+            RebuildJustBlockFlags();
             InitBeatGUI(
                 _canvasGroup.gameObject,
                 _outTimingSizeDelta,
@@ -707,6 +965,12 @@ namespace KillChord.Runtime.View.InGame.Music
             CreateJustOutlines();
             RebuildTargetBeatFrames();
             _currentOpenIndex = -1;
+            _standingFlags = new bool[_totalBeatBoxCount];
+            _lastNormalizeOffset = 0f;
+            // 作り直したブロックは全て表示されているため、消した数も戻す。
+            _vanishedBlockCount = 0;
+            _isVanishing = false;
+            ApplyBaseFillOrigins();
             SynchronizeProgressImageWidths();
             OnLayoutChanged?.Invoke();
         }
@@ -808,14 +1072,299 @@ namespace KillChord.Runtime.View.InGame.Music
         /// <returns> 生成したモーションのハンドル。 </returns>
         private MotionHandle CreateNormalTimingMotion(int index, float targetSizeDelta, Ease ease)
         {
+            // Justのバーの案では普段の高さが高いため、伸び縮みの差を保ったまま高さを持ち上げる。
+            float restSizeDelta = GetRestSizeDelta(index);
+            targetSizeDelta += restSizeDelta - _outTimingSizeDelta;
             return LSequence.Create()
-                .Append(LMotion.Create(targetSizeDelta, _outTimingSizeDelta, _outTimingDuration)
+                .Append(LMotion.Create(targetSizeDelta, restSizeDelta, _outTimingDuration)
                     .WithEase(ease)
                     .BindToSizeDeltaY(_leftBeatRectTransforms[index]))
-                .Join(LMotion.Create(targetSizeDelta, _outTimingSizeDelta, _outTimingDuration)
+                .Join(LMotion.Create(targetSizeDelta, restSizeDelta, _outTimingDuration)
                     .WithEase(ease)
                     .BindToSizeDeltaY(_rightBeatRectTransforms[index]))
                 .Run(sequence => sequence.WithScheduler(MotionScheduler.UpdateIgnoreTimeScale));
+        }
+
+        /// <summary>
+        ///     波を立てたままにする案で、ブロックを伸ばした高さを求める。
+        /// </summary>
+        /// <param name="index"> 対象ブロック番号。 </param>
+        /// <returns> 伸ばした高さ。 </returns>
+        private float GetStandingSizeDelta(int index)
+        {
+            return ScaleWave(_inTimingSizeDelta) + GetRestSizeDelta(index) - _outTimingSizeDelta;
+        }
+
+        /// <summary>
+        ///     波を立てたままにする案で、ブロックを今の高さから伸ばした高さへ持ち上げ、そのまま止める。
+        /// </summary>
+        /// <param name="index"> 対象ブロック番号。 </param>
+        /// <param name="standingSizeDelta"> 伸ばした高さ。 </param>
+        /// <returns> 生成したモーションのハンドル。 </returns>
+        private MotionHandle CreateStandingMotion(int index, float standingSizeDelta)
+        {
+            float duration = Mathf.Max(0.01f, _effectConfig.JustOvershootDuration);
+            float startSizeDelta = _leftBeatRectTransforms[index].sizeDelta.y;
+            return LSequence.Create()
+                .Append(LMotion.Create(startSizeDelta, standingSizeDelta, duration)
+                    .WithEase(_effectConfig.JustOvershootEase)
+                    .BindToSizeDeltaY(_leftBeatRectTransforms[index]))
+                .Join(LMotion.Create(startSizeDelta, standingSizeDelta, duration)
+                    .WithEase(_effectConfig.JustOvershootEase)
+                    .BindToSizeDeltaY(_rightBeatRectTransforms[index]))
+                .Run(sequence => sequence.WithScheduler(MotionScheduler.UpdateIgnoreTimeScale));
+        }
+
+        /// <summary>
+        ///     立てていた波を、今の高さから通常の高さへまとめて戻す。ゲージが中央へ戻るときに呼ぶ。
+        /// </summary>
+        private void ReturnStandingWave()
+        {
+            if (_handles == null || _leftBeatRectTransforms == null || _rightBeatRectTransforms == null || _effectConfig == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _standingFlags.Length && i < _handles.Length; i++)
+            {
+                if (!_standingFlags[i])
+                {
+                    continue;
+                }
+
+                // 伸ばしている途中でも、今の高さから戻す。
+                _handles[i].TryCancel();
+                _standingFlags[i] = false;
+                float startSizeDelta = _leftBeatRectTransforms[i].sizeDelta.y;
+                float restSizeDelta = GetRestSizeDelta(i);
+                _handles[i] = LSequence.Create()
+                    .Append(LMotion.Create(startSizeDelta, restSizeDelta, _outTimingDuration)
+                        .WithEase(_effectConfig.NormalTimingEase)
+                        .BindToSizeDeltaY(_leftBeatRectTransforms[i]))
+                    .Join(LMotion.Create(startSizeDelta, restSizeDelta, _outTimingDuration)
+                        .WithEase(_effectConfig.NormalTimingEase)
+                        .BindToSizeDeltaY(_rightBeatRectTransforms[i]))
+                    .Run(sequence => sequence.WithScheduler(MotionScheduler.UpdateIgnoreTimeScale));
+            }
+
+            _currentOpenIndex = -1;
+        }
+
+        /// <summary>
+        ///     ブロックの高さを、波の倍率に合わせて通常の高さへ近づける。
+        /// </summary>
+        /// <param name="sizeDelta"> 設定どおりの高さ。 </param>
+        /// <returns> 倍率を反映した高さ。 </returns>
+        private float ScaleWave(float sizeDelta)
+        {
+            return _outTimingSizeDelta + (sizeDelta - _outTimingSizeDelta) * _waveScale;
+        }
+
+        /// <summary>
+        ///     1小節のゲージで、伸びきったあとからタイムアウトまで、ゲージを中央から消していく。
+        /// </summary>
+        /// <param name="barProgress"> 前回の入力からの経過（小節単位）。 </param>
+        private void UpdateVanish(float barProgress)
+        {
+            float vanishLength = _timeoutBarCount - _layout.LengthInBars;
+            float vanishRatio = vanishLength > 0f
+                ? Mathf.Clamp01((barProgress - _layout.LengthInBars) / vanishLength)
+                : 0f;
+            bool isVanishing = vanishRatio > 0f;
+            UpdateVanishProgressImages(isVanishing, vanishRatio);
+
+            // 中央から消えた距離までにあるブロックと、そこにあるJustの枠・帯を隠す。
+            float vanishDistance = vanishRatio * _layout.HalfWidth;
+            int vanishedCount = 0;
+            while (vanishedCount < _totalBeatBoxCount && _layout.GetBlockBoundary(vanishedCount + 1) <= vanishDistance)
+            {
+                vanishedCount++;
+            }
+
+            if (vanishedCount == _vanishedBlockCount)
+            {
+                return;
+            }
+
+            _vanishedBlockCount = vanishedCount;
+            for (int i = 0; i < _totalBeatBoxCount; i++)
+            {
+                bool isVisible = i >= vanishedCount;
+                _leftBeatImages[i].enabled = isVisible;
+                _rightBeatImages[i].enabled = isVisible;
+            }
+
+            for (int i = 0; i < _justBandRectTransforms.Length; i++)
+            {
+                bool isVisible = !IsZoneVanished(_justBandZoneIndices[i], vanishDistance);
+                _justBandRectTransforms[i].gameObject.SetActive(isVisible);
+            }
+
+            for (int i = 0; i < _justOutlineImages.Length; i++)
+            {
+                _justOutlineImages[i].enabled = !IsZoneVanished(_justOutlineZoneIndices[i], vanishDistance);
+            }
+        }
+
+        /// <summary>
+        ///     進捗Imageを、消えている間は外側から残りを示す向きにし、伸びている間は元の向きに戻す。
+        /// </summary>
+        /// <param name="isVanishing"> 中央から消している間はtrue。 </param>
+        /// <param name="vanishRatio"> 消えた割合（0〜1）。 </param>
+        private void UpdateVanishProgressImages(bool isVanishing, float vanishRatio)
+        {
+            if (isVanishing != _isVanishing)
+            {
+                _isVanishing = isVanishing;
+                for (int i = 0; i < _beatPositionImages.Length; i++)
+                {
+                    // 横の塗りは0が左・1が右のため、反対側から塗ると伸び始めの側から消えて見える。
+                    int baseFillOrigin = GetBaseFillOrigin(i);
+                    _beatPositionImages[i].fillOrigin = isVanishing
+                        ? FlipFillOrigin(baseFillOrigin)
+                        : baseFillOrigin;
+                }
+            }
+
+            if (!isVanishing)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _beatPositionImages.Length; i++)
+            {
+                _beatPositionImages[i].fillAmount = 1f - vanishRatio;
+            }
+        }
+
+        /// <summary>
+        ///     シーンに置いたときの進捗Imageの塗り始めの位置を控える。見た目の案で向きを変える前に呼ぶ。
+        /// </summary>
+        private void CaptureSceneFillOrigins()
+        {
+            if (_beatPositionImages == null)
+            {
+                return;
+            }
+
+            _sceneFillOrigins = new int[_beatPositionImages.Length];
+            for (int i = 0; i < _beatPositionImages.Length; i++)
+            {
+                _sceneFillOrigins[i] = _beatPositionImages[i] != null ? _beatPositionImages[i].fillOrigin : 0;
+            }
+        }
+
+        /// <summary>
+        ///     進捗Imageの塗り始めの位置を、見た目の案に合わせた向きへ戻す。
+        /// </summary>
+        private void ApplyBaseFillOrigins()
+        {
+            if (_beatPositionImages == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _beatPositionImages.Length; i++)
+            {
+                if (_beatPositionImages[i] != null)
+                {
+                    _beatPositionImages[i].fillOrigin = GetBaseFillOrigin(i);
+                }
+            }
+        }
+
+        /// <summary>
+        ///     進捗Imageの、伸びている間の塗り始めの位置を取得する。外側から内側へ伸ばす案ではシーンの逆にする。
+        /// </summary>
+        /// <param name="imageIndex"> 進捗Imageの番号。 </param>
+        /// <returns> 塗り始めの位置。 </returns>
+        private int GetBaseFillOrigin(int imageIndex)
+        {
+            int sceneFillOrigin = imageIndex < _sceneFillOrigins.Length
+                ? _sceneFillOrigins[imageIndex]
+                : _beatPositionImages[imageIndex].fillOrigin;
+            return _isInward ? FlipFillOrigin(sceneFillOrigin) : sceneFillOrigin;
+        }
+
+        /// <summary>
+        ///     横の塗り始めの位置を左右反対にする。
+        /// </summary>
+        /// <param name="fillOrigin"> 元の位置。 </param>
+        /// <returns> 反対の位置。 </returns>
+        private static int FlipFillOrigin(int fillOrigin)
+        {
+            return HORIZONTAL_FILL_ORIGIN_COUNT - 1 - fillOrigin;
+        }
+
+        /// <summary>
+        ///     小節の進み方で測った中心からの距離を、画面に描く中心からの距離へ変換する。
+        ///     外側から内側へ伸ばす案では、末端を始まりにする。
+        /// </summary>
+        /// <param name="distance"> 小節の進み方で測った距離。 </param>
+        /// <returns> 画面に描く中心からの距離。 </returns>
+        private float ToDisplayDistance(float distance)
+        {
+            return _isInward ? _layout.HalfWidth - distance : distance;
+        }
+
+        /// <summary>
+        ///     Justのバーの案で、各ブロックにJustがあるかを求め直す。判定ゾーンの索引を作った後に呼ぶ。
+        /// </summary>
+        private void RebuildJustBlockFlags()
+        {
+            int blockCount = Mathf.Max(0, _layout.BlockCount);
+            _justBlockFlags = blockCount > 0 ? new bool[blockCount] : Array.Empty<bool>();
+            if (!_isJustBarDesign)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _justStarts.Length; i++)
+            {
+                // 範囲の端で求めると浮動小数の誤差で隣へずれるため、Justの範囲の中央で求める。
+                int blockIndex = _layout.GetBlockIndex((_justStarts[i] + _justEnds[i]) * 0.5f);
+                if (blockIndex >= 0 && blockIndex < blockCount)
+                {
+                    _justBlockFlags[blockIndex] = true;
+                }
+            }
+        }
+
+        /// <summary>
+        ///     Justのバーの案で、指定ブロックにJustがあるか判定する。
+        /// </summary>
+        /// <param name="blockIndex"> ブロックの番号。 </param>
+        /// <returns> Justがある場合はtrue。 </returns>
+        private bool IsJustBlock(int blockIndex)
+        {
+            return blockIndex >= 0 && blockIndex < _justBlockFlags.Length && _justBlockFlags[blockIndex];
+        }
+
+        /// <summary>
+        ///     ブロックの普段の高さを取得する。Justのバーの案では、Justがあるバーを高くする。
+        /// </summary>
+        /// <param name="blockIndex"> ブロックの番号。 </param>
+        /// <returns> 普段の高さ。 </returns>
+        private float GetRestSizeDelta(int blockIndex)
+        {
+            return IsJustBlock(blockIndex) ? _outTimingSizeDelta * JUST_BAR_HEIGHT_RATE : _outTimingSizeDelta;
+        }
+
+        /// <summary>
+        ///     判定ゾーンのJustの位置が、中央から消えた距離の内側にあるか判定する。
+        /// </summary>
+        /// <param name="zoneIndex"> 判定ゾーンの番号。 </param>
+        /// <param name="vanishDistance"> 中央から消えた距離。 </param>
+        /// <returns> 消えている場合はtrue。 </returns>
+        private bool IsZoneVanished(int zoneIndex, float vanishDistance)
+        {
+            if (zoneIndex < 0 || zoneIndex >= _justStarts.Length)
+            {
+                return false;
+            }
+
+            float justCenter = (_justStarts[zoneIndex] + _justEnds[zoneIndex]) * 0.5f;
+            return _layout.GetPosition(justCenter) <= vanishDistance;
         }
 
         /// <summary>
@@ -823,21 +1372,24 @@ namespace KillChord.Runtime.View.InGame.Music
         /// </summary>
         /// <param name="index"> 対象ブロック番号。 </param>
         /// <param name="beatColor"> ブロックの通常色。 </param>
+        /// <param name="endSizeDelta"> 演出のあとに戻す高さ。普段は通常の高さ、波を立てたままにする案では伸ばした高さ。 </param>
         /// <returns> 生成したモーションのハンドル。 </returns>
-        private MotionHandle CreateJustTimingMotion(int index, Color beatColor)
+        private MotionHandle CreateJustTimingMotion(int index, Color beatColor, float endSizeDelta)
         {
             // 各演出の長さは 0 にならないよう下限を設ける。
-            float overshootSizeDelta = _justTimingSizeDelta + Mathf.Max(0f, _effectConfig.JustOvershootAmount);
+            float restSizeDelta = GetRestSizeDelta(index);
+            float justSizeDelta = ScaleWave(_justTimingSizeDelta) + restSizeDelta - _outTimingSizeDelta;
+            float overshootSizeDelta = justSizeDelta + Mathf.Max(0f, _effectConfig.JustOvershootAmount) * _waveScale;
             float overshootDuration = Mathf.Max(0.01f, _effectConfig.JustOvershootDuration);
             float returnDuration = Mathf.Max(0.01f, _effectConfig.JustReturnDuration);
             float flashDuration = Mathf.Max(0.01f, _effectConfig.FlashDuration);
 
             // 左右の枠を一度大きく伸ばしながら色をフラッシュさせ、その後で通常の大きさへ戻す。
             return LSequence.Create()
-                .Append(LMotion.Create(_justTimingSizeDelta, overshootSizeDelta, overshootDuration)
+                .Append(LMotion.Create(justSizeDelta, overshootSizeDelta, overshootDuration)
                     .WithEase(_effectConfig.JustOvershootEase)
                     .BindToSizeDeltaY(_leftBeatRectTransforms[index]))
-                .Join(LMotion.Create(_justTimingSizeDelta, overshootSizeDelta, overshootDuration)
+                .Join(LMotion.Create(justSizeDelta, overshootSizeDelta, overshootDuration)
                     .WithEase(_effectConfig.JustOvershootEase)
                     .BindToSizeDeltaY(_rightBeatRectTransforms[index]))
                 .Join(LMotion.Create(_effectConfig.FlashColor, beatColor, flashDuration)
@@ -846,10 +1398,10 @@ namespace KillChord.Runtime.View.InGame.Music
                 .Join(LMotion.Create(_effectConfig.FlashColor, beatColor, flashDuration)
                     .WithEase(_effectConfig.FlashEase)
                     .BindToColor(_rightBeatImages[index]))
-                .Append(LMotion.Create(overshootSizeDelta, _outTimingSizeDelta, returnDuration)
+                .Append(LMotion.Create(overshootSizeDelta, endSizeDelta, returnDuration)
                     .WithEase(_effectConfig.JustReturnEase)
                     .BindToSizeDeltaY(_leftBeatRectTransforms[index]))
-                .Join(LMotion.Create(overshootSizeDelta, _outTimingSizeDelta, returnDuration)
+                .Join(LMotion.Create(overshootSizeDelta, endSizeDelta, returnDuration)
                     .WithEase(_effectConfig.JustReturnEase)
                     .BindToSizeDeltaY(_rightBeatRectTransforms[index]))
                 .Run(sequence => sequence.WithScheduler(MotionScheduler.UpdateIgnoreTimeScale));
@@ -861,7 +1413,9 @@ namespace KillChord.Runtime.View.InGame.Music
         /// </summary>
         private void CreateJustOutlines()
         {
+            // Justのバーの案では、Justの範囲の帯と枠線を出さず、バーそのものの見た目で伝える。
             if (_effectConfig == null
+                || _isJustBarDesign
                 || _totalBeatBoxCount <= 0
                 || _leftBeatRectTransforms == null
                 || _rightBeatRectTransforms == null)
@@ -900,10 +1454,13 @@ namespace KillChord.Runtime.View.InGame.Music
                     ? _layout.HalfWidth * JUST_BAND_WIDTH_IN_BARS / _layout.LengthInBars
                     : 0f;
                 float centerOffset = _layout.GetPosition(justCenter) - _layout.GetBlockBoundary(blockIndex);
+                // 外側から内側へ伸ばす案では、ブロックの開始側の端が外側になるため、左右の基準を入れ替える。
+                float leftAnchorX = _isInward ? 0f : 1f;
+                float leftOffset = _isInward ? centerOffset : -centerOffset;
                 RectTransform leftBand = CreateJustBand(
-                    _leftBeatRectTransforms[blockIndex], $"JustBand_Left_{i}", 1f, -centerOffset, bandWidth);
+                    _leftBeatRectTransforms[blockIndex], $"JustBand_Left_{i}", leftAnchorX, leftOffset, bandWidth);
                 RectTransform rightBand = CreateJustBand(
-                    _rightBeatRectTransforms[blockIndex], $"JustBand_Right_{i}", 0f, centerOffset, bandWidth);
+                    _rightBeatRectTransforms[blockIndex], $"JustBand_Right_{i}", 1f - leftAnchorX, -leftOffset, bandWidth);
                 writeIndex = CreateJustOutline(leftBand, $"JustOutline_Left_{i}", zoneIndex, writeIndex);
                 writeIndex = CreateJustOutline(rightBand, $"JustOutline_Right_{i}", zoneIndex, writeIndex);
 
@@ -1166,9 +1723,12 @@ namespace KillChord.Runtime.View.InGame.Music
                     blockIndex++;
                 }
 
-                float start = _layout.GetBlockBoundary(firstBlockIndex);
-                float end = _layout.GetBlockBoundary(blockIndex + 1);
-                if (firstBlockIndex == 0)
+                float startDistance = ToDisplayDistance(_layout.GetBlockBoundary(firstBlockIndex));
+                float endDistance = ToDisplayDistance(_layout.GetBlockBoundary(blockIndex + 1));
+                float start = Mathf.Min(startDistance, endDistance);
+                float end = Mathf.Max(startDistance, endDistance);
+                // 中央で接する範囲は、左右をつないだ1つの枠にする。
+                if (Mathf.Approximately(start, 0f))
                 {
                     frames.Add(CreateTargetBeatFrame(
                         "TargetBeatFrame_Center",
@@ -1398,7 +1958,7 @@ namespace KillChord.Runtime.View.InGame.Music
 
             if (_beatColor == null || _beatColor.Length < _zoneStarts.Length)
             {
-                Debug.LogError($"[{nameof(ACLikeRhythmGuideView)}] _beatColor の長さが判定ゾーン数より少ないです。", this);
+                Debug.LogError($"[{nameof(RhythmGuideBarView)}] _beatColor の長さが判定ゾーン数より少ないです。", this);
                 totalBeatBoxCount = 0;
                 return;
             }
@@ -1418,7 +1978,12 @@ namespace KillChord.Runtime.View.InGame.Music
             for (int i = 0; i < beatBlockCount; i++)
             {
                 float start = _layout.GetBlockBoundary(i);
-                float beatWidth = _layout.GetBlockBoundary(i + 1) - start;
+                float end = _layout.GetBlockBoundary(i + 1);
+                float beatWidth = end - start;
+                // 外側から内側へ伸ばす案では、中心側の端の位置を末端から測る。
+                float innerEdge = _isInward ? _layout.HalfWidth - end : start;
+                float drawWidth = IsFixedStep ? Mathf.Max(1f, beatWidth - STEP_GAP) : beatWidth;
+                float height = beatHeight + GetRestSizeDelta(i) - _outTimingSizeDelta;
                 Color color = GetTargetColorForIndex(i);
 
                 GameObject leftBeat = new GameObject($"LeftBeat_{i}", typeof(RectTransform), typeof(Image));
@@ -1426,8 +1991,8 @@ namespace KillChord.Runtime.View.InGame.Music
                 RectTransform leftRT = leftBeat.GetComponent<RectTransform>();
                 Image leftImage = leftBeat.GetComponent<Image>();
                 leftImage.color = color; //ビートの色を設定
-                leftRT.anchoredPosition = Vector2.left * start;
-                leftRT.sizeDelta = new Vector2(beatWidth, beatHeight);
+                leftRT.anchoredPosition = Vector2.left * innerEdge;
+                leftRT.sizeDelta = new Vector2(drawWidth, height);
                 leftRT.pivot = new Vector2(1f, 0.5f);
                 leftBeatImages[i] = leftImage;
                 leftBeatRT[i] = leftRT;
@@ -1437,8 +2002,8 @@ namespace KillChord.Runtime.View.InGame.Music
                 RectTransform rightRT = rightBeat.GetComponent<RectTransform>();
                 Image rightImage = rightBeat.GetComponent<Image>();
                 rightImage.color = color; //ビートの色を設定
-                rightRT.anchoredPosition = Vector2.right * start;
-                rightRT.sizeDelta = new Vector2(beatWidth, beatHeight);
+                rightRT.anchoredPosition = Vector2.right * innerEdge;
+                rightRT.sizeDelta = new Vector2(drawWidth, height);
                 rightRT.pivot = new Vector2(0f, 0.5f);
                 rightBeatImages[i] = rightImage;
                 rightBeatRT[i] = rightRT;
@@ -1510,6 +2075,33 @@ namespace KillChord.Runtime.View.InGame.Music
             }
 
             return _zoneStarts.Length - 1;
+        }
+
+        /// <summary>
+        ///     ブロックのCanvasGroupの外にある表示を、CanvasGroupを足して隠すか戻す。
+        /// </summary>
+        /// <param name="target"> 隠す表示です。 </param>
+        /// <param name="isHidden"> 隠す場合はtrue。 </param>
+        private static void SetOutsideGroupHidden(Transform target, bool isHidden)
+        {
+            if (target == null)
+            {
+                return;
+            }
+
+            if (!target.TryGetComponent(out CanvasGroup group))
+            {
+                if (!isHidden)
+                {
+                    return;
+                }
+
+                group = target.gameObject.AddComponent<CanvasGroup>();
+                group.blocksRaycasts = false;
+                group.interactable = false;
+            }
+
+            group.alpha = isHidden ? 0f : 1f;
         }
     }
 }

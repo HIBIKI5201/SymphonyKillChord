@@ -101,6 +101,24 @@ namespace KillChord.Runtime.View.Persistent.Music
         }
 
         /// <summary>
+        ///     今のBGMで実際に鳴らしたサンプル数を取得する。再生時間とのずれを調べるログで使う。
+        /// </summary>
+        /// <param name="numSamples"> 鳴らしたサンプル数です。 </param>
+        /// <param name="samplingRate"> サンプリングレートです。 </param>
+        /// <returns> 取得できた場合はtrue。 </returns>
+        public bool TryGetPlayedSamples(out long numSamples, out int samplingRate)
+        {
+            numSamples = 0;
+            samplingRate = 0;
+            if (_cri == null || !_isPlaying)
+            {
+                return false;
+            }
+
+            return _playback.GetNumPlayedSamples(out numSamples, out samplingRate) && samplingRate > 0;
+        }
+
+        /// <summary>
         ///     BGM再生、及び再生時間を一時停止する。
         /// </summary>
         public void PauseBGM()

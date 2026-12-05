@@ -11,7 +11,7 @@ namespace KillChord.Runtime.View.InGame.Skill
     /// <summary>
     ///     リズムGUI下部に表示するスキル入力進行UIのView。
     ///     常に「未入力時は走り出し、入力中は次の1拍」のアイコンだけを、
-    ///     ACLikeRhythmGuideViewの同じ拍のジャストタイミング位置に左右対称に表示する。
+    ///     RhythmGuideBarViewの同じ拍のジャストタイミング位置に左右対称に表示する。
     ///     クールダウン中はゲージで進捗を示す。
     /// </summary>
     [AddComponentMenu("KillChord/View/Skill/SkillGuideProgressView")]
@@ -27,7 +27,7 @@ namespace KillChord.Runtime.View.InGame.Skill
         public void Initialize(
             SkillBeatVisualSetting[] stepSettings,
             SkillInputProgressAnimationSetting animationSetting,
-            ACLikeRhythmGuideView rhythmGuideView,
+            RhythmGuideBarView rhythmGuideView,
             Sprite skillIcon)
         {
             _stepSettings = stepSettings ?? throw new ArgumentNullException(nameof(stepSettings));
@@ -60,6 +60,17 @@ namespace KillChord.Runtime.View.InGame.Skill
         public void SetTimeProvider(Func<float> getCurrentTime)
         {
             _getCurrentTime = getCurrentTime;
+        }
+
+        /// <summary>
+        ///     拍子アイコンの大きさに倍率を掛ける。<see cref="Initialize"/> より前に呼ぶ。
+        ///     スキルゲージをリズムゲージより目立たせる試遊の案で使う。
+        /// </summary>
+        /// <param name="multiplier"> 掛ける倍率です。 </param>
+        public void MultiplyIconScale(float multiplier)
+        {
+            _leftIconImage.rectTransform.localScale *= multiplier;
+            _rightIconImage.rectTransform.localScale *= multiplier;
         }
 
         /// <inheritdoc />
@@ -107,7 +118,7 @@ namespace KillChord.Runtime.View.InGame.Skill
         /// </summary>
         private void Update()
         {
-            // ACLikeRhythmGuideViewのゾーンデータは実プレイ開始後まで構築されないため、
+            // RhythmGuideBarViewのゾーンデータは実プレイ開始後まで構築されないため、
             // Initialize時点では位置取得に失敗しうる。取得できるまで毎フレーム再試行する。
             if (_isPositioned || _stepSettings == null)
             {
@@ -180,7 +191,7 @@ namespace KillChord.Runtime.View.InGame.Skill
 
         /// <summary>
         ///     指定インデックスの拍子アイコンのX座標を、ジャストタイミング位置に合わせて更新する。
-        ///     ACLikeRhythmGuideViewのゾーンデータがまだ構築されていない場合は何もしない。
+        ///     RhythmGuideBarViewのゾーンデータがまだ構築されていない場合は何もしない。
         /// </summary>
         /// <param name="index"> 表示するSignaturesのインデックス。 </param>
         private void RefreshIconPosition(int index)
@@ -394,7 +405,7 @@ namespace KillChord.Runtime.View.InGame.Skill
 
         private SkillBeatVisualSetting[] _stepSettings;
         private SkillInputProgressAnimationSetting _animationSetting;
-        private ACLikeRhythmGuideView _rhythmGuideView;
+        private RhythmGuideBarView _rhythmGuideView;
         private MotionHandle _appearMotion;
         private MotionHandle _resetShakeMotion;
         private Vector3 _baseLocalScale;

@@ -1,4 +1,6 @@
 using KillChord.Runtime.Adaptor.InGame.Music;
+using KillChord.Runtime.Utility.Constant;
+using KillChord.Runtime.Utility.Diagnostics;
 using KillChord.Runtime.View.Persistent.Music;
 using R3;
 using UnityEngine;
@@ -62,6 +64,11 @@ namespace KillChord.Runtime.View.InGame.Music
         private MusicViewModel _musicViewModel;
         private MusicSyncState _musicSyncState;
         private MusicSyncController _musicSyncController;
+        /// <summary> ずれを調べるログを最後に出した小節の番号です。まだ出していない場合は-1です。 </summary>
+        private long _lastDriftLogBarIndex = -1;
+
+        /// <summary> ずれを調べるログで、曲の中の位置を求めるときの1周の小節数です。BGMの波形は16小節で1周します。 </summary>
+        private const int DRIFT_LOG_LOOP_BAR_COUNT = 16;
 
         /// <summary>
         ///     毎フレームの更新処理。音楽同期コントローラーを更新する。
@@ -89,6 +96,43 @@ namespace KillChord.Runtime.View.InGame.Music
             }
 
             _musicSyncController.Tick(playbackTime, Time.unscaledDeltaTime);
+            LogDriftPerBar(playbackTime);
+        }
+
+        /// <summary>
+        ///     試遊の確認用に、小節が変わるたびに、ゲーム側の再生時間と実際に鳴らしたサンプル数から求めた時間の差をログに出す。
+        ///     エディタとDevelopment Buildだけで出す。
+        /// </summary>
+        /// <param name="playbackTime"> ゲーム側の再生時間（秒）です。 </param>
+        private void LogDriftPerBar(double playbackTime)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            double barLength = _musicSyncState.BeatLength * MusicConstants.STANDARD_BEATS_PER_BAR;
+            if (barLength <= 0d)
+            {
+                return;
+            }
+
+            long barIndex = (long)System.Math.Floor((playbackTime - _beatOffsetSeconds) / barLength);
+            if (barIndex == _lastDriftLogBarIndex)
+            {
+                return;
+            }
+
+            _lastDriftLogBarIndex = barIndex;
+            double loopLength = barLength * DRIFT_LOG_LOOP_BAR_COUNT;
+            double positionInLoop = playbackTime - _beatOffsetSeconds;
+            positionInLoop -= System.Math.Floor(positionInLoop / loopLength) * loopLength;
+            if (!_musicPlayer.TryGetPlayedSamples(out long numSamples, out int samplingRate))
+            {
+                DevLog.Log($"[MusicDrift] 小節={barIndex} ゲーム={playbackTime:F4}s 16小節内={positionInLoop:F4}s 実音=取得できない");
+                return;
+            }
+
+            double audioTime = (double)numSamples / samplingRate;
+            double differenceMs = (playbackTime - audioTime) * 1000d;
+            DevLog.Log($"[MusicDrift] 小節={barIndex} ゲーム={playbackTime:F4}s 実音={audioTime:F4}s 差={differenceMs:+0.0;-0.0;0.0}ms サンプル={numSamples}/{samplingRate}Hz 16小節内={positionInLoop:F4}s");
+#endif
         }
 
         /// <summary>
@@ -98,6 +142,7 @@ namespace KillChord.Runtime.View.InGame.Music
         private void PlayBgm(string cueName)
         {
             _hasMusicCue = !string.IsNullOrEmpty(cueName);
+            _lastDriftLogBarIndex = -1;
             _musicSyncController.ResetPlayback();
             _musicSyncState.SetRhythm(_testBpm, _beatOffsetSeconds);
         }

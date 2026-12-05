@@ -201,7 +201,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b7d4a821f0c54e33a97b6c8d1e2f3045
-    m_Address: ACLikeRhythmGuideEffectConfig
+    m_Address: RhythmGuideBarEffectConfig
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
