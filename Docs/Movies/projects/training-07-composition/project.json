@@ -1,0 +1,17 @@
+{
+  "title": "Symphony Kill Chord 新規メンバー研修 第7章 Composition と初期化",
+  "description": "Initializer の4つのフェーズと Shutdown、Order による順番、Container と ServiceLocator によるモジュールのつなぎ方を解説します。\n\nVOICEVOX:ずんだもん\nVOICEVOX:四国めたん",
+  "tags": [
+    "Unity",
+    "C#",
+    "研修"
+  ],
+  "privacy": "unlisted",
+  "notion_page_id": "4207c2c6-cc02-814a-8b01-ca7c0fb8ffda",
+  "youtube": {
+    "video_id": "nmqjayX4dMk",
+    "url": "https://youtu.be/nmqjayX4dMk",
+    "privacy": "unlisted",
+    "uploaded_at": "2026-12-07"
+  }
+}
