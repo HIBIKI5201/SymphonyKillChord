@@ -1,0 +1,17 @@
+{
+  "title": "Symphony Kill Chord 新規メンバー研修 第9章 SymphonyFramework",
+  "description": "自作フレームワーク SymphonyFramework の機能と、Service Locator・Scene Loader・Save Data・Pause Manager の基本の使い方を解説します。\n\nVOICEVOX:ずんだもん\nVOICEVOX:四国めたん",
+  "tags": [
+    "Unity",
+    "C#",
+    "研修"
+  ],
+  "privacy": "unlisted",
+  "notion_page_id": "4207c2c6-cc02-81ce-8b15-fe0325867aeb",
+  "youtube": {
+    "video_id": "kElCS2vVDYQ",
+    "url": "https://youtu.be/kElCS2vVDYQ",
+    "privacy": "unlisted",
+    "uploaded_at": "2026-12-07"
+  }
+}

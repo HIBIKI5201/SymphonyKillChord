@@ -1,0 +1,17 @@
+{
+  "title": "Symphony Kill Chord 新規メンバー研修 第8章 データの入口: InfraStructure",
+  "description": "ScriptableObject の Asset と Domain の型の関係、SubclassSelector で種類を選べるデータ、Repository の置き場所を解説します。\n\nVOICEVOX:ずんだもん\nVOICEVOX:四国めたん",
+  "tags": [
+    "Unity",
+    "C#",
+    "研修"
+  ],
+  "privacy": "unlisted",
+  "notion_page_id": "4207c2c6-cc02-81ef-89e5-cf878934fc20",
+  "youtube": {
+    "video_id": "VDn5tQI104A",
+    "url": "https://youtu.be/VDn5tQI104A",
+    "privacy": "unlisted",
+    "uploaded_at": "2026-12-07"
+  }
+}
