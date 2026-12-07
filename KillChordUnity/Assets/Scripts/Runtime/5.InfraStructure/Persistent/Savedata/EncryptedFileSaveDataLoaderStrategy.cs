@@ -1,5 +1,4 @@
-using SymphonyFramework.SaveData;
-using SymphonyFramework.Utility;
+using SymphonyFramework.ManuscriptModule;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -13,13 +12,13 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
 {
     /// <summary>
     ///     セーブデータをAES-256-CBCで暗号化し、永続化領域の「型名.sav」へ保存するローダー。
-    ///     以前のローダー（JsonUtilitySaveDataLoaderStrategy）がPlayerPrefsへ平文で保存したデータは、
+    ///     以前のローダー（JsonUtilityLoaderStrategy）がPlayerPrefsへ平文で保存したデータは、
     ///     暗号化ファイルが無い場合に読み込み、次の保存で暗号化ファイルへ移す。
     ///     本体JSONには形式のバージョン番号を付けて保存し、保存のたびに1つ前のファイルを「.bak」として残す。
     ///     ファイルを読めないときは「.bak」を読み、それも読めないときは「.corrupt」として残して既定値で始める。
     /// </summary>
     [Serializable]
-    public sealed class EncryptedFileSaveDataLoaderStrategy : SaveDataLoaderStrategy
+    public sealed class EncryptedFileSaveDataLoaderStrategy : LoaderStrategy
     {
         /// <summary> 暗号化ファイルか、移行前の平文データがあるか確認する。 </summary>
         protected override bool ExistsCore(Type dataType)
@@ -30,13 +29,13 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
         /// <summary> 暗号化ファイルを復号してJSONを返す。無い場合は移行前の平文データを返す。 </summary>
         protected override Awaitable<string> LoadJsonAsync(Type dataType, CancellationToken token)
         {
-            return SymphonyAwaitable.FromTask(LoadJsonFromFileAsync(dataType), token);
+            return SymphonyFramework.Utility.Awaitable.FromTask(LoadJsonFromFileAsync(dataType), token);
         }
 
         /// <summary> JSONを暗号化し、一時ファイル経由で保存する。 </summary>
         protected override Awaitable SaveJsonAsync(Type dataType, string json, CancellationToken token)
         {
-            return SymphonyAwaitable.FromTask(SaveJsonToFileAsync(dataType, json), token);
+            return SymphonyFramework.Utility.Awaitable.FromTask(SaveJsonToFileAsync(dataType, json), token);
         }
 
         /// <summary> 暗号化ファイル・予備のファイルと、移行前の平文データを削除する。 </summary>
@@ -48,17 +47,17 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
 
             DeleteLegacyData(dataType);
             NewerVersionTypes.Remove(dataType);
-            return SymphonyAwaitable.Completed();
+            return SymphonyFramework.Utility.Awaitable.Completed();
         }
 
         /// <summary> セーブデータをJSONへ変換する。 </summary>
-        protected override string SerializeToJson(Type dataType, SaveDataContent data)
+        protected override string SerializeToJson(Type dataType, Content data)
         {
             return JsonUtility.ToJson(data);
         }
 
         /// <summary> JSONをセーブデータへ上書きする。 </summary>
-        protected override void OverwriteFromJson(Type dataType, string json, SaveDataContent data)
+        protected override void OverwriteFromJson(Type dataType, string json, Content data)
         {
             JsonUtility.FromJsonOverwrite(json, data);
         }

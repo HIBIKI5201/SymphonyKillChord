@@ -7,7 +7,7 @@ using KillChord.Runtime.Utility.Collections;
 using KillChord.Runtime.View.InGame.Camera;
 using KillChord.Runtime.View.Persistent.Input;
 using KillChord.Runtime.Composition.Bootstrap;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 #if UNITY_EDITOR

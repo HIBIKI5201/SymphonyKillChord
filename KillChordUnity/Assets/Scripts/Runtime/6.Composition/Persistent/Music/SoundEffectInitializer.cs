@@ -3,7 +3,7 @@ using KillChord.Runtime.Utility.Diagnostics;
 using KillChord.Runtime.View.Persistent.Audio;
 using KillChord.Runtime.View.Persistent.Music;
 using KillChord.Runtime.View.Persistent.Voice;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 using UnityEngine;
 
@@ -49,8 +49,8 @@ namespace KillChord.Runtime.Composition.Persistent.Music
                 return false;
             }
 
-            Partitura.Register(_soundEffectVolumeManager, ServiceLifetimeEnum.Persistent);
-            Partitura.Register(_voiceVolumeManager, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(_soundEffectVolumeManager, LifetimeEnum.Persistent);
+            Partitura.Register(_voiceVolumeManager, LifetimeEnum.Persistent);
             _initialized = true;
             return true;
         }

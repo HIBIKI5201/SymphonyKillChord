@@ -1,7 +1,7 @@
 using KillChord.Runtime.Adaptor.Persistent.Music;
 using KillChord.Runtime.Composition.OutGame.Bootstrap;
 using KillChord.Runtime.Composition.Persistent.Music;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.OutGame.Music

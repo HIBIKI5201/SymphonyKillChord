@@ -1,6 +1,6 @@
 using KillChord.Runtime.Application.InGame.Enemy;
 using KillChord.Runtime.Application.Persistent.Savedata;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 
 namespace KillChord.DebugWorld.Battle
@@ -19,8 +19,8 @@ namespace KillChord.DebugWorld.Battle
             if (overrides == null) { throw new ArgumentNullException(nameof(overrides)); }
 
             End();
-            Partitura.Register<IEnemyWavesOverride>(overrides, ServiceLifetimeEnum.Persistent);
-            Partitura.Register<ISaveSuppression>(overrides, ServiceLifetimeEnum.Persistent);
+            Partitura.Register<IEnemyWavesOverride>(overrides, LifetimeEnum.Persistent);
+            Partitura.Register<ISaveSuppression>(overrides, LifetimeEnum.Persistent);
         }
 
         /// <summary>

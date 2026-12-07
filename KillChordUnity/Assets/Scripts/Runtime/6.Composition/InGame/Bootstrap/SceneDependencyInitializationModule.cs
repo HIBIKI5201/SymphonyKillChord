@@ -3,7 +3,7 @@ using KillChord.Runtime.Composition.Persistent.Input;
 using KillChord.Runtime.View.Persistent.Input;
 using KillChord.Runtime.View.Persistent.Music;
 using KillChord.Runtime.Composition.Bootstrap;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System.Threading;
 using UnityEngine;
 
@@ -91,7 +91,7 @@ namespace KillChord.Runtime.Composition.InGame.Bootstrap
                 inputComposition,
                 playerInitializer,
                 mainCamera);
-            Partitura.Register(_container, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(_container, LifetimeEnum.Persistent);
             _container.InputComposition.GetInputMapController.EnableOnly(InputMapNames.Common);
             _isRegistered = true;
             return true;

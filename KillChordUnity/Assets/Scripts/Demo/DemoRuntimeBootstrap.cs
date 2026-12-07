@@ -14,8 +14,8 @@ using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.InfraStructure.Addressables;
 using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.View.Persistent.Load;
-using SymphonyFramework.SaveData;
-using SymphonyFramework.Services;
+using SymphonyFramework.ManuscriptModule;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -119,7 +119,7 @@ namespace KillChord.Demo
 
                 _sessionState.Configure(_config);
                 _isSessionOwner =
-                    Partitura.Register<IDemoSession>(_sessionState, ServiceLifetimeEnum.Persistent);
+                    Partitura.Register<IDemoSession>(_sessionState, LifetimeEnum.Persistent);
                 if (!_isSessionOwner)
                 {
                     Debug.LogError(
@@ -140,7 +140,7 @@ namespace KillChord.Demo
                     _timerView.Initialize(_sessionState);
                 }
                 _exitPolicy = new DemoStageResultExitPolicy(_sessionState, _config);
-                _isExitPolicyOwner = Partitura.Register<IStageResultExitPolicy>(_exitPolicy, ServiceLifetimeEnum.Persistent);
+                _isExitPolicyOwner = Partitura.Register<IStageResultExitPolicy>(_exitPolicy, LifetimeEnum.Persistent);
                 RegisterSkillNodeLockPolicy();
                 SceneManager.sceneLoaded += HandleSceneLoaded;
                 _isSceneLoadedSubscribed = true;
@@ -767,7 +767,7 @@ namespace KillChord.Demo
 
             _skillNodeLockPolicy = lockPolicy;
             _isSkillNodeLockPolicyOwner =
-                Partitura.Register<ISkillNodeLockPolicy>(_skillNodeLockPolicy, ServiceLifetimeEnum.Persistent);
+                Partitura.Register<ISkillNodeLockPolicy>(_skillNodeLockPolicy, LifetimeEnum.Persistent);
             if (!_isSkillNodeLockPolicyOwner)
             {
                 Debug.LogError(

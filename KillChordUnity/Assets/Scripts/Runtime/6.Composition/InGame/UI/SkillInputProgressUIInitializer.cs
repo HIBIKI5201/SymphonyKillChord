@@ -5,7 +5,7 @@ using KillChord.Runtime.Domain.InGame.Music;
 using KillChord.Runtime.Domain.InGame.Skill;
 using KillChord.Runtime.View.InGame.Music;
 using KillChord.Runtime.View.InGame.Skill;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.InGame.Skill
@@ -40,7 +40,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
             }
 
             _inputProgressViewSetting = _skillInputProgressUIConfig.Create();
-            Partitura.Register(this, ServiceLifetimeEnum.Scene);
+            Partitura.Register(this, LifetimeEnum.Scene);
             _isRegistered = true;
 
             return true;

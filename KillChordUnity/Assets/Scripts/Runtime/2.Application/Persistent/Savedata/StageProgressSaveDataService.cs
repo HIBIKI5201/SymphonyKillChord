@@ -3,7 +3,7 @@ using KillChord.Runtime.Domain.OutGame.Resource;
 using KillChord.Runtime.Domain.OutGame.StageSelect;
 using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.Utility.Diagnostics;
-using SymphonyFramework.SaveData;
+using SymphonyFramework.ManuscriptModule;
 using System;
 using System.Collections.Generic;
 using System.Text;

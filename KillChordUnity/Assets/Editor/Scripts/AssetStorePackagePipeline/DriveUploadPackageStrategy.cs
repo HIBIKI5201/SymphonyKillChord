@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using Google.Apis.Auth.OAuth2;
 using KillChord.Editor.AssetManagement;
-using SymphonyFramework.Debugger.Logger;
+using SymphonyFramework.Debugger;
 using SymphonyFramework.Editor;
 using UnityEngine;
 
@@ -46,7 +46,7 @@ namespace KillChord.Editor.AssetStorePackagePipeline
             // フォルダIDが未設定のままアップロードするとDrive上のルートへ散らばるため、先に弾く。
             if (string.IsNullOrWhiteSpace(_folderId))
             {
-                SymphonyDebugLogger.LogDirect(
+                SymphonyFramework.Debugger.Logger.LogDirect(
                     $"{LOG_PREFIX}\nアップロード先のフォルダIDが設定されていないため、アップロードを行いませんでした。",
                     LogKindEnum.Error);
                 return;
@@ -55,7 +55,7 @@ namespace KillChord.Editor.AssetStorePackagePipeline
             string[] targets = CollectUploadTargets(context);
             if (targets.Length == 0)
             {
-                SymphonyDebugLogger.LogDirect(
+                SymphonyFramework.Debugger.Logger.LogDirect(
                     $"{LOG_PREFIX}\nアップロード対象のファイルが存在しませんでした: {context.ExportFullPath}",
                     LogKindEnum.Error);
                 return;
@@ -81,12 +81,12 @@ namespace KillChord.Editor.AssetStorePackagePipeline
                         .GetAwaiter()
                         .GetResult();
 
-                    SymphonyDebugLogger.LogDirect(
+                    SymphonyFramework.Debugger.Logger.LogDirect(
                         $"{LOG_PREFIX}\nアップロード完了: {Path.GetFileName(target)} (id: {fileId})");
                 }
                 catch (Exception e)
                 {
-                    SymphonyDebugLogger.LogDirect(
+                    SymphonyFramework.Debugger.Logger.LogDirect(
                         $"{LOG_PREFIX}\nアップロード失敗: {Path.GetFileName(target)}\n{e}", LogKindEnum.Error);
                 }
             }
@@ -106,7 +106,7 @@ namespace KillChord.Editor.AssetStorePackagePipeline
         {
             // チャンクごとに1行出るため、割合とサイズだけの短い行にとどめる。
             float percentage = totalBytes <= 0 ? 0f : sentBytes * PERCENTAGE_SCALE / totalBytes;
-            SymphonyDebugLogger.LogDirect(
+            SymphonyFramework.Debugger.Logger.LogDirect(
                 $"{LOG_PREFIX}\nアップロード中: {fileName} {percentage:F1}% " +
                 $"({sentBytes / (float)BYTES_PER_MEGABYTE:F1}MB / {totalBytes / (float)BYTES_PER_MEGABYTE:F1}MB)");
         }

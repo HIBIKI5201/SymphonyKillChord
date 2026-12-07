@@ -8,7 +8,7 @@ using KillChord.Runtime.Composition.InGame.Mission;
 using KillChord.Runtime.View;
 using KillChord.Runtime.View.InGame.Result;
 using KillChord.Runtime.Composition.Bootstrap;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System.Threading;
 using UnityEngine;
 
@@ -40,7 +40,7 @@ namespace KillChord.Runtime.Composition.InGame.Result
             }
 
             _container = new StageResultModuleContainer(view);
-            Partitura.Register(_container, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(_container, LifetimeEnum.Persistent);
             _isRegistered = true;
             return true;
         }

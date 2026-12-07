@@ -1,6 +1,6 @@
 using KillChord.Runtime.View.Persistent.PostEffect;
 using KillChord.Runtime.Composition.Persistent.Bootstrap;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.Persistent.Camera
@@ -30,14 +30,14 @@ namespace KillChord.Runtime.Composition.Persistent.Camera
         /// <returns> 成功した場合はtrue。 </returns>
         public override bool Build()
         {
-            Partitura.Register<ICameraTransform>(this, ServiceLifetimeEnum.Scene);
+            Partitura.Register<ICameraTransform>(this, LifetimeEnum.Scene);
 
             // ポストプロセスの適用は、同じカメラ上のコンポーネントが担う。
             _postEffectOverlayCamera = GetComponent<PostEffectOverlayCamera>();
             if (_postEffectOverlayCamera != null)
             {
                 Partitura.Register<IPostEffectOverlayPlayer>(
-                    _postEffectOverlayCamera, ServiceLifetimeEnum.Scene);
+                    _postEffectOverlayCamera, LifetimeEnum.Scene);
             }
 
             return true;

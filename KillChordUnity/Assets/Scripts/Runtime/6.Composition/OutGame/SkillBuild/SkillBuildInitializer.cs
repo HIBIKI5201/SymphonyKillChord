@@ -21,8 +21,8 @@ using KillChord.Runtime.View.InGame.Skill;
 using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.View.OutGame.SkillBuild;
 using KillChord.Runtime.View.Persistent.Localization;
-using SymphonyFramework.SaveData;
-using SymphonyFramework.Services;
+using SymphonyFramework.ManuscriptModule;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -279,7 +279,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
             {
                 _skillBuildDefinition = new SkillBuildDefinition(ToArray(_loadedEquippedSkills));
                 _skillBuildDefinition.EnsureSlotCount(baseSlotCount);
-                Partitura.Register(_skillBuildDefinition, ServiceLifetimeEnum.Persistent);
+                Partitura.Register(_skillBuildDefinition, LifetimeEnum.Persistent);
             }
             else
             {

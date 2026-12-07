@@ -22,8 +22,8 @@ using KillChord.Runtime.View.OutGame.Navigation;
 using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.View.OutGame.SkillTree;
 using KillChord.Runtime.View.OutGame.StageSelect;
-using SymphonyFramework.SaveData;
-using SymphonyFramework.Services;
+using SymphonyFramework.ManuscriptModule;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -852,20 +852,20 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             {
                 _selectedBattleStageState = new SelectedBattleStageState();
 
-                Partitura.Register(_selectedBattleStageState, ServiceLifetimeEnum.Persistent);
+                Partitura.Register(_selectedBattleStageState, LifetimeEnum.Persistent);
             }
 
             if (!Partitura.TryGet(out _selectedMissionState))
             {
                 _selectedMissionState = new SelectedMissionState();
 
-                Partitura.Register(_selectedMissionState, ServiceLifetimeEnum.Persistent);
+                Partitura.Register(_selectedMissionState, LifetimeEnum.Persistent);
             }
 
             if (!Partitura.TryGet(out _pendingNodeTransitionState))
             {
                 _pendingNodeTransitionState = new PendingNodeTransitionState();
-                Partitura.Register(_pendingNodeTransitionState, ServiceLifetimeEnum.Persistent);
+                Partitura.Register(_pendingNodeTransitionState, LifetimeEnum.Persistent);
             }
 
             _battleSortieSelectionService = BattleSortieSelectionStateResolver.CreateSelectionService();
@@ -1000,7 +1000,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                 _battleSortieSelectionService,
                 _currentSceneName,
                 TryForceBattleSortie);
-            _isModuleContainerRegistered = Partitura.Register(_moduleContainer, ServiceLifetimeEnum.Persistent);
+            _isModuleContainerRegistered = Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
             if (!_isModuleContainerRegistered)
             {
                 Debug.LogError(

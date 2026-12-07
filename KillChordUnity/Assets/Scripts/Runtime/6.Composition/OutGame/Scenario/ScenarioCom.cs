@@ -20,7 +20,7 @@ using KillChord.Runtime.View.OutGame.Scenario;
 using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.View.Persistent.Input;
 using SymphonyFramework.Attribute;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -222,7 +222,7 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
             if (!Partitura.TryGet(out _pendingNodeTransitionState))
             {
                 _pendingNodeTransitionState = new PendingNodeTransitionState();
-                Partitura.Register(_pendingNodeTransitionState, ServiceLifetimeEnum.Persistent);
+                Partitura.Register(_pendingNodeTransitionState, LifetimeEnum.Persistent);
             }
 
             // 入力を初期化し、シナリオの入力を有効にしてから再生を始める。

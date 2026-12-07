@@ -1,7 +1,7 @@
 using KillChord.Runtime.Composition.Persistent.Bootstrap;
 using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.Utility.Diagnostics;
-using SymphonyFramework.SaveData;
+using SymphonyFramework.ManuscriptModule;
 using System.Threading;
 using UnityEngine;
 

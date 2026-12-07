@@ -27,7 +27,7 @@ using KillChord.Runtime.View.InGame.Player;
 using KillChord.Runtime.View.InGame.Skill;
 using KillChord.Runtime.View.InGame.Skill.Effect;
 using KillChord.Runtime.Composition.Bootstrap;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -121,7 +121,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
                 {
                     buildDefinition.UpdateEquippedSkills(currentEquipment);
                 }
-                else if (!Partitura.Register(new SkillBuildDefinition(currentEquipment), ServiceLifetimeEnum.Persistent))
+                else if (!Partitura.Register(new SkillBuildDefinition(currentEquipment), LifetimeEnum.Persistent))
                 {
                     Debug.LogError($"[{nameof(SkillInitializer)}] 装備スキル定義を登録できませんでした。", this);
                     return false;
@@ -153,7 +153,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
             skillResultView?.Bind(_skillResultViewModel);
 
             _moduleContainer = new SkillModuleContainer(_skillResultViewModel);
-            Partitura.Register(_moduleContainer, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
             _isRegistered = true;
             return true;
         }

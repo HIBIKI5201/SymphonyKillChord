@@ -18,8 +18,8 @@ using KillChord.Runtime.View.Persistent.Input;
 using KillChord.Runtime.View.Persistent.Layout;
 using KillChord.Runtime.View.Persistent.Load;
 using SymphonyFramework.Attribute;
-using SymphonyFramework.SaveData;
-using SymphonyFramework.Services;
+using SymphonyFramework.ManuscriptModule;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Threading;
 using UnityEngine;
@@ -372,14 +372,14 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
                 Partitura.TryGet(out PlayerInputView playerInputView) ? playerInputView : null);
 
             // SkillBuild 専用 Initializer から取得できるように登録する。
-            Partitura.Register(skillBuildScreenView, ServiceLifetimeEnum.Persistent);
-            Partitura.Register(skillTreeScreenView, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(skillBuildScreenView, LifetimeEnum.Persistent);
+            Partitura.Register(skillTreeScreenView, LifetimeEnum.Persistent);
             // StageSelectモジュールから強制出撃中の戻る操作を制限する。
-            Partitura.Register(stageSelectScreenView, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(stageSelectScreenView, LifetimeEnum.Persistent);
             // HomeCharacterPreviewInitializer から取得できるように登録する。
-            Partitura.Register(homeScreenView, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(homeScreenView, LifetimeEnum.Persistent);
             // SettingComposition から取得できるように登録する。
-            Partitura.Register(settingScreenView, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(settingScreenView, LifetimeEnum.Persistent);
 
             ScreenViewRegistry screenViewRegistry = new(
                 homeScreenView,
@@ -421,7 +421,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
 
             if (!Partitura.TryGet(out IScreenStateRepository registeredRepository))
             {
-                if (Partitura.Register<IScreenStateRepository>(screenStateRepository, ServiceLifetimeEnum.Persistent))
+                if (Partitura.Register<IScreenStateRepository>(screenStateRepository, LifetimeEnum.Persistent))
                 {
                     _registeredScreenStateRepository = screenStateRepository;
                 }
