@@ -59,7 +59,7 @@ jobs:
           COMMIT_SHA="$(git rev-parse HEAD)"
           ASSET_SHA="$(git rev-parse HEAD:KillChordUnity/Assets/AssetStoreTools)"
           UNITY_VERSION="$(grep -E '^m_EditorVersion:' KillChordUnity/ProjectSettings/ProjectVersion.txt | sed -E 's/^m_EditorVersion:\s*//' || echo 'unknown')"
-          LOCK_HASH="$(sha256sum KillChordUnity/Packages/packages-lock.json | awk '{print $1}')"
+          MANIFEST_HASH="$(sha256sum KillChordUnity/Packages/manifest.json | awk '{print $1}')"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -69,7 +69,7 @@ jobs:
           commit_sha: ${COMMIT_SHA}
           asset_store_tools_sha: ${ASSET_SHA}
           unity_version: ${UNITY_VERSION}
-          packages_lock_sha256: ${LOCK_HASH}
+          packages_manifest_sha256: ${MANIFEST_HASH}
           platforms: ${RC_PLATFORMS}
           note: ${RC_NOTE}
           EOF
@@ -83,6 +83,6 @@ jobs:
             echo "- commit_sha: \`${COMMIT_SHA}\`"
             echo "- asset_store_tools_sha: \`${ASSET_SHA}\`"
             echo "- unity_version: \`${UNITY_VERSION}\`"
-            echo "- packages_lock_sha256: \`${LOCK_HASH}\`"
+            echo "- packages_manifest_sha256: \`${MANIFEST_HASH}\`"
             echo "- platforms: \`${RC_PLATFORMS}\`"
           } >> "$GITHUB_STEP_SUMMARY"

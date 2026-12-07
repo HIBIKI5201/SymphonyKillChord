@@ -51,7 +51,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: KillChordUnity/Library
-          key: Library-editmode-${{ hashFiles('KillChordUnity/Packages/packages-lock.json', 'KillChordUnity/ProjectSettings/ProjectVersion.txt') }}
+          key: Library-editmode-${{ hashFiles('KillChordUnity/Packages/manifest.json', 'KillChordUnity/ProjectSettings/ProjectVersion.txt') }}
           restore-keys: |
             Library-editmode-
 

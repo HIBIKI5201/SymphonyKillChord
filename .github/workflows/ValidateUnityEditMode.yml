@@ -105,9 +105,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: KillChordUnity/Library
-          key: unity-library-linux-${{ hashFiles('KillChordUnity/Packages/packages-lock.json', 'KillChordUnity/ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('KillChordUnity/Assets/**/*.asmdef') }}
+          key: unity-library-linux-${{ hashFiles('KillChordUnity/Packages/manifest.json', 'KillChordUnity/ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('KillChordUnity/Assets/**/*.asmdef') }}
           restore-keys: |
-            unity-library-linux-${{ hashFiles('KillChordUnity/Packages/packages-lock.json', 'KillChordUnity/ProjectSettings/ProjectVersion.txt') }}-
+            unity-library-linux-${{ hashFiles('KillChordUnity/Packages/manifest.json', 'KillChordUnity/ProjectSettings/ProjectVersion.txt') }}-
             unity-library-linux-
 
       - name: Setup .NET

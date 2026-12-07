@@ -10,6 +10,9 @@
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
 
+# packages-lock.json はGitで管理しない（git参照のパッケージを各環境で最新に解決させるため）。
+/[Pp]ackages/packages-lock.json
+
 # MemoryCaptures can get excessive in size.
 # They also could contain extremely sensitive data
 /[Mm]emoryCaptures/
