@@ -716,7 +716,7 @@
         "com.unity.nuget.newtonsoft-json": "3.2.2",
         "com.unity.test-framework": "1.6.0"
       },
-      "hash": "18eba472a5b906af2e81b047daddc8f38ff08037"
+      "hash": "11ae6e3eea32374a1885e0672c3d690c8c7c6a0d"
     },
     "taremin.copy-components-by-regex": {
       "version": "https://github.com/Taremin/CopyComponentsByRegex.git",
