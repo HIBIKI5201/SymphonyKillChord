@@ -22,8 +22,8 @@ using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.View.OutGame.SkillTree;
 using KillChord.Runtime.View.Persistent.Load;
 using KillChord.Runtime.View.Persistent.Localization;
-using SymphonyFramework.SaveData;
-using SymphonyFramework.Services;
+using SymphonyFramework.ManuscriptModule;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -500,7 +500,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
             }
             skillTreeEntity.SetSkillSlotBonus(
                 _skillTreeService.CalculateSkillSlotBonus(skillTreeEntity.UnlockedNodes));
-            Partitura.Register(skillTreeEntity, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(skillTreeEntity, LifetimeEnum.Persistent);
             PlayerStatusBonusCalculator playerStatusBonusCalculator =
                 new PlayerStatusBonusCalculator(_loadedSkillNodeDataRepo.GetAll());
 

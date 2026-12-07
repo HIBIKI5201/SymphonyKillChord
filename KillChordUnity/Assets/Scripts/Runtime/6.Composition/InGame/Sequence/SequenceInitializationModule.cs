@@ -22,7 +22,7 @@ using KillChord.Runtime.View.InGame.Sequence;
 using KillChord.Runtime.View.Persistent.Input;
 using KillChord.Runtime.View.Persistent.Music;
 using KillChord.Runtime.Composition.Bootstrap;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -84,7 +84,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
             }
 
             _container = new SequenceModuleContainer();
-            Partitura.Register(_container, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(_container, LifetimeEnum.Persistent);
             _isRegistered = true;
 
             // 音楽同期はカウントダウンに使う。取得できない場合はカウントダウンせずに再開する。

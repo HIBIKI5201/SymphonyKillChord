@@ -1,5 +1,5 @@
 using KillChord.Runtime.Application.Persistent.SceneManagement;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 
 namespace KillChord.Runtime.Composition.Persistent.Bootstrap
 {

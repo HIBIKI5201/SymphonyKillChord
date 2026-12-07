@@ -22,7 +22,7 @@ using KillChord.Runtime.View.InGame.Character;
 using KillChord.Runtime.View.InGame.Enemy;
 using KillChord.Runtime.View.InGame.Player;
 using KillChord.Runtime.Composition.Bootstrap;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -168,7 +168,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
 
             _enemyPools.Initialize(_loadedEnemyDefinitionRepository);
             _moduleContainer = new EnemyModuleContainer(new EnemyWaveSpawnerState());
-            Partitura.Register(_moduleContainer, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
             _isModuleRegistered = true;
             _battleAIRegistry = new EnemyAIControllerRegistry();
             _moduleContainer.EnemyBattleAIRegistry = _battleAIRegistry;

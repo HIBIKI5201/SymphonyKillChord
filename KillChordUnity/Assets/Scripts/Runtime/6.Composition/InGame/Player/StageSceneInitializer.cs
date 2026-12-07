@@ -1,4 +1,4 @@
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 using KillChord.Runtime.View.InGame.Player;
 
@@ -18,7 +18,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
         /// <summary> サービスロケーターへシーン参照を登録する。 </summary>
         private void Awake()
         {
-            Partitura.Register<IStageSceneInstance>(this, ServiceLifetimeEnum.Scene);
+            Partitura.Register<IStageSceneInstance>(this, LifetimeEnum.Scene);
         }
 
         /// <summary>

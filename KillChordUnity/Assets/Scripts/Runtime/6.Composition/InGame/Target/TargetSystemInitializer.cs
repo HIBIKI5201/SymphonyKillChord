@@ -1,6 +1,6 @@
 using KillChord.Runtime.Adaptor.InGame.Target;
 using KillChord.Runtime.View.InGame.Target;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 
 namespace KillChord.Runtime.Composition.InGame.Target
@@ -31,8 +31,8 @@ namespace KillChord.Runtime.Composition.InGame.Target
             TargetingSystemViewModel = new TargetingSystem();
             TargetSystemController = new TargetSystemController(TargetingSystemViewModel, TargetEntityRegistry);
             TargetAreaQuery = new TargetAreaQuery(TargetingSystemViewModel, TargetEntityRegistry);
-            Partitura.Register(TargetingSystemViewModel, ServiceLifetimeEnum.Persistent);
-            Partitura.Register(TargetSystemController, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(TargetingSystemViewModel, LifetimeEnum.Persistent);
+            Partitura.Register(TargetSystemController, LifetimeEnum.Persistent);
             _isRegistered = true;
         }
 

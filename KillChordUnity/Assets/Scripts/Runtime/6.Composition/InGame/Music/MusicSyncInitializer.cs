@@ -9,7 +9,7 @@ using KillChord.Runtime.View.InGame.Music;
 using KillChord.Runtime.View.InGame.Sequence;
 using KillChord.Runtime.View.Persistent.Music;
 using KillChord.Runtime.Composition.Bootstrap;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.InGame.Music
@@ -50,7 +50,7 @@ namespace KillChord.Runtime.Composition.InGame.Music
                 MusicSyncController,
                 MusicSyncService,
                 MusicSyncState);
-            Partitura.Register(_moduleContainer, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
             _isModuleRegistered = true;
             return _musicPlayer != null
                 && MusicSyncService != null
@@ -90,8 +90,8 @@ namespace KillChord.Runtime.Composition.InGame.Music
                 _testBeatOffsetSeconds
             );
 
-            Partitura.Register<IMusicSyncService>(MusicSyncService, ServiceLifetimeEnum.Persistent);
-            Partitura.Register<MusicSyncState>(MusicSyncState, ServiceLifetimeEnum.Persistent);
+            Partitura.Register<IMusicSyncService>(MusicSyncService, LifetimeEnum.Persistent);
+            Partitura.Register<MusicSyncState>(MusicSyncState, LifetimeEnum.Persistent);
 
             _isRegistered = true;
         }

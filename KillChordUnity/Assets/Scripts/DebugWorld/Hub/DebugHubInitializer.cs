@@ -9,7 +9,7 @@ using KillChord.Runtime.Domain.OutGame.StageSelect;
 using KillChord.Runtime.InfraStructure.Addressables;
 using KillChord.Runtime.InfraStructure.InGame.Enemy;
 using KillChord.Runtime.InfraStructure.OutGame.StageSelect;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -234,7 +234,7 @@ namespace KillChord.DebugWorld.Hub
                 if (!Partitura.TryGet(out selectedScenarioState))
                 {
                     selectedScenarioState = new SelectedScenarioState();
-                    if (!Partitura.Register(selectedScenarioState, ServiceLifetimeEnum.Persistent))
+                    if (!Partitura.Register(selectedScenarioState, LifetimeEnum.Persistent))
                     {
                         Debug.LogError(
                             $"[{nameof(DebugHubInitializer)}] {nameof(SelectedScenarioState)} を登録できませんでした。",

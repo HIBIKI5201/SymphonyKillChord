@@ -1,6 +1,6 @@
 using KillChord.Runtime.Composition.Persistent.Bootstrap;
 using KillChord.Runtime.View.Persistent.Load;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.Persistent.SceneManagement
@@ -28,7 +28,7 @@ namespace KillChord.Runtime.Composition.Persistent.SceneManagement
                 return false;
             }
             if (!_view.Initialize()) { return false; }
-            return Partitura.Register(_view, ServiceLifetimeEnum.Persistent);
+            return Partitura.Register(_view, LifetimeEnum.Persistent);
         }
 
         /// <summary>

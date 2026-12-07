@@ -13,8 +13,8 @@ using KillChord.Runtime.InfraStructure.Persistent.SceneManagement;
 using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.View.Persistent.Load;
 using KillChord.Runtime.View.Persistent.SceneManagement;
-using SymphonyFramework.SaveData;
-using SymphonyFramework.Services;
+using SymphonyFramework.ManuscriptModule;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -94,7 +94,7 @@ namespace KillChord.Runtime.Composition.Persistent.SceneManagement
 
                 _sceneInitializationReadiness = existingReadiness;
                 _sceneTransitionController = existingController;
-                Partitura.Register(this, ServiceLifetimeEnum.Persistent);
+                Partitura.Register(this, LifetimeEnum.Persistent);
 
                 if (_loadingScreenView != null)
                 {
@@ -126,14 +126,14 @@ namespace KillChord.Runtime.Composition.Persistent.SceneManagement
                 _sceneTransitionUsecase,
                 _persistentLifetimeCancellation.Token, _sceneInitializationTimeoutFrameCount);
 
-            Partitura.Register(_loadingScreenController, ServiceLifetimeEnum.Persistent);
-            Partitura.Register<ILoadingSessionFactory>(_loadingScreenController, ServiceLifetimeEnum.Persistent);
-            Partitura.Register<ILoadingOperationExecutor>(_loadingOperationExecutor, ServiceLifetimeEnum.Persistent);
-            Partitura.Register<ISceneTransitionService>(_sceneTransitionService, ServiceLifetimeEnum.Persistent);
-            Partitura.Register<ISceneInitializationReadiness>(_sceneInitializationReadiness, ServiceLifetimeEnum.Persistent);
-            Partitura.Register(_sceneTransitionUsecase, ServiceLifetimeEnum.Persistent);
-            Partitura.Register(_sceneTransitionController, ServiceLifetimeEnum.Persistent);
-            Partitura.Register(this, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(_loadingScreenController, LifetimeEnum.Persistent);
+            Partitura.Register<ILoadingSessionFactory>(_loadingScreenController, LifetimeEnum.Persistent);
+            Partitura.Register<ILoadingOperationExecutor>(_loadingOperationExecutor, LifetimeEnum.Persistent);
+            Partitura.Register<ISceneTransitionService>(_sceneTransitionService, LifetimeEnum.Persistent);
+            Partitura.Register<ISceneInitializationReadiness>(_sceneInitializationReadiness, LifetimeEnum.Persistent);
+            Partitura.Register(_sceneTransitionUsecase, LifetimeEnum.Persistent);
+            Partitura.Register(_sceneTransitionController, LifetimeEnum.Persistent);
+            Partitura.Register(this, LifetimeEnum.Persistent);
             _ownsRegistrations = true;
 
             if (_loadingScreenView == null)

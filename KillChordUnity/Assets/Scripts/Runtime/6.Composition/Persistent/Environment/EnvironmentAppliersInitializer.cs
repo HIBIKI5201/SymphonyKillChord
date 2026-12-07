@@ -1,6 +1,6 @@
 using KillChord.Runtime.Composition.Persistent.Bootstrap;
 using KillChord.Runtime.View.Persistent.Environment;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.Persistent.Environment
@@ -28,10 +28,10 @@ namespace KillChord.Runtime.Composition.Persistent.Environment
             _brightnessApplier = new BrightnessApplier(transform);
             _languageApplier = new LanguageApplier();
 
-            if (!Partitura.Register(_resolutionApplier, ServiceLifetimeEnum.Persistent)
-                || !Partitura.Register(_qualityApplier, ServiceLifetimeEnum.Persistent)
-                || !Partitura.Register(_brightnessApplier, ServiceLifetimeEnum.Persistent)
-                || !Partitura.Register(_languageApplier, ServiceLifetimeEnum.Persistent))
+            if (!Partitura.Register(_resolutionApplier, LifetimeEnum.Persistent)
+                || !Partitura.Register(_qualityApplier, LifetimeEnum.Persistent)
+                || !Partitura.Register(_brightnessApplier, LifetimeEnum.Persistent)
+                || !Partitura.Register(_languageApplier, LifetimeEnum.Persistent))
             {
                 Debug.LogError(
                     $"[{nameof(EnvironmentAppliersInitializer)}] 環境設定の適用先を登録できませんでした。",

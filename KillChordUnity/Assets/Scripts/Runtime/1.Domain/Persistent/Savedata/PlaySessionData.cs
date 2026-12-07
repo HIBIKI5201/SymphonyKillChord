@@ -1,5 +1,5 @@
 using KillChord.Runtime.Utility.Identity;
-using SymphonyFramework.SaveData;
+using SymphonyFramework.ManuscriptModule;
 using System;
 using UnityEngine;
 
@@ -13,7 +13,7 @@ namespace KillChord.Runtime.Domain.Persistent.Savedata
     ///     </para>
     /// </summary>
     [Serializable]
-    public sealed class PlaySessionData : SaveDataContent
+    public sealed class PlaySessionData : Content
     {
         /// <summary> 再開する画面の種類。 </summary>
         public PlaySessionScene Scene => _scene;

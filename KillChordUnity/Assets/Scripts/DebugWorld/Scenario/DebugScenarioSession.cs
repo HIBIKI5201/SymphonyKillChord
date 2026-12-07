@@ -1,5 +1,5 @@
 using KillChord.Runtime.Application.Persistent.Savedata;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 
 namespace KillChord.DebugWorld.Scenario
 {
@@ -14,7 +14,7 @@ namespace KillChord.DebugWorld.Scenario
         public static void Begin()
         {
             End();
-            Partitura.Register<ISaveSuppression>(new DebugScenarioSaveSuppression(), ServiceLifetimeEnum.Persistent);
+            Partitura.Register<ISaveSuppression>(new DebugScenarioSaveSuppression(), LifetimeEnum.Persistent);
         }
 
         /// <summary>
