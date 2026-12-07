@@ -4,7 +4,7 @@ using KillChord.Runtime.Composition.Persistent.Music;
 using KillChord.Runtime.View.OutGame.Navigation;
 using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.View.OutGame.Setting;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 using UnityEngine;
 using UnityEngine.UIElements;

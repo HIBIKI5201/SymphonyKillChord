@@ -1,7 +1,6 @@
 using Mock.MusicBattle.Battle;
 using Mock.MusicBattle.Character;
 using Mock.MusicBattle.MusicSync;
-using SymphonyFramework.Utility;
 using System;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -32,7 +31,7 @@ namespace Mock.MusicBattle.UI
         /// <param name="healthEntity">プレイヤーのHealthEntity。</param>
         public async void InitializePlayerHealthBar(HealthEntity healthEntity)
         {
-            await SymphonyAwaitable.WaitUntil(() => _isInitialized, destroyCancellationToken);
+            await SymphonyFramework.Utility.Awaitable.WaitUntil(() => _isInitialized, destroyCancellationToken);
             _playerHealthBar?.BindData(healthEntity);
         }
 
@@ -44,7 +43,7 @@ namespace Mock.MusicBattle.UI
         /// <returns>追加されたEnemyHealthBarインスタンス。</returns>
         public async Task<EnemyHealthBar> AddEnemyHealthBar(HealthEntity healthEntity, Transform transform)
         {
-            await SymphonyAwaitable.WaitUntil(() => _root != null, destroyCancellationToken);
+            await SymphonyFramework.Utility.Awaitable.WaitUntil(() => _root != null, destroyCancellationToken);
 
             // 敵のヘルスバーを生成して初期化する。
             EnemyHealthBar enemyHealthBar = new EnemyHealthBar();
@@ -60,7 +59,7 @@ namespace Mock.MusicBattle.UI
         /// <param name="lockOnManager">ロックオンマネージャー。</param>
         public async void InitializeLockOnCursor(LockOnManager lockOnManager)
         {
-            await SymphonyAwaitable.WaitUntil(() => _isInitialized, destroyCancellationToken);
+            await SymphonyFramework.Utility.Awaitable.WaitUntil(() => _isInitialized, destroyCancellationToken);
 
             lockOnManager.OnTargetLocked += _lockOnCursor.RegisterTarget;
             _lockOnCursor.RegisterCallback<DetachFromPanelEvent>(

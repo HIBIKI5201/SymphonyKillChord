@@ -1,4 +1,4 @@
-using SymphonyFramework.SaveData;
+using SymphonyFramework.ManuscriptModule;
 using System;
 using UnityEngine;
 namespace Research.SaveSystem

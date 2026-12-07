@@ -37,7 +37,7 @@ using KillChord.Runtime.View.InGame.Skill;
 using KillChord.Runtime.View.InGame.UI;
 using KillChord.Runtime.View.Persistent.Input;
 using KillChord.Runtime.Composition.Bootstrap;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -143,7 +143,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
         /// </summary>
         private void Awake()
         {
-            Partitura.Register(this, ServiceLifetimeEnum.Scene);
+            Partitura.Register(this, LifetimeEnum.Scene);
         }
 
         /// <summary>
@@ -229,7 +229,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
                 _damageEffectView,
                 _playerAttackSignal,
                 _justSlowMotionViewModel);
-            Partitura.Register(_moduleContainer, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
             _isModuleRegistered = true;
             return _player != null && _playerEntity != null;
         }

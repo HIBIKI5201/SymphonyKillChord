@@ -9,7 +9,7 @@ using KillChord.Runtime.View.Persistent.Input;
 using KillChord.Runtime.View.Persistent.Load;
 using KillChord.Runtime.View.OutGame.Navigation;
 using KillChord.Runtime.View.Persistent.Localization;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -72,8 +72,8 @@ namespace KillChord.Runtime.Composition.Persistent.Input
             InitializeInputMaps();
             BindViewToAdaptor();
             InitializeDeviceKind();
-            Partitura.Register(_playerInputView, ServiceLifetimeEnum.Persistent);
-            Partitura.Register(this, ServiceLifetimeEnum.Scene);
+            Partitura.Register(_playerInputView, LifetimeEnum.Persistent);
+            Partitura.Register(this, LifetimeEnum.Scene);
             return true;
         }
 

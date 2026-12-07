@@ -1,4 +1,4 @@
-using SymphonyFramework.SaveData;
+using SymphonyFramework.ManuscriptModule;
 using UnityEngine;
 namespace Research.SaveSystem
 {
@@ -8,7 +8,7 @@ namespace Research.SaveSystem
     /// <typeparam name="TSaveType"></typeparam>
     /// <typeparam name="TDtoType"></typeparam>
     public class SaveGameSymphonyRepository<TSaveType, TDtoType> : ISaveRepository<TSaveType, TDtoType>
-        where TSaveType : SaveDataContent, new()
+        where TSaveType : Content, new()
         where TDtoType : class, new()
     {
         /// <summary>

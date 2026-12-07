@@ -5,7 +5,7 @@ using KillChord.Runtime.Composition.Persistent.Music;
 using KillChord.Runtime.InfraStructure.Addressables;
 using KillChord.Runtime.Utility.Identity;
 using KillChord.Runtime.View.OutGame.Audio;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Threading;
 using UnityEngine;
@@ -153,7 +153,7 @@ namespace KillChord.Runtime.Composition.OutGame.Audio
             }
 
             _moduleContainer = new OutGameUISoundEffectModuleContainer(_command);
-            if (!Partitura.Register(_moduleContainer, ServiceLifetimeEnum.Persistent))
+            if (!Partitura.Register(_moduleContainer, LifetimeEnum.Persistent))
             {
                 Debug.LogError(
                     $"[{nameof(OutGameUISoundEffectInitializer)}] " +

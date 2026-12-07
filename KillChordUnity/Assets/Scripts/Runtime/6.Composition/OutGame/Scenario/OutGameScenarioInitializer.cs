@@ -1,6 +1,6 @@
 using KillChord.Runtime.Adaptor.OutGame.Scenario;
 using KillChord.Runtime.Composition.OutGame.Bootstrap;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.OutGame.Scenario
@@ -28,7 +28,7 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
                 return true;
             }
 
-            _registeredByThisInitializer = Partitura.Register(new SelectedScenarioState(), ServiceLifetimeEnum.Persistent);
+            _registeredByThisInitializer = Partitura.Register(new SelectedScenarioState(), LifetimeEnum.Persistent);
             return _registeredByThisInitializer;
         }
 

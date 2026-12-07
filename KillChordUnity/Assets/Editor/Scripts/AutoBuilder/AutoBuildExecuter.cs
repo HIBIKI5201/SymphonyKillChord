@@ -1,4 +1,3 @@
-using SymphonyFramework.Utility;
 using System;
 using System.IO;
 using System.IO.Compression;
@@ -723,7 +722,7 @@ namespace KillChord.Editor.AutoBuilder
             LogDebug("エディタの準備完了（コンパイル・アセット更新終了）待機を開始");
             var stopwatch = System.Diagnostics.Stopwatch.StartNew();
             
-            await SymphonyAwaitable.WaitUntil(() =>
+            await SymphonyFramework.Utility.Awaitable.WaitUntil(() =>
             {
                 if (stopwatch.Elapsed.TotalSeconds > timeoutSeconds)
                 {

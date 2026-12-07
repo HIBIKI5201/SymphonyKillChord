@@ -6,7 +6,7 @@ using KillChord.Runtime.Domain.OutGame.SkillBuild;
 using KillChord.Runtime.Utility.Identity;
 using KillChord.Runtime.View.InGame.Skill.Effect;
 using KillChord.Runtime.Composition.Bootstrap;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -41,7 +41,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill.Effect
             _skillEffectSpawner.Initialize(postEffectOverlayPlayer);
 
             _moduleContainer = new SkillEffectModuleContainer(_skillEffectSpawner);
-            Partitura.Register(_moduleContainer, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
             _isRegistered = true;
             return true;
         }

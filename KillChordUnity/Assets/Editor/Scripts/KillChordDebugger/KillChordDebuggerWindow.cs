@@ -59,7 +59,7 @@ namespace KillChord.Editor.Debugger
             Button saveDataNavButton = rootVisualElement.Q<Button>("kcd-nav-savedata");
             Button logicGraphNavButton = rootVisualElement.Q<Button>("kcd-nav-logicgraph");
 
-            _saveDataView = new SaveDataWindow();
+            _saveDataView = new ManuscriptWindow();
             content.Add(_saveDataView);
             _panels[SAVE_DATA_PANEL_KEY] = _saveDataView;
 
@@ -90,7 +90,7 @@ namespace KillChord.Editor.Debugger
                 button.EnableInClassList("kcd-nav__button--active", button == activeNavButton));
         }
 
-        private SaveDataWindow _saveDataView;
+        private ManuscriptWindow _saveDataView;
         private LogicGraphPanel _logicGraphPanel;
         private readonly Dictionary<string, VisualElement> _panels = new();
 

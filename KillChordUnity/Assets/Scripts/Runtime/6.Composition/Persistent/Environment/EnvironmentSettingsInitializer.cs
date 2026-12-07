@@ -5,7 +5,7 @@ using KillChord.Runtime.Composition.Persistent.Savedata;
 using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using KillChord.Runtime.View.Persistent.Environment;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Threading;
 using UnityEngine;
@@ -70,7 +70,7 @@ namespace KillChord.Runtime.Composition.Persistent.Environment
                 _environmentSettingsViewModel,
                 _environmentSettingsController);
 
-            return Partitura.Register(_moduleContainer, ServiceLifetimeEnum.Persistent);
+            return Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
         }
 
         /// <summary>
