@@ -42,7 +42,7 @@ namespace KillChord.Runtime.Composition.Persistent.Environment
         public override bool Build()
         {
             // 各設定の適用先を取得する。
-            if (!Partitura.TryGet(out ResolutionApplier resolutionApplier)
+            if (!Partitura.TryGet(out IResolutionApplier resolutionApplier)
                 || !Partitura.TryGet(out QualityApplier qualityApplier)
                 || !Partitura.TryGet(out BrightnessApplier brightnessApplier)
                 || !Partitura.TryGet(out LanguageApplier languageApplier))
@@ -55,7 +55,10 @@ namespace KillChord.Runtime.Composition.Persistent.Environment
 
             // 環境設定の ViewModel・プレゼンター・コントローラーを作り、読み込んだ設定を表示に反映する。
             _environmentSettingsViewModel = new EnvironmentSettingsViewModel();
-            _environmentSettingsPresenter = new EnvironmentSettingsPresenter(_environmentSettingsViewModel, qualityApplier);
+            _environmentSettingsPresenter = new EnvironmentSettingsPresenter(
+                _environmentSettingsViewModel,
+                resolutionApplier,
+                qualityApplier);
             _environmentSettingsController = new EnvironmentSettingsController(
                 _loadedSettings,
                 _environmentSettingsService,

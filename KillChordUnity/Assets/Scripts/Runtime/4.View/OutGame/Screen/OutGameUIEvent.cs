@@ -52,6 +52,9 @@ namespace KillChord.Runtime.View.OutGame.Screen
         /// <summary> タイトル画面への復帰要求が完了したことを通知するイベント。 </summary>
         public Action<bool> OnReturnToTitleRequestCompleted;
 
+        /// <summary> ゲームの終了を要求するイベント。 </summary>
+        public Action OnQuitGameRequested;
+
         /// <summary> 画面を閉じるイベント。 </summary>
         public Action OnScreenClosed;
 

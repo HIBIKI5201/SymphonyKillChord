@@ -14,6 +14,7 @@ namespace KillChord.Runtime.View.Persistent.Environment
         /// </summary>
         public EnvironmentSettingsViewModel()
         {
+            _isResolutionSelectable = new ReactiveProperty<bool>(true);
             _resolutionLabel = new ReactiveProperty<string>(string.Empty);
             _screenModeLabel = new ReactiveProperty<string>(string.Empty);
             _qualityLevelLabel = new ReactiveProperty<string>(string.Empty);
@@ -34,6 +35,9 @@ namespace KillChord.Runtime.View.Persistent.Environment
             _buttonLayoutLabel = new ReactiveProperty<string>(string.Empty);
             _isJapaneseButtonLayout = new ReactiveProperty<bool>();
         }
+
+        /// <summary> 画面モードと解像度の項目を表示するかどうか。 </summary>
+        public ReadOnlyReactiveProperty<bool> IsResolutionSelectable => _isResolutionSelectable;
 
         /// <summary> 解像度の表示ラベル。 </summary>
         public ReadOnlyReactiveProperty<string> ResolutionLabel => _resolutionLabel;
@@ -97,6 +101,7 @@ namespace KillChord.Runtime.View.Persistent.Environment
         /// </summary>
         public void Apply(in EnvironmentSettingsViewDTO dto)
         {
+            _isResolutionSelectable.Value = dto.IsResolutionSelectable;
             _resolutionLabel.Value = dto.ResolutionLabel;
             _screenModeLabel.Value = dto.ScreenModeLabel;
             _qualityLevelLabel.Value = dto.QualityLevelLabel;
@@ -123,6 +128,7 @@ namespace KillChord.Runtime.View.Persistent.Environment
         /// </summary>
         public void Dispose()
         {
+            _isResolutionSelectable.Dispose();
             _resolutionLabel.Dispose();
             _screenModeLabel.Dispose();
             _qualityLevelLabel.Dispose();
@@ -144,6 +150,7 @@ namespace KillChord.Runtime.View.Persistent.Environment
             _isJapaneseButtonLayout.Dispose();
         }
 
+        private readonly ReactiveProperty<bool> _isResolutionSelectable;
         private readonly ReactiveProperty<string> _resolutionLabel;
         private readonly ReactiveProperty<string> _screenModeLabel;
         private readonly ReactiveProperty<string> _qualityLevelLabel;

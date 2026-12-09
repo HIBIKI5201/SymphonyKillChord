@@ -10,7 +10,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Sequence
     /// <summary>
     ///     インゲームからタイトルシーンへ復帰する制御を行うクラス。
     /// </summary>
-    public class ReturnToTitleController
+    public class ReturnToTitleController : IStageGiveUpTransition
     {
         /// <summary>
         ///     必要な依存関係を指定して生成する。
@@ -88,6 +88,18 @@ namespace KillChord.Runtime.Adaptor.InGame.Sequence
             _selectedMissionState?.Clear();
 
             return true;
+        }
+
+        /// <summary>
+        ///     ステージをあきらめてタイトルシーンへ戻る。
+        /// </summary>
+        /// <param name="fallbackFromSceneName">
+        ///     バトルステージが選択されていない場合に遷移元とするシーン名。
+        /// </param>
+        /// <returns> 遷移に成功した場合はtrue。 </returns>
+        public Task<bool> GiveUpAsync(string fallbackFromSceneName)
+        {
+            return ReturnToTitleAsync(fallbackFromSceneName);
         }
 
         private readonly SceneTransitionUseCase _usecase;
