@@ -57,5 +57,16 @@ namespace KillChord.Runtime.Composition.Bootstrap
         public virtual void Shutdown()
         {
         }
+
+        /// <summary>
+        ///     初期化の進行を止めるトークンと、このモジュールの破棄で止まるトークンをつないだ発行元を作ります。
+        ///     <para> リソースロードでは、どちらで止まっても中断できるよう、このトークンを使います。呼び出し側で Dispose します。 </para>
+        /// </summary>
+        /// <param name="coordinatorToken"> 初期化の進行役から渡されたキャンセルトークンです。 </param>
+        /// <returns> つないだキャンセルトークンの発行元です。 </returns>
+        protected CancellationTokenSource CreateLinkedCancellationTokenSource(CancellationToken coordinatorToken)
+        {
+            return CancellationTokenSource.CreateLinkedTokenSource(coordinatorToken, destroyCancellationToken);
+        }
     }
 }
