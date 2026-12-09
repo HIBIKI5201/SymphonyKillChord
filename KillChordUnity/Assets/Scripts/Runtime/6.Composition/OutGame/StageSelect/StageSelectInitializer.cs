@@ -46,81 +46,12 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         /// <summary> 実行順です。 </summary>
         public override int Order => 110;
 
-        /// <summary> ノード要素のUSSクラス名。 </summary>
-        private const string NODE_USS_CLASS = "stage-node";
-        /// <summary> 接続線要素のUSSクラス名。 </summary>
-        private const string CONNECTION_USS_CLASS = "stage-connection";
-        /// <summary> 接続線塗りつぶし要素のUSSクラス名。 </summary>
-        private const string CONNECTION_FILL_USS_CLASS = "stage-connection__fill";
-        /// <summary> 通常ステージノードのUSSクラス名。 </summary>
-        private const string STAGE_NODE_USS_CLASS = "stage-node--stage";
-        /// <summary> バトルステージノードのUSSクラス名。 </summary>
-        private const string BATTLE_NODE_USS_CLASS = "stage-node--boss";
-        /// <summary> ステージノードラベルのUSSクラス名。 </summary>
-        private const string NODE_LABEL_USS_CLASS = "stage-node__label";
-        /// <summary> ステージノード種別アイコンのUSSクラス名。 </summary>
-        private const string NODE_ICON_USS_CLASS = "stage-node__icon";
-        /// <summary> バトルステージノード種別アイコンのUSSクラス名。 </summary>
-        private const string NODE_ICON_BATTLE_USS_CLASS = "stage-node__icon--battle";
-        /// <summary> シナリオステージノード種別アイコンのUSSクラス名。 </summary>
-        private const string NODE_ICON_SCENARIO_USS_CLASS = "stage-node__icon--scenario";
-        /// <summary> ノード下部の星表示行のUSSクラス名。 </summary>
-        private const string NODE_STAR_ROW_USS_CLASS = "stage-node__star-row";
-        /// <summary> 星アイコン要素のUSSクラス名。 </summary>
-        private const string NODE_STAR_USS_CLASS = "stage-node__star";
-        /// <summary> ノードあたりの星表示上限数。サブミッションの表示上限(3件)と合わせる。 </summary>
-        private const int NODE_STAR_MAX_COUNT = 3;
-        /// <summary> クリックしたノードに残すフレームのUSSクラス名。 </summary>
-        private const string FOCUS_FRAME_USS_CLASS = "stage-node-focus-frame";
-        /// <summary> 牙フレームを表示しているノードのUSSクラス名。 </summary>
-        private const string FOCUS_FRAME_NODE_USS_CLASS = "stage-node--focus-frame";
-        /// <summary> フレーム要素名。 </summary>
-        private const string FOCUS_FRAME_NAME = "StageNodeFocusFrame";
-        /// <summary> 作戦マップScrollView要素名。 </summary>
-        private const string STAGE_MAP_SCROLL_VIEW_NAME = "StageNodeRoot";
-        /// <summary> 作戦マップ内容要素名。 </summary>
-        private const string STAGE_MAP_CONTENT_NAME = "MainRow";
-        /// <summary> 自動生成する作戦マップ描画領域名。 </summary>
-        private const string STAGE_MAP_CANVAS_NAME = "StageMapCanvas";
-        /// <summary> 作戦マップ描画領域のUSSクラス。 </summary>
-        private const string STAGE_MAP_CANVAS_USS_CLASS = "stage-map-canvas";
-        /// <summary> 作戦マップ描画領域のズーム中USSクラス。 </summary>
-        private const string STAGE_MAP_CANVAS_ZOOMED_USS_CLASS = "stage-map-canvas--zoomed";
-        /// <summary> ズーム演出の所要時間(秒)。USS側のtransition-durationと一致させる。 </summary>
-        private const float ZOOM_TRANSITION_DURATION_SECONDS = 0.35f;
-        /// <summary> スクロール位置補間の実行間隔(ミリ秒)。 </summary>
-        private const long SCROLL_ANIMATION_INTERVAL_MS = 16L;
-        /// <summary> 接続線塗りつぶし要素名。 </summary>
-        private const string CONNECTION_FILL_NAME = "ConnectionFill";
         /// <summary> ステージ詳細画面のルート要素名。 </summary>
         private const string DETAIL_SCREEN_NAME = "StageDetailContainer";
-        /// <summary> 作戦マップ背景画像要素名。 </summary>
-        private const string BACKGROUND_IMAGE_NAME = "BackgroundImage";
-        /// <summary>
-        ///     背景画像の拡大率。StageSelect.uxmlの BackgroundImage 要素に設定した scale と一致させること。
-        ///     resolvedStyle.scaleの実行時読み取りは反映タイミングが不安定なため、固定値として持つ。
-        /// </summary>
-        private const float BACKGROUND_ZOOM_SCALE = 1.2f;
         /// <summary> 設定画面ショートカットボタン要素名。 </summary>
         private const string SETTING_SHORTCUT_BUTTON_NAME = "SettingShortcutButton";
         /// <summary> 装備スキルスロットが空であることを表すID。 </summary>
         private const int EMPTY_SKILL_ID = -1;
-        /// <summary> ノードの一辺の長さ。 </summary>
-        private const float NODE_SIZE = 125.0f;
-        /// <summary> 列間の中心距離。 </summary>
-        private const float HORIZONTAL_SPACING = 275.0f;
-        /// <summary> 行間の中心距離。 </summary>
-        private const float VERTICAL_SPACING = 200.0f;
-        /// <summary> マップ内容の周囲余白。 </summary>
-        private const float MAP_PADDING = 50.0f;
-        /// <summary> 接続線の太さ。 </summary>
-        private const float CONNECTION_THICKNESS = 17.5f;
-        /// <summary> 開いた直後の見た目を変えずに左方向へドラッグできる余白幅。 </summary>
-        private const float MAP_LEFT_DRAG_BUFFER = 500.0f;
-        /// <summary> クリック時ズームでノード中心を合わせる、画面全体に対する横位置の割合(0〜1)。 </summary>
-        private const float FOCUS_TARGET_SCREEN_RATIO = 0.25f;
-        /// <summary> 縦中央位置からのノード配置オフセット(px)。負の値で上方向へ移動する。 </summary>
-        private const float NODE_VERTICAL_OFFSET = 100.0f;
 
         [SerializeField, Tooltip("ステージ選択画面のUIDocumentです。")]
         private UIDocument _uiDocument;
@@ -176,27 +107,12 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         private SaveData _loadedSaveData;
         private SubMissionAchievementResolver _subMissionAchievementResolver;
         private SkillInputProgressViewSetting _skillBeatVisualSetting;
-        private ScrollView _stageMapScrollView;
-        private VisualElement _stageMapContent;
-        private VisualElement _stageMapCanvas;
-        private float _stageMapCanvasHeight;
-        private float _stageMapCanvasWidth;
-        private float _scrollOffsetBeforeZoom;
-        private IVisualElementScheduledItem _scrollAnimationItem;
-        private ScrollViewDragManipulator _stageMapDragManipulator;
-        private VisualElement _stageNodeFocusFrame;
-        private bool _isFocusFrameLocked;
-        private Dictionary<StageId, VisualElement> _stageNodeElementMap;
-        private VisualElement _initialStageFocusElement;
-        private Dictionary<StageId, Vector2> _stageNodeCenterMap;
+        private StageMapView _stageMapView;
         private bool _isSubscribed;
         private VisualElement _rootVisualElement;
         private VisualElement _detailScreenRoot;
-        private VisualElement _backgroundImageElement;
-        private IVisualElementScheduledItem _backgroundParallaxItem;
         private Button _settingShortcutButton;
         private IDisposable _settingShortcutButtonActivation;
-        private Dictionary<StageId, VisualElement> _nodeStarRowMap;
         private StageSelectModuleContainer _moduleContainer;
         private bool _isModuleContainerRegistered;
         private LoadingScreenController _loadingScreenController;
@@ -373,7 +289,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             _detailScreenView.SetForcedSortieMode(true);
             _detailScreenView.HideImmediately();
             _settingShortcutButton?.SetEnabled(false);
-            _stageMapScrollView.SetEnabled(false);
+            _stageMapView?.SetInteractable(false);
             _outGameUIEvent.OnShownStageSelectionScreen?.Invoke();
             return true;
         }
@@ -398,21 +314,6 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         }
 
         /// <summary>
-        ///     コントローラーのフォーカス移動先へ、マウス操作と同じ牙フレームを表示します。
-        /// </summary>
-        private void HandleStageNodeFocusInHandler(FocusInEvent focusEvent)
-        {
-            if (_isFocusFrameLocked || focusEvent.target is not VisualElement node
-                || !node.ClassListContains(NODE_USS_CLASS) || !node.enabledInHierarchy)
-            {
-                return;
-            }
-
-            AttachFocusFrameTo(node);
-            _stageMapScrollView?.ScrollTo(node);
-        }
-
-        /// <summary>
         ///     ステージノードが選択されたときのイベントハンドラ。
         ///     クリックと決定操作(コントローラーのAボタン)の両方から通知される。
         ///     クリック時と同じく、選択したノードへフォーカスフレームを固定する。
@@ -422,18 +323,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             StageId stageId = new StageId(stageIdValue);
             if (_isForcedSortieMode && !stageId.Equals(_forcedStageId)) { return; }
 
-            if (_stageNodeElementMap != null
-                && _stageNodeElementMap.TryGetValue(stageId, out VisualElement nodeElement))
-            {
-                AttachFocusFrameTo(nodeElement);
-                _isFocusFrameLocked = true;
-            }
-
-            if (_stageNodeCenterMap != null
-                && _stageNodeCenterMap.TryGetValue(stageId, out Vector2 nodeCenter))
-            {
-                ZoomMapToNode(nodeCenter);
-            }
+            _stageMapView?.SelectNode(stageIdValue);
 
             _stageSelectController.OnStageNodeSelected(stageIdValue);
             ShowStarRowForSelectedNode(stageId);
@@ -445,34 +335,16 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         /// <param name="selectedStageId"> 選択されたステージのID。 </param>
         private void ShowStarRowForSelectedNode(StageId selectedStageId)
         {
-            HideAllStarRows();
+            if (_stageMapView == null) { return; }
 
-            if (_nodeStarRowMap == null
-                || !_nodeStarRowMap.TryGetValue(selectedStageId, out VisualElement starRow))
-            {
-                return;
-            }
-
-            if (!_stageTree.TryGetNode(selectedStageId, out StageNode node)) { return; }
-
-            bool[] subMissionCleared = _subMissionAchievementResolver?.Resolve(node);
-            if (subMissionCleared == null || subMissionCleared.Length == 0) { return; }
-
-            for (int i = 0; i < starRow.childCount; i++)
-            {
-                if (starRow[i] is not Image star) { continue; }
-
-                if (i >= subMissionCleared.Length)
-                {
-                    star.style.display = DisplayStyle.None;
-                    continue;
-                }
-
-                star.sprite = subMissionCleared[i] ? _achievedStarSprite : _unachievedStarSprite;
-                star.style.display = DisplayStyle.Flex;
-            }
-
-            starRow.style.display = DisplayStyle.Flex;
+            bool[] subMissionCleared = _stageTree.TryGetNode(selectedStageId, out StageNode node)
+                ? _subMissionAchievementResolver?.Resolve(node)
+                : null;
+            _stageMapView.ShowStarRow(
+                selectedStageId.Value,
+                subMissionCleared,
+                _achievedStarSprite,
+                _unachievedStarSprite);
         }
 
         /// <summary>
@@ -480,12 +352,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         /// </summary>
         private void HideAllStarRows()
         {
-            if (_nodeStarRowMap == null) { return; }
-
-            foreach (VisualElement starRow in _nodeStarRowMap.Values)
-            {
-                starRow.style.display = DisplayStyle.None;
-            }
+            _stageMapView?.HideAllStarRows();
         }
 
         /// <summary>
@@ -495,8 +362,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         {
             if (_isForcedSortieMode) { return; }
 
-            _isFocusFrameLocked = false;
-            ResetMapZoom();
+            _stageMapView?.ClearSelection(false);
             _detailScreenView.Hide();
             HideAllStarRows();
         }
@@ -595,7 +461,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         /// <param name="evt"> ポインタ押下イベント。 </param>
         private void HandleRootPointerDown(PointerDownEvent evt)
         {
-            if (!_isFocusFrameLocked) { return; }
+            if (_stageMapView == null || !_stageMapView.IsSelectionLocked) { return; }
 
             if (evt.target is not VisualElement target) { return; }
 
@@ -607,10 +473,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                 return;
             }
 
-            for (VisualElement current = target; current != null; current = current.parent)
-            {
-                if (current.ClassListContains(NODE_USS_CLASS)) { return; }
-            }
+            if (_stageMapView.IsInsideNode(target)) { return; }
 
             _outGameUIEvent.OnStageDetailClosed?.Invoke();
         }
@@ -622,9 +485,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         {
             if (_isForcedSortieMode) { return; }
 
-            _isFocusFrameLocked = false;
-            DetachFocusFrame();
-            ResetMapZoom();
+            _stageMapView?.ClearSelection(true);
             _detailScreenView.Hide();
             HideAllStarRows();
         }
@@ -763,7 +624,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         {
             try
             {
-                VisualElement initialFocusBefore = _initialStageFocusElement;
+                VisualElement initialFocusBefore = _stageMapView?.InitialFocusElement;
                 Partitura.TryGet(out StageSelectScreenView screenView);
                 VisualElement focusedBefore = screenView?.FocusedElement;
 
@@ -778,8 +639,10 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                 await ApplyNewlyClearedStagesAsync(_cts.Token);
 
                 // 解放演出中に移動・決定したフォーカスや、他画面からの復元は上書きしない。
-                if (_isInitialized && !_isForcedSortieMode && !_isFocusFrameLocked
-                    && screenView != null && _initialStageFocusElement != initialFocusBefore
+                VisualElement initialFocusAfter = _stageMapView?.InitialFocusElement;
+                bool isSelectionLocked = _stageMapView?.IsSelectionLocked ?? false;
+                if (_isInitialized && !_isForcedSortieMode && !isSelectionLocked
+                    && screenView != null && initialFocusAfter != initialFocusBefore
                     && (focusedBefore == null || focusedBefore == initialFocusBefore)
                     && (screenView.FocusedElement == focusedBefore
                         || screenView.FocusedElement == initialFocusBefore))
@@ -794,53 +657,6 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             {
                 Debug.LogException(exception, this);
             }
-        }
-
-        /// <summary>
-        ///     作戦マップの表示領域変更に合わせて縦中央位置を更新する。
-        /// </summary>
-        /// <param name="evt"> 変更後の表示領域情報。</param>
-        private void StageMapViewportGeometryChangedHandler(GeometryChangedEvent evt)
-        {
-            UpdateStageMapVerticalAlignment(evt.newRect.height);
-            UpdateStageMapContentWidth(evt.newRect.width);
-        }
-
-        /// <summary>
-        ///     作戦マップ内容要素の幅を、右端ノードもフォーカス位置へスクロールできる長さに更新する。
-        /// </summary>
-        /// <param name="viewportWidth"> 作戦マップScrollViewの表示領域幅。 </param>
-        private void UpdateStageMapContentWidth(float viewportWidth)
-        {
-            if (_stageMapContent == null) { return; }
-
-            _stageMapContent.style.width =
-                _stageMapCanvasWidth + MAP_LEFT_DRAG_BUFFER + CalculateMapRightScrollBuffer(viewportWidth);
-        }
-
-        /// <summary>
-        ///     キャンバス右端の座標が表示領域のフォーカス位置まで来られるよう、右側に足すスクロール余白を求める。
-        /// </summary>
-        /// <param name="viewportWidth"> 作戦マップScrollViewの表示領域幅。 </param>
-        /// <returns> 右側のスクロール余白。表示領域幅が未確定の場合は0。 </returns>
-        private float CalculateMapRightScrollBuffer(float viewportWidth)
-        {
-            if (!IsValidLayoutLength(viewportWidth)) { return 0.0f; }
-
-            return viewportWidth * (1.0f - FOCUS_TARGET_SCREEN_RATIO);
-        }
-
-        /// <summary>
-        ///     作戦マップの水平スクロール可能な最大オフセットを求める。
-        /// </summary>
-        /// <returns> 右側のスクロール余白を含めた最大スクロールオフセットX。 </returns>
-        private float GetStageMapMaxScrollX()
-        {
-            float viewportWidth = GetStageMapViewportWidth();
-            return Mathf.Max(
-                0.0f,
-                _stageMapCanvasWidth + MAP_LEFT_DRAG_BUFFER
-                    + CalculateMapRightScrollBuffer(viewportWidth) - viewportWidth);
         }
 
         /// <summary>
@@ -946,7 +762,6 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             _detailScreenRoot = detailRoot;
             _rootVisualElement.RegisterCallback<PointerDownEvent>(
                 HandleRootPointerDown, TrickleDown.TrickleDown);
-            _rootVisualElement.RegisterCallback<FocusInEvent>(HandleStageNodeFocusInHandler);
 
             _settingShortcutButton = root.Q<Button>(SETTING_SHORTCUT_BUTTON_NAME);
             if (_settingShortcutButton != null)
@@ -980,17 +795,16 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                 return false;
             }
 
-            if (!TryBuildStageMapElements(
-                    root,
-                    nodePositions,
-                    out Dictionary<StageId, VisualElement> nodeElementMap,
-                    out Dictionary<StageId, List<IStageConnectionViewModel>> connectionViewMap))
+            _stageMapView?.Dispose();
+            _stageMapView = new StageMapView(root, _unachievedStarSprite);
+            if (!_stageMapView.TryBuild(
+                    CreateNodeDisplays(nodePositions),
+                    CreateConnectionDisplays()))
             {
                 return false;
             }
 
-            _stageNodeElementMap = nodeElementMap;
-            BuildNodeComponents(nodeElementMap, connectionViewMap);
+            BuildNodeComponents();
 
             // --- Adaptor 層 ---
             BuildControllers();
@@ -1041,7 +855,6 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             {
                 _rootVisualElement.UnregisterCallback<PointerDownEvent>(
                     HandleRootPointerDown, TrickleDown.TrickleDown);
-                _rootVisualElement.UnregisterCallback<FocusInEvent>(HandleStageNodeFocusInHandler);
                 _rootVisualElement = null;
             }
             _detailScreenRoot = null;
@@ -1051,40 +864,20 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                 _settingShortcutButtonActivation = null;
                 _settingShortcutButton = null;
             }
-            _backgroundParallaxItem?.Pause();
-            _backgroundParallaxItem = null;
-            _backgroundImageElement = null;
-            UnregisterStageMapGeometryCallback();
-            if (_stageMapDragManipulator != null)
-            {
-                _stageMapDragManipulator.DragStarted -= HandleStageMapDragStarted;
-                _stageMapDragManipulator.target = null;
-                _stageMapDragManipulator = null;
-            }
+            // 作戦マップの購読・スケジュール・要素を手放す。
+            _stageMapView?.Dispose();
+            _stageMapView = null;
             // 実行中の処理を止め、ノードのコンポーネントを破棄して、読み込んだアセットを解放する。
             _cts?.Cancel();
             DisposeNodeComponents();
             _cts?.Dispose();
             _cts = null;
             ReleaseLoadedResources();
-            // マップとフォーカスの状態を消す。
-            _stageMapScrollView = null;
-            _stageMapContent = null;
-            _stageMapCanvas = null;
-            _stageMapCanvasHeight = 0.0f;
-            _stageMapCanvasWidth = 0.0f;
-            DetachFocusFrame();
-            _stageNodeFocusFrame = null;
-            _isFocusFrameLocked = false;
-            _stageNodeElementMap = null;
-            _initialStageFocusElement = null;
-            _stageNodeCenterMap = null;
             _battleSortieSelectionService = null;
             _loadingScreenController = null;
             _isAutomaticTutorialFlowStarted = false;
             _subMissionAchievementResolver = null;
             _skillBeatVisualSetting = null;
-            _nodeStarRowMap = null;
             _isInitialized = false;
         }
 
@@ -1219,197 +1012,9 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         }
 
         /// <summary>
-        ///     StageTreeの配置情報からノードと接続線のVisualElementを生成する。
-        /// </summary>
-        /// <param name="root"> 作戦画面のルート要素。</param>
-        /// <param name="nodePositions"> ステージID別のグリッド位置。</param>
-        /// <param name="nodeElementMap"> 生成したノード要素。</param>
-        /// <param name="connectionViewMap"> 接続先別の接続線ViewModel一覧。</param>
-        /// <returns> 生成に成功した場合はtrue。</returns>
-        private bool TryBuildStageMapElements(
-            VisualElement root,
-            IReadOnlyDictionary<StageId, StageMapNodePosition> nodePositions,
-            out Dictionary<StageId, VisualElement> nodeElementMap,
-            out Dictionary<StageId, List<IStageConnectionViewModel>> connectionViewMap)
-        {
-            nodeElementMap = new Dictionary<StageId, VisualElement>(_stageTree.Nodes.Count);
-            connectionViewMap = new Dictionary<StageId, List<IStageConnectionViewModel>>();
-            ScrollView mapScrollView = root.Q<ScrollView>(STAGE_MAP_SCROLL_VIEW_NAME);
-            VisualElement mapContent = root.Q<VisualElement>(STAGE_MAP_CONTENT_NAME);
-            if (mapScrollView == null || mapContent == null)
-            {
-                Debug.LogError(
-                    $"[{nameof(StageSelectInitializer)}] 作戦マップのScrollViewまたは内容要素が見つかりませんでした。",
-                    this);
-                return false;
-            }
-
-            UnregisterStageMapGeometryCallback();
-            if (_stageMapDragManipulator != null)
-            {
-                _stageMapDragManipulator.DragStarted -= HandleStageMapDragStarted;
-                _stageMapDragManipulator.target = null;
-                _stageMapDragManipulator = null;
-            }
-            mapContent.Clear();
-            var mapCanvas = new VisualElement
-            {
-                name = STAGE_MAP_CANVAS_NAME,
-                pickingMode = PickingMode.Position,
-            };
-            mapCanvas.AddToClassList(STAGE_MAP_CANVAS_USS_CLASS);
-            mapContent.Add(mapCanvas);
-            Dictionary<StageId, Vector2> nodeCenters = BuildNodeCenterMap(
-                mapCanvas,
-                nodePositions,
-                out float canvasWidth,
-                out float canvasHeight);
-            mapContent.style.position = Position.Relative;
-            mapContent.style.width = canvasWidth + MAP_LEFT_DRAG_BUFFER;
-            mapContent.style.flexShrink = 0.0f;
-            mapCanvas.style.left = MAP_LEFT_DRAG_BUFFER;
-            BuildConnectionElements(mapCanvas, nodeCenters, connectionViewMap);
-            BuildNodeElements(mapCanvas, nodeCenters, nodeElementMap);
-            _stageNodeCenterMap = nodeCenters;
-
-            _stageMapScrollView = mapScrollView;
-            _stageMapContent = mapContent;
-            _stageMapCanvas = mapCanvas;
-            _stageMapCanvasHeight = canvasHeight;
-            _stageMapCanvasWidth = canvasWidth;
-            UpdateStageMapContentWidth(GetStageMapViewportWidth());
-            _stageMapScrollView.contentViewport.RegisterCallback<GeometryChangedEvent>(
-                StageMapViewportGeometryChangedHandler);
-            _stageMapDragManipulator = new ScrollViewDragManipulator(_stageMapScrollView, ScrollDragAxis.Horizontal);
-            _stageMapDragManipulator.DragStarted += HandleStageMapDragStarted;
-            UpdateStageMapVerticalAlignment(
-                _stageMapScrollView.contentViewport.resolvedStyle.height);
-            _stageMapScrollView.schedule.Execute(UpdateStageMapVerticalAlignmentAfterLayout);
-            _stageMapScrollView.schedule.Execute(() =>
-            {
-                if (_stageMapScrollView == null) { return; }
-                _stageMapScrollView.scrollOffset =
-                    new Vector2(MAP_LEFT_DRAG_BUFFER, _stageMapScrollView.scrollOffset.y);
-            });
-
-            // rootはOutGame.uxml側の共通ツリー全体であり、"BackgroundImage"という名前は
-            // Home/SkillBuildなど他画面にも同名で存在するため、root.Q(...)では文書順で最初に
-            // ヒットした別画面の要素を誤って取得してしまう。作戦画面自身のScrollViewの親
-            // (StageSelect.uxmlの実体ルート)を起点にクエリし、必ず自画面の要素を取得する。
-            _backgroundImageElement = mapScrollView.parent?.Q<VisualElement>(BACKGROUND_IMAGE_NAME);
-            _backgroundParallaxItem?.Pause();
-            _backgroundParallaxItem = _stageMapScrollView.schedule
-                .Execute(UpdateBackgroundParallax)
-                .Every(SCROLL_ANIMATION_INTERVAL_MS);
-            return true;
-        }
-
-        /// <summary>
-        ///     作戦マップのスクロール位置に合わせて背景画像を左右にパンする。
-        ///     背景はズーム表示ではみ出した右側分を、スクロール0%で画像の左端、100%で右端が見えるよう按分してずらす。
-        /// </summary>
-        private void UpdateBackgroundParallax()
-        {
-            if (_backgroundImageElement == null || _stageMapScrollView == null) { return; }
-
-            // horizontalScroller.lowValue/highValueはhorizontal-scroller-visibility="Hidden"の
-            // 影響でタイミングによって範囲が取得できないことがあるため、
-            // ClampScrollOffsetXと同じ「自前で追跡しているキャンバス幅/表示領域幅」から算出する。
-            float viewportWidth = GetStageMapViewportWidth();
-            float maxScrollX = GetStageMapMaxScrollX();
-            float t = maxScrollX > 0.0f
-                ? Mathf.Clamp01(_stageMapScrollView.scrollOffset.x / maxScrollX)
-                : 0.0f;
-
-            // resolvedStyle.scaleは値の反映タイミングが不安定なため、
-            // USS側のscale: 1.2 1.2と対応する固定値を直接使う。
-            float extraWidth = viewportWidth * (BACKGROUND_ZOOM_SCALE - 1.0f);
-
-            _backgroundImageElement.style.translate = new Translate(-t * extraWidth, 0.0f);
-        }
-
-        /// <summary>
-        ///     UIレイアウト確定後の表示領域サイズを使用して縦中央位置を更新する。
-        /// </summary>
-        private void UpdateStageMapVerticalAlignmentAfterLayout()
-        {
-            if (_stageMapScrollView == null)
-            {
-                return;
-            }
-
-            float viewportHeight = _stageMapScrollView.contentViewport.layout.height;
-            if (!IsValidLayoutLength(viewportHeight))
-            {
-                viewportHeight = _stageMapScrollView.contentViewport.resolvedStyle.height;
-            }
-            if (!IsValidLayoutLength(viewportHeight))
-            {
-                viewportHeight = _stageMapScrollView.layout.height;
-            }
-
-            UpdateStageMapVerticalAlignment(viewportHeight);
-        }
-
-        /// <summary>
-        ///     作戦マップCanvasを表示領域の縦中央へ配置する。
-        /// </summary>
-        /// <param name="viewportHeight"> ScrollView表示領域の高さ。</param>
-        private void UpdateStageMapVerticalAlignment(float viewportHeight)
-        {
-            if (_stageMapContent == null || _stageMapCanvas == null)
-            {
-                return;
-            }
-
-            if (!IsValidLayoutLength(viewportHeight))
-            {
-                viewportHeight = _stageMapCanvasHeight;
-            }
-
-            float contentHeight = Mathf.Max(_stageMapCanvasHeight, viewportHeight);
-            float canvasTop = (contentHeight - _stageMapCanvasHeight) * 0.5f + NODE_VERTICAL_OFFSET;
-            _stageMapContent.style.height = contentHeight;
-            _stageMapCanvas.style.top = canvasTop;
-        }
-
-        /// <summary>
-        ///     UIレイアウトから取得した長さが配置計算に使用可能か判定する。
-        /// </summary>
-        /// <param name="length"> 判定する長さ。</param>
-        /// <returns> 有限の正数である場合はtrue。</returns>
-        private static bool IsValidLayoutLength(float length)
-        {
-            return !float.IsNaN(length)
-                && !float.IsInfinity(length)
-                && length > 0.0f;
-        }
-
-        /// <summary>
-        ///     作戦マップ表示領域のサイズ変更購読を解除する。
-        /// </summary>
-        private void UnregisterStageMapGeometryCallback()
-        {
-            _stageMapScrollView?.contentViewport?.UnregisterCallback<GeometryChangedEvent>(
-                StageMapViewportGeometryChangedHandler);
-        }
-
-        /// <summary>
-        ///     作戦マップのドラッグパン開始時に、進行中のズームスクロールアニメーションを止めて競合を避ける。
-        /// </summary>
-        private void HandleStageMapDragStarted()
-        {
-            _scrollAnimationItem?.Pause();
-        }
-
-        /// <summary>
         ///     StageNodeViewとStageNodePresenterを生成して各リストへ登録する。
         /// </summary>
-        /// <param name="nodeElementMap"> ステージID別のノード要素。</param>
-        /// <param name="connectionViewMap"> 接続先別の接続線ViewModel一覧。</param>
-        private void BuildNodeComponents(
-            Dictionary<StageId, VisualElement> nodeElementMap,
-            Dictionary<StageId, List<IStageConnectionViewModel>> connectionViewMap)
+        private void BuildNodeComponents()
         {
             _nodeViews = new List<StageNodeView>(_stageTree.Nodes.Count);
             _nodePresenters = new List<StageNodePresenter>(_stageTree.Nodes.Count);
@@ -1422,11 +1027,12 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             {
                 StageNode node = _stageTree.Nodes[i];
                 StageId stageId = node.Id;
-                VisualElement nodeElement = nodeElementMap[stageId];
+                VisualElement nodeElement = _stageMapView.NodeElements[stageId.Value];
                 var nodeView = new StageNodeView(nodeElement, stageId.Value, _outGameUIEvent);
 
                 // このノードへの接続線View一覧を取得する（存在しない場合はnull）。
-                connectionViewMap.TryGetValue(stageId, out List<IStageConnectionViewModel> incomingConnectionViews);
+                IReadOnlyList<IStageConnectionViewModel> incomingConnectionViews =
+                    _stageMapView.GetIncomingConnections(stageId.Value);
 
                 var nodePresenter = new StageNodePresenter(
                     node,
@@ -1450,360 +1056,63 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         private void UpdateInitialStageFocus()
         {
             // 解放演出の待機中にシーンが破棄された場合は、解放済みUIへ触らない。
-            if (_stageNodeElementMap == null || _stageNodeCenterMap == null)
+            if (_stageMapView == null || _stageTree == null)
             {
                 return;
             }
 
-            VisualElement latestNodeElement = null;
-            float latestColumnX = float.NegativeInfinity;
+            List<int> unlockedStageIds = new(_stageTree.Nodes.Count);
             foreach (StageNode node in _stageTree.Nodes)
             {
-                if (node.Status == StageStatus.Locked
-                    || !_stageNodeElementMap.TryGetValue(node.Id, out VisualElement element)
-                    || !element.enabledSelf
-                    || element.style.display.value == DisplayStyle.None
-                    || element.style.visibility.value == Visibility.Hidden
-                    || !_stageNodeCenterMap.TryGetValue(node.Id, out Vector2 center)
-                    || center.x <= latestColumnX)
+                if (node.Status != StageStatus.Locked)
                 {
-                    continue;
+                    unlockedStageIds.Add(node.Id.Value);
                 }
-
-                latestNodeElement = element;
-                latestColumnX = center.x;
             }
 
-            _initialStageFocusElement?.RemoveFromClassList(UINavigationExtensions.INITIAL_FOCUS_CLASS_NAME);
-            _initialStageFocusElement = latestNodeElement;
-            _initialStageFocusElement?.AddToClassList(UINavigationExtensions.INITIAL_FOCUS_CLASS_NAME);
+            _stageMapView.UpdateInitialFocus(unlockedStageIds);
         }
 
         /// <summary>
-        ///     グリッド位置を画面座標へ変換してマップ内容サイズを設定する。
+        ///     ステージツリーの配置から、作戦マップに置くノードの表示情報を作ります。
         /// </summary>
-        /// <param name="mapCanvas"> ノードと接続線を格納する描画領域。</param>
         /// <param name="nodePositions"> ステージID別のグリッド位置。</param>
-        /// <param name="contentWidth"> 描画領域の幅。</param>
-        /// <param name="contentHeight"> 描画領域の高さ。</param>
-        /// <returns> ステージID別のノード中心座標。</returns>
-        private static Dictionary<StageId, Vector2> BuildNodeCenterMap(
-            VisualElement mapCanvas,
-            IReadOnlyDictionary<StageId, StageMapNodePosition> nodePositions,
-            out float contentWidth,
-            out float contentHeight)
+        /// <returns> ノード順の表示情報。</returns>
+        private List<StageMapNodeDisplay> CreateNodeDisplays(
+            IReadOnlyDictionary<StageId, StageMapNodePosition> nodePositions)
         {
-            // 列ごとの行数と、最大の列番号・行数を求める。
-            Dictionary<int, int> columnCounts = new();
-            int maxColumn = 0;
-            int maxRowCount = 1;
-            foreach (KeyValuePair<StageId, StageMapNodePosition> pair in nodePositions)
-            {
-                int rowCount = pair.Value.Row + 1;
-                if (!columnCounts.TryGetValue(pair.Value.Column, out int currentRowCount)
-                    || rowCount > currentRowCount)
-                {
-                    columnCounts[pair.Value.Column] = rowCount;
-                }
-                maxColumn = Mathf.Max(maxColumn, pair.Value.Column);
-                maxRowCount = Mathf.Max(maxRowCount, rowCount);
-            }
-
-            // マップ全体の大きさを決める。
-            contentWidth = MAP_PADDING * 2.0f + NODE_SIZE + maxColumn * HORIZONTAL_SPACING;
-            contentHeight = MAP_PADDING * 2.0f + NODE_SIZE + (maxRowCount - 1) * VERTICAL_SPACING;
-            mapCanvas.style.position = Position.Absolute;
-            mapCanvas.style.left = 0.0f;
-            mapCanvas.style.top = 0.0f;
-            mapCanvas.style.width = contentWidth;
-            mapCanvas.style.height = contentHeight;
-
-            // 各ノードの中心位置を求める。行数が少ない列は縦方向の中央に寄せる。
-            Dictionary<StageId, Vector2> nodeCenters = new(nodePositions.Count);
-            foreach (KeyValuePair<StageId, StageMapNodePosition> pair in nodePositions)
-            {
-                int columnCount = columnCounts[pair.Value.Column];
-                float columnOffset = (maxRowCount - columnCount) * VERTICAL_SPACING * 0.5f;
-                float centerX = MAP_PADDING + NODE_SIZE * 0.5f
-                    + pair.Value.Column * HORIZONTAL_SPACING;
-                float centerY = MAP_PADDING + NODE_SIZE * 0.5f + columnOffset
-                    + pair.Value.Row * VERTICAL_SPACING;
-                nodeCenters.Add(pair.Key, new Vector2(centerX, centerY));
-            }
-
-            return nodeCenters;
-        }
-
-        /// <summary>
-        ///     Bindごとの接続線要素を生成する。
-        /// </summary>
-        /// <param name="mapContent"> 接続線を格納する要素。</param>
-        /// <param name="nodeCenters"> ステージID別のノード中心座標。</param>
-        /// <param name="connectionViewMap"> 接続先別の接続線ViewModel一覧。</param>
-        private void BuildConnectionElements(
-            VisualElement mapContent,
-            Dictionary<StageId, Vector2> nodeCenters,
-            Dictionary<StageId, List<IStageConnectionViewModel>> connectionViewMap)
-        {
-            for (int i = 0; i < _stageTree.Connections.Count; i++)
-            {
-                // 接続元から接続先へ向かう線を、回転させた要素として配置する。
-                StageNodeConnection connection = _stageTree.Connections[i];
-                Vector2 fromPosition = nodeCenters[connection.FromStageId];
-                Vector2 toPosition = nodeCenters[connection.ToStageId];
-                Vector2 direction = toPosition - fromPosition;
-
-                var connectionElement = new VisualElement
-                {
-                    name = $"connection-{connection.FromStageId.Value}-{connection.ToStageId.Value}",
-                    pickingMode = PickingMode.Ignore,
-                };
-                connectionElement.AddToClassList(CONNECTION_USS_CLASS);
-                connectionElement.style.position = Position.Absolute;
-                connectionElement.style.left = fromPosition.x;
-                connectionElement.style.top = fromPosition.y - CONNECTION_THICKNESS * 0.5f;
-                connectionElement.style.width = direction.magnitude;
-                connectionElement.style.height = CONNECTION_THICKNESS;
-                connectionElement.style.transformOrigin = new TransformOrigin(
-                    Length.Percent(0.0f),
-                    Length.Percent(50.0f));
-                connectionElement.style.rotate = new Rotate(
-                    new Angle(
-                        Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg,
-                        AngleUnit.Degree));
-
-                // 進行度に応じて伸ばす塗りの要素を加える。
-                var fillElement = new VisualElement
-                {
-                    name = CONNECTION_FILL_NAME,
-                    pickingMode = PickingMode.Ignore,
-                };
-                fillElement.AddToClassList(CONNECTION_FILL_USS_CLASS);
-                connectionElement.Add(fillElement);
-                mapContent.Add(connectionElement);
-
-                // 接続先のステージごとに、入ってくる接続の表示をまとめる。
-                if (!connectionViewMap.TryGetValue(
-                        connection.ToStageId,
-                        out List<IStageConnectionViewModel> incomingConnections))
-                {
-                    incomingConnections = new List<IStageConnectionViewModel>();
-                    connectionViewMap.Add(connection.ToStageId, incomingConnections);
-                }
-
-                incomingConnections.Add(new StageNodeConnectionView(connectionElement));
-            }
-        }
-
-        /// <summary>
-        ///     ステージごとのノード要素と、クリックしたノードに残すフレームを生成する。
-        ///     フレームは表示対象ノードの子として付け替え、ノードの scale アニメーションに追従させる。
-        /// </summary>
-        /// <param name="mapContent"> ノードを格納する要素。</param>
-        /// <param name="nodeCenters"> ステージID別のノード中心座標。</param>
-        /// <param name="nodeElementMap"> 生成したノード要素。</param>
-        private void BuildNodeElements(
-            VisualElement mapContent,
-            Dictionary<StageId, Vector2> nodeCenters,
-            Dictionary<StageId, VisualElement> nodeElementMap)
-        {
-            DetachFocusFrame();
-            _stageNodeFocusFrame = new VisualElement
-            {
-                name = FOCUS_FRAME_NAME,
-                pickingMode = PickingMode.Ignore,
-            };
-            _stageNodeFocusFrame.AddToClassList(FOCUS_FRAME_USS_CLASS);
-            _isFocusFrameLocked = false;
-            _nodeStarRowMap = new Dictionary<StageId, VisualElement>(_stageTree.Nodes.Count);
-
+            List<StageMapNodeDisplay> nodes = new(_stageTree.Nodes.Count);
             for (int i = 0; i < _stageTree.Nodes.Count; i++)
             {
                 StageNode node = _stageTree.Nodes[i];
-                Vector2 center = nodeCenters[node.Id];
-                var nodeElement = new Button
-                {
-                    name = $"stage-{node.Id.Value}",
-                    text = string.Empty,
-                };
-                nodeElement.AddToClassList("button");
-                nodeElement.AddToClassList(NODE_USS_CLASS);
-                nodeElement.AddToClassList(
-                    node.Definition.StageType == StageType.Battle
-                        ? BATTLE_NODE_USS_CLASS
-                        : STAGE_NODE_USS_CLASS);
-                nodeElement.style.position = Position.Absolute;
-                nodeElement.style.left = center.x - NODE_SIZE * 0.5f;
-                nodeElement.style.top = center.y - NODE_SIZE * 0.5f;
-                nodeElement.style.width = NODE_SIZE;
-                nodeElement.style.height = NODE_SIZE;
-
-                // ホバー中はフレームをそのノードの子へ付け替える。選択固定中は動かさない。
-                // クリックと決定操作(コントローラーのAボタン)によるフレーム固定は、
-                // 両方から通知される HandleStageNodeSelected で行う。
-                VisualElement focusTargetNode = nodeElement;
-                nodeElement.RegisterCallback<PointerEnterEvent>(_ =>
-                {
-                    if (_isFocusFrameLocked) { return; }
-                    AttachFocusFrameTo(focusTargetNode);
-                });
-
-                var icon = new VisualElement
-                {
-                    pickingMode = PickingMode.Ignore,
-                };
-                icon.AddToClassList(NODE_ICON_USS_CLASS);
-                icon.AddToClassList(
-                    node.Definition.StageType == StageType.Battle
-                        ? NODE_ICON_BATTLE_USS_CLASS
-                        : NODE_ICON_SCENARIO_USS_CLASS);
-                nodeElement.Add(icon);
-
-                var label = new Label(node.Definition.StageName)
-                {
-                    pickingMode = PickingMode.Ignore,
-                };
-                label.AddToClassList(NODE_LABEL_USS_CLASS);
-                nodeElement.Add(label);
-
-                var starRow = new VisualElement
-                {
-                    pickingMode = PickingMode.Ignore,
-                };
-                starRow.AddToClassList(NODE_STAR_ROW_USS_CLASS);
-                for (int starIndex = 0; starIndex < NODE_STAR_MAX_COUNT; starIndex++)
-                {
-                    var star = new Image
-                    {
-                        pickingMode = PickingMode.Ignore,
-                        sprite = _unachievedStarSprite,
-                    };
-                    star.AddToClassList(NODE_STAR_USS_CLASS);
-                    starRow.Add(star);
-                }
-                nodeElement.Add(starRow);
-                _nodeStarRowMap.Add(node.Id, starRow);
-
-                mapContent.Add(nodeElement);
-                nodeElementMap.Add(node.Id, nodeElement);
-            }
-        }
-
-        /// <summary>
-        ///     フレームを指定ノードの子へ付け替えて表示する。
-        ///     VisualElement は親を1つしか持てないため、元の親からは自動で外れる。
-        ///     Insert(0) でラベルより背面へ入れ、ラベルの視認性を保つ。
-        /// </summary>
-        /// <param name="node"> フレームを乗せる対象ノード。</param>
-        private void AttachFocusFrameTo(VisualElement node)
-        {
-            if (_stageNodeFocusFrame == null || node == null) { return; }
-
-            DetachFocusFrame();
-            node.Insert(0, _stageNodeFocusFrame);
-            node.AddToClassList(FOCUS_FRAME_NODE_USS_CLASS);
-            _stageNodeFocusFrame.style.display = DisplayStyle.Flex;
-        }
-
-        /// <summary>
-        ///     牙フレームと選択表示を外し、元のノードのクリア状態に応じた円へ戻します。
-        /// </summary>
-        private void DetachFocusFrame()
-        {
-            if (_stageNodeFocusFrame == null) { return; }
-
-            _stageNodeFocusFrame.parent?.RemoveFromClassList(FOCUS_FRAME_NODE_USS_CLASS);
-            _stageNodeFocusFrame.RemoveFromHierarchy();
-            _stageNodeFocusFrame.style.display = DisplayStyle.None;
-        }
-
-        /// <summary>
-        ///     指定ノードが画面中央に来るよう作戦マップをスクロールしつつ、
-        ///     そのノード中心を基点にマップ全体を拡大表示する。
-        /// </summary>
-        /// <param name="nodeCenterInCanvas"> StageMapCanvasローカル座標でのノード中心。 </param>
-        private void ZoomMapToNode(Vector2 nodeCenterInCanvas)
-        {
-            if (_stageMapCanvas == null || _stageMapScrollView == null) { return; }
-
-            _stageMapCanvas.style.transformOrigin =
-                new TransformOrigin(nodeCenterInCanvas.x, nodeCenterInCanvas.y);
-            _stageMapCanvas.AddToClassList(STAGE_MAP_CANVAS_ZOOMED_USS_CLASS);
-
-            _scrollOffsetBeforeZoom = _stageMapScrollView.scrollOffset.x;
-            float targetScrollX = CalculateCenteredScrollOffsetX(nodeCenterInCanvas.x);
-            AnimateScrollOffsetXTo(targetScrollX);
-        }
-
-        /// <summary>
-        ///     作戦マップの拡大表示を解除し、ズーム前のスクロール位置へ戻す。
-        /// </summary>
-        private void ResetMapZoom()
-        {
-            if (_stageMapCanvas == null) { return; }
-
-            _stageMapCanvas.RemoveFromClassList(STAGE_MAP_CANVAS_ZOOMED_USS_CLASS);
-            AnimateScrollOffsetXTo(_scrollOffsetBeforeZoom);
-        }
-
-        /// <summary>
-        ///     作戦マップScrollViewの表示領域幅を取得する。
-        /// </summary>
-        /// <returns> レイアウト確定済みの表示領域幅。未確定の場合はresolvedStyleの値。 </returns>
-        private float GetStageMapViewportWidth()
-        {
-            float viewportWidth = _stageMapScrollView.contentViewport.layout.width;
-            if (!IsValidLayoutLength(viewportWidth))
-            {
-                viewportWidth = _stageMapScrollView.contentViewport.resolvedStyle.width;
+                StageMapNodePosition position = nodePositions[node.Id];
+                nodes.Add(new StageMapNodeDisplay(
+                    node.Id.Value,
+                    position.Column,
+                    position.Row,
+                    node.Definition.StageType == StageType.Battle,
+                    node.Definition.StageName));
             }
 
-            return viewportWidth;
+            return nodes;
         }
 
         /// <summary>
-        ///     水平スクロールオフセットをスクロール可能範囲内へクランプする。
+        ///     ステージツリーの接続から、作戦マップに引く接続線の表示情報を作ります。
         /// </summary>
-        /// <param name="rawScrollX"> クランプ前のスクロールオフセットX。 </param>
-        /// <returns> スクロール可能範囲にクランプされたスクロールオフセット。 </returns>
-        private float ClampScrollOffsetX(float rawScrollX)
+        /// <returns> 接続線の表示情報。</returns>
+        private List<StageMapConnectionDisplay> CreateConnectionDisplays()
         {
-            float maxScrollX = GetStageMapMaxScrollX();
-            return Mathf.Clamp(rawScrollX, 0.0f, maxScrollX);
-        }
-
-        /// <summary>
-        ///     指定のキャンバスX座標が画面全体の25%位置に来るスクロールオフセットを求める。
-        /// </summary>
-        /// <param name="canvasX"> StageMapCanvasローカル座標でのX位置。 </param>
-        /// <returns> スクロール可能範囲にクランプされた目標スクロールオフセット。 </returns>
-        private float CalculateCenteredScrollOffsetX(float canvasX)
-        {
-            float contentX = MAP_LEFT_DRAG_BUFFER + canvasX;
-            float targetScreenX = GetStageMapViewportWidth() * FOCUS_TARGET_SCREEN_RATIO;
-            return ClampScrollOffsetX(contentX - targetScreenX);
-        }
-
-        /// <summary>
-        ///     ScrollViewの水平スクロール位置を指定値まで滑らかに移動させる。
-        ///     scrollOffsetはUSSトランジション非対応のため、スケジューラで手動補間する。
-        /// </summary>
-        /// <param name="targetX"> 目標のスクロールオフセットX。 </param>
-        private void AnimateScrollOffsetXTo(float targetX)
-        {
-            _scrollAnimationItem?.Pause();
-
-            float startX = _stageMapScrollView.scrollOffset.x;
-            float elapsedSeconds = 0.0f;
-            _scrollAnimationItem = _stageMapScrollView.schedule.Execute(() =>
+            List<StageMapConnectionDisplay> connections = new(_stageTree.Connections.Count);
+            for (int i = 0; i < _stageTree.Connections.Count; i++)
             {
-                elapsedSeconds += SCROLL_ANIMATION_INTERVAL_MS / 1000.0f;
-                float t = Mathf.Clamp01(elapsedSeconds / ZOOM_TRANSITION_DURATION_SECONDS);
-                float eased = 1.0f - Mathf.Pow(1.0f - t, 3.0f);
-                float x = Mathf.Lerp(startX, targetX, eased);
-                _stageMapScrollView.scrollOffset = new Vector2(x, _stageMapScrollView.scrollOffset.y);
-                if (t >= 1.0f) { _scrollAnimationItem.Pause(); }
-            }).Every(SCROLL_ANIMATION_INTERVAL_MS);
+                StageNodeConnection connection = _stageTree.Connections[i];
+                connections.Add(new StageMapConnectionDisplay(
+                    connection.FromStageId.Value,
+                    connection.ToStageId.Value));
+            }
+
+            return connections;
         }
 
         /// <summary>
