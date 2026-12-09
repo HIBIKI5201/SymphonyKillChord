@@ -1,6 +1,7 @@
 using KillChord.Runtime.Application.OutGame.SkillTree;
 using KillChord.Runtime.Domain.InGame.Skill;
 using KillChord.Runtime.Domain.OutGame.SkillTree;
+using KillChord.Tests.EditMode.Savedata;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
@@ -129,7 +130,7 @@ namespace KillChord.Tests.EditMode.SkillTree
             ISkillNodeLockPolicy policy = lockedNodeIds.Length == 0
                 ? null
                 : new FixedLockPolicy(lockedNodeIds);
-            return new SkillTreeService(nodes, policy);
+            return new SkillTreeService(nodes, new InMemorySaveDataStore(), policy);
         }
 
         /// <summary>

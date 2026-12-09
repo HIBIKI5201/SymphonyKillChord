@@ -17,6 +17,8 @@ using KillChord.Runtime.Composition.Persistent.Savedata;
 using KillChord.Runtime.Domain.InGame.Battle;
 using KillChord.Runtime.Domain.InGame.Mission;
 using KillChord.Runtime.Domain.OutGame.StageSelect;
+using KillChord.Runtime.Domain.Persistent.Savedata;
+using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using KillChord.Runtime.View.InGame.Result;
 using KillChord.Runtime.View.InGame.Sequence;
 using KillChord.Runtime.View.Persistent.Input;
@@ -206,7 +208,10 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
 
             // セーブと、次のノードへの遷移の予約を用意する。
             _stageProgressSaveDataService =
-                new StageProgressSaveDataService();
+                new StageProgressSaveDataService(new ManuscriptSaveDataStore());
+
+            // この戦闘のクリア結果IDを発行する。同じ戦闘のクリア保存が重なっても報酬は一度だけ付与される。
+            _clearResultId = ClearResultId.Create();
 
             Partitura.TryGet(out _pendingNodeTransitionState);
 
@@ -247,6 +252,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
             _container = null;
             _selectedBattleStageState = null;
             _stageProgressSaveDataService = null;
+            _clearResultId = default;
             _pendingNodeTransitionState = null;
             _loadingScreenController = null;
             _stageResultController = null;
@@ -450,6 +456,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
                     _selectedBattleStageState.CurrentStageDefinition;
 
                 await _stageProgressSaveDataService.SaveClearAsync(
+                    _clearResultId,
                     stageDefinition.StageId,
                     stageDefinition.FirstClearReward,
                     stageDefinition.ClearReward,
@@ -503,6 +510,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
         private InGamePlayDirector _inGamePlayDirector;
         private SelectedBattleStageState _selectedBattleStageState;
         private StageProgressSaveDataService _stageProgressSaveDataService;
+        private ClearResultId _clearResultId;
         private PendingNodeTransitionState _pendingNodeTransitionState;
         private LoadingScreenController _loadingScreenController;
         private StageSequenceVoiceView _stageSequenceVoiceView;

@@ -360,7 +360,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
 
             HomeScreenView homeScreenView = new HomeScreenView(homeRoot, _outGameUIEvent);
             _homeScreenView = homeScreenView;
-            _getHomePointsUseCase = new GetHomePointsUseCase();
+            _getHomePointsUseCase = new GetHomePointsUseCase(new ManuscriptSaveDataStore());
             StageSelectScreenView stageSelectScreenView = new StageSelectScreenView(stageSelectRoot, _outGameUIEvent);
             SkillTreeScreenView skillTreeScreenView = new SkillTreeScreenView(skillTreeRoot, _outGameUIEvent);
             SkillBuildScreenView skillBuildScreenView = new SkillBuildScreenView(skillBuildRoot, _outGameUIEvent, _comboHexIcon);

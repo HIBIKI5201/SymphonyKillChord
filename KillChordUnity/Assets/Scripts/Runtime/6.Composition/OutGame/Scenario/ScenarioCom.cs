@@ -13,8 +13,10 @@ using KillChord.Runtime.Composition.Persistent.Input;
 using KillChord.Runtime.Composition.Persistent.SceneManagement;
 using KillChord.Runtime.Domain.OutGame.Scenario;
 using KillChord.Runtime.Domain.OutGame.StageSelect;
+using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.InfraStructure.Addressables;
 using KillChord.Runtime.InfraStructure.OutGame.Scenario;
+using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using KillChord.Runtime.Utility.Identity;
 using KillChord.Runtime.View.OutGame.Scenario;
 using KillChord.Runtime.View.OutGame.Screen;
@@ -217,7 +219,7 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
             }
 
             // セーブと、次のノードへの遷移の予約を用意する。
-            _stageProgressSaveDataService = new StageProgressSaveDataService();
+            _stageProgressSaveDataService = new StageProgressSaveDataService(new ManuscriptSaveDataStore());
 
             if (!Partitura.TryGet(out _pendingNodeTransitionState))
             {
@@ -291,6 +293,9 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
 
                         ScenarioStageDefinition completedStageDefinition =
                             _selectedScenarioState.CurrentStageDefinition;
+
+                        // このステージ再生のクリア結果IDを発行する。同じ再生のクリア保存が重なっても報酬は一度だけ付与される。
+                        ClearResultId clearResultId = ClearResultId.Create();
                         try
                         {
                             _scenarioInputView.RestoreUIForPlayback();
@@ -311,7 +316,7 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
                             return;
                         }
 
-                        await CompleteScenarioStageAsync(completedStageDefinition);
+                        await CompleteScenarioStageAsync(completedStageDefinition, clearResultId);
                         if (!CanContinueRun(runGeneration))
                         {
                             return;
@@ -465,7 +470,10 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
         ///     シナリオステージのクリアを保存してランタイム進行へ通知する。
         /// </summary>
         /// <param name="stageDefinition"> 完了したシナリオステージ定義。</param>
-        private async Task CompleteScenarioStageAsync(ScenarioStageDefinition stageDefinition)
+        /// <param name="clearResultId"> このステージ再生のクリア結果ID。</param>
+        private async Task CompleteScenarioStageAsync(
+            ScenarioStageDefinition stageDefinition,
+            ClearResultId clearResultId)
         {
             // 保存を止める状態が登録されていれば、クリア記録も報酬付与も行わない。
             if (Partitura.TryGet(out ISaveSuppression saveSuppression)
@@ -480,6 +488,7 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
             }
 
             await _stageProgressSaveDataService.SaveClearAsync(
+                clearResultId,
                 stageDefinition.StageId,
                 stageDefinition.FirstClearReward,
                 stageDefinition.ClearReward,

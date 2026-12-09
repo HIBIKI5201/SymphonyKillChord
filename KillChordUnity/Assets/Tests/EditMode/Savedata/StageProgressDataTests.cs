@@ -2,6 +2,7 @@ using KillChord.Runtime.Domain.Persistent.Savedata;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace KillChord.Tests.EditMode.Savedata
 {
@@ -73,6 +74,52 @@ namespace KillChord.Tests.EditMode.Savedata
 
             Assert.That(progress.RemapStageIds(new Dictionary<int, int> { { STAGE_B, STAGE_NEW } }), Is.False);
             Assert.That(progress.IsStageCleared(STAGE_A), Is.True);
+        }
+
+        /// <summary>
+        ///     反映済みのクリア結果IDを記録し、同じIDは二度記録しないことを確認します。
+        /// </summary>
+        [Test]
+        public void RecordAppliedClearResult_RecordsOnce()
+        {
+            StageProgressData progress = new();
+            ClearResultId clearResultId = ClearResultId.Create();
+
+            Assert.That(progress.HasAppliedClearResult(clearResultId), Is.False);
+            Assert.That(progress.RecordAppliedClearResult(clearResultId), Is.True);
+            Assert.That(progress.RecordAppliedClearResult(clearResultId), Is.False);
+            Assert.That(progress.HasAppliedClearResult(clearResultId), Is.True);
+            Assert.That(progress.RecordAppliedClearResult(default), Is.False);
+        }
+
+        /// <summary>
+        ///     反映済みのクリア結果IDは上限件数を超えると古いものから捨てることを確認します。
+        /// </summary>
+        [Test]
+        public void RecordAppliedClearResult_DropsOldestOverLimit()
+        {
+            StageProgressData progress = new();
+            ClearResultId oldest = ClearResultId.Create();
+            progress.RecordAppliedClearResult(oldest);
+
+            for (int i = 0; i < StageProgressData.MAX_APPLIED_CLEAR_RESULT_COUNT; i++)
+            {
+                progress.RecordAppliedClearResult(ClearResultId.Create());
+            }
+
+            Assert.That(progress.HasAppliedClearResult(oldest), Is.False);
+        }
+
+        /// <summary>
+        ///     反映済みIDを持たない旧形式のセーブを読み込んでも、空の履歴として扱えることを確認します。
+        /// </summary>
+        [Test]
+        public void HasAppliedClearResult_LegacyJson_TreatsAsEmpty()
+        {
+            StageProgressData progress = JsonUtility.FromJson<StageProgressData>("{\"_clearDatas\":[]}");
+
+            Assert.That(progress.HasAppliedClearResult(ClearResultId.Create()), Is.False);
+            Assert.That(progress.RecordAppliedClearResult(ClearResultId.Create()), Is.True);
         }
 
         private const int STAGE_A = 101;
