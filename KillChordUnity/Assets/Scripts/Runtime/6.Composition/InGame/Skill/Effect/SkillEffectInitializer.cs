@@ -118,10 +118,10 @@ namespace KillChord.Runtime.Composition.InGame.Skill.Effect
 
             // 改造画面を経由していない場合は、Player側のテスト装備設定を使用する。
             PlayerModuleContainer playerModuleContainer = ServiceLookup.GetOrNull<PlayerModuleContainer>();
-            SkillId[] playerSkillIds = playerModuleContainer?.PlayerInitializer?.EquippedSkillIds;
+            IReadOnlyList<SkillId> playerSkillIds = playerModuleContainer?.EquippedSkillIds;
             if (playerSkillIds != null)
             {
-                for (int i = 0; i < playerSkillIds.Length; i++)
+                for (int i = 0; i < playerSkillIds.Count; i++)
                 {
                     AddSkillId(playerSkillIds[i].Value);
                 }

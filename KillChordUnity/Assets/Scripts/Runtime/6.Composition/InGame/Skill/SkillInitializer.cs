@@ -195,7 +195,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
             _skillCrosshairProgressUIInitializer = ServiceLookup.GetOrNull<SkillCrosshairProgressUIInitializer>();
             _skillListUIInitializer = ServiceLookup.GetOrNull<SkillListUIInitializer>();
 
-            SkillTemplate[] equippedSkills = ResolveEquippedSkills(playerModuleContainer.PlayerInitializer);
+            SkillTemplate[] equippedSkills = ResolveEquippedSkills(playerModuleContainer.EquippedSkillIds);
             SkillResultPresenter skillResultPresenter = new SkillResultPresenter(_skillResultViewModel);
             SkillCheckService skillCheckService = new SkillCheckService();
             SkillTargetResolver targetResolver = new SkillTargetResolver(
@@ -227,7 +227,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
                 _skillHitScheduler);
             SkillUseCase skillUsecase = new SkillUseCase(targetResolver, effectExecutorResolver, playerModuleContainer.PlayerEntity);
 
-            SkillView[] skillVisuals = ResolveSkillVisuals(playerModuleContainer.PlayerInitializer);
+            IReadOnlyList<SkillView> skillVisuals = ResolveSkillVisuals(playerModuleContainer.SkillVisuals);
             InitializeSkillVisuals(
                 skillVisuals,
                 ToSkillIds(equippedSkills),
@@ -510,7 +510,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
         /// <summary>
         ///     装備中スキル一覧を解決します。
         /// </summary>
-        private SkillTemplate[] ResolveEquippedSkills(PlayerInitializer playerInitializer)
+        private SkillTemplate[] ResolveEquippedSkills(IReadOnlyList<SkillId> playerEquippedSkillIds)
         {
             // 空配列も正常な保存済み構成として扱い、以前の装備やテスト用設定へ戻さない。
             if (_saveDataEquippedSkills != null)
@@ -540,19 +540,19 @@ namespace KillChord.Runtime.Composition.InGame.Skill
                 }
             }
 
-            SkillId[] fallbackIds = ConvertToSkillIds(_equippedSkills);
-            if ((fallbackIds == null || fallbackIds.Length == 0) && playerInitializer != null)
+            IReadOnlyList<SkillId> fallbackIds = ConvertToSkillIds(_equippedSkills);
+            if ((fallbackIds == null || fallbackIds.Count == 0) && playerEquippedSkillIds != null)
             {
-                fallbackIds = playerInitializer.EquippedSkillIds;
+                fallbackIds = playerEquippedSkillIds;
             }
 
-            if (fallbackIds == null || fallbackIds.Length == 0 || _loadedSkillRepository == null)
+            if (fallbackIds == null || fallbackIds.Count == 0 || _loadedSkillRepository == null)
             {
                 return Array.Empty<SkillTemplate>();
             }
 
-            List<SkillTemplate> templates = new List<SkillTemplate>(fallbackIds.Length);
-            for (int i = 0; i < fallbackIds.Length; i++)
+            List<SkillTemplate> templates = new List<SkillTemplate>(fallbackIds.Count);
+            for (int i = 0; i < fallbackIds.Count; i++)
             {
                 if (_loadedSkillRepository.TryGetSkill(fallbackIds[i], out SkillTemplate template))
                 {
@@ -647,14 +647,14 @@ namespace KillChord.Runtime.Composition.InGame.Skill
         /// <summary>
         ///     使用するスキル演出View一覧を解決します。
         /// </summary>
-        private SkillView[] ResolveSkillVisuals(PlayerInitializer playerInitializer)
+        private IReadOnlyList<SkillView> ResolveSkillVisuals(IReadOnlyList<SkillView> playerSkillVisuals)
         {
             if (_skillVisuals != null && _skillVisuals.Length > 0)
             {
                 return _skillVisuals;
             }
 
-            return playerInitializer != null ? playerInitializer.SkillVisuals : Array.Empty<SkillView>();
+            return playerSkillVisuals ?? Array.Empty<SkillView>();
         }
 
         /// <summary>
