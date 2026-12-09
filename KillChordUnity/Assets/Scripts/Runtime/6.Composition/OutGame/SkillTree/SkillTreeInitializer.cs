@@ -179,10 +179,13 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
         /// <returns> 成功した場合はtrue。 </returns>
         public override async Awaitable<bool> ResourceLoadAsync(CancellationToken cancellationToken)
         {
-            _loadedSkillNodeDataRepo = await _skillNodeDataRepoKey.LoadAssetAsync<SkillNodeDataRepository>(this, destroyCancellationToken);
-            _loadedSkillNodeBindRepo = await _skillNodeBindRepoKey.LoadAssetAsync<SkillNodeBindRepository>(this, destroyCancellationToken);
+            // 初期化の中断とこのモジュールの破棄の、どちらでもロードを止める。
+            using CancellationTokenSource linkedCts = CreateLinkedCancellationTokenSource(cancellationToken);
+            CancellationToken loadToken = linkedCts.Token;
+            _loadedSkillNodeDataRepo = await _skillNodeDataRepoKey.LoadAssetAsync<SkillNodeDataRepository>(this, loadToken);
+            _loadedSkillNodeBindRepo = await _skillNodeBindRepoKey.LoadAssetAsync<SkillNodeBindRepository>(this, loadToken);
             _loadedSkillNodePhaseBindRepo =
-                await _skillNodePhaseBindRepoKey.LoadAssetAsync<SkillNodePhaseBindDataRepository>(this, destroyCancellationToken);
+                await _skillNodePhaseBindRepoKey.LoadAssetAsync<SkillNodePhaseBindDataRepository>(this, loadToken);
 
             if (_loadedSkillNodeDataRepo == null
                 || _loadedSkillNodeBindRepo == null
@@ -194,7 +197,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
             try
             {
                 _loadedStatusBonusEffectIconCatalog =
-                    await _statusBonusEffectIconCatalogKey.LoadAssetAsync<StatusBonusEffectIconCatalogAsset>(this, destroyCancellationToken);
+                    await _statusBonusEffectIconCatalogKey.LoadAssetAsync<StatusBonusEffectIconCatalogAsset>(this, loadToken);
             }
             catch (System.OperationCanceledException)
             {
@@ -212,7 +215,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
             try
             {
                 _loadedSkillRepository =
-                    await _skillRepositoryKey.LoadAssetAsync<SkillRepository>(this, destroyCancellationToken);
+                    await _skillRepositoryKey.LoadAssetAsync<SkillRepository>(this, loadToken);
             }
             catch (System.OperationCanceledException)
             {
@@ -230,7 +233,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
             try
             {
                 _loadedSkillGenreIconCatalog =
-                    await _skillGenreIconCatalogKey.LoadAssetAsync<SkillGenreIconCatalogAsset>(this, destroyCancellationToken);
+                    await _skillGenreIconCatalogKey.LoadAssetAsync<SkillGenreIconCatalogAsset>(this, loadToken);
             }
             catch (System.OperationCanceledException)
             {
@@ -248,7 +251,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
             try
             {
                 _loadedSkillInputProgressUIConfig =
-                    await _skillInputProgressUIConfigKey.LoadAssetAsync<SkillInputProgressUIConfig>(this, destroyCancellationToken);
+                    await _skillInputProgressUIConfigKey.LoadAssetAsync<SkillInputProgressUIConfig>(this, loadToken);
             }
             catch (System.OperationCanceledException)
             {
@@ -265,7 +268,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
 
             SaveData saveData = Manuscript.IsLoaded<SaveData>()
                 ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>();
+                : await Manuscript.LoadAsync<SaveData>(loadToken);
             if (saveData == null)
             {
                 Debug.LogError($"[{nameof(SkillTreeInitializer)}] SaveData が取得できませんでした。", this);
