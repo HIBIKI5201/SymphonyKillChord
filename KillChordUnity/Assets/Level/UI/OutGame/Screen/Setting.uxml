@@ -60,7 +60,7 @@
                     <ui:Button text="&lt;" name="EnvironmentPanelBackButton" class="setting-panel-back-button ui-se-cancel"/>
                 </ui:VisualElement>
                 <ui:VisualElement class="setting-title-divider"/>
-                <ui:VisualElement class="setting-row">
+                <ui:VisualElement name="ScreenModeRow" class="setting-row">
                     <ui:VisualElement class="setting-row-header">
                         <ui:Label name="ScreenModeHeading" text="画面モード" class="setting-row-label"/>
                     </ui:VisualElement>
@@ -70,7 +70,7 @@
                         <ui:Button text="&gt;" name="ScreenModeNextButton" class="setting-select-arrow-button ui-se-select"/>
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement class="setting-row">
+                <ui:VisualElement name="ResolutionRow" class="setting-row">
                     <ui:VisualElement class="setting-row-header">
                         <ui:Label name="ResolutionHeading" text="解像度" class="setting-row-label"/>
                     </ui:VisualElement>
