@@ -82,7 +82,6 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
 
         private OutGameUIEvent _outGameUIEvent;
         private StageTree _stageTree;
-        private StageProgressService _progressService;
         private StageSelectController _stageSelectController;
         private StageDetailScreenView _detailScreenView;
         private List<StageNodeView> _nodeViews;
@@ -90,11 +89,11 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         private Dictionary<StageId, StageNodePresenter> _nodePresenterMap;
         private CancellationTokenSource _cts;
         private bool _isInitialized;
-        private bool _isSortieRequesting;
         private OutGameSortieController _outGameSortieController;
         private OutGameMissionSelectController _missionSelectController;
         private string _currentSceneName;
-        private StageSelectOpenUseCase _openUseCase;
+        private StageSelectFlowCoordinator _flowCoordinator;
+        private StageNodeUnlockFlow _unlockFlow;
         private SelectedScenarioState _selectedScenarioState;
         private SelectedBattleStageState _selectedBattleStageState;
         private SelectedMissionState _selectedMissionState;
@@ -242,7 +241,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         /// <returns> 要求を受け付けた場合はtrueです。 </returns>
         private bool TryForceBattleSortie(StageId stageId)
         {
-            if (IsSortieBlocked() || !_isSubscribed
+            if (_flowCoordinator == null || _flowCoordinator.IsSortieBlocked() || !_isSubscribed
                 || !Partitura.TryGet(out StageSelectScreenView screenView))
             {
                 return false;
@@ -271,7 +270,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                 return false;
             }
 
-            if (!TryPrepareBattleSortie(battleStage))
+            if (!_flowCoordinator.TryPrepareBattleSortie(battleStage))
             {
                 _hasForcedSortiePreparationFailed = true;
                 _failedForcedSortieStageId = stageId;
@@ -497,7 +496,9 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         {
             try
             {
-                await CompleteAndAnimateAsync(new StageId(stageIdValue));
+                if (_unlockFlow == null) { return; }
+
+                await _unlockFlow.CompleteAndAnimateAsync(new StageId(stageIdValue));
             }
             catch (OperationCanceledException)
             {
@@ -510,12 +511,12 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
 
         /// <summary>
         ///     出撃ボタンが押されたときの処理。
-        ///     ステージタイプに応じてバトル開始またはシナリオ遷移を要求します。
+        ///     選択中のステージを確かめてから、出撃の流れへ渡します。
         /// </summary>
         private async void HandleSortieRequested()
         {
-            if (IsSortieBlocked()) { return; }
-            _isSortieRequesting = true;
+            if (_flowCoordinator == null || _flowCoordinator.IsSortieBlocked()) { return; }
+
             try
             {
                 if (!_stageSelectController.TryGetSortieInfo(out StageDefinition stageDefinition))
@@ -529,64 +530,11 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                     return;
                 }
 
-                ReserveNodeTransitionChain(stageDefinition);
-                if (stageDefinition is BattleStageDefinition battleStageDefinition)
-                {
-                    _selectedScenarioState.Clear();
-                    if (!TryPrepareBattleSortie(battleStageDefinition))
-                    {
-                        _pendingNodeTransitionState?.Clear();
-                        return;
-                    }
-                }
-                else if (stageDefinition is ScenarioStageDefinition scenarioStageDefinition)
-                {
-                    _selectedBattleStageState.Clear();
-                    _selectedMissionState.Clear();
-
-                    _selectedScenarioState.SelectScenario(scenarioStageDefinition);
-                }
-
-                bool isScenarioStage = stageDefinition is ScenarioStageDefinition;
-                if (isScenarioStage)
-                {
-                    _detailScreenView.HideImmediately();
-                }
-
-                bool requested;
-                try
-                {
-                    requested = await _outGameSortieController.RequestSortieAsync(
-                        stageDefinition.StageType,
-                        _currentSceneName,
-                        stageDefinition.TargetSceneName,
-                        _cts.Token);
-                }
-                catch (OperationCanceledException)
-                {
-                    // シーン終了・キャンセル時は詳細画面を復元しません。
-                    throw;
-                }
-                catch
-                {
-                    if (isScenarioStage && this != null)
-                    {
-                        _ = _detailScreenView.Show();
-                    }
-
-                    throw;
-                }
-
-                if (!requested)
-                {
-                    if (isScenarioStage && this != null)
-                    {
-                        _ = _detailScreenView.Show();
-                    }
-
-                    _pendingNodeTransitionState?.Clear();
-                    return;
-                }
+                await _flowCoordinator.RequestSortieAsync(
+                    stageDefinition,
+                    _detailScreenView,
+                    _detailScreenView.HideImmediately,
+                    _cts.Token);
             }
             catch (OperationCanceledException)
             {
@@ -595,25 +543,6 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             {
                 Debug.LogException(exception);
             }
-            finally
-            {
-                _isSortieRequesting = false;
-            }
-        }
-
-        /// <summary>
-        ///     バトルステージとミッションの選択状態を構築します。
-        /// </summary>
-        /// <param name="stageDefinition"> 出撃するステージ定義です。 </param>
-        /// <returns> 出撃準備に成功した場合はtrueです。 </returns>
-        private bool TryPrepareBattleSortie(BattleStageDefinition stageDefinition)
-        {
-            if (_battleSortieSelectionService == null)
-            {
-                return false;
-            }
-
-            return _battleSortieSelectionService.TryPrepareBattleSortie(stageDefinition, _currentSceneName);
         }
 
         /// <summary>
@@ -636,7 +565,10 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                     HandleStageNodeSelected(_forcedStageId.Value);
                 }
 
-                await ApplyNewlyClearedStagesAsync(_cts.Token);
+                if (_unlockFlow != null)
+                {
+                    await _unlockFlow.ApplyNewlyClearedStagesAsync(_cts.Token);
+                }
 
                 // 解放演出中に移動・決定したフォーカスや、他画面からの復元は上書きしない。
                 VisualElement initialFocusAfter = _stageMapView?.InitialFocusElement;
@@ -743,15 +675,15 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             _stageTree = _loadedStageTreeAsset.Create(_loadedEnemyWaveDefinitionRepository);
 
             // --- Application 層 ---
-            _progressService = new StageProgressService(_stageTree);
+            StageProgressService progressService = new StageProgressService(_stageTree);
 
             // セーブデータ連携
             IStageClearRepository clearRepository =
                 new SaveDataClearStageRepository(_loadedSaveData.StageProgress);
-            _openUseCase = new StageSelectOpenUseCase(_stageTree, _progressService, clearRepository);
+            StageSelectOpenUseCase openUseCase = new StageSelectOpenUseCase(_stageTree, progressService, clearRepository);
 
             // Presenter 生成前に既知のクリアステージをツリーへ反映する。
-            _openUseCase.ApplySavedClearedStages();
+            openUseCase.ApplySavedClearedStages();
             // --- View 層（詳細画面） ---
             _detailScreenView = new StageDetailScreenView(detailRoot, _outGameUIEvent);
             _detailScreenView.HideImmediately();
@@ -808,6 +740,23 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
 
             // --- Adaptor 層 ---
             BuildControllers();
+            _flowCoordinator = new StageSelectFlowCoordinator(
+                _stageTree,
+                _battleSortieSelectionService,
+                _outGameSortieController,
+                _selectedScenarioState,
+                _selectedBattleStageState,
+                _selectedMissionState,
+                _pendingNodeTransitionState,
+                _loadedSaveData,
+                _currentSceneName,
+                IsExternallyBlocked);
+            _unlockFlow = new StageNodeUnlockFlow(
+                _stageTree,
+                progressService,
+                openUseCase,
+                _nodePresenterMap,
+                UpdateInitialStageFocus);
 
             _moduleContainer = new StageSelectModuleContainer(
                 _stageTree,
@@ -874,6 +823,8 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             _cts = null;
             ReleaseLoadedResources();
             _battleSortieSelectionService = null;
+            _flowCoordinator = null;
+            _unlockFlow = null;
             _loadingScreenController = null;
             _isAutomaticTutorialFlowStarted = false;
             _subMissionAchievementResolver = null;
@@ -961,16 +912,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                     return;
                 }
 
-                if (await TryExecutePendingNodeTransitionAfterReturnAsync())
-                {
-                    return;
-                }
-
-                if (TryStartTutorialSegment())
-                {
-                    return;
-                }
-
+                await _flowCoordinator.TryRunAutomaticTransitionAsync(_cts.Token);
             }
             catch (OperationCanceledException)
             {
@@ -1132,188 +1074,18 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         }
 
         /// <summary>
-        ///     共有選択・予約を変更する前に、進行中の出撃やロードを確認します。
+        ///     画面の初期化前や、進行中のシーン遷移・ロードのために出撃できないかを返します。
         /// </summary>
-        private bool IsSortieBlocked()
+        /// <returns> 出撃できない場合はtrueです。 </returns>
+        private bool IsExternallyBlocked()
         {
-            if (!_isInitialized || _isSortieRequesting) { return true; }
+            if (!_isInitialized) { return true; }
             if (Partitura.TryGet(out SceneTransitionController transition)
                 && (transition.HasScenarioBattleSortie || transition.PersistentLifetimeToken.IsCancellationRequested))
             {
                 return true;
             }
             return _loadingScreenController != null && _loadingScreenController.IsLoading;
-        }
-
-        /// <summary>
-        ///     現在のステージから連続する自動遷移を予約します。
-        /// </summary>
-        /// <param name="stageDefinition"> 出撃対象のステージ定義です。 </param>
-        private void ReserveNodeTransitionChain(StageDefinition stageDefinition)
-        {
-            // 予約を消してから、自動遷移の連鎖を先頭から順に予約する。
-            if (_pendingNodeTransitionState == null)
-            {
-                return;
-            }
-
-            _pendingNodeTransitionState.Clear();
-            if (stageDefinition == null)
-            {
-                return;
-            }
-
-            HashSet<StageId> visitedStageIds = new();
-            StageDefinition currentStageDefinition = stageDefinition;
-            while (_stageTree.TryGetAutoAdvanceTarget(
-                       currentStageDefinition.StageId,
-                       out StageDefinition targetStageDefinition))
-            {
-                // 同じステージに戻ってきた場合は循環しているため、予約を消して中止する。
-                if (!visitedStageIds.Add(currentStageDefinition.StageId))
-                {
-#if UNITY_EDITOR
-                    Debug.LogError(
-                        $"[{nameof(StageSelectInitializer)}] 自動遷移に循環があります。" +
-                        $"StageId: {currentStageDefinition.StageId.Value}",
-                        this);
-#endif
-                    _pendingNodeTransitionState.Clear();
-                    return;
-                }
-
-                _pendingNodeTransitionState.Reserve(new PendingNodeTransition(
-                    currentStageDefinition.StageId,
-                    targetStageDefinition,
-                    _currentSceneName));
-                currentStageDefinition = targetStageDefinition;
-            }
-        }
-
-        /// <summary>
-        ///     バトルからホームへ戻った後の予約済み自動遷移を実行する。
-        /// </summary>
-        private async Task<bool> TryExecutePendingNodeTransitionAfterReturnAsync()
-        {
-            if (IsSortieBlocked()) { return true; }
-            _isSortieRequesting = true;
-            try
-            {
-                if (_pendingNodeTransitionState == null
-                    || !_pendingNodeTransitionState.HasPending)
-                {
-                    return false;
-                }
-
-                if (!_pendingNodeTransitionState.TryConsumeCompleted(
-                        out PendingNodeTransition pendingNodeTransition))
-                {
-                    _pendingNodeTransitionState.Clear();
-                    return true;
-                }
-
-                if (!await ExecutePendingNodeTransitionAsync(pendingNodeTransition))
-                {
-                    _pendingNodeTransitionState.Clear();
-                }
-
-                return true;
-            }
-            finally
-            {
-                _isSortieRequesting = false;
-            }
-        }
-
-        /// <summary>
-        ///     保存済みの進行段階に対応する初回チュートリアル区間を開始します。
-        /// </summary>
-        private bool TryStartTutorialSegment()
-        {
-            if (IsSortieBlocked()) { return true; }
-
-            if (!_isInitialized
-                || _loadedSaveData == null
-                || _pendingNodeTransitionState.HasPending)
-            {
-                return false;
-            }
-
-            switch (_loadedSaveData.Tutorial.Phase)
-            {
-                case TutorialPhase.OpeningScenarioCompleted:
-                    if (!_stageTree.TryGetTutorialNode(out StageNode tutorialNode)
-                        || tutorialNode.Definition is not BattleStageDefinition tutorialBattle
-                        || !TryPrepareBattleSortie(tutorialBattle))
-                    {
-                        Debug.LogError(
-                            $"[{nameof(StageSelectInitializer)}] チュートリアル戦闘を準備できませんでした。",
-                            this);
-                        return true;
-                    }
-
-                    _selectedScenarioState.Clear();
-                    _outGameSortieController.RequestImmediateBattleSortie();
-                    return true;
-
-                default:
-                    return false;
-            }
-        }
-
-        /// <summary>
-        ///     予約済み遷移の対象ステージを自動開始する。
-        /// </summary>
-        /// <param name="pendingNodeTransition"> 実行する予約済み遷移。</param>
-        /// <returns> 開始要求に成功した場合はtrue。</returns>
-        private async Task<bool> ExecutePendingNodeTransitionAsync(
-            PendingNodeTransition pendingNodeTransition)
-        {
-            if (pendingNodeTransition.TargetStageDefinition
-                is BattleStageDefinition battleStageDefinition)
-            {
-                _selectedScenarioState.Clear();
-                if (!_battleSortieSelectionService.TryPrepareBattleSortie(
-                        battleStageDefinition,
-                        pendingNodeTransition.ReturnSceneName))
-                {
-                    return false;
-                }
-
-                return _outGameSortieController.RequestImmediateBattleSortie();
-            }
-
-            if (pendingNodeTransition.TargetStageDefinition
-                is ScenarioStageDefinition scenarioStageDefinition)
-            {
-                _selectedBattleStageState.Clear();
-                _selectedMissionState.Clear();
-                _selectedScenarioState.SelectScenario(scenarioStageDefinition);
-                return await _outGameSortieController.RequestSortieAsync(
-                    StageType.Scenario,
-                    _currentSceneName,
-                    scenarioStageDefinition.TargetSceneName,
-                    _cts.Token);
-            }
-
-            return false;
-        }
-
-        /// <summary>
-        ///     ステージの進行を完了として記録し、後続ノードの接続線アニメーションが完了するまで待機します。
-        /// </summary>
-        /// <param name="clearedId"> クリアしたステージの ID。</param>
-        private async Task CompleteAndAnimateAsync(StageId clearedId)
-        {
-            _progressService.CompleteStage(clearedId);
-            var nextIds = _stageTree.GetNextIds(clearedId);
-            for (var i = 0; i < nextIds.Count; i++)
-            {
-                if (!_nodePresenterMap.TryGetValue(nextIds[i], out var presenter)) { continue; }
-                await presenter.TransitionTask;
-            }
-
-            UpdateInitialStageFocus();
         }
 
         /// <summary>
@@ -1338,21 +1110,6 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                 }
                 _nodePresenters.Clear();
                 _nodePresenterMap.Clear();
-            }
-        }
-
-        /// <summary>
-        ///     新規クリア済みステージを検出し、後続ノードの解放アニメーションを再生します。
-        ///     新規クリアがなければ何も行いません。
-        /// </summary>
-        private async Task ApplyNewlyClearedStagesAsync(CancellationToken token)
-        {
-            var newlyClearedIds = _openUseCase.GetNewlyClearedIds();
-
-            for (var i = 0; i < newlyClearedIds.Count; i++)
-            {
-                if (token.IsCancellationRequested) { return; }
-                await CompleteAndAnimateAsync(newlyClearedIds[i]);
             }
         }
 
