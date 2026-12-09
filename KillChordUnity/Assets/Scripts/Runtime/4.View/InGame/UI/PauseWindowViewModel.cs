@@ -49,6 +49,15 @@ namespace KillChord.Runtime.View.InGame.UI
         /// <summary> 設定パネルを閉じるボタンの文言。 </summary>
         public ReadOnlyReactiveProperty<string> CloseLabel => _closeLabel;
 
+        /// <summary> あきらめる確認ダイアログの本文。 </summary>
+        public ReadOnlyReactiveProperty<string> GiveUpConfirmMessage => _giveUpConfirmMessage;
+
+        /// <summary> あきらめる確認ダイアログの決定ボタンの文言。 </summary>
+        public ReadOnlyReactiveProperty<string> GiveUpConfirmLabel => _giveUpConfirmLabel;
+
+        /// <summary> あきらめる確認ダイアログの取消ボタンの文言。 </summary>
+        public ReadOnlyReactiveProperty<string> GiveUpCancelLabel => _giveUpCancelLabel;
+
         /// <summary> 表示するミッションがある場合はtrue。 </summary>
         public bool HasMission => _hasMission;
 
@@ -78,6 +87,9 @@ namespace KillChord.Runtime.View.InGame.UI
             _voiceVolumeLabel.Dispose();
             _rhythmOffsetLabel.Dispose();
             _closeLabel.Dispose();
+            _giveUpConfirmMessage.Dispose();
+            _giveUpConfirmLabel.Dispose();
+            _giveUpCancelLabel.Dispose();
         }
 
         /// <inheritdoc/>
@@ -95,6 +107,9 @@ namespace KillChord.Runtime.View.InGame.UI
             _voiceVolumeLabel.Value = dto.VoiceVolume;
             _rhythmOffsetLabel.Value = dto.RhythmOffset;
             _closeLabel.Value = dto.Close;
+            _giveUpConfirmMessage.Value = dto.GiveUpConfirmMessage;
+            _giveUpConfirmLabel.Value = dto.GiveUpConfirm;
+            _giveUpCancelLabel.Value = dto.GiveUpCancel;
         }
 
         /// <inheritdoc/>
@@ -132,6 +147,9 @@ namespace KillChord.Runtime.View.InGame.UI
         private readonly ReactiveProperty<string> _voiceVolumeLabel = new(string.Empty);
         private readonly ReactiveProperty<string> _rhythmOffsetLabel = new(string.Empty);
         private readonly ReactiveProperty<string> _closeLabel = new(string.Empty);
+        private readonly ReactiveProperty<string> _giveUpConfirmMessage = new(string.Empty);
+        private readonly ReactiveProperty<string> _giveUpConfirmLabel = new(string.Empty);
+        private readonly ReactiveProperty<string> _giveUpCancelLabel = new(string.Empty);
         private readonly List<PauseMissionRowViewModel> _subMissions = new();
         private bool _hasMission;
         private PauseMissionRowViewModel _mainMission;
