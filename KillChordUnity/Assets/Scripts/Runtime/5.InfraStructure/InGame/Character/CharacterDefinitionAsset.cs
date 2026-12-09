@@ -38,6 +38,28 @@ namespace KillChord.Runtime.InfraStructure.InGame.Character
         /// <summary> キャラクターの会心率を取得する。 </summary>
         public float CriticalChance => _criticalChance;
 
+        /// <summary>
+        ///     最初に設定された攻撃定義から会心ダメージ倍率を取得する。
+        /// </summary>
+        /// <param name="fallback"> 攻撃定義が無い場合に返す値。 </param>
+        /// <returns> 会心ダメージ倍率。 </returns>
+        public float GetPrimaryCriticalDamageMultiplier(float fallback)
+        {
+            AttackDefinitionAsset primaryAttack = FindPrimaryAttackDefinition();
+            return primaryAttack == null ? fallback : primaryAttack.CriticalDamageMultiplier;
+        }
+
+        /// <summary>
+        ///     最初に設定された攻撃定義から射程を取得する。
+        /// </summary>
+        /// <param name="fallback"> 攻撃定義が無い場合に返す値。 </param>
+        /// <returns> 射程。 </returns>
+        public float GetPrimaryAttackRange(float fallback)
+        {
+            AttackDefinitionAsset primaryAttack = FindPrimaryAttackDefinition();
+            return primaryAttack == null ? fallback : primaryAttack.Range;
+        }
+
         [SerializeField, SourceDataCollection("Character"), Tooltip("キャラクター定義を一意に識別するID。")]
         private DataID _id;
 
@@ -59,6 +81,28 @@ namespace KillChord.Runtime.InfraStructure.InGame.Character
         Tooltip("キャラクターの会心率。0〜1で指定する。プロジェクト ドキュメントの％表記とは単位が違うので注意（プロジェクト ドキュメントの「クリティカル率5」は 0.05 を指定）。" +
             "会心ダメージ倍率は武器ごとに攻撃定義側で設定する。")]
         private float _criticalChance;
+
+        /// <summary>
+        ///     攻撃定義のうち、最初に設定されているものを探す。
+        /// </summary>
+        /// <returns> 見つかった攻撃定義。無い場合はnull。 </returns>
+        private AttackDefinitionAsset FindPrimaryAttackDefinition()
+        {
+            if (_attackDifinitions == null)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < _attackDifinitions.Length; i++)
+            {
+                if (_attackDifinitions[i] != null)
+                {
+                    return _attackDifinitions[i];
+                }
+            }
+
+            return null;
+        }
     }
 }
 
