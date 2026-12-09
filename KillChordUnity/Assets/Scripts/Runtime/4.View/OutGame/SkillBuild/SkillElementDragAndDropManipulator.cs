@@ -40,10 +40,16 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
         /// <summary>
         ///     ドラッグ＆ドロップ操作に必要なポインタイベントのコールバックを
         ///     ターゲットの VisualElement に登録するメソッド。
+        ///     <para>
+        ///         押した後の移動・離す操作はパネルのルートで捕まえる(<see cref="RegisterPanelRootCallbacks"/>)。
+        ///         タッチ操作では一覧の ScrollView がポインターキャプチャを奪うことがあり、
+        ///         ターゲット側だけで受けるとドラッグ中に指を離したと誤判定するため。
+        ///     </para>
         /// </summary>
         protected override void RegisterCallbacksOnTarget()
         {
             target.RegisterCallback<AttachToPanelEvent>(OnAttachToPanel);
+            target.RegisterCallback<DetachFromPanelEvent>(OnDetachFromPanel);
 
             if (target.panel != null)
             {
@@ -51,8 +57,6 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
             }
 
             target.RegisterCallback<PointerDownEvent>(OnPointerDown);
-            target.RegisterCallback<PointerMoveEvent>(OnPointerMove);
-            target.RegisterCallback<PointerUpEvent>(OnPointerUp);
             target.RegisterCallback<PointerCaptureOutEvent>(OnPointerCaptureOut);
         }
 
@@ -63,11 +67,11 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
         protected override void UnregisterCallbacksFromTarget()
         {
             target.UnregisterCallback<AttachToPanelEvent>(OnAttachToPanel);
+            target.UnregisterCallback<DetachFromPanelEvent>(OnDetachFromPanel);
 
             target.UnregisterCallback<PointerDownEvent>(OnPointerDown);
-            target.UnregisterCallback<PointerMoveEvent>(OnPointerMove);
-            target.UnregisterCallback<PointerUpEvent>(OnPointerUp);
             target.UnregisterCallback<PointerCaptureOutEvent>(OnPointerCaptureOut);
+            UnregisterPanelRootCallbacks();
         }
 
         private readonly string _slotContainerName;
@@ -82,7 +86,11 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
         private bool _isPointerDown;
         private bool _isDragging;
         private bool _isReparentingForDrag;
+        private bool _isHandingOverToScroll;
         private int _activePointerId = -1;
+
+        // 押している間だけポインターの移動・離す操作を受け取るパネルのルート要素。
+        private VisualElement _panelRoot;
 
         // ドラッグ開始時のパネル・ワールド座標を保持するフィールド。
         private Vector2 _pointerStartPanel;
@@ -110,15 +118,20 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
             if (evt.pointerType == PointerType.mouse && evt.button != 0)
             { return; }
 
+            // 2本目の指など、操作中のポインター以外の押下は無視する。
+            if (_isPointerDown)
+            { return; }
 
             _isPointerDown = true;
             _isDragging = false;
+            _isHandingOverToScroll = false;
             _activePointerId = evt.pointerId;
             _pointerStartPanel = (Vector2)evt.position;
             _elementStartWorld = target.worldBound.position;
             _startParent = target.parent;
             _startIndex = GetChildIndex(_startParent, target);
             target.CapturePointer(evt.pointerId);
+            RegisterPanelRootCallbacks();
 
             // 親の ScrollView にポインター操作を渡すと、ドラッグ開始前に
             // スクロール操作として扱われるため、スキル要素側で処理を完結させる。
@@ -126,19 +139,21 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
         }
 
         /// <summary>
-        ///     ドラッグ中のポインタ移動イベントを処理するメソッド。
-        ///     スキル要素をポインタの移動に合わせて移動させる。
+        ///     押している間のポインタ移動を、パネルのルートで先に受け取って処理するメソッド。
+        ///     <para>
+        ///         ルートの TrickleDown で受けると、一覧の ScrollView より先に処理できる。
+        ///         ここで伝播を止めることで、ScrollView のタッチスクロールが指を奪わないようにする。
+        ///     </para>
         /// </summary>
         /// <param name="evt"></param>
-        private void OnPointerMove(PointerMoveEvent evt)
+        private void HandlePanelRootPointerMove(PointerMoveEvent evt)
         {
-            // ドラッグ開始前のポインタ移動イベントは無視する。
             if (!_isPointerDown ||
                 evt.pointerId != _activePointerId)
             { return; }
 
-            // ドラッグ中にポインターキャプチャを保持していない場合は、ドラッグ操作を中断する。
-            if (_isDragging && !target.HasPointerCapture(evt.pointerId))
+            // スクロールとして渡した後は、ScrollView がキャプチャを取るまで伝播させる。
+            if (_isHandingOverToScroll)
             { return; }
 
             Vector2 pointerCurrent = (Vector2)evt.position;
@@ -151,27 +166,36 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
                     return;
                 }
 
+                // タッチで横向きに動かした場合は一覧のスクロールとして扱い、ScrollView へ操作を渡す。
+                // スロットは一覧の上にあるため、カードを運ぶ操作は縦向きの移動で始まる。
+                // ScrollView はこの移動を受けてキャプチャを取り、そのときに押下状態を終える(OnPointerCaptureOut)。
+                if (IsScrollGesture(evt.pointerType, pointerDelta))
+                {
+                    _isHandingOverToScroll = true;
+                    return;
+                }
+
                 StartDragging(evt.pointerId);
             }
 
             VisualElement parent = target.parent;
-            if (parent == null) { return; }
-
-            Vector2 newWorld = _elementStartWorld + pointerDelta;
-
-            Vector2 newLocal = parent.WorldToLocal(newWorld);
-
-            target.style.left = newLocal.x;
-            target.style.top = newLocal.y;
+            if (parent != null)
+            {
+                Vector2 newWorld = _elementStartWorld + pointerDelta;
+                Vector2 newLocal = parent.WorldToLocal(newWorld);
+                target.style.left = newLocal.x;
+                target.style.top = newLocal.y;
+            }
 
             evt.StopPropagation();
         }
 
         /// <summary>
-        ///    ドラッグ終了時のポインタアップイベントを処理するメソッド。
+        ///    押している間のポインタアップを、パネルのルートで受け取って処理するメソッド。
+        ///    ポインターキャプチャがどの要素にあっても、実際に指を離したときだけドロップを確定する。
         /// </summary>
         /// <param name="evt"></param>
-        private void OnPointerUp(PointerUpEvent evt)
+        private void HandlePanelRootPointerUp(PointerUpEvent evt)
         {
             if (!_isPointerDown ||
                 evt.pointerId != _activePointerId)
@@ -179,32 +203,46 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
 
             if (!_isDragging)
             {
-                _isPointerDown = false;
-                _activePointerId = -1;
-
-                if (target.HasPointerCapture(evt.pointerId))
-                {
-                    target.ReleasePointer(evt.pointerId);
-                }
-
+                // ドラッグしていない場合はタップとして扱い、クリック判定のため伝播は止めない。
+                EndPointerPress();
                 return;
             }
 
-            _isPointerDown = false;
-            _activePointerId = -1;
-
-            if (target.HasPointerCapture(evt.pointerId))
-            {
-                target.ReleasePointer(evt.pointerId);
-            }
-
+            // 一覧の元位置へ戻してからキャプチャを放し、ScrollView にも操作の終了を伝える。
             MarkDragCompleted();
-            CompleteDrag();
+            CompleteDrag(canDrop: true);
+            EndPointerPress();
             evt.StopPropagation();
         }
 
         /// <summary>
-        ///     ドラッグ終了時のポインタキャプチャアウトイベントを処理するメソッド。
+        ///    OS のジェスチャーなどでポインター操作が取り消されたときに、
+        ///    装備は変えずにスキル要素を元の位置へ戻すメソッド。
+        /// </summary>
+        /// <param name="evt"></param>
+        private void HandlePanelRootPointerCancel(PointerCancelEvent evt)
+        {
+            if (!_isPointerDown ||
+                evt.pointerId != _activePointerId)
+            { return; }
+
+            if (!_isDragging)
+            {
+                EndPointerPress();
+                return;
+            }
+
+            MarkDragCompleted();
+            CompleteDrag(canDrop: false);
+            EndPointerPress();
+        }
+
+        /// <summary>
+        ///     ポインターキャプチャが外れたときのイベントを処理するメソッド。
+        ///     <para>
+        ///         ドラッグ中に ScrollView などへキャプチャを奪われても、指を離すまではドラッグを続ける。
+        ///         移動・離す操作はパネルのルートで受け取っているため、キャプチャを取り直すだけでよい。
+        ///     </para>
         /// </summary>
         /// <param name="evt"></param>
         private void OnPointerCaptureOut(PointerCaptureOutEvent evt)
@@ -219,19 +257,89 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
                 target.HasPointerCapture(evt.pointerId))
             { return; }
 
-            bool wasDragging = _isDragging;
-            _isPointerDown = false;
-            _activePointerId = -1;
-
-            if (!wasDragging)
+            if (_isDragging && target.panel != null)
             {
+                target.CapturePointer(evt.pointerId);
                 return;
             }
 
-            // OS や別要素にキャプチャを奪われた場合にも、最後に確認できた位置で
-            // ドロップを完了し、画面上に絶対配置の要素を残さない。
-            MarkDragCompleted();
-            CompleteDrag();
+            // ドラッグ前にキャプチャが外れた場合(ScrollView のスクロール開始など)は、押下を終える。
+            EndPointerPress();
+        }
+
+        /// <summary>
+        ///     ターゲットがパネルから外れたときに、押下中の操作を片付けるメソッド。
+        /// </summary>
+        /// <param name="evt"></param>
+        private void OnDetachFromPanel(DetachFromPanelEvent evt)
+        {
+            // ドラッグ用ルートへの親変更でも一時的に外れるため、そのときは操作を続ける。
+            if (_isReparentingForDrag)
+            { return; }
+
+            if (_isPointerDown && !_isDragging)
+            {
+                EndPointerPress();
+            }
+        }
+
+        /// <summary>
+        ///     押している間だけ、パネルのルートでポインターの移動・離す・取り消しを受け取るよう登録するメソッド。
+        /// </summary>
+        private void RegisterPanelRootCallbacks()
+        {
+            UnregisterPanelRootCallbacks();
+
+            _panelRoot = target.panel?.visualTree;
+            if (_panelRoot == null) { return; }
+
+            _panelRoot.RegisterCallback<PointerMoveEvent>(HandlePanelRootPointerMove, TrickleDown.TrickleDown);
+            _panelRoot.RegisterCallback<PointerUpEvent>(HandlePanelRootPointerUp, TrickleDown.TrickleDown);
+            _panelRoot.RegisterCallback<PointerCancelEvent>(HandlePanelRootPointerCancel, TrickleDown.TrickleDown);
+        }
+
+        /// <summary>
+        ///     パネルのルートに登録したポインターのコールバックを解除するメソッド。
+        /// </summary>
+        private void UnregisterPanelRootCallbacks()
+        {
+            if (_panelRoot == null) { return; }
+
+            _panelRoot.UnregisterCallback<PointerMoveEvent>(HandlePanelRootPointerMove, TrickleDown.TrickleDown);
+            _panelRoot.UnregisterCallback<PointerUpEvent>(HandlePanelRootPointerUp, TrickleDown.TrickleDown);
+            _panelRoot.UnregisterCallback<PointerCancelEvent>(HandlePanelRootPointerCancel, TrickleDown.TrickleDown);
+            _panelRoot = null;
+        }
+
+        /// <summary>
+        ///     押下状態を終了し、ポインターキャプチャとルートのコールバックを解放するメソッド。
+        /// </summary>
+        private void EndPointerPress()
+        {
+            int pointerId = _activePointerId;
+            _isPointerDown = false;
+            _isHandingOverToScroll = false;
+            _activePointerId = -1;
+            UnregisterPanelRootCallbacks();
+
+            if (pointerId >= 0 && target.HasPointerCapture(pointerId))
+            {
+                target.ReleasePointer(pointerId);
+            }
+        }
+
+        /// <summary>
+        ///     ドラッグ開始前の移動を、一覧のスクロール操作として扱うかを判定するメソッド。
+        /// </summary>
+        /// <param name="pointerType"> ポインターの種類。 </param>
+        /// <param name="pointerDelta"> 押した位置からの移動量。 </param>
+        /// <returns> タッチ・ペンで横向きの移動が大きい場合は true。 </returns>
+        private static bool IsScrollGesture(string pointerType, Vector2 pointerDelta)
+        {
+            // マウスは ScrollView のドラッグスクロールが働かないため、常にカードを運ぶ操作として扱う。
+            if (pointerType == PointerType.mouse) { return false; }
+
+            return Mathf.Abs(pointerDelta.x) > Mathf.Abs(pointerDelta.y);
         }
 
         /// <summary>
@@ -248,11 +356,14 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
         ///     ドロップ位置を判定して装備状態の更新を通知し、
         ///     スキル要素は結果によらず常に一覧上の元の位置へ戻す。
         /// </summary>
-        private void CompleteDrag()
+        /// <param name="canDrop"> スロットへのドロップを受け付ける場合は true。操作が取り消された場合は false。 </param>
+        private void CompleteDrag(bool canDrop)
         {
             if (!_isDragging) { return; }
 
-            bool droppedOnSlot = TryFindClosestSlot(requireOverlap: true, out VisualElement slotElement);
+            VisualElement slotElement = null;
+            bool droppedOnSlot = canDrop
+                && TryFindClosestSlot(requireOverlap: true, out slotElement);
 
             // カード要素は装備の成否によらず、常に一覧の元位置へ戻す。
             // 装備状態はバッジ表示で示すため、スロットへの再親化は行わない。

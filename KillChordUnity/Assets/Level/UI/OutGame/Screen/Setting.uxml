@@ -13,7 +13,10 @@
                     <ui:Button text="環境設定" name="EnvironmentSettingButton" class="setting-menu-button ui-se-select"/>
                     <ui:Button text="オーディオ設定" name="AudioSettingButton" class="setting-menu-button ui-se-select"/>
                     <ui:Button text="操作設定" name="ControlSettingButton" class="setting-menu-button ui-se-select"/>
-                    <ui:Button text="タイトルへ戻る" name="ReturnToTitleButton" class="setting-menu-button ui-se-select"/>
+                    <ui:VisualElement name="ReturnToTitleRow" class="setting-menu-row">
+                        <ui:Button text="タイトルへ戻る" name="ReturnToTitleButton" class="setting-menu-button setting-menu-row-main ui-se-select"/>
+                        <ui:Button name="QuitGameButton" class="setting-menu-button setting-quit-button ui-se-select"/>
+                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement class="setting-menu-spacer"/>
                 <ui:Button text="とじる" name="CloseButton" class="setting-menu-button ui-se-cancel"/>
@@ -60,7 +63,7 @@
                     <ui:Button text="&lt;" name="EnvironmentPanelBackButton" class="setting-panel-back-button ui-se-cancel"/>
                 </ui:VisualElement>
                 <ui:VisualElement class="setting-title-divider"/>
-                <ui:VisualElement class="setting-row">
+                <ui:VisualElement name="ScreenModeRow" class="setting-row">
                     <ui:VisualElement class="setting-row-header">
                         <ui:Label name="ScreenModeHeading" text="画面モード" class="setting-row-label"/>
                     </ui:VisualElement>
@@ -70,7 +73,7 @@
                         <ui:Button text="&gt;" name="ScreenModeNextButton" class="setting-select-arrow-button ui-se-select"/>
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement class="setting-row">
+                <ui:VisualElement name="ResolutionRow" class="setting-row">
                     <ui:VisualElement class="setting-row-header">
                         <ui:Label name="ResolutionHeading" text="解像度" class="setting-row-label"/>
                     </ui:VisualElement>
@@ -188,6 +191,15 @@
                 <ui:VisualElement class="setting-dialog-buttons">
                     <ui:Button text="タイトル画面に戻る" name="ConfirmReturnToTitleButton" class="setting-dialog-button btn-skin"/>
                     <ui:Button text="キャンセル" name="CancelReturnToTitleButton" class="setting-dialog-button btn-skin ui-se-cancel"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="QuitGameDialog" picking-mode="Position" class="setting-dialog-overlay" style="display: none;">
+            <ui:VisualElement class="setting-dialog">
+                <ui:Label name="QuitGameMessage" text="ゲームを終了しますか？" class="setting-dialog-message"/>
+                <ui:VisualElement class="setting-dialog-buttons">
+                    <ui:Button text="終了する" name="ConfirmQuitGameButton" class="setting-dialog-button btn-skin"/>
+                    <ui:Button text="キャンセル" name="CancelQuitGameButton" class="setting-dialog-button btn-skin ui-se-cancel"/>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

@@ -76,6 +76,42 @@
     color: white;
 }
 
+.setting-menu-row {
+    flex-direction: row;
+}
+
+.setting-menu-row-main {
+    flex-grow: 1;
+    margin-right: 12px;
+}
+
+.setting-quit-button {
+    width: 72px;
+    min-width: 72px;
+    flex-shrink: 0;
+    padding: 12px;
+    align-items: stretch;
+    justify-content: center;
+    background-image: none;
+    background-color: rgb(186, 36, 36);
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+    color: white;
+}
+
+.setting-quit-button:hover,
+.setting-quit-button:focus,
+.setting-quit-button:active {
+    background-color: rgb(226, 58, 58);
+    color: white;
+}
+
+.power-icon {
+    flex-grow: 1;
+}
+
 .setting-panel {
     flex-grow: 1;
     min-height: 0;

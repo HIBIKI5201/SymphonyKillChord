@@ -20,6 +20,9 @@ namespace KillChord.Runtime.Adaptor.InGame.UI
         /// <param name="voiceVolume"> ボイス音量の項目名。 </param>
         /// <param name="rhythmOffset"> 判定調整の項目名。 </param>
         /// <param name="close"> 設定パネルを閉じるボタンの文言。 </param>
+        /// <param name="giveUpConfirmMessage"> あきらめる確認ダイアログの本文。 </param>
+        /// <param name="giveUpConfirm"> あきらめる確認ダイアログの決定ボタンの文言。 </param>
+        /// <param name="giveUpCancel"> あきらめる確認ダイアログの取消ボタンの文言。 </param>
         public PauseWindowLabelDTO(
             string resume,
             string option,
@@ -32,7 +35,10 @@ namespace KillChord.Runtime.Adaptor.InGame.UI
             string soundEffectVolume,
             string voiceVolume,
             string rhythmOffset,
-            string close)
+            string close,
+            string giveUpConfirmMessage,
+            string giveUpConfirm,
+            string giveUpCancel)
         {
             Resume = resume;
             Option = option;
@@ -46,6 +52,9 @@ namespace KillChord.Runtime.Adaptor.InGame.UI
             VoiceVolume = voiceVolume;
             RhythmOffset = rhythmOffset;
             Close = close;
+            GiveUpConfirmMessage = giveUpConfirmMessage;
+            GiveUpConfirm = giveUpConfirm;
+            GiveUpCancel = giveUpCancel;
         }
 
         /// <summary> 「ゲームに戻る」ボタンの文言。 </summary>
@@ -83,5 +92,14 @@ namespace KillChord.Runtime.Adaptor.InGame.UI
 
         /// <summary> 設定パネルを閉じるボタンの文言。 </summary>
         public string Close { get; }
+
+        /// <summary> あきらめる確認ダイアログの本文。 </summary>
+        public string GiveUpConfirmMessage { get; }
+
+        /// <summary> あきらめる確認ダイアログの決定ボタンの文言。 </summary>
+        public string GiveUpConfirm { get; }
+
+        /// <summary> あきらめる確認ダイアログの取消ボタンの文言。 </summary>
+        public string GiveUpCancel { get; }
     }
 }
