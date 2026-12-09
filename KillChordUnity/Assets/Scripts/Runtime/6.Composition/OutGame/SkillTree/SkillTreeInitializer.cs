@@ -12,6 +12,7 @@ using KillChord.Runtime.InfraStructure.InGame.Battle;
 using KillChord.Runtime.InfraStructure.InGame.Character;
 using KillChord.Runtime.InfraStructure.OutGame.Skill;
 using KillChord.Runtime.InfraStructure.OutGame.SkillTree;
+using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using KillChord.Runtime.InfraStructure.Player;
 using KillChord.Runtime.Domain.Player;
 using KillChord.Runtime.Utility.Identity;
@@ -493,7 +494,10 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
                 CreateSkillIds(_skillUnlockData.UnlockedSkillIds));
             // 体験版などで解放を禁止するノードがある場合だけ、判定が登録されている。
             Partitura.TryGet(out ISkillNodeLockPolicy skillNodeLockPolicy);
-            _skillTreeService = new SkillTreeService(_skillNodeEntities, skillNodeLockPolicy);
+            _skillTreeService = new SkillTreeService(
+                _skillNodeEntities,
+                new ManuscriptSaveDataStore(),
+                skillNodeLockPolicy);
             if (_skillTreeService.AreAllNodesUnlocked())
             {
                 SetAllNodesUnlockedPhasesVisible();
