@@ -1,0 +1,33 @@
+{
+    "name": "KillChord.Training.Capstone.Tests.PlayMode",
+    "rootNamespace": "KillChord.Training.Capstone.Tests.PlayMode",
+    "references": [
+        "KillChord.Training.Capstone.Foundation",
+        "KillChord.Training.Capstone.Domain",
+        "KillChord.Training.Capstone.Application",
+        "KillChord.Training.Capstone.Adaptor",
+        "KillChord.Training.Capstone.View",
+        "KillChord.Training.Capstone.Infrastructure",
+        "KillChord.Training.Capstone.Composition",
+        "UniTask",
+        "SymphonyFramework",
+        "SymphonyFramework.Enum",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll",
+        "R3.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR",
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

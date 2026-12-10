@@ -1,0 +1,18 @@
+{
+    "name": "KillChord.Training.Sample.Domain",
+    "rootNamespace": "KillChord.Training.Sample.Domain",
+    "references": [
+        "KillChord.Training.Sample.Utility"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": true
+}
