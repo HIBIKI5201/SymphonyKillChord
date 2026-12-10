@@ -1,0 +1,26 @@
+{
+    "name": "KillChord.Training.Capstone.Composition",
+    "rootNamespace": "KillChord.Training.Capstone.Composition",
+    "references": [
+        "KillChord.Training.Capstone.Foundation",
+        "KillChord.Training.Capstone.Domain",
+        "KillChord.Training.Capstone.Application",
+        "KillChord.Training.Capstone.Adaptor",
+        "KillChord.Training.Capstone.View",
+        "KillChord.Training.Capstone.Infrastructure",
+        "UniTask",
+        "SymphonyFramework",
+        "SymphonyFramework.Enum"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

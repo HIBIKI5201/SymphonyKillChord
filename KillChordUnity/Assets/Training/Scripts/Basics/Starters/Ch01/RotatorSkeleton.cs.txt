@@ -1,0 +1,60 @@
+// 第1章 ハンズオン演習の参考スケルトン（このファイルは .txt のためコンパイル対象外）。
+// 実装は Assets/Training/Scripts/Basics/Workspace/Ch01/Rotator.cs に作成する。
+//
+// 完了条件（第1章 演習手順を参照）:
+//   - [SerializeField] + [Tooltip]（CG-027）+ _camelCase（CG-030）+ [AddComponentMenu]（CG-073）
+//   - Awake / OnEnable / Start / Update / OnDisable / OnDestroy の全ライフサイクルでログを出す
+//   - sealed class（意図しない継承を防ぐ）
+//
+// using UnityEngine;
+//
+// namespace KillChord.Training.Basics.Ch01
+// {
+//     [AddComponentMenu("KillChord/Training/Basics/Ch01/Rotator")]
+//     public sealed class Rotator : MonoBehaviour
+//     {
+//         [SerializeField]
+//         [Tooltip("1秒あたりの回転速度（度/秒）。負の値で逆回転します。")]
+//         private float _rotationSpeed = 90f;
+//
+//         [SerializeField]
+//         [Tooltip("回転軸（ローカル座標系）。正規化されていない場合は内部で正規化されます。")]
+//         private Vector3 _rotationAxis = Vector3.up;
+//
+//         [SerializeField]
+//         [Tooltip("ライフサイクルのデバッグログを出力するかどうか。")]
+//         private bool _enableLifecycleLog = true;
+//
+//         private bool _isInitialized;
+//
+//         private void Awake()
+//         {
+//             // TODO: 自分自身の内部初期化だけを行う（他オブジェクトには依存しない）。
+//         }
+//
+//         private void OnEnable()
+//         {
+//             // TODO: ライフサイクルログを出す。
+//         }
+//
+//         private void Start()
+//         {
+//             // TODO: ライフサイクルログを出す。
+//         }
+//
+//         private void Update()
+//         {
+//             // TODO: Time.deltaTime を使ってフレームレート非依存の回転を行う。
+//         }
+//
+//         private void OnDisable()
+//         {
+//             // TODO: ライフサイクルログを出す。
+//         }
+//
+//         private void OnDestroy()
+//         {
+//             // TODO: 後片付け処理の起点としてログを出す。
+//         }
+//     }
+// }

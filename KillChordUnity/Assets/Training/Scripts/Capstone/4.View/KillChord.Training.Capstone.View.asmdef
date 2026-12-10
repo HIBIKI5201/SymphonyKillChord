@@ -1,0 +1,25 @@
+{
+    "name": "KillChord.Training.Capstone.View",
+    "rootNamespace": "KillChord.Training.Capstone.View",
+    "references": [
+        "KillChord.Training.Capstone.Foundation",
+        "KillChord.Training.Capstone.Adaptor",
+        "UniTask",
+        "ZString",
+        "LitMotion",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem",
+        "SymphonyFramework"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

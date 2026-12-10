@@ -1,0 +1,23 @@
+{
+    "name": "KillChord.Training.Basics",
+    "rootNamespace": "KillChord.Training.Basics",
+    "references": [
+        "UniTask",
+        "ZString",
+        "LitMotion",
+        "SymphonyFramework",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

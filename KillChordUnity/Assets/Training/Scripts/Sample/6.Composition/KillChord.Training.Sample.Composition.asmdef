@@ -1,0 +1,26 @@
+{
+    "name": "KillChord.Training.Sample.Composition",
+    "rootNamespace": "KillChord.Training.Sample.Composition",
+    "references": [
+        "KillChord.Training.Sample.Utility",
+        "KillChord.Training.Sample.Domain",
+        "KillChord.Training.Sample.Application",
+        "KillChord.Training.Sample.Adaptor",
+        "KillChord.Training.Sample.View",
+        "KillChord.Training.Sample.InfraStructure",
+        "UniTask",
+        "SymphonyFramework",
+        "SymphonyFramework.Enum"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

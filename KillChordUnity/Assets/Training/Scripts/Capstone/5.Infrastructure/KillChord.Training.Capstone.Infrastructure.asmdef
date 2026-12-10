@@ -1,0 +1,22 @@
+{
+    "name": "KillChord.Training.Capstone.Infrastructure",
+    "rootNamespace": "KillChord.Training.Capstone.Infrastructure",
+    "references": [
+        "KillChord.Training.Capstone.Foundation",
+        "KillChord.Training.Capstone.Domain",
+        "KillChord.Training.Capstone.Application",
+        "UniTask",
+        "SymphonyFramework"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
