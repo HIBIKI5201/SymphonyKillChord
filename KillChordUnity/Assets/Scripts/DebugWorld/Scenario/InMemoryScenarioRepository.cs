@@ -6,10 +6,10 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace KillChord.Runtime.InfraStructure.OutGame.Scenario
+namespace KillChord.DebugWorld.Scenario
 {
     /// <summary>
-    /// テスト用のシナリオデータをメモリ上で提供する。
+    /// 動作確認用のシナリオデータをメモリ上で提供する。開発ビルドとエディタだけに含める。
     /// </summary>
     public class InMemoryScenarioRepository : IScenarioRepository
     {

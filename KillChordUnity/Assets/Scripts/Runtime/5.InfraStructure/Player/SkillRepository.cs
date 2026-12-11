@@ -21,10 +21,6 @@ namespace KillChord.Runtime.InfraStructure.Player
         /// <returns></returns>
         public bool TryGetSkill(SkillId id, out SkillTemplate skillData)
         {
-#if UNITY_EDITOR
-            InvalidateCache();
-#endif
-
             return TryFind(id, out skillData);
         }
 
@@ -34,9 +30,6 @@ namespace KillChord.Runtime.InfraStructure.Player
         /// <returns> 全スキルデータ。 </returns>
         public IReadOnlyCollection<SkillTemplate> GetAllSkills()
         {
-#if UNITY_EDITOR
-            InvalidateCache();
-#endif
             return GetAllValues();
         }
 
@@ -46,9 +39,6 @@ namespace KillChord.Runtime.InfraStructure.Player
         /// </summary>
         public SkillDefinition GetSkill(SkillId id, double bpm)
         {
-#if UNITY_EDITOR
-            InvalidateCache();
-#endif
             if (!TryFind(id, out SkillTemplate skillData))
             {
                 throw new KeyNotFoundException($"指定されたスキルID {id} に対応するスキルデータが見つかりませんでした。");
