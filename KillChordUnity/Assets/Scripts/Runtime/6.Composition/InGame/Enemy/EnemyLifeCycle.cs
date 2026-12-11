@@ -17,7 +17,7 @@ using KillChord.Runtime.InfraStructure.InGame.Character;
 using KillChord.Runtime.InfraStructure.InGame.Enemy;
 using KillChord.Runtime.InfraStructure.InGame.Mission;
 using KillChord.Runtime.Utility.Persistent;
-using KillChord.Runtime.Utility.Rendering;
+using KillChord.Runtime.View.Utility.Rendering;
 using KillChord.Runtime.View;
 using KillChord.Runtime.View.InGame.Character;
 using KillChord.Runtime.View.InGame.Enemy;
@@ -34,6 +34,8 @@ using System.Threading.Tasks;
 using Unity.Behavior;
 using UnityEngine;
 using UnityEngine.AI;
+using KillChord.Runtime.Composition.InGame.Animation;
+using KillChord.Runtime.View.InGame.Animation;
 
 namespace KillChord.Runtime.Composition.InGame.Enemy
 {

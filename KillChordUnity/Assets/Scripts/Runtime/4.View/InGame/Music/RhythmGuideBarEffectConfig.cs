@@ -9,9 +9,6 @@ namespace KillChord.Runtime.View.InGame.Music
     [CreateAssetMenu(
         fileName = nameof(RhythmGuideBarEffectConfig),
         menuName = "KillChord/InGame/Music/RhythmGuideBarEffectConfig")]
-    /// <summary>
-    ///     リズムガイドの枠線やフラッシュなどの演出を設定するデータ。
-    /// </summary>
     public sealed class RhythmGuideBarEffectConfig : ScriptableObject
     {
         /// <summary> ジャストタイミング位置を囲む枠線の色。 </summary>

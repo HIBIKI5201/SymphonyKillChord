@@ -2,7 +2,7 @@ using KillChord.Runtime.Domain.InGame.Music;
 using KillChord.Runtime.Domain.InGame.Skill;
 using System;
 
-namespace KillChord.Runtime.Adaptor.InGame.Skill
+namespace KillChord.Runtime.Adaptor.InGame.Skill.SkillUI
 {
     /// <summary>
     ///     スキル入力の進捗を管理するコントローラクラス。

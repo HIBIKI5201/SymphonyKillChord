@@ -1,7 +1,7 @@
 using KillChord.Runtime.Adaptor.InGame.Animation;
 using UnityEngine;
 
-namespace KillChord.Runtime.View
+namespace KillChord.Runtime.View.InGame.Animation
 {
     /// <summary>
     ///     ジャスト成立時のスローモーションの状態を保持し、

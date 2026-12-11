@@ -1,8 +1,9 @@
 ﻿using KillChord.Runtime.Domain.InGame.Enemy;
 using KillChord.Runtime.Utility.Constant;
 using UnityEngine;
+using KillChord.Runtime.Domain.InGame.Enemy.Boss;
 
-namespace KillChord.Runtime.InfraStructure.InGame.Enemy
+namespace KillChord.Runtime.InfraStructure.InGame.Enemy.Boss
 {
     /// <summary>
     ///     ボスの攻撃を定義するクラス。

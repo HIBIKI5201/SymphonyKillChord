@@ -1,7 +1,8 @@
 using KillChord.Runtime.Adaptor;
 using R3;
+using KillChord.Runtime.Adaptor.InGame.Combo;
 
-namespace KillChord.Runtime.View
+namespace KillChord.Runtime.View.InGame.Combo
 {
     /// <summary>
     ///    コンボHUDの表示内容を更新するためのViewModel。

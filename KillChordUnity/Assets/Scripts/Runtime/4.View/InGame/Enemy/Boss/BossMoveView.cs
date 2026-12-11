@@ -3,6 +3,7 @@ using KillChord.Runtime.View.InGame.Character;
 using KillChord.Runtime.View.InGame.Sequence;
 using UnityEngine;
 using UnityEngine.AI;
+using KillChord.Runtime.Adaptor.InGame.Enemy.Boss;
 
 namespace KillChord.Runtime.View.InGame.Enemy
 {

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace KillChord.Runtime.View.InGame.Camera
+namespace KillChord.Runtime.View.InGame.Camera.Calculation
 {
     /// <summary>
     ///     オートロックオンの解除条件（非命中時間・視野外・強い視点操作）を判定するクラス。

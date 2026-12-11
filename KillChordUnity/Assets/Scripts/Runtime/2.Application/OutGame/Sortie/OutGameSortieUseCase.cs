@@ -14,15 +14,15 @@ namespace KillChord.Runtime.Application.OutGame.Sortie
         /// <summary>
         ///     ユースケースを初期化する。
         /// </summary>
-        /// <param name="sceneTransitionUsecase"> シーン遷移ユースケース。 </param>
+        /// <param name="sceneTransition"> ロード画面付きのAdditiveシーン遷移。 </param>
         /// <param name="outputPort"> 出力ポート。 </param>
         /// <param name="scenarioTransitionCancellationToken"> OutGameシーンの終了時にキャンセルされるトークン。 </param>
         public OutGameSortieUseCase(
-            SceneTransitionUseCase sceneTransitionUsecase,
+            IAdditiveSceneTransition sceneTransition,
             IOutGameSortieOutputPort outputPort,
             CancellationToken scenarioTransitionCancellationToken)
         {
-            _usecase = sceneTransitionUsecase;
+            _sceneTransition = sceneTransition ?? throw new ArgumentNullException(nameof(sceneTransition));
             _outputPort = outputPort;
             _scenarioTransitionCancellationToken = scenarioTransitionCancellationToken;
         }
@@ -53,7 +53,7 @@ namespace KillChord.Runtime.Application.OutGame.Sortie
 
             try
             {
-                bool success = await _usecase.LoadAdditiveAsync(
+                bool success = await _sceneTransition.LoadAdditiveAsync(
                     targetSceneName,
                     cancellationToken);
 
@@ -97,7 +97,7 @@ namespace KillChord.Runtime.Application.OutGame.Sortie
             string scenarioSceneName,
             string returnSceneName)
         {
-            bool success = await _usecase.UnloadAndSetActiveAsync(
+            bool success = await _sceneTransition.UnloadAndSetActiveAsync(
                 scenarioSceneName,
                 returnSceneName,
                 _scenarioTransitionCancellationToken);
@@ -130,7 +130,7 @@ namespace KillChord.Runtime.Application.OutGame.Sortie
                 scenarioSelectionRevision, isInputValid);
         }
 
-        private readonly SceneTransitionUseCase _usecase;
+        private readonly IAdditiveSceneTransition _sceneTransition;
         private readonly IOutGameSortieOutputPort _outputPort;
         private readonly CancellationToken _scenarioTransitionCancellationToken;
     }

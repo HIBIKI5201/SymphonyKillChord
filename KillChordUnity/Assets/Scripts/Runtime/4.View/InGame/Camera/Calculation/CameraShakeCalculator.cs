@@ -1,7 +1,7 @@
 using LitMotion;
 using UnityEngine;
 
-namespace KillChord.Runtime.View.InGame.Camera
+namespace KillChord.Runtime.View.InGame.Camera.Calculation
 {
     /// <summary>
     ///     LitMotionのPunchモーションでカメラシェイクの揺れ量を生成するクラス。

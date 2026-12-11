@@ -13,9 +13,6 @@ namespace KillChord.Runtime.InfraStructure.InGame.Enemy
     [CreateAssetMenu(
         fileName = nameof(EnemyWaveDefinitionRepository),
         menuName = "KillChord/Enemy/" + nameof(EnemyWaveDefinitionRepository))]
-    /// <summary>
-    ///     ウェーブ定義を ID で検索するリポジトリ。
-    /// </summary>
     public sealed class EnemyWaveDefinitionRepository
         : ScriptableObjectRepositoryBase<EnemyWaveDefinitionId, EnemyWaveDefinitionAsset, EnemyWaveDefinitionAsset>,
             IEnemyWaveDefinitionRepository

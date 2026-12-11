@@ -1,6 +1,7 @@
 using KillChord.Runtime.Application.InGame.Enemy;
+using KillChord.Runtime.Application.InGame.Enemy.Boss;
 
-namespace KillChord.Runtime.Adaptor.InGame.Enemy
+namespace KillChord.Runtime.Adaptor.InGame.Enemy.Boss
 {
     /// <summary>
     ///     特殊攻撃1（3方向攻撃）用の攻撃コントローラー。

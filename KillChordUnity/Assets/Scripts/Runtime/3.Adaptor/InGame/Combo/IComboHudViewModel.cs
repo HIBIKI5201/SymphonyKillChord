@@ -1,4 +1,4 @@
-namespace KillChord.Runtime.Adaptor
+namespace KillChord.Runtime.Adaptor.InGame.Combo
 {
     /// <summary>
     ///     コンボHUDの表示内容を更新するためのインターフェース。

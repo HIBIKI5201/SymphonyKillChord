@@ -2,7 +2,7 @@ using LitMotion;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace KillChord.Runtime.View.InGame.Skill
+namespace KillChord.Runtime.View.InGame.Skill.SkillUI
 {
     /// <summary>
     ///     スキル入力進行UIの表示設定。
@@ -10,9 +10,6 @@ namespace KillChord.Runtime.View.InGame.Skill
     [CreateAssetMenu(
         fileName = nameof(SkillInputProgressUIConfig),
         menuName = "KillChord/InGame/Skill/SkillInputProgressUIConfig")]
-    /// <summary>
-    ///     スキル入力の進捗表示の見た目を設定するデータ。
-    /// </summary>
     public class SkillInputProgressUIConfig : ScriptableObject
     {
         /// <summary>

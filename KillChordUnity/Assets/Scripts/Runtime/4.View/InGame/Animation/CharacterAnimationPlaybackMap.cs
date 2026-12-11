@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace KillChord.Runtime.View
+namespace KillChord.Runtime.View.InGame.Animation
 {
     /// <summary>
     ///     キャラクターアニメーションの再生インデックスと再生時間を保持する。

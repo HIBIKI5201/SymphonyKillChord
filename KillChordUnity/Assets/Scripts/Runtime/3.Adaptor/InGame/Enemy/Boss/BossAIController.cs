@@ -8,7 +8,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace KillChord.Runtime.Adaptor.InGame.Enemy
+namespace KillChord.Runtime.Adaptor.InGame.Enemy.Boss
 {
     /// <summary>
     ///     ボスの行動を制御するコントローラー。

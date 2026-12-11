@@ -1,8 +1,9 @@
 using KillChord.Runtime.Adaptor.InGame.Skill;
 using System;
 using UnityEngine;
+using KillChord.Runtime.Adaptor.InGame.Skill.SkillUI;
 
-namespace KillChord.Runtime.View.InGame.Skill
+namespace KillChord.Runtime.View.InGame.Skill.SkillUI
 {
     /// <summary>
     ///     クロスヘア（ロックオンHUD）上にリズムコマンドの拍子アイコンを表示するView。

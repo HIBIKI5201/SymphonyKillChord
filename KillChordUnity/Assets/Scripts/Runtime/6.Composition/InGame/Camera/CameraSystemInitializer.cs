@@ -9,6 +9,7 @@ using KillChord.Runtime.View.Persistent.Input;
 using KillChord.Runtime.Composition.Bootstrap;
 using SymphonyFramework.PartituraModule;
 using UnityEngine;
+using KillChord.Runtime.View.InGame.Camera.Calculation;
 
 namespace KillChord.Runtime.Composition.InGame.Camera
 {

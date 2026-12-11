@@ -7,6 +7,7 @@ using KillChord.Runtime.View.Persistent.Input;
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using KillChord.Runtime.View.InGame.Camera.Calculation;
 
 namespace KillChord.Runtime.View.InGame.Camera
 {

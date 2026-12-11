@@ -1,4 +1,4 @@
-namespace KillChord.Runtime.View
+namespace KillChord.Runtime.View.InGame.Animation
 {
     /// <summary>
     ///     キャラクターアニメーションの内部再生要求を表す。

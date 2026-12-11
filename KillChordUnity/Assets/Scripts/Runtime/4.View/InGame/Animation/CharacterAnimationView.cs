@@ -3,7 +3,7 @@ using KillChord.Runtime.Adaptor.InGame.Music;
 using System;
 using UnityEngine;
 
-namespace KillChord.Runtime.View
+namespace KillChord.Runtime.View.InGame.Animation
 {
     /// <summary>
     ///     キャラクターアニメーションの再生と計算をView層で完結させる。

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace KillChord.Runtime.Adaptor.InGame.Enemy
+namespace KillChord.Runtime.Adaptor.InGame.Enemy.Boss
 {
     /// <summary>
     ///     Raycastを行うインタフェース。

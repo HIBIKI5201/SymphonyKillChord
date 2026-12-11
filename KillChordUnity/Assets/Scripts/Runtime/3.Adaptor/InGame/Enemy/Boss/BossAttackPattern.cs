@@ -1,7 +1,7 @@
 using KillChord.Runtime.Domain.InGame.Battle;
 using KillChord.Runtime.Domain.InGame.Music;
 
-namespace KillChord.Runtime.Adaptor.InGame.Enemy
+namespace KillChord.Runtime.Adaptor.InGame.Enemy.Boss
 {
     /// <summary>
     ///     ボスの攻撃パターン1種をまとめた束。

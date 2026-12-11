@@ -13,7 +13,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace KillChord.Runtime.Composition.InGame.Enemy
+namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
 {
     /// <summary>
     ///     ボス単体テスト用の初期化ドライバ。

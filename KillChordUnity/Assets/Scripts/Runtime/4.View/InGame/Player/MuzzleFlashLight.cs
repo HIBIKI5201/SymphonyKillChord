@@ -2,7 +2,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace KillChord.Runtime.View
+namespace KillChord.Runtime.View.InGame.Player
 {
     /// <summary>
     ///     射撃時にマズルフラッシュのライトを一瞬点灯させる。

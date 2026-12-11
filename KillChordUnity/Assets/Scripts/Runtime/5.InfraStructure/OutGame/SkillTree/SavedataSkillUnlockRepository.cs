@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using KillChord.Runtime.Domain.OutGame.SkillTree.ValueObject;
 
 namespace KillChord.Runtime.InfraStructure.OutGame.SkillTree
 {

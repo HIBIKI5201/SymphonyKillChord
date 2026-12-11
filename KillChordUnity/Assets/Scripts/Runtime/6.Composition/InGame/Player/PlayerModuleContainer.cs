@@ -10,6 +10,7 @@ using KillChord.Runtime.View.InGame.Player;
 using KillChord.Runtime.View.InGame.Skill;
 using System;
 using System.Collections.Generic;
+using KillChord.Runtime.View.InGame.Animation;
 
 namespace KillChord.Runtime.Composition.InGame.Player
 {

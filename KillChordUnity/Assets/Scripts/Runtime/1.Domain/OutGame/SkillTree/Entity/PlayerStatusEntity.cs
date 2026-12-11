@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace KillChord.Runtime.Domain.OutGame.SkillTree
+namespace KillChord.Runtime.Domain.OutGame.SkillTree.Entity
 {
     /// <summary>
     ///     【一時】プレイヤーステータスを保持するEntity。

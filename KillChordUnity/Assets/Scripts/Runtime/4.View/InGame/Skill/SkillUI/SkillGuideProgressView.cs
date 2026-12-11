@@ -5,8 +5,9 @@ using LitMotion.Extensions;
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using KillChord.Runtime.Adaptor.InGame.Skill.SkillUI;
 
-namespace KillChord.Runtime.View.InGame.Skill
+namespace KillChord.Runtime.View.InGame.Skill.SkillUI
 {
     /// <summary>
     ///     リズムGUI下部に表示するスキル入力進行UIのView。

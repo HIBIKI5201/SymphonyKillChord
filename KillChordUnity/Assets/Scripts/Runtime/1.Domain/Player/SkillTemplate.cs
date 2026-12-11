@@ -74,7 +74,7 @@ namespace KillChord.Runtime.Domain.Player
         /// <param name="type"> スキルの種類です。 </param>
         /// <param name="level"> スキルのレベルです。 </param>
         /// <param name="cooldownNumerator"> クールダウン分子です。 </param>
-        /// <param name="cooldownDenomimator"> クールダウン分母です。 </param>
+        /// <param name="cooldownDenominator"> クールダウン分母です。 </param>
         /// <param name="effectSpec"> 効果定義です。 </param>
         /// <param name="effectParameterGrowths"> レベルアップ時の効果パラメータ成長設定一覧です。未指定時は成長しません。 </param>
         /// <param name="levelUpCosts"> レベルアップ1回ごとの改造Pのコスト一覧です。未指定時は1回あたり既定値です。 </param>
@@ -92,7 +92,7 @@ namespace KillChord.Runtime.Domain.Player
             SkillType[] type,
             SkillLevel level,
             int cooldownNumerator,
-            int cooldownDenomimator,
+            int cooldownDenominator,
             SkillEffectSpec effectSpec,
             IReadOnlyList<SkillEffectParameterGrowth> effectParameterGrowths,
             IReadOnlyList<int> levelUpCosts,
@@ -105,7 +105,7 @@ namespace KillChord.Runtime.Domain.Player
             AttackRecoveryBeats recoveryBeats,
             SkillJustBonus justBonus = null)
         {
-            if (cooldownDenomimator <= 0)
+            if (cooldownDenominator <= 0)
             {
                 throw new ArgumentException("クールダウン時間の分母は0以下では設定できません。");
             }
@@ -117,7 +117,7 @@ namespace KillChord.Runtime.Domain.Player
 
             Id = id;
             Pattern = pattern;
-            CooldownBarRatio = (double)cooldownNumerator / cooldownDenomimator;
+            CooldownBarRatio = (double)cooldownNumerator / cooldownDenominator;
             Type = type;
             Level = level;
             EffectSpec = effectSpec;

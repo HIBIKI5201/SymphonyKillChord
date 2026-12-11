@@ -3,6 +3,7 @@ using KillChord.Runtime.InfraStructure.Repository;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
+using KillChord.Runtime.Domain.OutGame.SkillTree.ValueObject;
 
 namespace KillChord.Runtime.InfraStructure.OutGame.SkillTree
 {
