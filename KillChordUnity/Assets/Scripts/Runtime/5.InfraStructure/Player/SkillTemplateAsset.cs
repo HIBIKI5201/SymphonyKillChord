@@ -8,6 +8,7 @@ using KillChord.Runtime.View.Persistent.Localization;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace KillChord.Runtime.InfraStructure.Player
 {
@@ -42,7 +43,7 @@ namespace KillChord.Runtime.InfraStructure.Player
         public int CooldownNumerator => _cooldownNumerator;
 
         /// <summary> クールダウンの分母です。 </summary>
-        public int CooldownDenomimator => _cooldownDenomimator;
+        public int CooldownDenominator => _cooldownDenominator;
 
         /// <summary> スキルの種類です。 </summary>
         public SkillType[] SkillType => _skillType;
@@ -71,7 +72,7 @@ namespace KillChord.Runtime.InfraStructure.Player
         public SkillTemplate ToDomain()
         {
             return new SkillTemplate(
-                Id, _pattern, _skillType, Level, _cooldownNumerator, _cooldownDenomimator,
+                Id, _pattern, _skillType, Level, _cooldownNumerator, _cooldownDenominator,
                 EffectSpec, EffectParameterGrowths, _levelUpCosts, _animationKey,
                 MasterTextLocalizer.Localize(_displayName), MasterTextLocalizer.Localize(_skillDetail), MasterTextLocalizer.Localize(_tips), _icon, _effectDisplayMode,
                 new AttackRecoveryBeats(_recoveryBeats),
@@ -118,8 +119,8 @@ namespace KillChord.Runtime.InfraStructure.Player
         [SerializeField, Min(0), Tooltip("小節単位で表すクールダウン時間の分子です。")]
         private int _cooldownNumerator = 1;
 
-        [SerializeField, Min(1), Tooltip("小節単位で表すクールダウン時間の分母です。")]
-        private int _cooldownDenomimator = 1;
+        [SerializeField, Min(1), FormerlySerializedAs("_cooldownDenomimator"), Tooltip("小節単位で表すクールダウン時間の分母です。")]
+        private int _cooldownDenominator = 1;
 
         [SerializeField, Tooltip("スキル効果の識別子です。")]
         private SkillEffectType _skillEffectType;

@@ -34,7 +34,8 @@ namespace KillChord.Runtime.Adaptor.InGame.Player
         /// </summary>
         public void Dispose()
         {
-            _entity.OnHealthChanged -= UpdateHealthHud;
+            // 状態も合わせて戻し、破棄後に Activate しても二重購読にならないようにする。
+            Deactivate();
         }
 
         /// <summary>

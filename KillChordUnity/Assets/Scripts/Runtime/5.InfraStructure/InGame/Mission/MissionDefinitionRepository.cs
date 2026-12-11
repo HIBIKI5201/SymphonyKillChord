@@ -13,9 +13,6 @@ namespace KillChord.Runtime.InfraStructure.InGame.Mission
     [CreateAssetMenu(
         fileName = nameof(MissionDefinitionRepository),
         menuName = "KillChord/Mission/" + nameof(MissionDefinitionRepository))]
-    /// <summary>
-    ///     ミッション定義を ID で検索するリポジトリ。
-    /// </summary>
     public sealed class MissionDefinitionRepository
         : ScriptableObjectRepositoryBase<MissionId, MissionDefinitionAsset, MissionDefinitionAsset>, IMissionPreviewProvider
     {

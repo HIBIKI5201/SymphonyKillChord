@@ -12,9 +12,6 @@ namespace KillChord.Runtime.InfraStructure.OutGame.StageSelect
     [CreateAssetMenu(
         fileName = nameof(StageTreeAsset),
         menuName = PathConst.CREATE_ASSET_MENU_PATH + "StageSelect/" + nameof(StageTreeAsset))]
-    /// <summary>
-    ///     ステージのつながりをまとめたツリーのデータ。
-    /// </summary>
     public sealed class StageTreeAsset : ScriptableObject
     {
         /// <summary> このツリーに含まれるステージアセットの一覧。エディタの検証に使う。 </summary>
