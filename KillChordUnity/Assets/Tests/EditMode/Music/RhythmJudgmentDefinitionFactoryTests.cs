@@ -1,3 +1,5 @@
+using KillChord.Runtime.Adaptor.InGame.Music;
+using KillChord.Runtime.Application.InGame.Music;
 using KillChord.Runtime.Domain.InGame.Music;
 using KillChord.Runtime.Domain.OutGame.StageSelect;
 using NUnit.Framework;
@@ -21,7 +23,7 @@ namespace KillChord.Tests.EditMode.Music
             RhythmJudgmentDefinitionFactory factory = CreateFactory();
 
             RhythmJudgmentDefinition definition = factory.Create(
-                factory.ResolveAvailableBeatTypes(Array.Empty<StageId>(), null));
+                CreateUnlockResolver().ResolveAvailableBeatTypes(factory.AllBeatTypes, Array.Empty<StageId>(), null));
 
             AssertRanges(definition, new[]
             {
@@ -62,7 +64,7 @@ namespace KillChord.Tests.EditMode.Music
         {
             RhythmJudgmentDefinitionFactory factory = CreateFactory();
             RhythmJudgmentDefinition definition = factory.Create(
-                factory.ResolveAvailableBeatTypes(Array.Empty<StageId>(), null));
+                CreateUnlockResolver().ResolveAvailableBeatTypes(factory.AllBeatTypes, Array.Empty<StageId>(), null));
 
             Assert.That(definition.TryResolveJustBeatType(0.34f, out _), Is.False);
             Assert.That(definition.TryResolveBeatType(0.34f, out BeatType beatType), Is.True);
@@ -76,10 +78,14 @@ namespace KillChord.Tests.EditMode.Music
         public void ResolveAvailableBeatTypes_UnlocksByClearedOrCurrentStage()
         {
             RhythmJudgmentDefinitionFactory factory = CreateFactory();
+            BeatTypeUnlockResolver resolver = CreateUnlockResolver();
 
-            IReadOnlyList<BeatType> locked = factory.ResolveAvailableBeatTypes(new[] { new StageId(1) }, new StageId(1));
-            IReadOnlyList<BeatType> cleared = factory.ResolveAvailableBeatTypes(new[] { UNLOCK_STAGE_ID }, null);
-            IReadOnlyList<BeatType> playing = factory.ResolveAvailableBeatTypes(Array.Empty<StageId>(), UNLOCK_STAGE_ID);
+            IReadOnlyList<BeatType> locked = resolver.ResolveAvailableBeatTypes(
+                factory.AllBeatTypes, new[] { new StageId(1) }, new StageId(1));
+            IReadOnlyList<BeatType> cleared = resolver.ResolveAvailableBeatTypes(
+                factory.AllBeatTypes, new[] { UNLOCK_STAGE_ID }, null);
+            IReadOnlyList<BeatType> playing = resolver.ResolveAvailableBeatTypes(
+                factory.AllBeatTypes, Array.Empty<StageId>(), UNLOCK_STAGE_ID);
 
             Assert.That(locked, Is.EquivalentTo(new[] { BeatType.Eight, BeatType.Four, BeatType.Two, BeatType.One }));
             Assert.That(cleared, Is.EquivalentTo(factory.AllBeatTypes));
@@ -92,7 +98,7 @@ namespace KillChord.Tests.EditMode.Music
         [Test]
         public void Constructor_DuplicateBeatType_Throws()
         {
-            BeatJudgmentSetting setting = new(BeatType.Four, 0.2f, 0.3f, false, default);
+            BeatJudgmentSetting setting = new(BeatType.Four, 0.2f, 0.3f, false);
 
             Assert.Throws<ArgumentException>(() => new RhythmJudgmentDefinitionFactory(new[] { setting, setting }, 1.5f));
         }
@@ -108,13 +114,26 @@ namespace KillChord.Tests.EditMode.Music
         {
             return new RhythmJudgmentDefinitionFactory(new[]
             {
-                new BeatJudgmentSetting(BeatType.Eight, 0.109375f, 0.140625f, false, default),
-                new BeatJudgmentSetting(BeatType.Six, 0.15104167f, 0.18229167f, true, UNLOCK_STAGE_ID),
-                new BeatJudgmentSetting(BeatType.Four, 0.234375f, 0.265625f, false, default),
-                new BeatJudgmentSetting(BeatType.Three, 0.31770833f, 0.34895833f, true, UNLOCK_STAGE_ID),
-                new BeatJudgmentSetting(BeatType.Two, 0.484375f, 0.515625f, false, default),
-                new BeatJudgmentSetting(BeatType.One, 0.984375f, 1.015625f, false, default),
+                new BeatJudgmentSetting(BeatType.Eight, 0.109375f, 0.140625f, false),
+                new BeatJudgmentSetting(BeatType.Six, 0.15104167f, 0.18229167f, true),
+                new BeatJudgmentSetting(BeatType.Four, 0.234375f, 0.265625f, false),
+                new BeatJudgmentSetting(BeatType.Three, 0.31770833f, 0.34895833f, true),
+                new BeatJudgmentSetting(BeatType.Two, 0.484375f, 0.515625f, false),
+                new BeatJudgmentSetting(BeatType.One, 0.984375f, 1.015625f, false),
             }, 1.5f);
+        }
+
+        /// <summary>
+        ///     判定定義アセットと同じく、3・6拍子に解放条件を持つリゾルバーを生成します。
+        /// </summary>
+        /// <returns> リゾルバーです。 </returns>
+        private static BeatTypeUnlockResolver CreateUnlockResolver()
+        {
+            return new BeatTypeUnlockResolver(new Dictionary<BeatType, StageId>
+            {
+                { BeatType.Six, UNLOCK_STAGE_ID },
+                { BeatType.Three, UNLOCK_STAGE_ID },
+            });
         }
 
         /// <summary>

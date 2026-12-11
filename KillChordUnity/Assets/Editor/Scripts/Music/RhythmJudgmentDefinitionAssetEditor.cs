@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using KillChord.Runtime.Application.InGame.Music;
 using KillChord.Runtime.Domain.InGame.Music;
 using KillChord.Runtime.Domain.OutGame.StageSelect;
 using KillChord.Runtime.InfraStructure.InGame.Music;
@@ -22,10 +23,11 @@ namespace KillChord.Editor.Music
             DrawDefaultInspector();
 
             // 入力が不正な場合は範囲を作れないため、理由だけを表示する。
+            RhythmJudgmentDefinitionAsset asset = (RhythmJudgmentDefinitionAsset)target;
             RhythmJudgmentDefinitionFactory factory;
             try
             {
-                factory = ((RhythmJudgmentDefinitionAsset)target).ToFactory();
+                factory = asset.ToFactory();
             }
             catch (Exception exception)
             {
@@ -37,11 +39,33 @@ namespace KillChord.Editor.Music
             EditorGUILayout.LabelField("判定ゾーン / ジャスト範囲（1.2小節まで表示）", EditorStyles.boldLabel);
 
             EditorGUILayout.LabelField("解放条件のある拍子が未解放のとき", EditorStyles.miniBoldLabel);
-            DrawGauge(factory.Create(factory.ResolveAvailableBeatTypes(Array.Empty<StageId>(), null)));
+            DrawGauge(factory.Create(GetInitiallyAvailableBeatTypes(factory.AllBeatTypes, asset.GetUnlockStageIds())));
 
             EditorGUILayout.Space(SECTION_SPACING);
             EditorGUILayout.LabelField("全ての拍子を解放したとき", EditorStyles.miniBoldLabel);
             DrawGauge(factory.Create(factory.AllBeatTypes));
+        }
+
+        /// <summary>
+        ///     解放条件を持たない（最初から使える）拍子だけを返す。
+        /// </summary>
+        /// <param name="allBeatTypes"> 設定されている全ての拍子。 </param>
+        /// <param name="unlockStageIds"> 拍子ごとの解放条件のステージ。 </param>
+        /// <returns> 最初から使える拍子。 </returns>
+        private static IReadOnlyList<BeatType> GetInitiallyAvailableBeatTypes(
+            IReadOnlyList<BeatType> allBeatTypes,
+            IReadOnlyDictionary<BeatType, StageId> unlockStageIds)
+        {
+            List<BeatType> beatTypes = new(allBeatTypes.Count);
+            for (int i = 0; i < allBeatTypes.Count; i++)
+            {
+                if (!unlockStageIds.ContainsKey(allBeatTypes[i]))
+                {
+                    beatTypes.Add(allBeatTypes[i]);
+                }
+            }
+
+            return beatTypes;
         }
 
         /// <summary>

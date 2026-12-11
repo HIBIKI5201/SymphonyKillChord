@@ -113,25 +113,28 @@ namespace KillChord.Runtime.Composition.OutGame.Title
         /// <returns> 成功した場合はtrue。 </returns>
         public override async Awaitable<bool> ResourceLoadAsync(System.Threading.CancellationToken cancellationToken)
         {
-            _loadedRuleData = await _ruleDataKey.LoadAssetAsync<ScreenRuleData>(this, cancellationToken);
+            // 初期化の中断とこのモジュールの破棄の、どちらでもロードを止める。
+            using System.Threading.CancellationTokenSource linkedCts = CreateLinkedCancellationTokenSource(cancellationToken);
+            System.Threading.CancellationToken loadToken = linkedCts.Token;
+            _loadedRuleData = await _ruleDataKey.LoadAssetAsync<ScreenRuleData>(this, loadToken);
             _loadedStageTreeAsset =
-                await _stageTreeAssetKey.LoadAssetAsync<StageTreeAsset>(this, cancellationToken);
+                await _stageTreeAssetKey.LoadAssetAsync<StageTreeAsset>(this, loadToken);
             _loadedEnemyWaveDefinitionRepository =
                 await _enemyWaveDefinitionRepositoryKey.LoadAssetAsync<EnemyWaveDefinitionRepository>(
                     this,
-                    cancellationToken);
+                    loadToken);
             _loadedSaveData = Manuscript.IsLoaded<SaveData>()
                 ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>();
-            _loadedMemberRepository = await LoadMemberRepositoryAsync(cancellationToken);
-            _loadedThirdPartyNoticeRepository = await LoadThirdPartyNoticeRepositoryAsync(cancellationToken);
-            cancellationToken.ThrowIfCancellationRequested();
+                : await Manuscript.LoadAsync<SaveData>(loadToken);
+            _loadedMemberRepository = await LoadMemberRepositoryAsync(loadToken);
+            _loadedThirdPartyNoticeRepository = await LoadThirdPartyNoticeRepositoryAsync(loadToken);
+            loadToken.ThrowIfCancellationRequested();
             if (!await ApplyInitialSkillLoadoutAsync())
             {
                 return false;
             }
 
-            cancellationToken.ThrowIfCancellationRequested();
+            loadToken.ThrowIfCancellationRequested();
             return _loadedRuleData != null
                 && _loadedStageTreeAsset != null
                 && _loadedEnemyWaveDefinitionRepository != null

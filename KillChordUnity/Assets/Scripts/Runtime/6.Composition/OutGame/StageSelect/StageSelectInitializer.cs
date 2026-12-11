@@ -139,15 +139,18 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         /// <returns> 成功した場合はtrue。 </returns>
         public override async Awaitable<bool> ResourceLoadAsync(CancellationToken cancellationToken)
         {
+            // 初期化の中断とこのモジュールの破棄の、どちらでもロードを止める。
+            using CancellationTokenSource linkedCts = CreateLinkedCancellationTokenSource(cancellationToken);
+            CancellationToken loadToken = linkedCts.Token;
             // LoadAssetAsyncはキー未設定・ロード失敗のいずれでも例外を投げるため、nullチェックだけでは検出できない。
             try
             {
                 _loadedStageTreeAsset =
-                    await _stageTreeAssetKey.LoadAssetAsync<StageTreeAsset>(this, cancellationToken);
+                    await _stageTreeAssetKey.LoadAssetAsync<StageTreeAsset>(this, loadToken);
                 _loadedMissionDefinitionRepository =
-                    await _missionDefinitionRepositoryKey.LoadAssetAsync<MissionDefinitionRepository>(this, cancellationToken);
+                    await _missionDefinitionRepositoryKey.LoadAssetAsync<MissionDefinitionRepository>(this, loadToken);
                 _loadedEnemyWaveDefinitionRepository =
-                    await _enemyWaveDefinitionRepositoryKey.LoadAssetAsync<EnemyWaveDefinitionRepository>(this, cancellationToken);
+                    await _enemyWaveDefinitionRepositoryKey.LoadAssetAsync<EnemyWaveDefinitionRepository>(this, loadToken);
             }
             catch (OperationCanceledException)
             {
@@ -185,7 +188,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
 
             _loadedSaveData = Manuscript.IsLoaded<SaveData>()
                 ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>();
+                : await Manuscript.LoadAsync<SaveData>(loadToken);
             if (_loadedSaveData == null)
             {
                 Debug.LogError($"[{nameof(StageSelectInitializer)}] {nameof(SaveData)} が取得できませんでした。", this);
@@ -197,7 +200,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             try
             {
                 _loadedSkillRepository =
-                    await _skillRepositoryKey.LoadAssetAsync<SkillRepository>(this, cancellationToken);
+                    await _skillRepositoryKey.LoadAssetAsync<SkillRepository>(this, loadToken);
             }
             catch (OperationCanceledException)
             {

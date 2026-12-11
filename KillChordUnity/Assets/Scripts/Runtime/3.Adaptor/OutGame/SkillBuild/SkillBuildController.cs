@@ -83,7 +83,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.SkillBuild
                     return false;
                 }
 
-                return await _skillBuildUseCase.LevelUpSkillAsync(skillId, skillData.Level.Value);
+                return await _skillBuildUseCase.LevelUpSkillAsync(skillData);
             }
             catch (Exception ex)
             {

@@ -9,7 +9,7 @@ namespace KillChord.Runtime.InfraStructure.Repository
     /// <typeparam name="TId"> 検索キーとなるID型です。 </typeparam>
     /// <typeparam name="TValue"> 検索結果として返す値の型です。 </typeparam>
     /// <typeparam name="TEntry"> シリアライズされたエントリの型です。 </typeparam>
-    public abstract class ScriptableObjectRepositoryBase<TId, TValue, TEntry> : ScriptableObject
+    public abstract class ScriptableObjectRepositoryBase<TId, TValue, TEntry> : ScriptableObject, IRepositoryCache
         where TEntry : Object
     {
         /// <summary>
@@ -27,9 +27,10 @@ namespace KillChord.Runtime.InfraStructure.Repository
         /// <summary>
         ///     検索用辞書を破棄します。
         /// </summary>
-        protected void InvalidateCache()
+        public void InvalidateCache()
         {
             _map = null;
+            OnCacheInvalidated();
         }
 
         /// <summary>
@@ -39,6 +40,13 @@ namespace KillChord.Runtime.InfraStructure.Repository
         {
             EnsureMap();
             return _map.Values;
+        }
+
+        /// <summary>
+        ///     検索用辞書を破棄したときに呼ばれます。派生クラスが独自に持つキャッシュの破棄に使います。
+        /// </summary>
+        protected virtual void OnCacheInvalidated()
+        {
         }
 
         /// <summary>
