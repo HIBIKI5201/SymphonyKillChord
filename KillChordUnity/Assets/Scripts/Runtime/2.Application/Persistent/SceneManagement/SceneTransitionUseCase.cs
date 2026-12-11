@@ -9,7 +9,7 @@ namespace KillChord.Runtime.Application.Persistent.SceneManagement
     /// <summary>
     ///     ロード画面を伴うシーン遷移を管理するUsecase。
     /// </summary>
-    public class SceneTransitionUseCase
+    public class SceneTransitionUseCase : IAdditiveSceneTransition
     {
         /// <summary>
         ///     必要な依存関係を指定して生成する。
