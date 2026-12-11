@@ -21,7 +21,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
         /// <param name="targetRadiusQuery"> スキル用の範囲半径判定クエリです。 </param>
         /// <param name="hitScheduler"> 連撃を時間差で適用するスケジューラです。 </param>
         public static void RegisterDefaults(SkillEffectExecutorResolver resolver,
-            IAttackController attackController,
+            IAttackExecutionPort attackController,
             PendingAttackEffectService effectService,
             IPlayerTargetRangeQuery rangeQuery,
             ITargetRadiusQuery targetRadiusQuery,

@@ -1,11 +1,11 @@
 using KillChord.Runtime.Domain.InGame.Character;
 
-namespace KillChord.Runtime.Domain.InGame.Battle
+namespace KillChord.Runtime.Application.InGame.Battle
 {
     /// <summary>
-    ///     Application 層から攻撃処理を呼び出すための窓口。
+    ///     Application 層から攻撃処理を呼び出すための窓口（実装はAdaptor層）。
     /// </summary>
-    public interface IAttackController
+    public interface IAttackExecutionPort
     {
         /// <summary>
         ///     Applicationから攻撃処理を呼び出すためのもの。
