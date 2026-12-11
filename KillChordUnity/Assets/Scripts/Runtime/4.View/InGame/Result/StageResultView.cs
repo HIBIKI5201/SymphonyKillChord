@@ -88,28 +88,31 @@ namespace KillChord.Runtime.View.InGame.Result
         /// </summary>
         public async void OnCompleteButtonClicked()
         {
-            if (_isTransitioning || _controller == null)
-            {
-                return;
-            }
-
-            _isTransitioning = true;
-
-            SetInteractionEnabled(false);
-
+            // async void のため、ガード節も含めて本体全体で例外を捕まえる（SKC0016）。
             try
             {
-                bool success = await _controller.CompleteAsync();
+                if (_isTransitioning || _controller == null)
+                {
+                    return;
+                }
 
+                _isTransitioning = true;
+                SetInteractionEnabled(false);
+
+                bool success = await _controller.CompleteAsync();
                 if (!success)
                 {
                     RestoreInteraction(_completeButton);
                 }
             }
+            catch (OperationCanceledException)
+            {
+                // 画面の破棄による中断は正常系として扱い、操作だけ戻す。
+                RestoreInteraction(_completeButton);
+            }
             catch (Exception exception)
             {
                 RestoreInteraction(_completeButton);
-
                 Debug.LogException(exception, this);
             }
         }
@@ -120,28 +123,31 @@ namespace KillChord.Runtime.View.InGame.Result
         /// </summary>
         public async void OnRetryButtonClicked()
         {
-            if (_isTransitioning || _controller == null)
-            {
-                return;
-            }
-
-            _isTransitioning = true;
-
-            SetInteractionEnabled(false);
-
+            // async void のため、ガード節も含めて本体全体で例外を捕まえる（SKC0016）。
             try
             {
-                bool success = await _controller.RetryAsync();
+                if (_isTransitioning || _controller == null)
+                {
+                    return;
+                }
 
+                _isTransitioning = true;
+                SetInteractionEnabled(false);
+
+                bool success = await _controller.RetryAsync();
                 if (!success)
                 {
                     RestoreInteraction(_retryButton);
                 }
             }
+            catch (OperationCanceledException)
+            {
+                // 画面の破棄による中断は正常系として扱い、操作だけ戻す。
+                RestoreInteraction(_retryButton);
+            }
             catch (Exception exception)
             {
                 RestoreInteraction(_retryButton);
-
                 Debug.LogException(exception, this);
             }
         }
