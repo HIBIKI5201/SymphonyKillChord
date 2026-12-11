@@ -306,6 +306,9 @@ namespace KillChord.Editor.SinfoniaOperator
             string secretsPath = ResolveConfigPath(
                 settings.SecretsConfigJsonPath,
                 SinfoniaOperatorSettings.DEFAULT_SECRETS_CONFIG_JSON_PATH);
+            string legacyUnitySecretsPath = ResolveConfigPath(
+                SinfoniaOperatorSettings.LEGACY_UNITY_SECRETS_CONFIG_JSON_PATH,
+                SinfoniaOperatorSettings.LEGACY_UNITY_SECRETS_CONFIG_JSON_PATH);
             string legacySecretsPath = ResolveConfigPath(
                 SinfoniaOperatorSettings.LEGACY_SECRETS_CONFIG_JSON_PATH,
                 SinfoniaOperatorSettings.LEGACY_SECRETS_CONFIG_JSON_PATH);
@@ -330,15 +333,17 @@ namespace KillChord.Editor.SinfoniaOperator
                 return false;
             }
 
-            // 秘密設定を読み込む。見つからない場合は、共通ファイルへ移す前の秘密設定、
+            // 秘密設定を読み込む。見つからない場合は、Secrets/ へ移す前の共通ファイル、共通ファイルへ移す前の秘密設定、
             // 分割前の旧設定（トークンだけ）の順に読み込む。
             if (OperatorConfig.LoadJsonFile(secretsPath)) { return true; }
 
-            if (secretsPath != legacySecretsPath && OperatorConfig.LoadJsonFile(legacySecretsPath))
+            foreach (string path in new[] { legacyUnitySecretsPath, legacySecretsPath })
             {
-                Debug.LogWarning($"[{nameof(SinfoniaOperatorWindow)}] 移行前の秘密設定ファイルを読み込みました: {legacySecretsPath}\n" +
-                    $"{SinfoniaOperatorSettings.DEFAULT_SECRETS_CONFIG_JSON_PATH}へ移動してください。" +
-                    "移動すると、SinfoniaOperatorの各CLIとUnityのエディタツールが同じファイルを使います。");
+                if (path == secretsPath || !OperatorConfig.LoadJsonFile(path)) { continue; }
+
+                Debug.LogWarning($"[{nameof(SinfoniaOperatorWindow)}] 移行前の秘密設定ファイルを読み込みました: {path}\n" +
+                    $"リポジトリのルートの{SinfoniaOperatorSettings.DEFAULT_SECRETS_CONFIG_JSON_PATH}へ移動してください（Setup.batを実行すると移します）。" +
+                    "移動すると、Unity・SinfoniaOperator・KillChord Conductorが同じファイルを使います。");
                 return true;
             }
 
@@ -353,7 +358,7 @@ namespace KillChord.Editor.SinfoniaOperator
             }
 
             Debug.LogError($"[{nameof(SinfoniaOperatorWindow)}] 秘密JSON設定ファイルが見つかりません: {secretsPath}\n" +
-                "SinfoniaOperator/secrets.sample.jsonをKillChordUnity/UserSettings/KillChord/secrets.jsonとしてコピーし、" +
+                "Secrets/secrets.example.jsonをSecrets/secrets.jsonとしてコピーし（またはチームから受け取って置き）、" +
                 "NotionとDiscordのトークンを設定してください。");
             _statusLabel.text = "秘密設定が見つかりません";
             return false;
@@ -377,7 +382,8 @@ namespace KillChord.Editor.SinfoniaOperator
 
             // 既定パスを変える前の設定が保存されている場合は、新しい既定パスに読み替える。
             if ((path == SinfoniaOperatorSettings.LEGACY_SECRETS_CONFIG_JSON_PATH ||
-                    path == SinfoniaOperatorSettings.LEGACY_SHARED_SECRETS_CONFIG_JSON_PATH) &&
+                    path == SinfoniaOperatorSettings.LEGACY_SHARED_SECRETS_CONFIG_JSON_PATH ||
+                    path == SinfoniaOperatorSettings.LEGACY_UNITY_SECRETS_CONFIG_JSON_PATH) &&
                 defaultPath == SinfoniaOperatorSettings.DEFAULT_SECRETS_CONFIG_JSON_PATH)
             {
                 path = defaultPath;

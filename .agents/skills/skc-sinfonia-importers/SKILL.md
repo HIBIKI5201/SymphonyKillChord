@@ -7,7 +7,7 @@ description: "Refresh repo snapshots with the SinfoniaOperator importers: Notion
 
 Two CLI tools pull external project data into the repo as local files.
 Both read config from `SinfoniaOperator/sinfonia-operator.env.json` (shared, in git) and
-secrets from `UserSettings/KillChord/secrets.json` (gitignored, shared with the Unity editor tools; the old `SinfoniaOperator/sinfonia-operator.secrets.json` is still read during migration), in that order.
+secrets from `Secrets/secrets.json` at the repo root (gitignored, shared by every tool; see `Secrets/README.md`. The old `KillChordUnity/UserSettings/KillChord/secrets.json` and `SinfoniaOperator/sinfonia-operator.secrets.json` are still read during migration), in that order.
 
 | Tool | Source | Destination | Token |
 |---|---|---|---|

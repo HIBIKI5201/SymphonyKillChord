@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using KillChord.Editor.Utility;
 using KillChord.Runtime.View.Persistent.Localization;
 using UnityEditor;
 using UnityEditor.Localization;
@@ -20,10 +21,13 @@ namespace KillChord.Editor.Localization
     {
         /// <summary> APIキーと正本フォルダのIDが設定されているかどうかです。 </summary>
         public static bool IsConfigured =>
-            !string.IsNullOrWhiteSpace(EditorPrefs.GetString(API_KEY_PREFS_KEY, string.Empty))
+            !string.IsNullOrWhiteSpace(GetApiKey())
             && !string.IsNullOrWhiteSpace(EditorPrefs.GetString(FOLDER_ID_PREFS_KEY, string.Empty));
 
-        /// <summary> APIキーを保存するEditorPrefsのキーです。シナリオのCSV取り込みと共用します。 </summary>
+        /// <summary>
+        ///     移行前にAPIキーを保存していたEditorPrefsのキーです。シナリオのCSV取り込みと共用します。
+        ///     今は共通秘密設定ファイル（<see cref="SharedSecrets"/>）の <see cref="SharedSecrets.GOOGLE_API_KEY"/> に置きます。
+        /// </summary>
         public const string API_KEY_PREFS_KEY = "KillChord.CsvImporter.ApiKey";
         /// <summary> 正本フォルダのIDを保存するEditorPrefsのキーです。 </summary>
         public const string FOLDER_ID_PREFS_KEY = "KillChord.LocalizationSheetSync.FolderId";
@@ -40,7 +44,7 @@ namespace KillChord.Editor.Localization
         public static async Task<(bool IsSucceeded, string Message)> SyncAsync(
             Func<IReadOnlyList<LocalizationSheetSyncPlan>, bool> confirm)
         {
-            string apiKey = EditorPrefs.GetString(API_KEY_PREFS_KEY, string.Empty);
+            string apiKey = GetApiKey();
             string folderId = EditorPrefs.GetString(FOLDER_ID_PREFS_KEY, string.Empty);
             var client = new GoogleDriveSheetClient(apiKey);
 
@@ -145,6 +149,15 @@ namespace KillChord.Editor.Localization
             }
 
             return count;
+        }
+
+        /// <summary>
+        ///     共通秘密設定ファイルからAPIキーを読みます。移行前のEditorPrefsに残っていれば、先に共通秘密設定ファイルへ移します。
+        /// </summary>
+        /// <returns> APIキーです。未設定なら空文字です。 </returns>
+        public static string GetApiKey()
+        {
+            return SharedSecrets.GetValueMigratingEditorPrefs(SharedSecrets.GOOGLE_API_KEY, API_KEY_PREFS_KEY);
         }
 
         private const string TABLES_DIRECTORY = "Assets/Localization/Tables";

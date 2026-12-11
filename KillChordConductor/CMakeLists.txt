@@ -32,6 +32,7 @@ add_library(ConductorCore STATIC
     src/core/ProjectStatus.cpp
     src/core/RepositoryRoot.cpp
     src/core/ScriptConfig.cpp
+    src/core/Secrets.cpp
     src/core/Settings.cpp
 )
 target_include_directories(ConductorCore
@@ -42,7 +43,8 @@ target_include_directories(ConductorCore
 enable_testing()
 add_executable(ConductorCoreTests tests/CoreTests.cpp)
 target_link_libraries(ConductorCoreTests PRIVATE ConductorCore)
-add_test(NAME CoreTests COMMAND ConductorCoreTests ${CMAKE_CURRENT_SOURCE_DIR}/launcher-scripts.json ${CMAKE_CURRENT_SOURCE_DIR}/home.json)
+add_test(NAME CoreTests COMMAND ConductorCoreTests ${CMAKE_CURRENT_SOURCE_DIR}/launcher-scripts.json ${CMAKE_CURRENT_SOURCE_DIR}/home.json
+    ${CMAKE_CURRENT_SOURCE_DIR}/../Secrets/secrets.example.json)
 
 set(WINDOWS_DEFINITIONS UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00 NTDDI_VERSION=0x0A000006)
 
