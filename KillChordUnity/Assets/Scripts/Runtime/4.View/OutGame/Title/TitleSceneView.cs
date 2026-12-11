@@ -258,7 +258,7 @@ namespace KillChord.Runtime.View.OutGame.Title
             }
             catch (Exception exception)
             {
-                Debug.LogException(exception, this);
+                Debug.LogException(exception);
             }
         }
 
@@ -316,8 +316,7 @@ namespace KillChord.Runtime.View.OutGame.Title
                 RestoreStartInteraction();
                 Debug.LogError(
                     $"[{nameof(TitleSceneView)}] "
-                    + $"{_currentSceneName} -> {_targetSceneName} への遷移に失敗しました。",
-                    this);
+                    + $"{_currentSceneName} -> {_targetSceneName} への遷移に失敗しました。");
             }
         }
 
@@ -370,7 +369,7 @@ namespace KillChord.Runtime.View.OutGame.Title
             }
             catch (Exception exception)
             {
-                Debug.LogException(exception, this);
+                Debug.LogException(exception);
             }
         }
 
