@@ -37,6 +37,12 @@
 # JetBrains IDEs (IntelliJ, Rider, etc.)
 .idea/
 
+# 秘密情報はすべて Secrets/secrets.json に置く（Secrets/README.md）。ひな形と説明だけを管理する。
+/Secrets/*
+!/Secrets/README.md
+!/Secrets/secrets.example.json
+
+# 移行前の秘密設定ファイル。Setup.bat が Secrets/secrets.json へ移すまで残ることがある。
 /SinfoniaOperator/sinfonia-operator.secrets.json
 
 # Android の署名鍵（アップロード鍵）。鍵と証明書はリポジトリに置かない。

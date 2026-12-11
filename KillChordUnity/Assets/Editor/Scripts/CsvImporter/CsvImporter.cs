@@ -26,11 +26,12 @@ namespace KillChord.Editor
         }
 
         /// <summary>
-        ///     EditorPrefs から API キーとフォルダ ID を読み込む。
+        ///     共通秘密設定ファイルから API キーを、EditorPrefs からフォルダ ID を読み込む。
+        ///     API キーが移行前の EditorPrefs に残っていれば、共通秘密設定ファイルへ移す。
         /// </summary>
         private void OnEnable()
         {
-            _apiKey = EditorPrefs.GetString(API_KEY_PREFS_KEY, string.Empty);
+            _apiKey = SharedSecrets.GetValueMigratingEditorPrefs(SharedSecrets.GOOGLE_API_KEY, API_KEY_PREFS_KEY);
             _folderId = EditorPrefs.GetString(FOLDER_ID_PREFS_KEY, DEFAULT_FOLDER_ID);
         }
 
@@ -41,22 +42,22 @@ namespace KillChord.Editor
         {
             EditorGUILayout.HelpBox(
                 "「リンクを知っている全員」で共有されたフォルダから、CSVとスプレッドシートを取得します。\n" +
-                "APIキーはこのマシンのEditorPrefsにのみ保存され、リポジトリには含まれません。",
+                $"APIキーは共通秘密設定ファイル（{SharedSecrets.RELATIVE_PATH}）の {SharedSecrets.GOOGLE_API_KEY} に保存され、リポジトリには含まれません。",
                 MessageType.Info);
 
             EditorGUILayout.Space();
 
-            // API キーとフォルダ ID の入力欄。変更があれば EditorPrefs に保存する。
+            // API キーとフォルダ ID の入力欄。API キーは共通秘密設定ファイルに、フォルダ ID は EditorPrefs に保存する。
             using (var scope = new EditorGUI.ChangeCheckScope())
             {
                 _apiKey = EditorGUILayout.PasswordField("API Key", _apiKey);
-                _folderId = EditorGUILayout.TextField("Folder ID", _folderId);
+                if (scope.changed) { SharedSecrets.SetValue(SharedSecrets.GOOGLE_API_KEY, _apiKey.Trim()); }
+            }
 
-                if (scope.changed)
-                {
-                    EditorPrefs.SetString(API_KEY_PREFS_KEY, _apiKey);
-                    EditorPrefs.SetString(FOLDER_ID_PREFS_KEY, _folderId);
-                }
+            using (var scope = new EditorGUI.ChangeCheckScope())
+            {
+                _folderId = EditorGUILayout.TextField("Folder ID", _folderId);
+                if (scope.changed) { EditorPrefs.SetString(FOLDER_ID_PREFS_KEY, _folderId); }
             }
 
             EditorGUILayout.LabelField("保存先", IMPORT_DIRECTORY);

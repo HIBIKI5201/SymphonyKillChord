@@ -46,7 +46,7 @@
 
 ```powershell
 .\conductor.exe home                          # ホームのボタンと、同じことをするコマンド
-.\conductor.exe status                        # ブランチ・未コミット・サブモジュール・Unity・CRI・Drive の状態
+.\conductor.exe status                        # ブランチ・未コミット・サブモジュール・Unity・CRI・Drive・秘密情報（Secrets/secrets.json）の状態
 .\conductor.exe unity open                    # このプロジェクトを Unity で開く（Unity CLI → エディタの順に探す）
 .\conductor.exe unity install                 # この版の Unity を Unity Hub で入れる画面を開く
 .\conductor.exe cri open                      # CRI Atom Craft でサウンドのプロジェクトを開く

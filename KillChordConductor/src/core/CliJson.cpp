@@ -238,6 +238,11 @@ namespace skc::conductor
             { "docs", {
                 { "hasSpecMirror", status.HasSpecMirror },
             } },
+            { "secrets", {
+                { "file", status.SecretsFile },
+                { "isValid", status.IsSecretsFileValid },
+                { "emptyKeys", status.EmptySecretKeys },
+            } },
         }.dump(2);
     }
 
@@ -273,6 +278,12 @@ namespace skc::conductor
 
             if (auto assets = root.find("assets"); assets != root.end()) { status.DriveFolder = StringOr(*assets, "driveFolder"); }
             if (auto docs = root.find("docs"); docs != root.end()) { status.HasSpecMirror = docs->value("hasSpecMirror", false); }
+            if (auto secrets = root.find("secrets"); secrets != root.end())
+            {
+                status.SecretsFile = StringOr(*secrets, "file");
+                status.IsSecretsFileValid = secrets->value("isValid", false);
+                status.EmptySecretKeys = secrets->value("emptyKeys", std::vector<std::string>());
+            }
         });
     }
 

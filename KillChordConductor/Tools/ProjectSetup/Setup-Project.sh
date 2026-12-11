@@ -10,6 +10,7 @@
 # - Unity CLI（unity コマンド。無ければ公式のスクリプトで入れる）
 # - 構成変更（2026-11-30。Unity プロジェクトを KillChordUnity/ へ移した）前の場所に残った
 #   Library などの生成物・サブモジュールの作業フォルダ・ビルド成果物を、新しい場所へ移す
+# - 秘密情報を前の場所（KillChordUnity/UserSettings/KillChord・SinfoniaOperator）から Secrets/secrets.json へ移す
 # 必須の項目がすべて通ったら、KillChordUnity/UserSettings/KillChord/ProjectSetupState.json に記録する。
 # Unity はこの記録を起動時に読み、無ければ警告ウィンドウを出す。
 # 手順を増やしたら project-setup.json の SetupVersion を上げ、両方のスクリプトに足す。
@@ -303,6 +304,38 @@ else
         add_result '構成変更の移行' 'Warn' "取り出せていないサブモジュールの古い作業フォルダ（${kept_roots# }）のほかは、移して片付けました。"
     else
         add_result '構成変更の移行' 'Fixed' '古い場所のものを移し、片付けました。Unity Hub に登録したプロジェクトは、KillChordUnity フォルダを追加し直してください。'
+    fi
+fi
+
+# --- 秘密情報 --------------------------------------------------------------
+# 秘密情報はリポジトリのルートの Secrets/secrets.json 1つにまとめる（Secrets/README.md）。
+# 前の場所に残っていれば移す。中身（値）は表示しない。
+SECRETS_PATH="$REPO_ROOT/Secrets/secrets.json"
+legacy_secrets=''
+for candidate in "$UNITY_PROJECT/UserSettings/KillChord/secrets.json" "$REPO_ROOT/SinfoniaOperator/sinfonia-operator.secrets.json"; do
+    if [ -f "$candidate" ]; then legacy_secrets="$legacy_secrets
+$candidate"; fi
+done
+legacy_secrets="${legacy_secrets#
+}"
+first_legacy_secrets="$(printf '%s\n' "$legacy_secrets" | head -n 1)"
+second_legacy_secrets="$(printf '%s\n' "$legacy_secrets" | sed -n 2p)"
+if [ -f "$SECRETS_PATH" ]; then
+    if [ -n "$legacy_secrets" ]; then
+        add_result '秘密情報' 'Warn' "Secrets/secrets.json を使っています。前の場所のファイル（$(printf '%s' "$legacy_secrets" | tr '\n' ',' )）は読まれないので、中身を確かめて要らなければ消してください。"
+    else
+        add_result '秘密情報' 'OK' 'Secrets/secrets.json があります。'
+    fi
+elif [ -z "$legacy_secrets" ]; then
+    add_result '秘密情報' 'Info' 'Secrets/secrets.json がありません。Notion・Google Drive などの連携を使う人は、管理者から受け取って置いてください（Secrets/README.md）。'
+elif [ "$CHECK" -eq 1 ]; then
+    add_result '秘密情報' 'Warn' "前の場所にあります（$first_legacy_secrets）。Setup.command を実行すると Secrets/secrets.json へ移します。"
+else
+    mkdir -p "$REPO_ROOT/Secrets"
+    mv "$first_legacy_secrets" "$SECRETS_PATH"
+    add_result '秘密情報' 'Fixed' "$first_legacy_secrets を Secrets/secrets.json へ移しました。"
+    if [ -n "$second_legacy_secrets" ]; then
+        add_result '秘密情報' 'Warn' "前の場所のファイル（$second_legacy_secrets）も残っています。Secrets/secrets.json に足りないキーがあれば移し、要らなければ消してください。"
     fi
 fi
 
