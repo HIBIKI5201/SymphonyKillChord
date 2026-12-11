@@ -43,17 +43,20 @@ namespace KillChord.Runtime.Composition.Persistent.Savedata
         /// <returns> 成功した場合はtrue。 </returns>
         public override async Awaitable<bool> ResourceLoadAsync(CancellationToken cancellationToken)
         {
-            _loadedInitialSkillLoadout = await _initialSkillLoadoutKey.LoadAssetAsync<InitialSkillLoadoutAsset>(this, cancellationToken);
+            // 初期化の中断とこのモジュールの破棄の、どちらでもロードを止める。
+            using CancellationTokenSource linkedCts = CreateLinkedCancellationTokenSource(cancellationToken);
+            CancellationToken loadToken = linkedCts.Token;
+            _loadedInitialSkillLoadout = await _initialSkillLoadoutKey.LoadAssetAsync<InitialSkillLoadoutAsset>(this, loadToken);
 
             _initialSkillLoadoutService = new InitialSkillLoadoutService(
                 _loadedInitialSkillLoadout.GetUnlockedSkillIds(),
                 _loadedInitialSkillLoadout.GetEquippedSkillIds());
 
-            cancellationToken.ThrowIfCancellationRequested();
+            loadToken.ThrowIfCancellationRequested();
             SaveData saveData = Manuscript.IsLoaded<SaveData>()
                 ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>();
-            cancellationToken.ThrowIfCancellationRequested();
+                : await Manuscript.LoadAsync<SaveData>(loadToken);
+            loadToken.ThrowIfCancellationRequested();
 
             int[] previousUnlockedSkillIds = (int[])saveData.SkillUnlock.UnlockedSkillIds.Clone();
             List<int> previousEquipmentSkillIds = new(saveData.SkillBuild.EquipmentSkillIDs);
