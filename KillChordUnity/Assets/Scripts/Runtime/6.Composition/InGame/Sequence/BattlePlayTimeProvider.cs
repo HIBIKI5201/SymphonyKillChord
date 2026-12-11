@@ -1,5 +1,5 @@
 using KillChord.Runtime.Domain.InGame.Battle;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 using UnityEngine;
 

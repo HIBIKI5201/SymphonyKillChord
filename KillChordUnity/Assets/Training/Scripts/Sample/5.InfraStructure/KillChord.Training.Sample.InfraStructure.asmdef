@@ -1,0 +1,22 @@
+{
+    "name": "KillChord.Training.Sample.InfraStructure",
+    "rootNamespace": "KillChord.Training.Sample.InfraStructure",
+    "references": [
+        "KillChord.Training.Sample.Utility",
+        "KillChord.Training.Sample.Domain",
+        "KillChord.Training.Sample.Application",
+        "UniTask",
+        "SymphonyFramework"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

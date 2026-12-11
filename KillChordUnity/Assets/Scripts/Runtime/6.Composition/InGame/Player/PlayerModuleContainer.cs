@@ -2,10 +2,14 @@ using KillChord.Runtime.Adaptor;
 using KillChord.Runtime.Adaptor.InGame.Battle;
 using KillChord.Runtime.Adaptor.InGame.Player;
 using KillChord.Runtime.Domain.InGame.Character;
+using KillChord.Runtime.Domain.InGame.Skill;
 using KillChord.Runtime.Domain.OutGame.SkillTree;
 using KillChord.Runtime.View;
 using KillChord.Runtime.View.InGame.Character;
 using KillChord.Runtime.View.InGame.Player;
+using KillChord.Runtime.View.InGame.Skill;
+using System;
+using System.Collections.Generic;
 
 namespace KillChord.Runtime.Composition.InGame.Player
 {
@@ -17,33 +21,36 @@ namespace KillChord.Runtime.Composition.InGame.Player
         /// <summary>
         ///     Containerを生成します。
         /// </summary>
-        /// <param name="playerInitializer"> プレイヤー初期化クラスです。 </param>
         /// <param name="playerView"> プレイヤーViewです。 </param>
         /// <param name="playerEntity"> プレイヤーEntityです。 </param>
         /// <param name="playerStatusBonus"> プレイヤーステータスボーナスです。 </param>
         /// <param name="damageEffectView"> 被弾エフェクトViewです。 </param>
         /// <param name="playerAttackSignal"> 攻撃成立を表示側へ伝えるSignalです。 </param>
         /// <param name="justSlowMotionViewModel"> ジャスト成立時のアニメーションのスローモーションです。 </param>
+        /// <param name="equippedSkillIds"> Player側のテスト用装備スキルID一覧です。 </param>
+        /// <param name="skillVisuals"> プレイヤーViewが持つスキル演出View一覧です。 </param>
+        /// <param name="skillRecoveryBeatsRate"> 試遊の案で、スキルの攻撃硬直に掛ける倍率です。案が無効なら1です。 </param>
         public PlayerModuleContainer(
-            PlayerInitializer playerInitializer,
             PlayerView playerView,
             CharacterEntity playerEntity,
             PlayerStatusBonus playerStatusBonus,
             ReusableParticleSystemView damageEffectView,
             IPlayerAttackSignal playerAttackSignal,
-            JustSlowMotionViewModel justSlowMotionViewModel)
+            JustSlowMotionViewModel justSlowMotionViewModel,
+            IReadOnlyList<SkillId> equippedSkillIds,
+            IReadOnlyList<SkillView> skillVisuals,
+            float skillRecoveryBeatsRate = 1f)
         {
-            PlayerInitializer = playerInitializer;
             PlayerView = playerView;
             PlayerEntity = playerEntity;
             PlayerStatusBonus = playerStatusBonus;
             DamageEffectView = damageEffectView;
             PlayerAttackSignal = playerAttackSignal;
             JustSlowMotionViewModel = justSlowMotionViewModel;
+            EquippedSkillIds = equippedSkillIds ?? Array.Empty<SkillId>();
+            SkillVisuals = skillVisuals ?? Array.Empty<SkillView>();
+            SkillRecoveryBeatsRate = skillRecoveryBeatsRate;
         }
-
-        /// <summary> プレイヤー初期化クラスです。 </summary>
-        public PlayerInitializer PlayerInitializer { get; }
 
         /// <summary> プレイヤーViewです。 </summary>
         public PlayerView PlayerView { get; }
@@ -68,6 +75,15 @@ namespace KillChord.Runtime.Composition.InGame.Player
 
         /// <summary> ジャスト成立時のアニメーションのスローモーションです。敵のアニメーションも参照します。 </summary>
         public JustSlowMotionViewModel JustSlowMotionViewModel { get; }
+
+        /// <summary> Player側のテスト用装備スキルID一覧です。改造画面のビルドがない場合の代替に使います。 </summary>
+        public IReadOnlyList<SkillId> EquippedSkillIds { get; }
+
+        /// <summary> プレイヤーViewが持つスキル演出View一覧です。 </summary>
+        public IReadOnlyList<SkillView> SkillVisuals { get; }
+
+        /// <summary> 試遊の案（移動・回避・硬直の調整）で、スキルの攻撃硬直に掛ける倍率です。案が無効なら1です。 </summary>
+        public float SkillRecoveryBeatsRate { get; }
 
         /// <summary> プレイヤー移動Controllerです。 </summary>
         public PlayerController PlayerController { get; private set; }

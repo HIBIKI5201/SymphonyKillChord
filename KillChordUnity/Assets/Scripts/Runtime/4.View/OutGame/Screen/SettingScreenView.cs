@@ -22,7 +22,12 @@ namespace KillChord.Runtime.View.OutGame.Screen
         /// <param name="rootElement"> 設定画面のルート要素です。 </param>
         /// <param name="outGameUIEvent"> アウトゲームのUIイベントです。 </param>
         /// <param name="playerInputView"> Cancel入力を購読する入力Viewです。nullの場合はCancel入力での操作を無効にします。 </param>
-        public SettingScreenView(VisualElement rootElement, OutGameUIEvent outGameUIEvent, PlayerInputView playerInputView)
+        /// <param name="isQuitGameSupported"> この端末でゲームを終了できる場合は true。false の場合はゲーム終了ボタンを隠します。 </param>
+        public SettingScreenView(
+            VisualElement rootElement,
+            OutGameUIEvent outGameUIEvent,
+            PlayerInputView playerInputView,
+            bool isQuitGameSupported)
             : base(rootElement, outGameUIEvent)
         {
             _backButton = rootElement.Q<Button>(BACKBUTTON_NAME)
@@ -37,6 +42,7 @@ namespace KillChord.Runtime.View.OutGame.Screen
             _outsideClickArea = Require<VisualElement>(rootElement, OUTSIDE_CLICK_AREA_NAME);
             _backGround = Require<VisualElement>(rootElement, BACK_GROUND_NAME);
             _cancelTarget = Require<VisualElement>(rootElement, CANCEL_TARGET_NAME);
+            _quitGameConfirmView = new QuitGameConfirmView(rootElement, outGameUIEvent, isQuitGameSupported);
 
             // UI Toolkit の NavigationCancelEvent はフォーカス状態に依存し不安定なため、
             // OnOptionInput と同様に PlayerInputView の Cancel アクションを直接購読する。
@@ -67,6 +73,7 @@ namespace KillChord.Runtime.View.OutGame.Screen
             _isActive = true;
             _shownFrame = UnityEngine.Time.frameCount;
             ResetReturnToTitleDialog();
+            _quitGameConfirmView.ResetDialog();
 
             // 背面のホーム画面は表示されたままのため、フォーカスを設定画面内へ閉じ込める。
             _screenNavigationScope.Activate(RootElement);
@@ -87,6 +94,7 @@ namespace KillChord.Runtime.View.OutGame.Screen
         {
             _isActive = false;
             _dialogNavigationScope.Deactivate();
+            _quitGameConfirmView.ResetDialog();
             _screenNavigationScope.Deactivate();
 
             _slideMotionHandle.TryComplete();
@@ -105,6 +113,7 @@ namespace KillChord.Runtime.View.OutGame.Screen
             _slideMotionHandle.TryCancel();
             base.Dispose();
             UnregisterButtonCallback();
+            _quitGameConfirmView.Dispose();
             foreach (LocalizedElementText localizedText in _localizedButtonTexts)
             {
                 localizedText.Dispose();
@@ -162,7 +171,7 @@ namespace KillChord.Runtime.View.OutGame.Screen
         /// </summary>
         private void HandleBackButtonActivationHandler()
         {
-            if (_isReturnToTitleDialogVisible || _isReturnToTitleRequested)
+            if (_isReturnToTitleDialogVisible || _isReturnToTitleRequested || _quitGameConfirmView.IsDialogVisible)
             {
                 return;
             }
@@ -196,6 +205,12 @@ namespace KillChord.Runtime.View.OutGame.Screen
             if (_isReturnToTitleDialogVisible)
             {
                 HideReturnToTitleDialog();
+                return;
+            }
+
+            if (_quitGameConfirmView.IsDialogVisible)
+            {
+                _quitGameConfirmView.HideDialog();
                 return;
             }
 
@@ -245,6 +260,7 @@ namespace KillChord.Runtime.View.OutGame.Screen
         private readonly VisualElement _backGround;
         private readonly VisualElement _cancelTarget;
         private readonly PlayerInputView _playerInputView;
+        private readonly QuitGameConfirmView _quitGameConfirmView;
         private IDisposable _backButtonPreset;
         private IDisposable _returnToTitleButtonPreset;
         private IDisposable _cancelTargetActivation;
@@ -264,7 +280,8 @@ namespace KillChord.Runtime.View.OutGame.Screen
         {
             if (!ReferenceEquals(pointerEvent.target, _outsideClickArea)
                 || _isReturnToTitleDialogVisible
-                || _isReturnToTitleRequested)
+                || _isReturnToTitleRequested
+                || _quitGameConfirmView.IsDialogVisible)
             {
                 return;
             }

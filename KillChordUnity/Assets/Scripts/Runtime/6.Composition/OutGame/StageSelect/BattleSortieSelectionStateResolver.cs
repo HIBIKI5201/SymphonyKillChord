@@ -1,7 +1,7 @@
 using KillChord.Runtime.Adaptor.InGame.Mission;
 using KillChord.Runtime.Adaptor.InGame.StageSelect;
 using KillChord.Runtime.Adaptor.OutGame.StageSelect;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 
 namespace KillChord.Runtime.Composition.OutGame.StageSelect
 {
@@ -31,7 +31,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             }
 
             selectedBattleStageState = new SelectedBattleStageState();
-            Partitura.Register(selectedBattleStageState, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(selectedBattleStageState, LifetimeEnum.Persistent);
             return selectedBattleStageState;
         }
 
@@ -47,7 +47,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             }
 
             selectedMissionState = new SelectedMissionState();
-            Partitura.Register(selectedMissionState, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(selectedMissionState, LifetimeEnum.Persistent);
             return selectedMissionState;
         }
     }

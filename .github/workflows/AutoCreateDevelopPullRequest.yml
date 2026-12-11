@@ -3,8 +3,10 @@ name: "[Git] AutoCreateDevelopPullRequest"
 # feature/**/master への PR がマージされたら、master → develop の Draft PR を作る（既にあれば本文を更新する）。
 # 本文は master に取り込まれた PR の本文から組み立てる。処理本体は .github/scripts/BuildDevelopPullRequest.js。
 
+# pull_request_target は 2026-12 から公開リポジトリで既定で制限され、startup_failure になる。
+# 作業ブランチは同じリポジトリにあるので pull_request で足りる（フォークからの PR では書き込み権限が無く失敗する）。
 on:
-  pull_request_target:
+  pull_request:
     # edited: マージ済みの PR の本文を後から直したとき（Issue の追記など）にも作り直す。
     types: [closed, edited]
     branches:
@@ -43,11 +45,13 @@ jobs:
             *) echo "::error::feature/**/master の形ではありません: $MASTER_BRANCH"; exit 1 ;;
           esac
 
-      # スクリプトだけを取り出す。pull_request_target ではワークフロー定義もチェックアウト先もデフォルトブランチ（develop）になる。
-      # そのため、この処理の変更は develop に入ってから全ての master に効く。
+      # スクリプトだけを取り出す。pull_request（closed）ではワークフロー定義もチェックアウト先もマージ先の master になる。
+      # そのため、この処理の変更は develop に入ったあとに作られた（または develop を取り込んだ）master から効く。
       - name: Checkout scripts
         uses: actions/checkout@v4
         with:
+          # マージ済み PR の本文編集（edited）でも、マージ先 master の最新のスクリプトを使う。
+          ref: ${{ github.event.pull_request.base.ref || github.ref }}
           sparse-checkout: .github/scripts
           persist-credentials: false
 

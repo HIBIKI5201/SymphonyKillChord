@@ -1,0 +1,18 @@
+{
+    "name": "KillChord.Training.Capstone.Domain",
+    "rootNamespace": "KillChord.Training.Capstone.Domain",
+    "references": [
+        "KillChord.Training.Capstone.Foundation"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

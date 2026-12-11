@@ -6,7 +6,7 @@ using KillChord.Runtime.Domain.OutGame.SkillBuild;
 using KillChord.Runtime.InfraStructure.InGame.Music;
 using KillChord.Runtime.Utility.Diagnostics;
 using KillChord.Runtime.View.Persistent.Music;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -103,7 +103,7 @@ namespace KillChord.Runtime.Composition.InGame.Music
                 onLabelApplied);
 
             _moduleContainer = new EquipmentBgmModuleContainer(EquipmentBgmController, EquipmentBgmService);
-            Partitura.Register(_moduleContainer, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
             _isModuleRegistered = true;
 
             return true;

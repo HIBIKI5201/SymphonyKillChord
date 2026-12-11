@@ -3,7 +3,7 @@ using KillChord.Runtime.Composition.InGame.Bootstrap;
 using KillChord.Runtime.Composition.InGame.Target;
 using KillChord.Runtime.View.InGame.Reticle;
 using KillChord.Runtime.Composition.Bootstrap;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.InGame.Reticle

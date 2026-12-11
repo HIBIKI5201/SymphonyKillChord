@@ -123,7 +123,12 @@ namespace KillChord.Runtime.View.Persistent.Voice
         /// </summary>
         private void OnEnable()
         {
-            _volumeRegistryView ??= FindAnyObjectByType<PersistentAudioVolumeRegistryView>();
+            // UnityEngine.Object の破棄済みは ?? では null と判定されないため、== で確かめて探し直す。
+            if (_volumeRegistryView == null)
+            {
+                _volumeRegistryView = FindAnyObjectByType<PersistentAudioVolumeRegistryView>();
+            }
+
             _volumeRegistryView?.RegisterVoiceSource(this);
         }
 

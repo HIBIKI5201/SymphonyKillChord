@@ -1,6 +1,6 @@
 using KillChord.Runtime.Composition.OutGame.Bootstrap;
 using KillChord.Runtime.View.OutGame.Screen;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.OutGame.Screen

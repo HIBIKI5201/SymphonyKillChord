@@ -1,5 +1,5 @@
 using KillChord.Runtime.Composition.InGame.Bootstrap;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.InGame.Target
@@ -43,7 +43,7 @@ namespace KillChord.Runtime.Composition.InGame.Target
                 _initializer.TargetingSystemViewModel,
                 _initializer.TargetEntityRegistry,
                 _initializer.TargetAreaQuery);
-            Partitura.Register(_container, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(_container, LifetimeEnum.Persistent);
             _isRegistered = true;
             return true;
         }

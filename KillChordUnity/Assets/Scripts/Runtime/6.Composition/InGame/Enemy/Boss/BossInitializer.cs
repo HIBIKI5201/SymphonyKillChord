@@ -3,11 +3,12 @@ using KillChord.Runtime.Adaptor.InGame.Target;
 using KillChord.Runtime.Application.InGame.Music;
 using KillChord.Runtime.Composition.InGame.Music;
 using KillChord.Runtime.Composition.InGame.Player;
+using KillChord.Runtime.Domain.InGame.Character;
 using KillChord.Runtime.View.InGame.Character;
 using KillChord.Runtime.View.InGame.Enemy;
 using KillChord.Runtime.View.InGame.Player;
 using KillChord.Runtime.Composition.Bootstrap;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -82,11 +83,11 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             _musicSyncState = musicSyncModuleContainer.MusicSyncState;
             _targetingSystem = targetingSystem;
             PlayerModuleContainer playerModuleContainer = ServiceLookup.GetOrNull<PlayerModuleContainer>();
-            _playerInitializer = playerModuleContainer?.PlayerInitializer;
+            _playerEntity = playerModuleContainer?.PlayerEntity;
             _playerView = playerModuleContainer?.PlayerView;
-            if (_playerInitializer == null || _playerView == null)
+            if (_playerEntity == null || _playerView == null)
             {
-                Debug.LogError("PlayerInitializerの取得に失敗しました。", this);
+                Debug.LogError("Playerモジュールの取得に失敗しました。", this);
                 return false;
             }
             if (enemyPools == null)
@@ -98,7 +99,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             // ボス初期化。attackControllerGenerator はボスでは未使用のため null。
             _boss.Initialize(
                 _playerView.transform,
-                _playerInitializer.PlayerEntity,
+                _playerEntity,
                 _musicSyncState,
                 _musicSyncService,
                 _targetingSystem,
@@ -119,7 +120,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         [SerializeField, Tooltip("初期化するボス。")]
         private BossLifeCycle _boss;
 
-        private PlayerInitializer _playerInitializer;
+        private CharacterEntity _playerEntity;
         private PlayerView _playerView;
         private MusicSyncState _musicSyncState;
         private IMusicSyncService _musicSyncService;

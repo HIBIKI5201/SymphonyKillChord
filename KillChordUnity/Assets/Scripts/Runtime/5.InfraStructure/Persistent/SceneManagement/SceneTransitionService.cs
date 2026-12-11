@@ -1,7 +1,7 @@
 using KillChord.Runtime.Application.Persistent.Load;
 using KillChord.Runtime.Application.Persistent.SceneManagement;
 using KillChord.Runtime.Utility.Constant;
-using SymphonyFramework.Scenes;
+using SymphonyFramework.AttaccaModule;
 using System;
 using System.Threading;
 using System.Threading.Tasks;

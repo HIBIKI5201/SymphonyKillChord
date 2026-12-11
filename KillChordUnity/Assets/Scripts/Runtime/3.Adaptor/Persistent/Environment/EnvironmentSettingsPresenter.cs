@@ -13,10 +13,13 @@ namespace KillChord.Runtime.Adaptor.Persistent.Environment
         /// </summary>
         public EnvironmentSettingsPresenter(
             IEnvironmentSettingsViewModel environmentSettingsViewModel,
+            IResolutionApplier resolutionApplier,
             IQualityApplier qualityApplier)
         {
             _environmentSettingsViewModel = environmentSettingsViewModel
                 ?? throw new ArgumentNullException(nameof(environmentSettingsViewModel));
+            _resolutionApplier = resolutionApplier
+                ?? throw new ArgumentNullException(nameof(resolutionApplier));
             _qualityApplier = qualityApplier
                 ?? throw new ArgumentNullException(nameof(qualityApplier));
         }
@@ -32,6 +35,7 @@ namespace KillChord.Runtime.Adaptor.Persistent.Environment
             }
 
             EnvironmentSettingsViewDTO dto = new EnvironmentSettingsViewDTO(
+                _resolutionApplier.IsResolutionSelectable,
                 FormatResolutionLabel(environmentSettings.ResolutionWidth, environmentSettings.ResolutionHeight),
                 environmentSettings.IsFullScreen ? SCREEN_MODE_FULL_SCREEN_KEY : SCREEN_MODE_WINDOWED_KEY,
                 _qualityApplier.GetQualityLevelName(environmentSettings.QualityLevel),
@@ -78,6 +82,7 @@ namespace KillChord.Runtime.Adaptor.Persistent.Environment
         private const string BUTTON_LAYOUT_JAPANESE_KEY = "ui.setting.button_layout_japanese";
 
         private readonly IEnvironmentSettingsViewModel _environmentSettingsViewModel;
+        private readonly IResolutionApplier _resolutionApplier;
         private readonly IQualityApplier _qualityApplier;
 
         /// <summary>

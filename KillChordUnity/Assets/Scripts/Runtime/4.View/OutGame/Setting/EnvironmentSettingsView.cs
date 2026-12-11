@@ -26,6 +26,8 @@ namespace KillChord.Runtime.View.OutGame.Setting
             _environmentSettingsCommand = environmentSettingsCommand
                 ?? throw new ArgumentNullException(nameof(environmentSettingsCommand));
             // 画面の各項目のボタン・ラベル・スライダーを取得する。
+            _screenModeRow = Require<VisualElement>(rootElement, SCREEN_MODE_ROW_NAME);
+            _resolutionRow = Require<VisualElement>(rootElement, RESOLUTION_ROW_NAME);
             _screenModePrevButton = Require<Button>(rootElement, SCREEN_MODE_PREV_BUTTON_NAME);
             _screenModeNextButton = Require<Button>(rootElement, SCREEN_MODE_NEXT_BUTTON_NAME);
             _screenModeValueLabel = Require<Label>(rootElement, SCREEN_MODE_VALUE_LABEL_NAME);
@@ -110,6 +112,8 @@ namespace KillChord.Runtime.View.OutGame.Setting
             _environmentSettingsCommand.CancelChanges();
         }
 
+        private const string SCREEN_MODE_ROW_NAME = "ScreenModeRow";
+        private const string RESOLUTION_ROW_NAME = "ResolutionRow";
         private const string SCREEN_MODE_PREV_BUTTON_NAME = "ScreenModePrevButton";
         private const string SCREEN_MODE_NEXT_BUTTON_NAME = "ScreenModeNextButton";
         private const string SCREEN_MODE_VALUE_LABEL_NAME = "ScreenModeValueLabel";
@@ -148,6 +152,8 @@ namespace KillChord.Runtime.View.OutGame.Setting
 
         private readonly IEnvironmentSettingsViewModel _environmentSettingsViewModel;
         private readonly IEnvironmentSettingsCommand _environmentSettingsCommand;
+        private readonly VisualElement _screenModeRow;
+        private readonly VisualElement _resolutionRow;
         private readonly Button _screenModePrevButton;
         private readonly Button _screenModeNextButton;
         private readonly Label _screenModeValueLabel;
@@ -238,6 +244,11 @@ namespace KillChord.Runtime.View.OutGame.Setting
         /// </summary>
         private void SubscribeViewModel()
         {
+            // 画面モードと解像度を選べない端末(スマートフォン)では、その項目を隠す。
+            _environmentSettingsViewModel.IsResolutionSelectable
+                .Subscribe(HandleResolutionSelectablePublished)
+                .AddTo(_subscriptions);
+
             // 各設定値の表示文言の変化を購読する。
             _environmentSettingsViewModel.ScreenModeLabel
                 .Subscribe(HandleScreenModeLabelPublished)
@@ -432,6 +443,17 @@ namespace KillChord.Runtime.View.OutGame.Setting
                 UI_COMMON_TABLE,
                 labelKey,
                 text => _screenModeValueLabel.text = text);
+        }
+
+        /// <summary>
+        ///     画面モードと解像度の項目の表示・非表示を切り替える。
+        /// </summary>
+        /// <param name="isSelectable"> 項目を表示する場合は true。 </param>
+        private void HandleResolutionSelectablePublished(bool isSelectable)
+        {
+            DisplayStyle displayStyle = isSelectable ? DisplayStyle.Flex : DisplayStyle.None;
+            _screenModeRow.style.display = displayStyle;
+            _resolutionRow.style.display = displayStyle;
         }
 
         /// <summary>

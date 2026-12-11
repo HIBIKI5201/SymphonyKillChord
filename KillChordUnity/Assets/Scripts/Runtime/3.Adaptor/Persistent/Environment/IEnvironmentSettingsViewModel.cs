@@ -7,6 +7,9 @@ namespace KillChord.Runtime.Adaptor.Persistent.Environment
     /// </summary>
     public interface IEnvironmentSettingsViewModel
     {
+        /// <summary> 画面モードと解像度の項目を表示するかどうか。 </summary>
+        ReadOnlyReactiveProperty<bool> IsResolutionSelectable { get; }
+
         /// <summary> 解像度の表示ラベル。 </summary>
         ReadOnlyReactiveProperty<string> ResolutionLabel { get; }
 

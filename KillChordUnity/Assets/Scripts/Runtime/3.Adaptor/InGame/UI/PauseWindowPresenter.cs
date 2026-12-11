@@ -67,6 +67,12 @@ namespace KillChord.Runtime.Adaptor.InGame.UI
         // 設定画面と同じ「とじる」を使う。
         private const string CLOSE_KEY = "ui.setting.close";
         private const string CLOSE_FALLBACK = "とじる";
+        private const string GIVE_UP_CONFIRM_MESSAGE_KEY = "ui.pause.give_up_confirm_message";
+        private const string GIVE_UP_CONFIRM_MESSAGE_FALLBACK = "ステージをあきらめますか？";
+        private const string GIVE_UP_CONFIRM_KEY = "ui.pause.give_up_confirm";
+        private const string GIVE_UP_CONFIRM_FALLBACK = "あきらめる";
+        private const string GIVE_UP_CANCEL_KEY = "ui.pause.give_up_cancel";
+        private const string GIVE_UP_CANCEL_FALLBACK = "キャンセル";
 
         private readonly IPauseWindowViewModel _viewModel;
         private readonly IUiTextProvider _textProvider;
@@ -89,7 +95,10 @@ namespace KillChord.Runtime.Adaptor.InGame.UI
                 GetText(SOUND_EFFECT_VOLUME_KEY, SOUND_EFFECT_VOLUME_FALLBACK),
                 GetText(VOICE_VOLUME_KEY, VOICE_VOLUME_FALLBACK),
                 GetText(RHYTHM_OFFSET_KEY, RHYTHM_OFFSET_FALLBACK),
-                GetText(CLOSE_KEY, CLOSE_FALLBACK));
+                GetText(CLOSE_KEY, CLOSE_FALLBACK),
+                GetText(GIVE_UP_CONFIRM_MESSAGE_KEY, GIVE_UP_CONFIRM_MESSAGE_FALLBACK),
+                GetText(GIVE_UP_CONFIRM_KEY, GIVE_UP_CONFIRM_FALLBACK),
+                GetText(GIVE_UP_CANCEL_KEY, GIVE_UP_CANCEL_FALLBACK));
             _viewModel.ApplyLabels(labels);
         }
 

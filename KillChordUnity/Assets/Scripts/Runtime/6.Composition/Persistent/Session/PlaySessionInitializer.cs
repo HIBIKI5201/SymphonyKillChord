@@ -14,8 +14,8 @@ using KillChord.Runtime.InfraStructure.InGame.Enemy;
 using KillChord.Runtime.InfraStructure.OutGame.StageSelect;
 using KillChord.Runtime.Utility.Identity;
 using SymphonyFramework.Attribute;
-using SymphonyFramework.SaveData;
-using SymphonyFramework.Services;
+using SymphonyFramework.ManuscriptModule;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -85,7 +85,7 @@ namespace KillChord.Runtime.Composition.Persistent.Session
             }
 
             ResolveResumeDestination();
-            if (!Partitura.Register<IPlaySessionResumeProvider>(this, ServiceLifetimeEnum.Persistent))
+            if (!Partitura.Register<IPlaySessionResumeProvider>(this, LifetimeEnum.Persistent))
             {
                 Debug.LogWarning(
                     $"[{nameof(PlaySessionInitializer)}] 途中復帰先を登録できないため、タイトル画面からの途中復帰を行いません。",
@@ -482,7 +482,7 @@ namespace KillChord.Runtime.Composition.Persistent.Session
             }
 
             instance = new T();
-            isOwned = Partitura.Register(instance, ServiceLifetimeEnum.Persistent);
+            isOwned = Partitura.Register(instance, LifetimeEnum.Persistent);
             return isOwned ? instance : null;
         }
 

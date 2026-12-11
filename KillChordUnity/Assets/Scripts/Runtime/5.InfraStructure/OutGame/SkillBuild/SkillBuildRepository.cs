@@ -6,7 +6,7 @@ using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.Domain.Player;
 using KillChord.Runtime.InfraStructure.Player;
 using KillChord.Runtime.Utility.Constant;
-using SymphonyFramework.SaveData;
+using SymphonyFramework.ManuscriptModule;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;

@@ -5,7 +5,7 @@ using KillChord.Runtime.InfraStructure.Addressables;
 using KillChord.Runtime.InfraStructure.OutGame.SkillTree;
 using KillChord.Runtime.Utility.Diagnostics;
 using KillChord.Runtime.Utility.Identity;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Threading;
 using UnityEngine;
@@ -127,7 +127,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
 
             // ステータスボーナスのコンテナを登録する。
             _moduleContainer = new PlayerStatusBonusModuleContainer(_playerStatusBonus);
-            Partitura.Register(_moduleContainer, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
             return true;
         }
 

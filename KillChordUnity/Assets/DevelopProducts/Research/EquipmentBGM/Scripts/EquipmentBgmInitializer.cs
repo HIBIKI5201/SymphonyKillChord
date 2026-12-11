@@ -1,7 +1,7 @@
 using KillChord.Runtime.Adaptor.InGame.Music;
 using KillChord.Runtime.Domain.OutGame.SkillBuild;
 using KillChord.Runtime.View.Persistent.Music;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace DevelopProducts.EquipmentBGM
@@ -32,7 +32,7 @@ namespace DevelopProducts.EquipmentBGM
             _musicSyncState = await Partitura.GetAsync<MusicSyncState>();
 
             _service = new EquipmentBgmService(musicPlayer, _table, skillBuild, _measuresPerStep);
-            Partitura.Register(_service, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(_service, LifetimeEnum.Persistent);
         }
 
         /// <summary>

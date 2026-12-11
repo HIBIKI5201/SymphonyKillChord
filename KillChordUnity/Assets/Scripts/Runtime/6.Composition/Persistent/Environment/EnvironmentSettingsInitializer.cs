@@ -5,7 +5,7 @@ using KillChord.Runtime.Composition.Persistent.Savedata;
 using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using KillChord.Runtime.View.Persistent.Environment;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Threading;
 using UnityEngine;
@@ -42,7 +42,7 @@ namespace KillChord.Runtime.Composition.Persistent.Environment
         public override bool Build()
         {
             // 各設定の適用先を取得する。
-            if (!Partitura.TryGet(out ResolutionApplier resolutionApplier)
+            if (!Partitura.TryGet(out IResolutionApplier resolutionApplier)
                 || !Partitura.TryGet(out QualityApplier qualityApplier)
                 || !Partitura.TryGet(out BrightnessApplier brightnessApplier)
                 || !Partitura.TryGet(out LanguageApplier languageApplier))
@@ -55,7 +55,10 @@ namespace KillChord.Runtime.Composition.Persistent.Environment
 
             // 環境設定の ViewModel・プレゼンター・コントローラーを作り、読み込んだ設定を表示に反映する。
             _environmentSettingsViewModel = new EnvironmentSettingsViewModel();
-            _environmentSettingsPresenter = new EnvironmentSettingsPresenter(_environmentSettingsViewModel, qualityApplier);
+            _environmentSettingsPresenter = new EnvironmentSettingsPresenter(
+                _environmentSettingsViewModel,
+                resolutionApplier,
+                qualityApplier);
             _environmentSettingsController = new EnvironmentSettingsController(
                 _loadedSettings,
                 _environmentSettingsService,
@@ -70,7 +73,7 @@ namespace KillChord.Runtime.Composition.Persistent.Environment
                 _environmentSettingsViewModel,
                 _environmentSettingsController);
 
-            return Partitura.Register(_moduleContainer, ServiceLifetimeEnum.Persistent);
+            return Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
         }
 
         /// <summary>

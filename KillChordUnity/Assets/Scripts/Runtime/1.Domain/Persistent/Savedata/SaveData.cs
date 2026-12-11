@@ -1,5 +1,5 @@
 using KillChord.Runtime.Domain.OutGame.Resource;
-using SymphonyFramework.SaveData;
+using SymphonyFramework.ManuscriptModule;
 using System;
 using UnityEngine;
 
@@ -10,7 +10,7 @@ namespace KillChord.Runtime.Domain.Persistent.Savedata
     ///     各種セーブデータクラスをメンバー変数として保持している。
     /// </summary>
     [Serializable]
-    public sealed class SaveData : SaveDataContent
+    public sealed class SaveData : Content
     {
         /// <summary>
         ///     SaveData クラスの新しいインスタンスを初期化する。

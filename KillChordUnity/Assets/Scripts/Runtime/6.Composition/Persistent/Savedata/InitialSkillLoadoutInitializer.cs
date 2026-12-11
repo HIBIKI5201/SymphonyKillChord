@@ -4,8 +4,8 @@ using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.InfraStructure.Addressables;
 using KillChord.Runtime.InfraStructure.OutGame.SkillBuild;
 using KillChord.Runtime.Utility.Identity;
-using SymphonyFramework.SaveData;
-using SymphonyFramework.Services;
+using SymphonyFramework.ManuscriptModule;
+using SymphonyFramework.PartituraModule;
 using System.Collections.Generic;
 using System.Threading;
 using UnityEngine;
@@ -83,7 +83,7 @@ namespace KillChord.Runtime.Composition.Persistent.Savedata
         /// <returns> 成功した場合はtrue。 </returns>
         public override bool Build()
         {
-            _isServiceRegistered = Partitura.Register(_initialSkillLoadoutService, ServiceLifetimeEnum.Persistent);
+            _isServiceRegistered = Partitura.Register(_initialSkillLoadoutService, LifetimeEnum.Persistent);
             return true;
         }
 

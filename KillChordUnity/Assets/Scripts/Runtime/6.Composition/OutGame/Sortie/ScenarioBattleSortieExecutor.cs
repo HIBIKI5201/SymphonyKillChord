@@ -7,7 +7,7 @@ using KillChord.Runtime.Application.OutGame.Sortie;
 using KillChord.Runtime.Application.Persistent.Load;
 using KillChord.Runtime.Composition.Persistent.SceneManagement;
 using KillChord.Runtime.Domain.OutGame.StageSelect;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;

@@ -27,9 +27,6 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         /// <summary> 互換用のステージ演出定義カタログです。 </summary>
         public IReadOnlyDictionary<int, IStageEffectDefinition> StageEffectCatalog { get; set; }
 
-        /// <summary> ボス初期化クラスです。 </summary>
-        public BossInitializer BossInitializer { get; set; }
-
         /// <summary> 敵AIを管理するクラスです。 </summary>
         public EnemyAIControllerRegistry EnemyBattleAIRegistry { get; set; }
 

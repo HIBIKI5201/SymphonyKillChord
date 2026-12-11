@@ -1,7 +1,7 @@
 using KillChord.Runtime.Composition.Persistent.Bootstrap;
 using KillChord.Runtime.View.InGame.Music;
 using KillChord.Runtime.View.Persistent.Music;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.Persistent.Music
@@ -30,7 +30,7 @@ namespace KillChord.Runtime.Composition.Persistent.Music
             // Bind時に現在のCue名が即時通知されるため、再生コンポーネントを先に初期化します。
             _musicPlayer.Initialize();
             _musicPlayer.Bind(musicViewModel);
-            if (!Partitura.Register(_musicPlayer, ServiceLifetimeEnum.Scene))
+            if (!Partitura.Register(_musicPlayer, LifetimeEnum.Scene))
             {
                 Debug.LogError(
                     $"[{nameof(MusicPlayerInitializer)}] {nameof(MusicPlayer)}を登録できませんでした。",
@@ -40,7 +40,7 @@ namespace KillChord.Runtime.Composition.Persistent.Music
             }
 
             _moduleContainer = new MusicPlayerModuleContainer(_musicPlayer);
-            if (!Partitura.Register(_moduleContainer, ServiceLifetimeEnum.Persistent))
+            if (!Partitura.Register(_moduleContainer, LifetimeEnum.Persistent))
             {
                 Debug.LogError(
                     $"[{nameof(MusicPlayerInitializer)}] " +
