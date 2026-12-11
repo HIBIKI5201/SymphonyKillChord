@@ -78,13 +78,26 @@ namespace KillChord.Runtime.InfraStructure.Repository
             for (int i = 0; i < entries.Count; i++)
             {
                 TEntry entry = entries[i];
-                if (entry == null) { continue; }
+                if (entry == null)
+                {
+                    // 空の要素はデータの設定漏れのため、黙って飛ばさずに知らせる。
+                    Debug.LogError($"[{GetType().Name}] {i} 番目の要素が未設定です。", this);
+                    continue;
+                }
 
                 if (!TryBuild(entry, out TId id, out TValue value)) { continue; }
 
+                if (EqualityComparer<TId>.Default.Equals(id, default))
+                {
+                    // IDが未設定（0）のままでは検索できないため、登録しない。
+                    Debug.LogError($"[{GetType().Name}] IDが未設定です。Asset: {entry.name}", this);
+                    continue;
+                }
+
                 if (_map.ContainsKey(id))
                 {
-                    Debug.LogWarning(
+                    // 後から来た要素で上書きしないよう、先の要素を残してエラーを出す。
+                    Debug.LogError(
                         $"[{GetType().Name}] IDが重複しています。Id: {id}, Asset: {entry.name}", this);
                     continue;
                 }
