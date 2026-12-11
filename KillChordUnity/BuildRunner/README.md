@@ -176,7 +176,7 @@ base64 にするには PowerShell で次を実行し、出たファイルの中�
 - 「Android 署名鍵の準備」の手順は、Unity ビルドの前に keytool で鍵ファイル・別名・パスワードの組み合わせで鍵が開けるかを確かめる。開けないと Master は Android をビルドせずに失敗にし（Development はデバッグ署名でビルドする）、keytool の理由（パスワードが違う・別名が無いなど）を出す。値はログに出さない。
 - Secret から復元した鍵はランナーの一時フォルダに置き、ビルド後に消す。
 - Unity にはビルドの直前に環境変数（`SKC_ANDROID_KEYSTORE_PATH` など）で渡し、ビルド後に元の Player Settings に戻す。ProjectSettings には保存しない。
-- 手元の AutoBuilder でも、同じ環境変数を設定して Unity を起動すれば署名される。
+- 手元の AutoBuilder でも、同じ環境変数を設定して Unity を起動すれば署名される。環境変数の代わりに、同じ名前のキーを `Secrets/secrets.json` に書いてもよい（環境変数があればそちらを使う。[Secrets/README.md](../../Secrets/README.md)）。
 
 ## 作業フォルダを短い場所に移す
 

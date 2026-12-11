@@ -277,8 +277,9 @@ class NotionReader:
 
 
 def read_token():
-    """NotionMarkdownWriter と同じく、共通の秘密設定ファイル → 移行前の秘密設定ファイル → 環境変数の順で NOTION_TOKEN を読む。"""
-    for secrets in (REPO_ROOT / "KillChordUnity" / "UserSettings" / "KillChord" / "secrets.json",
+    """NotionMarkdownWriter と同じく、共通の秘密設定ファイル（Secrets/secrets.json） → 移行前の秘密設定ファイル → 環境変数の順で NOTION_TOKEN を読む。"""
+    for secrets in (REPO_ROOT / "Secrets" / "secrets.json",
+                    REPO_ROOT / "KillChordUnity" / "UserSettings" / "KillChord" / "secrets.json",
                     REPO_ROOT / "UserSettings" / "KillChord" / "secrets.json",
                     OPERATOR_DIR / "sinfonia-operator.secrets.json"):
         if secrets.exists():

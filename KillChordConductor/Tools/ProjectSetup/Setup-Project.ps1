@@ -12,6 +12,7 @@
     - Unity CLI（unity コマンド。無ければ公式のスクリプトで入れる）
     - 構成変更（2026-11-30。Unity プロジェクトを KillChordUnity/ へ移した）前の場所に残った
       Library などの生成物・サブモジュールの作業フォルダ・ビルド成果物を新しい場所へ移し、要らないものを消す
+    - 秘密情報を前の場所（KillChordUnity/UserSettings/KillChord・SinfoniaOperator）から Secrets/secrets.json へ移す
     必須の項目がすべて通ったら、KillChordUnity/UserSettings/KillChord/ProjectSetupState.json に記録する。
     Unity はこの記録を起動時に読み、無ければ警告ウィンドウを出す。
     手順を増やしたら project-setup.json の SetupVersion を上げる。既存のメンバーにも再実行を促せる。
@@ -340,6 +341,38 @@ else {
     }
     else {
         Add-Result '構成変更の移行' 'Fixed' '古い場所のものを移し、片付けました。Unity Hub に登録したプロジェクトは、KillChordUnity フォルダを追加し直してください。'
+    }
+}
+
+# --- 秘密情報 --------------------------------------------------------------
+# 秘密情報はリポジトリのルートの Secrets\secrets.json 1つにまとめる（Secrets\README.md）。
+# 前の場所に残っていれば移す。中身（値）は表示しない。
+$secretsPath = Join-Path $RepoRoot 'Secrets\secrets.json'
+$legacySecrets = @(
+    (Join-Path $UnityProject 'UserSettings\KillChord\secrets.json'),
+    (Join-Path $RepoRoot 'SinfoniaOperator\sinfonia-operator.secrets.json')
+) | Where-Object { Test-Path -LiteralPath $_ }
+$legacySecrets = @($legacySecrets)
+if (Test-Path -LiteralPath $secretsPath) {
+    if ($legacySecrets.Count -gt 0) {
+        Add-Result '秘密情報' 'Warn' "Secrets\secrets.json を使っています。前の場所のファイル（$($legacySecrets -join ', ')）は読まれないので、中身を確かめて要らなければ消してください。"
+    }
+    else {
+        Add-Result '秘密情報' 'OK' 'Secrets\secrets.json があります。'
+    }
+}
+elseif ($legacySecrets.Count -eq 0) {
+    Add-Result '秘密情報' 'Info' 'Secrets\secrets.json がありません。Notion・Google Drive などの連携を使う人は、管理者から受け取って置いてください（Secrets\README.md）。'
+}
+elseif ($Check) {
+    Add-Result '秘密情報' 'Warn' "前の場所にあります（$($legacySecrets[0])）。Setup.bat を実行すると Secrets\secrets.json へ移します。"
+}
+else {
+    New-Item -ItemType Directory -Force (Split-Path $secretsPath) | Out-Null
+    Move-Item -LiteralPath $legacySecrets[0] -Destination $secretsPath
+    Add-Result '秘密情報' 'Fixed' "$($legacySecrets[0]) を Secrets\secrets.json へ移しました。"
+    if ($legacySecrets.Count -gt 1) {
+        Add-Result '秘密情報' 'Warn' "前の場所のファイル（$($legacySecrets[1])）も残っています。Secrets\secrets.json に足りないキーがあれば移し、要らなければ消してください。"
     }
 }
 

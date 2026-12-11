@@ -1,13 +1,15 @@
 using System;
 using System.IO;
 using System.Linq;
+using KillChord.Editor.Utility;
 using UnityEditor;
 using UnityEngine;
 
 namespace KillChord.Editor.AutoBuilder
 {
     /// <summary>
-    ///     自動ビルドで Android のプレイヤーをアップロード鍵で署名するための設定を、環境変数から一時的に適用します。
+    ///     自動ビルドで Android のプレイヤーをアップロード鍵で署名するための設定を、一時的に適用します。
+    ///     設定は環境変数（CI）を優先し、無ければ共通秘密設定ファイル（Secrets/secrets.json）の同じ名前のキーから読みます。
     ///     鍵のパスとパスワードは ProjectSettings に保存せず、ビルドが終わったら元の設定へ戻します。
     /// </summary>
     internal static class AndroidReleaseSigning
@@ -25,17 +27,17 @@ namespace KillChord.Editor.AutoBuilder
                 return true;
             }
 
-            // 環境変数から鍵の場所・別名・パスワードを読む。
-            string keystorePath = Environment.GetEnvironmentVariable(KEYSTORE_PATH_ENV);
-            string keystorePass = Environment.GetEnvironmentVariable(KEYSTORE_PASS_ENV);
-            string keyaliasName = Environment.GetEnvironmentVariable(KEYALIAS_NAME_ENV);
-            string keyaliasPass = Environment.GetEnvironmentVariable(KEYALIAS_PASS_ENV);
+            // 環境変数か共通秘密設定ファイルから、鍵の場所・別名・パスワードを読む。
+            string keystorePath = ReadSetting(KEYSTORE_PATH_ENV);
+            string keystorePass = ReadSetting(KEYSTORE_PASS_ENV);
+            string keyaliasName = ReadSetting(KEYALIAS_NAME_ENV);
+            string keyaliasPass = ReadSetting(KEYALIAS_PASS_ENV);
             bool isRequired = string.Equals(
                 Environment.GetEnvironmentVariable(SIGNING_REQUIRED_ENV),
                 "true",
                 StringComparison.OrdinalIgnoreCase);
 
-            // 空の環境変数の名前を集める。値はログに出さない。
+            // 空の設定の名前を集める。値はログに出さない。
             string missingNames = string.Join("・", new[]
             {
                 string.IsNullOrEmpty(keystorePath) ? KEYSTORE_PATH_ENV : null,
@@ -104,6 +106,17 @@ namespace KillChord.Editor.AutoBuilder
             PlayerSettings.Android.keystorePass = string.Empty;
             PlayerSettings.Android.keyaliasPass = string.Empty;
             _hasSavedState = false;
+        }
+
+        /// <summary>
+        ///     署名の設定を1つ読みます。環境変数を優先し、空なら共通秘密設定ファイルの同じ名前のキーを使います。
+        /// </summary>
+        /// <param name="name"> 環境変数名で、共通秘密設定ファイルのキー名です。 </param>
+        /// <returns> 設定値です。どちらにも無ければ空文字です。 </returns>
+        private static string ReadSetting(string name)
+        {
+            string value = Environment.GetEnvironmentVariable(name);
+            return string.IsNullOrEmpty(value) ? SharedSecrets.GetValue(name) : value;
         }
 
         /// <summary> 鍵ファイル（.keystore / .jks）の絶対パスを渡す環境変数名です。 </summary>

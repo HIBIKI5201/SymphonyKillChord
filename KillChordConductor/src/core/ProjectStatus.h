@@ -73,6 +73,15 @@ namespace skc::conductor
 
         /// <summary>仕様書の写し（Docs/NotionSpecifications）を取ってあるか。</summary>
         bool HasSpecMirror = false;
+
+        /// <summary>秘密情報のファイル（Secrets/secrets.json）の場所。無ければ空。</summary>
+        std::string SecretsFile;
+
+        /// <summary>秘密情報のファイルを JSON のオブジェクトとして読めたか。ファイルが無ければ false。</summary>
+        bool IsSecretsFileValid = false;
+
+        /// <summary>ひな形にあるキーのうち、秘密情報のファイルに無いか空のもの。値は持たない。</summary>
+        std::vector<std::string> EmptySecretKeys;
     };
 
     /// <summary>

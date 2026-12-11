@@ -8,6 +8,7 @@
 #include "RepositoryRoot.h"
 #include "ProjectStatus.h"
 #include "ScriptConfig.h"
+#include "Secrets.h"
 #include "Settings.h"
 
 #include <filesystem>
@@ -449,6 +450,39 @@ namespace
         Expect(json.find("unityhub://6000.3.10f1/e35f0c77bd8e") != std::string::npos, "Unity Hub の URL を JSON に入れる");
     }
 
+    void ChecksSecretsWithoutValues()
+    {
+        const char* example = R"({"NOTION_TOKEN":"","GOOGLE_SERVICE_ACCOUNT_JSON_KEY":"","A_KEY":"","B_KEY":""})";
+        const char* secrets = R"({"NOTION_TOKEN":"secret-value","GOOGLE_SERVICE_ACCOUNT_JSON_KEY":{"type":"x"},"A_KEY":"","EXTRA":"y"})";
+        SecretsCheck check = CheckSecrets(example, secrets);
+        Expect(check.IsValid, "秘密情報のファイルを読める");
+        Expect(check.EmptyKeys == std::vector<std::string>{ "A_KEY", "B_KEY" }, "空か無いキーを、ひな形の順で返す");
+        Expect(CheckSecrets(example, R"({"NOTION_TOKEN":null,"GOOGLE_SERVICE_ACCOUNT_JSON_KEY":{},"A_KEY":"a","B_KEY":"b"})").EmptyKeys
+            == std::vector<std::string>{ "NOTION_TOKEN", "GOOGLE_SERVICE_ACCOUNT_JSON_KEY" }, "null と空のオブジェクトは空");
+        Expect(!CheckSecrets(example, "{ broken").IsValid && !CheckSecrets(example, "[]").IsValid, "オブジェクトでなければ読めない");
+        Expect(CheckSecrets("", secrets).IsValid && CheckSecrets("", secrets).EmptyKeys.empty(), "ひな形が無ければ空のキーは無い");
+
+        std::string line = FormatSecretsSummary("C:/r/Secrets/secrets.json", true, check.EmptyKeys);
+        Expect(line.find("A_KEY, B_KEY") != std::string::npos && line.find("secret-value") == std::string::npos, "空のキーを出し、値は出さない");
+        Expect(FormatSecretsSummary("", false, {}).find("README") != std::string::npos, "ファイルが無ければ置き方を出す");
+
+        ProjectStatus status;
+        status.SecretsFile = "C:/r/Secrets/secrets.json";
+        status.IsSecretsFileValid = true;
+        status.EmptySecretKeys = check.EmptyKeys;
+        ProjectStatus read;
+        std::string error;
+        Expect(StatusFromJson(StatusToJson(status), read, error) && read.SecretsFile == status.SecretsFile
+            && read.IsSecretsFileValid && read.EmptySecretKeys == status.EmptySecretKeys, "秘密情報の状態の JSON を読める: " + error);
+    }
+
+    void RepositorySecretsExampleIsValid(const std::filesystem::path& examplePath)
+    {
+        std::string text = ReadFile(examplePath);
+        SecretsCheck check = CheckSecrets(text, text);
+        Expect(check.IsValid && !check.EmptyKeys.empty(), "リポジトリの secrets.example.json が読め、値が空");
+    }
+
     void RepositoryHomeConfigIsValid(const std::filesystem::path& configPath, const std::filesystem::path& homePath)
     {
         ScriptConfigResult scripts = ParseScriptConfig(ReadFile(configPath));
@@ -486,6 +520,7 @@ int main(int argc, char** argv)
         { "ParsesHomeActionsAndLinks", ParsesHomeActionsAndLinks },
         { "BuildsActionCommands", BuildsActionCommands },
         { "ReadsUnityRevision", ReadsUnityRevision },
+        { "ChecksSecretsWithoutValues", ChecksSecretsWithoutValues },
     };
 
     for (const auto& [name, test] : tests)
@@ -504,6 +539,12 @@ int main(int argc, char** argv)
     {
         std::cout << "RepositoryHomeConfigIsValid\n";
         RepositoryHomeConfigIsValid(argv[1], argv[2]);
+    }
+
+    if (argc > 3)
+    {
+        std::cout << "RepositorySecretsExampleIsValid\n";
+        RepositorySecretsExampleIsValid(argv[3]);
     }
 
     std::cout << (g_failures == 0 ? "すべて成功" : "失敗あり: " + std::to_string(g_failures) + " 件") << "\n";

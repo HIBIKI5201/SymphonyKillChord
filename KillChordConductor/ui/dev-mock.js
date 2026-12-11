@@ -82,6 +82,7 @@
       cri: { project: fresh ? "" : "C:\\...\\Sound\\CRIAtomCraft\\SymphonyKillChord.atmcproject", app: fresh ? "" : "C:\\CRI\\tools\\criatomex\\CriAtomCraft.exe" },
       assets: { driveFolder: settings.driveFolder || "" },
       docs: { hasSpecMirror: !fresh },
+      secrets: fresh ? { file: "", isValid: false, emptyKeys: [] } : { file: "C:\\Users\\you\\SymphonyKillChord\\Secrets\\secrets.json", isValid: true, emptyKeys: ["GEMINI_API_KEY"] },
     };
   }
 

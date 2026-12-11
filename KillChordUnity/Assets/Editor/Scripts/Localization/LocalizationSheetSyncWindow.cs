@@ -9,7 +9,7 @@ namespace KillChord.Editor.Localization
 {
     /// <summary>
     ///     訳語の正本（Google Drive のスプレッドシート）をローカライズのテーブルへ取り込むウィンドウです。
-    ///     APIキーと正本フォルダのIDは、このマシンのEditorPrefsにだけ保存します。
+    ///     APIキーは共通秘密設定ファイル（Secrets/secrets.json）に、正本フォルダのIDはこのマシンのEditorPrefsに保存します。
     /// </summary>
     public sealed class LocalizationSheetSyncWindow : EditorWindow
     {
@@ -32,11 +32,11 @@ namespace KillChord.Editor.Localization
         private bool _isSucceeded;
 
         /// <summary>
-        ///     EditorPrefs から設定を読み込みます。
+        ///     共通秘密設定ファイルと EditorPrefs から設定を読み込みます。
         /// </summary>
         private void OnEnable()
         {
-            _apiKey = EditorPrefs.GetString(LocalizationSheetSync.API_KEY_PREFS_KEY, string.Empty);
+            _apiKey = LocalizationSheetSync.GetApiKey();
             _folderId = EditorPrefs.GetString(LocalizationSheetSync.FOLDER_ID_PREFS_KEY, string.Empty);
             _isAutoSyncEnabled = EditorPrefs.GetBool(LocalizationSheetSync.AUTO_SYNC_PREFS_KEY, true);
         }
@@ -53,21 +53,25 @@ namespace KillChord.Editor.Localization
                 + "先頭のシートに「キー / 日本語 / 英語 / 備考」の列を置きます。英語が空の行は、英語でも日本語を表示します。\n"
                 + "マスターデータの訳文（MasterText）はキーを空にでき、日本語の文からキーを作ります。テーブルが無ければ作ります。\n"
                 + "フォルダは「リンクを知っている全員」が閲覧できる共有にしてください。"
-                + "APIキーはシナリオのCSV取り込みと共用で、このマシンのEditorPrefsにだけ保存します。",
+                + $"APIキーはシナリオのCSV取り込みと共用で、共通秘密設定ファイル（{SharedSecrets.RELATIVE_PATH}）に保存します。",
                 MessageType.Info);
 
             EditorGUILayout.Space();
 
-            // 入力が変わったら EditorPrefs に保存する。
+            // APIキーは共通秘密設定ファイルに、ほかの設定は EditorPrefs に、入力が変わったら保存する。
             using (var scope = new EditorGUI.ChangeCheckScope())
             {
                 _apiKey = EditorGUILayout.PasswordField("API Key", _apiKey);
+                if (scope.changed) { SharedSecrets.SetValue(SharedSecrets.GOOGLE_API_KEY, _apiKey.Trim()); }
+            }
+
+            using (var scope = new EditorGUI.ChangeCheckScope())
+            {
                 _folderId = EditorGUILayout.TextField("正本フォルダID", _folderId);
                 _isAutoSyncEnabled = EditorGUILayout.Toggle("起動時に自動で取り込む", _isAutoSyncEnabled);
 
                 if (scope.changed)
                 {
-                    EditorPrefs.SetString(LocalizationSheetSync.API_KEY_PREFS_KEY, _apiKey.Trim());
                     EditorPrefs.SetString(LocalizationSheetSync.FOLDER_ID_PREFS_KEY, _folderId.Trim());
                     EditorPrefs.SetBool(LocalizationSheetSync.AUTO_SYNC_PREFS_KEY, _isAutoSyncEnabled);
                 }

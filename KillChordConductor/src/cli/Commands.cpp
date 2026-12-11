@@ -9,6 +9,7 @@
 #include "ProjectStatus.h"
 #include "RepositoryRoot.h"
 #include "ScriptConfig.h"
+#include "Secrets.h"
 #include "Settings.h"
 
 #include <algorithm>
@@ -492,7 +493,24 @@ namespace skc::conductor::cli
         }
 
         /// <summary>
-        ///     Unity・CRI・Drive・仕様書の状態を入れる。
+        ///     秘密情報のファイル（Secrets/secrets.json）があるかと、空のキーを入れる。値は読むだけで、状態に入れない。
+        /// </summary>
+        void FillSecretsStatus(const std::filesystem::path& root, ProjectStatus& status)
+        {
+            std::filesystem::path path = root / std::filesystem::path(SECRETS_FILE_RELATIVE_PATH).make_preferred();
+            std::string secretsText;
+            if (!IsFile(path) || !ReadAllText(path, secretsText)) { return; }
+
+            std::string exampleText;
+            ReadAllText(root / std::filesystem::path(SECRETS_EXAMPLE_RELATIVE_PATH).make_preferred(), exampleText);
+            SecretsCheck check = CheckSecrets(exampleText, secretsText);
+            status.SecretsFile = PathToUtf8(path);
+            status.IsSecretsFileValid = check.IsValid;
+            status.EmptySecretKeys = check.EmptyKeys;
+        }
+
+        /// <summary>
+        ///     Unity・CRI・Drive・仕様書・秘密情報の状態を入れる。
         /// </summary>
         void FillToolStatus(const Context& context, ProjectStatus& status)
         {
@@ -506,6 +524,7 @@ namespace skc::conductor::cli
             status.CriAppPath = FindCriApp(settings);
             status.DriveFolder = FindDriveFolder(settings);
             status.HasSpecMirror = HasSpecMirror(context.Root);
+            FillSecretsStatus(context.Root, status);
         }
 
         /// <summary>
@@ -809,6 +828,7 @@ namespace skc::conductor::cli
             text += "CRI Atom Craft  " + (status.CriAppPath.empty() ? std::string("見つかりません（ファイルの関連付けで開く）") : status.CriAppPath) + "\n";
             text += "Google Drive    " + (status.DriveFolder.empty() ? std::string("見つかりません（conductor config set driveFolder <場所>）") : status.DriveFolder) + "\n";
             text += "仕様書の写し    " + std::string(status.HasSpecMirror ? "あり" : "なし（Docs/NotionSpecifications）") + "\n";
+            text += "秘密情報        " + FormatSecretsSummary(status.SecretsFile, status.IsSecretsFileValid, status.EmptySecretKeys) + "\n";
             WriteOut(text);
             return status.GitError.empty() ? EXIT_OK : EXIT_FAILED;
         }

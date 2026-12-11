@@ -586,6 +586,12 @@ function healthChecks() {
   if (!status.unity.editor && !status.unity.cli) {
     checks.push({ level: "bad", title: `Unity ${status.unity.projectVersion} が入っていません`, text: "Unity Hub で、この版を入れてください。", fix: { label: "Unity Hub で入れる", attrs: `data-action="run-action" data-id="unity-install"` } });
   }
+  // 古い conductor.exe は secrets を返さないので、あるときだけ見る。値は受け取らない（空のキーの名前だけ）。
+  if (status.secrets && !status.secrets.file) {
+    checks.push({ level: "info", title: "秘密情報のファイル（Secrets\\secrets.json）がありません", text: "Notion・Google Drive などの連携を使うなら、管理者から secrets.json を受け取って Secrets フォルダに置いてください（Secrets\\README.md）。" });
+  } else if (status.secrets && !status.secrets.isValid) {
+    checks.push({ level: "warn", title: "秘密情報のファイルを JSON として読めません", text: status.secrets.file });
+  }
   if (status.git && status.git.behind > 0) {
     checks.push({ level: "info", title: `${status.git.upstream} より ${status.git.behind} コミット遅れています`, text: "最後に fetch した時点の数です。作業の前に pull しておくと安心です。" });
   }
