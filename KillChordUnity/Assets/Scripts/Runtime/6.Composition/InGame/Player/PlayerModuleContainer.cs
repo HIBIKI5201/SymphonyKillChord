@@ -29,6 +29,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
         /// <param name="justSlowMotionViewModel"> ジャスト成立時のアニメーションのスローモーションです。 </param>
         /// <param name="equippedSkillIds"> Player側のテスト用装備スキルID一覧です。 </param>
         /// <param name="skillVisuals"> プレイヤーViewが持つスキル演出View一覧です。 </param>
+        /// <param name="skillRecoveryBeatsRate"> 試遊の案で、スキルの攻撃硬直に掛ける倍率です。案が無効なら1です。 </param>
         public PlayerModuleContainer(
             PlayerView playerView,
             CharacterEntity playerEntity,
@@ -37,7 +38,8 @@ namespace KillChord.Runtime.Composition.InGame.Player
             IPlayerAttackSignal playerAttackSignal,
             JustSlowMotionViewModel justSlowMotionViewModel,
             IReadOnlyList<SkillId> equippedSkillIds,
-            IReadOnlyList<SkillView> skillVisuals)
+            IReadOnlyList<SkillView> skillVisuals,
+            float skillRecoveryBeatsRate = 1f)
         {
             PlayerView = playerView;
             PlayerEntity = playerEntity;
@@ -47,6 +49,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
             JustSlowMotionViewModel = justSlowMotionViewModel;
             EquippedSkillIds = equippedSkillIds ?? Array.Empty<SkillId>();
             SkillVisuals = skillVisuals ?? Array.Empty<SkillView>();
+            SkillRecoveryBeatsRate = skillRecoveryBeatsRate;
         }
 
         /// <summary> プレイヤーViewです。 </summary>
@@ -78,6 +81,9 @@ namespace KillChord.Runtime.Composition.InGame.Player
 
         /// <summary> プレイヤーViewが持つスキル演出View一覧です。 </summary>
         public IReadOnlyList<SkillView> SkillVisuals { get; }
+
+        /// <summary> 試遊の案（移動・回避・硬直の調整）で、スキルの攻撃硬直に掛ける倍率です。案が無効なら1です。 </summary>
+        public float SkillRecoveryBeatsRate { get; }
 
         /// <summary> プレイヤー移動Controllerです。 </summary>
         public PlayerController PlayerController { get; private set; }

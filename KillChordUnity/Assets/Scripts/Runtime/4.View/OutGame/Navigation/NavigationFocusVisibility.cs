@@ -196,6 +196,14 @@ namespace KillChord.Runtime.View.OutGame.Navigation
                 return;
             }
 
+            // UI Toolkit の画面は EventSystem 上でパネルごとの要素が選択され、選択を外すとパネルのフォーカスも外れる。
+            // 開いたプルダウンがマウスを動かしただけで閉じてしまうため対象外にする。
+            // UI Toolkit のフォーカスは SuppressFocus で別に扱う。
+            if (selected.TryGetComponent(out PanelEventHandler _))
+            {
+                return;
+            }
+
             _lastUguiSelected = selected;
             eventSystem.SetSelectedGameObject(null);
         }

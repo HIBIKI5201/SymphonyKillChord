@@ -57,6 +57,12 @@ namespace KillChord.Runtime.View.InGame.Skill
         public void SetSteps(SkillListStepView[] stepViews)
         {
             _stepViews = stepViews ?? throw new ArgumentNullException(nameof(stepViews));
+
+            // 試遊の案（スキル入力のJustボーナス）用のPrefabには、Justと効果の割合を出すViewが付いている。
+            if (TryGetComponent(out _justBonusView))
+            {
+                _justBonusView.Setup(_stepViews);
+            }
         }
 
         /// <inheritdoc />
@@ -97,6 +103,7 @@ namespace KillChord.Runtime.View.InGame.Skill
                 PlayProgressResetAnimation();
             }
 
+            _justBonusView?.UpdateJustBonus(dto);
             _patternMatchCount = dto.PatternMatchCount;
         }
 
@@ -150,6 +157,7 @@ namespace KillChord.Runtime.View.InGame.Skill
         private Image _rhythmTriggerdFlareImage;
 
         private SkillListStepView[] _stepViews;
+        private SkillListJustBonusView _justBonusView;
         private SkillInputProgressAnimationSetting _animationSetting;
         private RectTransform _stepRootRectTransform;
         private MotionHandle _progressResetHandle;

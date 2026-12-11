@@ -5,10 +5,14 @@ using KillChord.Runtime.Adaptor.OutGame.Scenario;
 using KillChord.Runtime.Application.Persistent.SceneManagement;
 using KillChord.Runtime.Composition.OutGame.StageSelect;
 using KillChord.Runtime.Domain.InGame.Enemy;
+using KillChord.Runtime.Domain.InGame.Mission;
 using KillChord.Runtime.Domain.OutGame.StageSelect;
+using KillChord.Runtime.Domain.Persistent.Experiment;
 using KillChord.Runtime.InfraStructure.Addressables;
 using KillChord.Runtime.InfraStructure.InGame.Enemy;
 using KillChord.Runtime.InfraStructure.OutGame.StageSelect;
+using KillChord.Runtime.InfraStructure.Persistent.Experiment;
+using KillChord.Runtime.Utility.Identity;
 using SymphonyFramework.PartituraModule;
 using System;
 using System.Threading;
@@ -24,6 +28,10 @@ namespace KillChord.DebugWorld.Hub
     [AddComponentMenu("KillChord/Debug/Hub/DebugHubInitializer")]
     public sealed class DebugHubInitializer : MonoBehaviour
     {
+        private const string MISSION_COLLECTION_KEY = "Mission";
+        /// <summary> 時計型UIのチュートリアルのミッションIDです。 </summary>
+        private const string CLOCK_TUTORIAL_MISSION_ID = "Tutorial_Clock";
+
         [SerializeField, Tooltip("ハブ画面を表示するUIDocument。")]
         private UIDocument _uiDocument;
 
@@ -40,6 +48,8 @@ namespace KillChord.DebugWorld.Hub
         private ScenarioStageAsset[] _scenarioStageAssets;
 
         private DebugHubView _view;
+        private DebugExperimentPanelView _experimentPanelView;
+        private readonly GaugeGazeExperimentSettingsStore _experimentSettingsStore = new();
         private DebugBattleCatalog _catalog;
         private DebugScenarioCatalog _scenarioCatalog;
         private bool _isTransitioning;
@@ -75,6 +85,13 @@ namespace KillChord.DebugWorld.Hub
             _enemyWaveDefinitionRepositoryKey.ReleaseLoadedAsset(this);
             _enemyDefinitionRepositoryKey.ReleaseLoadedAsset(this);
 
+            if (_experimentPanelView != null)
+            {
+                _experimentPanelView.OnSettingsChanged -= HandleExperimentSettingsChanged;
+                _experimentPanelView.Dispose();
+                _experimentPanelView = null;
+            }
+
             if (_view == null)
             {
                 return;
@@ -83,10 +100,20 @@ namespace KillChord.DebugWorld.Hub
             _view.OnPlayerControlTestRequested -= HandlePlayerControlTestRequested;
             _view.OnEnemyTestRequested -= HandleEnemyTestRequested;
             _view.OnBossTestRequested -= HandleBossTestRequested;
+            _view.OnClockTutorialRequested -= HandleClockTutorialRequested;
             _view.OnScenarioTestRequested -= HandleScenarioTestRequested;
             _view.OnReturnRequested -= HandleReturnRequested;
             _view.Dispose();
             _view = null;
+        }
+
+        /// <summary>
+        ///     切り替えたゲージ注視の改善案を保存し、次の戦闘から使います。
+        /// </summary>
+        /// <param name="settings"> 切り替えた後の設定です。 </param>
+        private void HandleExperimentSettingsChanged(GaugeGazeExperimentSettings settings)
+        {
+            _experimentSettingsStore.Save(settings);
         }
 
         /// <summary>
@@ -125,6 +152,23 @@ namespace KillChord.DebugWorld.Hub
             }
 
             _ = SortieAsync(DebugBattleOverrides.CreateBossTest(_catalog.BossId));
+        }
+
+        /// <summary>
+        ///     チュートリアルのステージへ出撃し、時計型UIのチュートリアルを遊びます。セーブは止めます。
+        /// </summary>
+        private void HandleClockTutorialRequested()
+        {
+            if (_catalog == null || !_catalog.HasTutorialStage)
+            {
+                Debug.LogError($"[{nameof(DebugHubInitializer)}] チュートリアルのステージが見つかりません。", this);
+                return;
+            }
+
+            MissionId clockTutorialId = new(DataIDHasher.Compute(MISSION_COLLECTION_KEY, CLOCK_TUTORIAL_MISSION_ID));
+            _ = SortieAsync(
+                _catalog.TutorialStage,
+                () => DebugBattleSession.BeginMission(new DebugMissionOverrides(clockTutorialId)));
         }
 
         /// <summary>
@@ -177,17 +221,32 @@ namespace KillChord.DebugWorld.Hub
         ///     <para> 戦闘が終わるとハブシーンへ戻ります。 </para>
         /// </summary>
         /// <param name="overrides"> 登録する戦闘設定です。 </param>
-        private async Task SortieAsync(DebugBattleOverrides overrides)
+        private Task SortieAsync(DebugBattleOverrides overrides)
         {
-            if (_catalog == null || !_catalog.HasBaseStage || !TryBeginTransition())
+            if (_catalog == null || !_catalog.HasBaseStage)
+            {
+                return Task.CompletedTask;
+            }
+
+            return SortieAsync(_catalog.BaseStage, () => DebugBattleSession.Begin(overrides));
+        }
+
+        /// <summary>
+        ///     戦闘設定を登録し、指定したステージへ出撃します。
+        ///     <para> 戦闘が終わるとハブシーンへ戻ります。 </para>
+        /// </summary>
+        /// <param name="stage"> 出撃先のステージです。 </param>
+        /// <param name="beginSession"> 戦闘設定を登録する処理です。 </param>
+        private async Task SortieAsync(BattleStageDefinition stage, Action beginSession)
+        {
+            if (stage == null || !TryBeginTransition())
             {
                 return;
             }
 
             try
             {
-                BattleStageDefinition stage = _catalog.BaseStage;
-                DebugBattleSession.Begin(overrides);
+                beginSession.Invoke();
                 if (!BattleSortieSelectionStateResolver.CreateSelectionService()
                         .TryPrepareBattleSortie(stage, gameObject.scene.name))
                 {
@@ -344,13 +403,21 @@ namespace KillChord.DebugWorld.Hub
                 _catalog?.EnemyNames,
                 isBattleAvailable,
                 isBossTestAvailable,
+                _catalog != null && _catalog.HasTutorialStage,
                 _scenarioCatalog?.ScenarioNames,
                 isScenarioAvailable);
             _view.OnPlayerControlTestRequested += HandlePlayerControlTestRequested;
             _view.OnEnemyTestRequested += HandleEnemyTestRequested;
             _view.OnBossTestRequested += HandleBossTestRequested;
             _view.OnScenarioTestRequested += HandleScenarioTestRequested;
+            _view.OnClockTutorialRequested += HandleClockTutorialRequested;
             _view.OnReturnRequested += HandleReturnRequested;
+
+            // 試遊で案ごとに比べられるよう、ゲージ注視の改善案の切り替え欄を出す。
+            _experimentPanelView = new DebugExperimentPanelView(
+                _uiDocument.rootVisualElement,
+                _experimentSettingsStore.Load());
+            _experimentPanelView.OnSettingsChanged += HandleExperimentSettingsChanged;
             return true;
         }
 

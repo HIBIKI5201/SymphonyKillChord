@@ -21,10 +21,12 @@ using KillChord.Runtime.Domain.InGame.Battle;
 using KillChord.Runtime.Domain.InGame.Character;
 using KillChord.Runtime.Domain.InGame.Player;
 using KillChord.Runtime.Domain.InGame.Skill;
+using KillChord.Runtime.Domain.Persistent.Experiment;
 using KillChord.Runtime.Domain.Persistent.Input;
 using KillChord.Runtime.InfraStructure.Addressables;
 using KillChord.Runtime.InfraStructure.InGame.Character;
 using KillChord.Runtime.InfraStructure.InGame.Player;
+using KillChord.Runtime.InfraStructure.Persistent.Experiment;
 using KillChord.Runtime.Utility.Collections;
 using KillChord.Runtime.Utility.Identity;
 using KillChord.Runtime.Utility.Persistent;
@@ -132,6 +134,11 @@ namespace KillChord.Runtime.Composition.InGame.Player
         /// <summary> スキル入力進捗UI設定です。 </summary>
         public SkillInputProgressUIConfig SkillInputProgressUIConfig => _inputProgressUIConfig;
 
+        /// <summary> 試遊の案（移動・回避・硬直の調整）で、スキルの攻撃硬直に掛ける倍率です。案が無効なら1です。 </summary>
+        private float SkillRecoveryBeatsRate => _playerConfig != null && IsMovementTuningEnabled()
+            ? _playerConfig.GetTunedRecoveryBeatsRate(LoadExperimentSettings().AttackRecoveryBeats)
+            : 1f;
+
         /// <summary>
         ///     ServiceLocatorへ自身を登録します。
         /// </summary>
@@ -223,7 +230,8 @@ namespace KillChord.Runtime.Composition.InGame.Player
                 _playerAttackSignal,
                 _justSlowMotionViewModel,
                 ConvertToSkillIds(_equippedSkills),
-                _skillVisuals);
+                _skillVisuals,
+                SkillRecoveryBeatsRate);
             Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
             _isModuleRegistered = true;
             return _player != null && _playerEntity != null;
@@ -309,7 +317,12 @@ namespace KillChord.Runtime.Composition.InGame.Player
                 return;
             }
 
-            PlayerMoveSpec parameter = _playerConfig.ToDomain();
+            // 試遊の案（移動・回避・硬直の調整）が有効なら、調整した値を使う。
+            GaugeGazeExperimentSettings experimentSettings = LoadExperimentSettings();
+            bool isMovementTuningEnabled = experimentSettings.IsEnabled(GaugeGazeExperimentFeature.MovementTuning);
+            PlayerMoveSpec parameter = isMovementTuningEnabled
+                ? _playerConfig.ToTunedDomain(musicSyncState.Bpm, experimentSettings.AttackRecoveryBeats)
+                : _playerConfig.ToDomain();
             ICameraTransform cameraTransform = ServiceLookup.GetOrNull<ICameraTransform>();
             PlayerInputView inputView = ServiceLookup.GetOrNull<PlayerInputView>();
             if (cameraTransform == null || inputView == null)
@@ -365,7 +378,12 @@ namespace KillChord.Runtime.Composition.InGame.Player
                 new AttackOcclusionView(_attackObstacleLayers, _attackOcclusionRayHeight),
                 (float)parameter.AttackRotationSpeed,
                 (float)parameter.AttackCooldown.Value,
-                parameter.AttackRecoveryBeats);
+                parameter.AttackRecoveryBeats,
+                isMovementTuningEnabled
+                    ? _playerConfig.GetTunedMoveRecoveryRate(
+                        experimentSettings.AttackRecoveryBeats,
+                        experimentSettings.MoveRecoveryBeats)
+                    : 1f);
             _moduleContainer.SetActionRestrictionState(actionRestrictionState);
             _moduleContainer.SetPlayerAttackController(playerAttackController);
 
@@ -733,6 +751,24 @@ namespace KillChord.Runtime.Composition.InGame.Player
 
             characterAnimationView = animator.gameObject.AddComponent<CharacterAnimationView>();
             return characterAnimationView != null;
+        }
+
+        /// <summary>
+        ///     試遊の案（移動・回避・硬直の調整）が有効か判定する。
+        /// </summary>
+        /// <returns> 有効な場合はtrue。 </returns>
+        private static bool IsMovementTuningEnabled()
+        {
+            return LoadExperimentSettings().IsEnabled(GaugeGazeExperimentFeature.MovementTuning);
+        }
+
+        /// <summary>
+        ///     試遊の案の設定を読む。
+        /// </summary>
+        /// <returns> 読んだ設定。 </returns>
+        private static GaugeGazeExperimentSettings LoadExperimentSettings()
+        {
+            return new GaugeGazeExperimentSettingsStore().Load();
         }
     }
 }

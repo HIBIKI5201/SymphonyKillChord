@@ -1,5 +1,6 @@
 using KillChord.Runtime.Adaptor;
 using KillChord.Runtime.Adaptor.InGame.Mission;
+using KillChord.Runtime.Adaptor.InGame.Music;
 using KillChord.Runtime.Adaptor.InGame.StageSelect;
 using KillChord.Runtime.Adaptor.InGame.Target;
 using KillChord.Runtime.Adaptor.OutGame.Scenario;
@@ -16,9 +17,11 @@ using KillChord.Runtime.Domain.InGame.Mission;
 using KillChord.Runtime.Domain.InGame.Mission.ClearCondition;
 using KillChord.Runtime.Domain.InGame.Mission.StepEntryAction;
 using KillChord.Runtime.Domain.OutGame.Scenario;
+using KillChord.Runtime.Domain.Persistent.Experiment;
 using KillChord.Runtime.InfraStructure.Addressables;
 using KillChord.Runtime.InfraStructure.InGame.Mission;
 using KillChord.Runtime.InfraStructure.OutGame.Scenario;
+using KillChord.Runtime.InfraStructure.Persistent.Experiment;
 using KillChord.Runtime.Utility.Identity;
 using KillChord.Runtime.View.Persistent.Localization;
 using KillChord.Runtime.View;
@@ -81,9 +84,9 @@ namespace KillChord.Runtime.Composition.InGame.Mission
                 return false;
             }
 
-            // 選択されたミッションの定義を作る。
+            // 選択されたミッションの定義を作る。開発用の画面から別のミッションを指定された場合は、そちらを作る。
             if (!_loadedMissionDefinitionRepository.TryCreateMissionDefinition(
-                    selectedMissionState.CurrentMissionId,
+                    ResolvePlayMissionId(selectedMissionState.CurrentMissionId),
                     _loadedEnemyMissionKeyRepository,
                     out _resolvedMissionDefinition))
             {
@@ -152,7 +155,14 @@ namespace KillChord.Runtime.Composition.InGame.Mission
                 return false;
             }
 
-            _moduleContainer = new MissionModuleContainer(missionRuntimeService, missionEventController);
+            // 時計型のリズムUIを使うミッションの場合だけ、その状態と、時計に合わせた攻撃の判定を差し込む。
+            // 状態はステップ進入時アクションで切り替え、リズムガイドの初期化で表示に結合する。
+            BuildAttackActionClassifier(missionRuntimeService.MissionDefinition);
+
+            // 目標ステップで個別に隠すUIの状態は、どのミッションでも用意する。UIの初期化で表示に結合する。
+            _hudVisibilityState = new MissionHudVisibilityState();
+            _moduleContainer = new MissionModuleContainer(
+                missionRuntimeService, missionEventController, _hudVisibilityState, _rhythmClockState);
             Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
             _isModuleRegistered = true;
             return true;
@@ -192,7 +202,9 @@ namespace KillChord.Runtime.Composition.InGame.Mission
                 new MissionProgressRecorderController(
                     _moduleContainer.MissionRuntimeService.MissionProgress,
                     _moduleContainer.MissionEventController,
-                    _comboHudPresenter);
+                    _comboHudPresenter,
+                    IsExperimentEnabled(GaugeGazeExperimentFeature.JustOnlyCombo),
+                    _attackActionClassifier);
             recorderController.Bind(
                 playerModuleContainer.PlayerEntity,
                 playerModuleContainer.PlayerController,
@@ -226,8 +238,13 @@ namespace KillChord.Runtime.Composition.InGame.Mission
                 new SetSkillExecutionEnabledStepEntryActionExecutor(playerModuleContainer.PlayerActionRestrictionState),
                 new ToggleEnemyBattleAiStepEntryActionExecutor(enemyModuleContainer.EnemyBattleAIRegistry),
                 new SetEnemyInvincibleStepEntryActionExecutor(enemyModuleContainer.EnemyInvincibilityRegistry),
-                new PlayVoiceStepEntryActionExecutor(_missionVoiceSource)
+                new PlayVoiceStepEntryActionExecutor(_missionVoiceSource),
+                new SetHudVisibilityStepEntryActionExecutor(_hudVisibilityState)
             };
+            if (_rhythmClockState != null)
+            {
+                entryActionExecutors.Add(new SetRhythmClockStepEntryActionExecutor(_rhythmClockState));
+            }
             if (!TryInitializeDialogue(entryActionExecutors))
             {
                 return false;
@@ -305,7 +322,10 @@ namespace KillChord.Runtime.Composition.InGame.Mission
 
             _missionHudView.Initialize(missionHudViewModel);
             _missionLoopView.Initialize(missionEventController);
-            _comboHudView.Initialize(comboHudViewModel, _comboVisibleCount);
+            _comboHudView.Initialize(
+                comboHudViewModel,
+                _comboVisibleCount,
+                IsExperimentEnabled(GaugeGazeExperimentFeature.JustOnlyCombo));
 
             missionHudPresenter.Present();
 
@@ -378,6 +398,8 @@ namespace KillChord.Runtime.Composition.InGame.Mission
 
             Partitura.Unregister<MissionModuleContainer>();
             _moduleContainer = null;
+            _rhythmClockState = null;
+            _attackActionClassifier = null;
             _isModuleRegistered = false;
         }
 
@@ -399,7 +421,8 @@ namespace KillChord.Runtime.Composition.InGame.Mission
                 playerModuleContainer.PlayerAttackSignal,
                 () => Partitura.TryGet(out MissionRuntimeService mission) ? mission : null,
                 selectedBattleStageState,
-                _tutorialAttackFeedbackView);
+                _tutorialAttackFeedbackView,
+                _attackActionClassifier);
             _tutorialSkillFeedbackPresenter = new TutorialSkillFeedbackPresenter(
                 () => Partitura.TryGet(out MissionRuntimeService mission) ? mission : null,
                 selectedBattleStageState,
@@ -519,6 +542,9 @@ namespace KillChord.Runtime.Composition.InGame.Mission
         private bool _registeredMissionEventController;
         private bool _isModuleRegistered;
         private MissionModuleContainer _moduleContainer;
+        private RhythmClockState _rhythmClockState;
+        private MissionHudVisibilityState _hudVisibilityState;
+        private IAttackActionClassifier _attackActionClassifier;
         private MissionProgressRecorderController _recorderController;
         private TutorialAttackFeedbackPresenter _tutorialAttackFeedbackPresenter;
         private TutorialSkillFeedbackPresenter _tutorialSkillFeedbackPresenter;
@@ -531,6 +557,8 @@ namespace KillChord.Runtime.Composition.InGame.Mission
         private MissionDialogueViewModel _dialogueViewModel;
         private MissionScenarioController _scenarioController;
         private ComboHudPresenter _comboHudPresenter;
+        /// <summary> 試遊で切り替えるゲージ注視の改善案です。初めて使うときに読みます。 </summary>
+        private GaugeGazeExperimentSettings? _experimentSettings;
         private MissionDefinitionRepository _loadedMissionDefinitionRepository;
         private EnemyMissionKeyRepository _loadedEnemyMissionKeyRepository;
         private MissionDefinition _resolvedMissionDefinition;
@@ -926,6 +954,114 @@ namespace KillChord.Runtime.Composition.InGame.Mission
             }
 
             return true;
+        }
+
+        /// <summary>
+        ///     実際に遊ぶミッションのIDを決めます。
+        ///     <para>
+        ///         開発用の画面から別のミッションが指定され、その定義がある場合は、そのミッションにします。
+        ///         指定されたミッションが一覧にない場合は警告を出し、選ばれたIDのままにします。
+        ///         クリアの記録などは、選ばれたミッションのIDのまま扱います。
+        ///     </para>
+        /// </summary>
+        /// <param name="selectedMissionId"> アウトゲームで選ばれたミッションのIDです。 </param>
+        /// <returns> 定義を作るミッションのIDです。 </returns>
+        private MissionId ResolvePlayMissionId(MissionId selectedMissionId)
+        {
+            if (!Partitura.TryGet(out IMissionDefinitionOverride missionOverride))
+            {
+                return selectedMissionId;
+            }
+
+            if (!_loadedMissionDefinitionRepository.TryGetAsset(missionOverride.MissionId, out _))
+            {
+                Debug.LogWarning(
+                    $"[{nameof(InGameMissionInitializer)}] 指定されたミッションがミッションの一覧にないため、選ばれたミッションを遊びます。"
+                    + $" 指定されたMissionId: {missionOverride.MissionId.Value}",
+                    this);
+                return selectedMissionId;
+            }
+
+            return missionOverride.MissionId;
+        }
+
+        /// <summary>
+        ///     攻撃を拍子の攻撃とJust攻撃に分ける判定を作ります。
+        ///     <para>
+        ///         時計型のリズムUIを切り替えるステップがあるミッションだけ、時計の状態を作り、
+        ///         時計を出している間は曲の小節の目印で判定するものを使います。それ以外は通常の間隔の判定です。
+        ///     </para>
+        /// </summary>
+        /// <param name="definition"> 遊ぶミッションの定義です。 </param>
+        private void BuildAttackActionClassifier(MissionDefinition definition)
+        {
+            IAttackActionClassifier intervalClassifier = new IntervalAttackActionClassifier();
+            _attackActionClassifier = intervalClassifier;
+            _rhythmClockState = null;
+            if (!UsesRhythmClock(definition))
+            {
+                return;
+            }
+
+            MusicSyncModuleContainer musicSyncModuleContainer = ServiceLookup.GetOrNull<MusicSyncModuleContainer>();
+            if (musicSyncModuleContainer?.MusicSyncState == null
+                || musicSyncModuleContainer.MusicSyncService?.RhythmJudgmentDefinition == null)
+            {
+                Debug.LogWarning(
+                    $"[{nameof(InGameMissionInitializer)}] 音楽同期を取得できないため、時計型のリズムUIを使わずに進めます。",
+                    this);
+                return;
+            }
+
+            _rhythmClockState = new RhythmClockState(
+                musicSyncModuleContainer.MusicSyncState,
+                musicSyncModuleContainer.MusicSyncService.RhythmJudgmentDefinition);
+            _attackActionClassifier = new RhythmClockAttackActionClassifier(_rhythmClockState, intervalClassifier);
+        }
+
+        /// <summary>
+        ///     ミッションに、時計型のリズムUIを切り替えるステップ進入時アクションがあるか調べます。
+        /// </summary>
+        /// <param name="definition"> 調べるミッションの定義です。 </param>
+        /// <returns> 時計型のリズムUIを切り替えるアクションがある場合はtrue。 </returns>
+        private static bool UsesRhythmClock(MissionDefinition definition)
+        {
+            ObjectiveSequenceClearCondition sequence = definition?.ClearCondition;
+            if (sequence == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < sequence.StepCount; i++)
+            {
+                ObjectiveSequenceStep step = sequence.GetStep(i);
+                if (step == null)
+                {
+                    continue;
+                }
+
+                for (int j = 0; j < step.EntryActions.Count; j++)
+                {
+                    if (step.EntryActions[j] is SetRhythmClockStepEntryAction)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        ///     試遊で切り替えるゲージ注視の改善案が有効か判定します。設定は初めて使うときに読みます。
+        /// </summary>
+        /// <param name="feature"> 判定する案です。 </param>
+        /// <returns> 有効な場合はtrue。 </returns>
+        private bool IsExperimentEnabled(GaugeGazeExperimentFeature feature)
+        {
+            // PlayerPrefsはMonoBehaviourの生成中に読めないため、使う時点で読む。
+            _experimentSettings ??= new GaugeGazeExperimentSettingsStore().Load();
+            return _experimentSettings.Value.IsEnabled(feature);
         }
     }
 }
