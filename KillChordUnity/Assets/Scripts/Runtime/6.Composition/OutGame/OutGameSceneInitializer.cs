@@ -1,6 +1,7 @@
 using KillChord.Runtime.Adaptor.Persistent.SceneManagement;
 using KillChord.Runtime.Application.Persistent.Load;
 using KillChord.Runtime.Application.Persistent.SceneManagement;
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Composition.OutGame.Bootstrap;
 using KillChord.Runtime.Composition.Persistent.Bootstrap;
 using KillChord.Runtime.Domain.Persistent.Savedata;
@@ -118,26 +119,8 @@ namespace KillChord.Runtime.Composition.OutGame
                 _failureView.OnRecoveryRequested -= RecoveryRequestedHandler;
             }
 
-            if (_modules != null)
-            {
-                for (int i = _modules.Count - 1; i >= 0; i--)
-                {
-                    try
-                    {
-                        _modules[i]?.Shutdown();
-                    }
-                    catch (Exception exception)
-                    {
-                        // 初期化途中のモジュールが失敗しても、残りの登録解除を続けます。
-                        Debug.LogError(
-                            $"[{nameof(OutGameSceneInitializer)}] {_modules[i]?.ModuleName} の終了処理に失敗しました。",
-                            this);
-                        Debug.LogException(exception, this);
-                    }
-                }
-
-                _modules = null;
-            }
+            InitializationModuleShutdown.ShutdownAll(_modules, nameof(OutGameSceneInitializer), this);
+            _modules = null;
         }
 
         /// <summary>

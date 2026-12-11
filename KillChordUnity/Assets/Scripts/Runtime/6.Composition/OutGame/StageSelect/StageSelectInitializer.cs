@@ -621,41 +621,31 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
 
             if (!Partitura.TryGet(out _outGameUIEvent))
             {
-#if UNITY_EDITOR
                 Debug.LogError($"[{nameof(StageSelectInitializer)}] OutGameUIEvent が取得できませんでした。", this);
-#endif
                 return false;
             }
 
             if (!Partitura.TryGet(out _outGameSortieController))
             {
-#if UNITY_EDITOR
                 Debug.LogError($"[{nameof(StageSelectInitializer)}] OutGameSortieController が取得できませんでした。", this);
-#endif
                 return false;
             }
 
             if (!Partitura.TryGet(out _selectedScenarioState))
             {
-#if UNITY_EDITOR
                 Debug.LogError($"[{nameof(StageSelectInitializer)}] SelectedScenarioState が取得できませんでした。", this);
-#endif
                 return false;
             }
 
             if (_uiDocument == null)
             {
-#if UNITY_EDITOR
                 Debug.LogError($"[{nameof(StageSelectInitializer)}] UIDocument が設定されていません。", this);
-#endif
                 return false;
             }
 
             if (_loadedStageTreeAsset == null)
             {
-#if UNITY_EDITOR
                 Debug.LogError($"[{nameof(StageSelectInitializer)}] StageTreeAsset が設定されていません。", this);
-#endif
                 return false;
             }
 
@@ -665,9 +655,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             VisualElement detailRoot = root.Q<VisualElement>(DETAIL_SCREEN_NAME);
             if (detailRoot == null)
             {
-#if UNITY_EDITOR
                 Debug.LogError($"[{nameof(StageSelectInitializer)}] {DETAIL_SCREEN_NAME} が見つかりませんでした。", this);
-#endif
                 return false;
             }
 

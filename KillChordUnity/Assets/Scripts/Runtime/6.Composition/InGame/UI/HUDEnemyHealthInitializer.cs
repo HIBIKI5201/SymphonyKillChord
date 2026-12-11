@@ -55,16 +55,10 @@ namespace KillChord.Runtime.Composition.InGame.UI
             return true;
         }
 
-        [SerializeField, Tooltip("ロックオン中の敵HPを表示する View コンポーネント。")]
-        private HUDEnemyHealthView _view;
-
-        private HUDEnemyHealthViewModel _viewModel;
-        private HUDEnemyHealthPresenter _presenter;
-
         /// <summary>
-        ///     ビューの更新イベントからプレゼンターの購読を解除する。
+        ///     ビューの更新イベントからプレゼンターの購読を解除し、ViewModelを破棄する。
         /// </summary>
-        private void OnDestroy()
+        public override void Shutdown()
         {
             if (_view != null && _presenter != null)
             {
@@ -74,6 +68,20 @@ namespace KillChord.Runtime.Composition.InGame.UI
             _viewModel?.Dispose();
             _viewModel = null;
             _presenter = null;
+        }
+
+        [SerializeField, Tooltip("ロックオン中の敵HPを表示する View コンポーネント。")]
+        private HUDEnemyHealthView _view;
+
+        private HUDEnemyHealthViewModel _viewModel;
+        private HUDEnemyHealthPresenter _presenter;
+
+        /// <summary>
+        ///     終了処理を経ずに破棄された場合も、購読を残さないよう終了する。
+        /// </summary>
+        private void OnDestroy()
+        {
+            Shutdown();
         }
     }
 }

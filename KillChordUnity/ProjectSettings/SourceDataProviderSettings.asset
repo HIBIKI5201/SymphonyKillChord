@@ -92,7 +92,7 @@ MonoBehaviour:
     _assetCreationDirectory: 
   - _collectionKey: SkillNodeBind
     _dataAssetAddressableKey: SkillNodeBindRepo
-    _propertyPath: SkillNodeBinds
+    _propertyPath: _skillNodeBinds
     _assetCreationDirectory: 
   - _collectionKey: ScenarioAnimation
     _dataAssetAddressableKey: AnimationCatalogAsset
@@ -140,7 +140,7 @@ MonoBehaviour:
     _assetCreationDirectory: 
   - _collectionKey: SkillNodePhaseBind
     _dataAssetAddressableKey: SkillNodePhaseBindDataRepo
-    _propertyPath: PhaseBindData
+    _propertyPath: _phaseBindData
     _assetCreationDirectory: 
   - _collectionKey: Mission
     _dataAssetAddressableKey: MissionDefinitionRepository
@@ -189,7 +189,7 @@ MonoBehaviour:
     _arrayPropertyPath: SkillNodes
   - _category: SkillNodeBind
     _addressableKey: SkillNodeBindRepo
-    _arrayPropertyPath: SkillNodeBinds
+    _arrayPropertyPath: _skillNodeBinds
   - _category: ScenarioAnimation
     _addressableKey: AnimationCatalogAsset
     _arrayPropertyPath: _entries
@@ -207,7 +207,7 @@ MonoBehaviour:
     _arrayPropertyPath: _attackDifinitions
   - _category: SkillNodePhaseBind
     _addressableKey: SkillNodePhaseBindDataRepo
-    _arrayPropertyPath: PhaseBindData
+    _arrayPropertyPath: _phaseBindData
   - _category: EnemyData
     _addressableKey: EnemyDefinitionRepository
     _arrayPropertyPath: _enemyDefinitionAssets

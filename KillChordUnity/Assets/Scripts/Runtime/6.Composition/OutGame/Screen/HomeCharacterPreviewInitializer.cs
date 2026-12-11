@@ -26,9 +26,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
         {
             if (_sceneCharacterTransform == null)
             {
-#if UNITY_EDITOR
                 Debug.LogError($"[{nameof(HomeCharacterPreviewInitializer)}] シーン上のキャラクターが設定されていません。", this);
-#endif
                 return false;
             }
 
@@ -70,9 +68,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
         {
             if (!Partitura.TryGet(out HomeScreenView homeScreenView))
             {
-#if UNITY_EDITOR
                 Debug.LogError($"[{nameof(HomeCharacterPreviewInitializer)}] HomeScreenView が取得できませんでした。", this);
-#endif
                 return false;
             }
 

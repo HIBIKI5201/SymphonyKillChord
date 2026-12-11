@@ -1,5 +1,6 @@
 using KillChord.Runtime.Adaptor.Persistent.SceneManagement;
 using KillChord.Runtime.Application.Persistent.SceneManagement;
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Composition.Persistent.Bootstrap;
 using KillChord.Runtime.Composition.Persistent.SceneManagement;
 using KillChord.Runtime.InfraStructure.Persistent.SceneManagement;
@@ -124,15 +125,8 @@ namespace KillChord.Runtime.Composition.Persistent
         /// </summary>
         private void OnDestroy()
         {
-            if (_modules != null)
-            {
-                for (int i = _modules.Count - 1; i >= 0; i--)
-                {
-                    _modules[i]?.Shutdown();
-                }
-
-                _modules = null;
-            }
+            InitializationModuleShutdown.ShutdownAll(_modules, nameof(PersistentEntryPoint), this);
+            _modules = null;
         }
 
         /// <summary>

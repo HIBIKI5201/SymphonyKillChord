@@ -2,6 +2,7 @@ using KillChord.Runtime.Domain.OutGame.SkillTree;
 using KillChord.Runtime.InfraStructure.Repository;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace KillChord.Runtime.InfraStructure.OutGame.SkillTree
 {
@@ -11,7 +12,8 @@ namespace KillChord.Runtime.InfraStructure.OutGame.SkillTree
     [CreateAssetMenu(fileName = "SkillNodeBindRepository", menuName = "SymphonyDev/SkillTree/SkillNodeBindRepository")]
     public class SkillNodeBindRepository : ScriptableObjectRepositoryBase<SkillNodeId, SkillNodeBindData, SkillNodeBindData>
     {
-        public SkillNodeBindData[] SkillNodeBinds;
+        /// <summary> スキルノードの対応データ一覧。 </summary>
+        public IReadOnlyList<SkillNodeBindData> SkillNodeBinds => _skillNodeBinds;
 
         /// <summary>
         ///     スキルノードのIDで対応するスキルノードデータを取得する。
@@ -43,7 +45,10 @@ namespace KillChord.Runtime.InfraStructure.OutGame.SkillTree
         }
 
         /// <inheritdoc/>
-        protected override IReadOnlyList<SkillNodeBindData> GetEntries() => SkillNodeBinds;
+        protected override IReadOnlyList<SkillNodeBindData> GetEntries() => _skillNodeBinds;
+
+        [SerializeField, FormerlySerializedAs("SkillNodeBinds"), Tooltip("スキルノードの対応データ一覧。")]
+        private SkillNodeBindData[] _skillNodeBinds;
 
         private Dictionary<string, SkillNodeBindData> _nameMap;
 
@@ -58,14 +63,14 @@ namespace KillChord.Runtime.InfraStructure.OutGame.SkillTree
             }
 
             _nameMap = new Dictionary<string, SkillNodeBindData>();
-            if (SkillNodeBinds == null)
+            if (_skillNodeBinds == null)
             {
                 return;
             }
 
-            for (int i = 0; i < SkillNodeBinds.Length; i++)
+            for (int i = 0; i < _skillNodeBinds.Length; i++)
             {
-                SkillNodeBindData bind = SkillNodeBinds[i];
+                SkillNodeBindData bind = _skillNodeBinds[i];
                 if (bind == null || bind.NodeName == null || _nameMap.ContainsKey(bind.NodeName))
                 {
                     continue;
