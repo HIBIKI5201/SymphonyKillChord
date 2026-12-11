@@ -1,3 +1,4 @@
+using KillChord.Runtime.Adaptor.InGame.Enemy;
 using KillChord.Runtime.Domain.InGame.Enemy;
 using KillChord.Runtime.InfraStructure.InGame.Enemy;
 using KillChord.Runtime.View.InGame.Character;

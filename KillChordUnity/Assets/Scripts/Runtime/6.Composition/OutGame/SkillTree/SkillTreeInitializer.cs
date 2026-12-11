@@ -587,7 +587,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
             _skillNodeConnBinds = new();
             foreach (SkillNodeBindData bind in _loadedSkillNodeBindRepo.SkillNodeBinds)
             {
-                _skillNodeConnBinds.Add(bind.SkillNodeId.Id, bind.FromConnNames);
+                _skillNodeConnBinds.Add(bind.SkillNodeId.Id, bind.FromConnNames?.ToArray());
             }
         }
 
@@ -760,7 +760,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
         {
             _unlockPhases = new();
             _allNodesUnlockedPhases = new();
-            for (int i = 0; i < _loadedSkillNodePhaseBindRepo.PhaseBindData.Length; i++)
+            for (int i = 0; i < _loadedSkillNodePhaseBindRepo.PhaseBindData.Count; i++)
             {
                 SkillNodePhaseBindData phaseBindData = _loadedSkillNodePhaseBindRepo.PhaseBindData[i];
                 string phaseName = phaseBindData.PhaseName;

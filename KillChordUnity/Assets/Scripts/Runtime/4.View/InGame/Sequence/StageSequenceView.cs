@@ -79,13 +79,15 @@ namespace KillChord.Runtime.View.InGame.Sequence
         /// <summary>
         ///     クリア演出で注視するプレイヤーを設定します。
         /// </summary>
-        public void InitializeClearCamera(Transform player)
+        /// <param name="player"> 注視するプレイヤーのTransform。 </param>
+        /// <param name="mainCamera"> 戦闘を映しているメインカメラ。クリア演出の始点に使う。 </param>
+        public void InitializeClearCamera(Transform player, UnityEngine.Camera mainCamera)
         {
             if (_stageClearCamera == null || _clearFadeBackground == null || _letterBox == null)
             {
                 throw new InvalidOperationException("クリア演出のカメラ・背景・黒帯を設定してください。");
             }
-            _stageClearCamera.Initialize(player);
+            _stageClearCamera.Initialize(player, mainCamera);
         }
 
         /// <summary>

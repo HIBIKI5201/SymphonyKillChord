@@ -3,6 +3,7 @@ using KillChord.Runtime.Adaptor.Persistent.Load;
 using KillChord.Runtime.Adaptor.Persistent.SceneManagement;
 using KillChord.Runtime.Application.Persistent.Load;
 using KillChord.Runtime.Application.Persistent.SceneManagement;
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Composition.InGame.Player;
 using KillChord.Runtime.Composition.Persistent.Bootstrap;
 using KillChord.Runtime.Utility.Collections;
@@ -187,16 +188,7 @@ namespace KillChord.Runtime.Composition.InGame.Bootstrap
         /// </summary>
         private void OnDestroy()
         {
-            if (_modules == null)
-            {
-                return;
-            }
-
-            for (int i = _modules.Count - 1; i >= 0; i--)
-            {
-                _modules[i]?.Shutdown();
-            }
-
+            InitializationModuleShutdown.ShutdownAll(_modules, nameof(IngameComposition), this);
             _modules = null;
         }
 

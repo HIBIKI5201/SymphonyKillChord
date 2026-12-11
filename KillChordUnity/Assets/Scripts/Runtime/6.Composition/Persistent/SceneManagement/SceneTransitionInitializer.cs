@@ -160,7 +160,7 @@ namespace KillChord.Runtime.Composition.Persistent.SceneManagement
         {
             // 常駐中の処理を止め、シナリオからの出撃状態と復帰用の表示を片付ける。
             _persistentLifetimeCancellation?.Cancel();
-            if (_ownsRegistrations) { _sceneTransitionController?.EndScenarioBattleSortie(); }
+            if (_ownsRegistrations) { _sceneTransitionController?.Dispose(); }
             ClearRecoveryView();
             // 自身の登録を解除する。登録を所有していない場合はここで終える。
             if (Partitura.TryGet(out SceneTransitionInitializer registeredInitializer)

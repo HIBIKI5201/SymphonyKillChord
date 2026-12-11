@@ -2,6 +2,7 @@ using KillChord.Runtime.Adaptor.InGame.UI;
 using KillChord.Runtime.Utility.Collections;
 using LitMotion;
 using LitMotion.Extensions;
+using R3;
 using System;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,6 +19,29 @@ namespace KillChord.Runtime.View.InGame.UI
     {
         /// <summary> HUD位置の更新タイミングを通知する。 </summary>
         public event Action OnUpdate;
+
+        /// <summary>
+        ///     ViewModelの表示値を購読して、HUDへ反映する。購読はこのViewの破棄で解除する。
+        /// </summary>
+        /// <param name="viewModel"> 表示値を公開するViewModel。 </param>
+        public void Bind(HUDEnemyHealthViewModel viewModel)
+        {
+            if (viewModel == null)
+            {
+                Debug.LogError($"[{nameof(HUDEnemyHealthView)}] {nameof(viewModel)} が渡されていません。", this);
+                return;
+            }
+
+            viewModel.HealthRatio
+                .Subscribe(SetHealth)
+                .RegisterTo(destroyCancellationToken);
+            viewModel.DisplayState
+                .Subscribe(SetDisplayState)
+                .RegisterTo(destroyCancellationToken);
+            viewModel.UiPosition
+                .Subscribe(SetPosition)
+                .RegisterTo(destroyCancellationToken);
+        }
 
         /// <summary>
         ///     HUDの表示状態を切り替える。

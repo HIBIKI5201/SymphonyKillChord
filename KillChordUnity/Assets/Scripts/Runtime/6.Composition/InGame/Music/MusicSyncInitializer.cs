@@ -109,6 +109,7 @@ namespace KillChord.Runtime.Composition.InGame.Music
         public override void Shutdown()
         {
             _musicSyncView?.SetGameplayActive(false);
+            MusicSyncController?.Dispose();
             if (!_isModuleRegistered)
             {
                 return;
