@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace KillChord.Runtime.Adaptor.InGame.Skill
+namespace KillChord.Runtime.Adaptor.InGame.Skill.SkillUI
 {
     /// <summary>
     ///     入力進捗を更新するための情報を保持するDTO。

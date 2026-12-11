@@ -1,6 +1,6 @@
 using KillChord.Runtime.Adaptor.InGame.Animation;
 
-namespace KillChord.Runtime.View
+namespace KillChord.Runtime.View.InGame.Animation
 {
     /// <summary>
     ///     キャラクターアニメーションに必要なView側依存をまとめる。

@@ -9,6 +9,7 @@ using KillChord.Runtime.Domain.InGame.Mission;
 using KillChord.Runtime.Domain.InGame.Music;
 using System;
 using System.Collections.Generic;
+using KillChord.Runtime.Adaptor.InGame.Combo;
 
 namespace KillChord.Runtime.Adaptor.InGame.Mission
 {

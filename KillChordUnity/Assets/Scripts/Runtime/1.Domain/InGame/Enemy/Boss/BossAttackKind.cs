@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace KillChord.Runtime.Domain.InGame.Enemy
+namespace KillChord.Runtime.Domain.InGame.Enemy.Boss
 {
     /// <summary>
     ///     ボスの攻撃種別。

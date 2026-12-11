@@ -12,6 +12,7 @@ using KillChord.Runtime.View.InGame.Music;
 using KillChord.Runtime.View.InGame.Skill;
 using SymphonyFramework.PartituraModule;
 using UnityEngine;
+using KillChord.Runtime.View.InGame.Skill.SkillUI;
 
 namespace KillChord.Runtime.Composition.InGame.UI
 {

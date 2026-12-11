@@ -1,7 +1,7 @@
 using KillChord.Runtime.Domain.InGame.Player;
 using System.Collections.Generic;
 
-namespace KillChord.Runtime.Adaptor
+namespace KillChord.Runtime.Adaptor.InGame.Player
 {
     /// <summary>
     ///     プレイヤーの行動制限を管理するクラス。

@@ -1,4 +1,4 @@
-namespace KillChord.Runtime.View
+namespace KillChord.Runtime.View.InGame.Animation
 {
     /// <summary>
     ///     キャラクターの基本アニメーションクリップ種別を表す。

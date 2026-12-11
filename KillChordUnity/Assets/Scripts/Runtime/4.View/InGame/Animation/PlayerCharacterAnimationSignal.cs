@@ -2,7 +2,7 @@ using System;
 using KillChord.Runtime.Adaptor.InGame.Animation;
 using UnityEngine;
 
-namespace KillChord.Runtime.View
+namespace KillChord.Runtime.View.InGame.Animation
 {
     /// <summary>
     ///     プレイヤー固有の攻撃・回避アニメーション要求を伝達するSignal。

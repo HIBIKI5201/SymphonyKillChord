@@ -2,6 +2,7 @@ using KillChord.Runtime.Domain.OutGame.SkillTree;
 using KillChord.Runtime.Utility.Identity;
 using UnityEngine;
 using UnityEngine.Serialization;
+using KillChord.Runtime.Domain.OutGame.SkillTree.ValueObject;
 
 namespace KillChord.Runtime.InfraStructure.OutGame.SkillTree
 {

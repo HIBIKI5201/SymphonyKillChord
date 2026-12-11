@@ -1,6 +1,7 @@
 using KillChord.Runtime.Adaptor.InGame.Enemy;
 using KillChord.Runtime.Application.InGame.Enemy;
 using KillChord.Runtime.View.InGame.Enemy;
+using KillChord.Runtime.Application.InGame.Enemy.Boss;
 
 namespace KillChord.Runtime.Composition.InGame.Enemy
 {

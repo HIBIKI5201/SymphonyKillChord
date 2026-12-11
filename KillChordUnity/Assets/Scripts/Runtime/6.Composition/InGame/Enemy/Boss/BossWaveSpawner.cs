@@ -8,7 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace KillChord.Runtime.Composition.InGame.Enemy
+namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
 {
     /// <summary>
     ///     ウェーブの定義に置かれたボスを、シーンに配置したボスを有効にして出現させるスポナー。

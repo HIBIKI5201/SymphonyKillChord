@@ -1,6 +1,6 @@
 using System;
 
-namespace KillChord.Runtime.Domain
+namespace KillChord.Runtime.Domain.InGame.Mission
 {
     /// <summary>
     ///    コンボ数を表す値オブジェクト。

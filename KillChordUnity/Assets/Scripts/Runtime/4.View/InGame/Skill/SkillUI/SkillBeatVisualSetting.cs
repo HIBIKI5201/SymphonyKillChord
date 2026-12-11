@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace KillChord.Runtime.View.InGame.Skill
+namespace KillChord.Runtime.View.InGame.Skill.SkillUI
 {
     /// <summary>
     ///     スキル入力進行UIの拍子ごとの表示設定。

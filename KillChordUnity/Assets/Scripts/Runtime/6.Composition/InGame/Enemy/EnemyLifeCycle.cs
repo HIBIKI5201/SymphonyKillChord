@@ -34,6 +34,8 @@ using System.Threading.Tasks;
 using Unity.Behavior;
 using UnityEngine;
 using UnityEngine.AI;
+using KillChord.Runtime.Composition.InGame.Animation;
+using KillChord.Runtime.View.InGame.Animation;
 
 namespace KillChord.Runtime.Composition.InGame.Enemy
 {

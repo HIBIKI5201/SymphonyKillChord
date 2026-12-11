@@ -1,6 +1,7 @@
 using KillChord.Runtime.Domain.InGame.Mission.StepEntryAction;
 using KillChord.Runtime.Domain.InGame.Player;
 using System;
+using KillChord.Runtime.Adaptor.InGame.Player;
 
 namespace KillChord.Runtime.Adaptor.InGame.Mission
 {

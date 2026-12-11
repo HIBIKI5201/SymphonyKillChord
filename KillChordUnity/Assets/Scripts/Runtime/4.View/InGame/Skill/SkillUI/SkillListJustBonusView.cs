@@ -4,8 +4,9 @@ using LitMotion.Extensions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using KillChord.Runtime.Adaptor.InGame.Skill.SkillUI;
 
-namespace KillChord.Runtime.View.InGame.Skill
+namespace KillChord.Runtime.View.InGame.Skill.SkillUI
 {
     /// <summary>
     ///     スキル一覧UIの行に、Justで入力した拍と、Justボーナスによる効果の割合を出すViewです。

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace KillChord.Runtime.View
+namespace KillChord.Runtime.View.InGame.Animation
 {
     /// <summary>
     ///     移動速度とBPMから基本アニメーションのブレンド値を計算する。

@@ -1,6 +1,7 @@
 using KillChord.Runtime.Domain.InGame.Skill;
 using KillChord.Runtime.Domain.OutGame.SkillTree;
 using System;
+using KillChord.Runtime.Domain.OutGame.SkillTree.ValueObject;
 
 namespace KillChord.Runtime.Application.OutGame.SkillTree
 {

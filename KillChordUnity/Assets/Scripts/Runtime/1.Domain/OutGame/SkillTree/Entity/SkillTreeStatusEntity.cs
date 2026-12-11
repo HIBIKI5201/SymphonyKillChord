@@ -1,8 +1,9 @@
 using KillChord.Runtime.Domain.InGame.Skill;
 using System;
 using System.Collections.Generic;
+using KillChord.Runtime.Domain.OutGame.SkillTree.ValueObject;
 
-namespace KillChord.Runtime.Domain.OutGame.SkillTree
+namespace KillChord.Runtime.Domain.OutGame.SkillTree.Entity
 {
     /// <summary>
     ///     【一時】スキルツリー関連の情報を保持するEntity。

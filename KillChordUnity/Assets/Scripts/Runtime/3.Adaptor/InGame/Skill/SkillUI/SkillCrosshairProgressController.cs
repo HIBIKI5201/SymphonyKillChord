@@ -2,7 +2,7 @@ using KillChord.Runtime.Adaptor.InGame.Target;
 using System;
 using System.Collections.Generic;
 
-namespace KillChord.Runtime.Adaptor.InGame.Skill
+namespace KillChord.Runtime.Adaptor.InGame.Skill.SkillUI
 {
     /// <summary>
     ///     クロスヘア上のリズムコマンドView群の表示を仲介するコントローラー。

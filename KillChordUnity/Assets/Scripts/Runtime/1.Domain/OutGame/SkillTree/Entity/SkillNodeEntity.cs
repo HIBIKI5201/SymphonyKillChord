@@ -2,8 +2,9 @@ using KillChord.Runtime.Domain.InGame.Skill;
 using KillChord.Runtime.Domain.OutGame.StageSelect;
 using System;
 using System.Collections.Generic;
+using KillChord.Runtime.Domain.OutGame.SkillTree.ValueObject;
 
-namespace KillChord.Runtime.Domain.OutGame.SkillTree
+namespace KillChord.Runtime.Domain.OutGame.SkillTree.Entity
 {
     /// <summary>
     ///     スキルノードのEntity。

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace KillChord.Runtime.View.InGame.Camera
+namespace KillChord.Runtime.View.InGame.Camera.Calculation
 {
     /// <summary>
     ///     ロックオン中の視点入力を見て、ロックオンによるカメラ回転を止めるかどうかを判定するクラス。

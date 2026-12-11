@@ -9,8 +9,9 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
+using KillChord.Runtime.Application.OutGame.SkillBuild;
 
-namespace KillChord.Runtime.InfraStructure
+namespace KillChord.Runtime.InfraStructure.OutGame.SkillBuild
 {
     /// <summary>
     ///     入手済みスキルリポジトリの実装クラス。

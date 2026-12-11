@@ -1,6 +1,7 @@
 using KillChord.Runtime.Adaptor.InGame.Enemy;
 using KillChord.Runtime.View.InGame.Enemy.AIFacade;
 using UnityEngine;
+using KillChord.Runtime.Adaptor.InGame.Enemy.Boss;
 
 namespace KillChord.Runtime.View.InGame.Enemy
 {

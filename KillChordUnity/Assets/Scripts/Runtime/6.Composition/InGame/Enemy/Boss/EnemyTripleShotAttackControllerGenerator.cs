@@ -1,8 +1,9 @@
 using KillChord.Runtime.Adaptor.InGame.Enemy;
 using KillChord.Runtime.Composition.InGame.Enemy;
 using System;
+using KillChord.Runtime.Adaptor.InGame.Enemy.Boss;
 
-namespace KillChord.Runtime.Composition.InGame.Enemy
+namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
 {
     /// <summary>
     ///     特殊攻撃1（三方向直線）のAttackControllerを生成するクラス。

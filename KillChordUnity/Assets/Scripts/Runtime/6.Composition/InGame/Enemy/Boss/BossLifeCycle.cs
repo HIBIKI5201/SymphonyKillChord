@@ -32,8 +32,12 @@ using System.Threading.Tasks;
 using Unity.Behavior;
 using UnityEngine;
 using UnityEngine.AI;
+using KillChord.Runtime.Adaptor.InGame.Enemy.Boss;
+using KillChord.Runtime.Application.InGame.Enemy.Boss;
+using KillChord.Runtime.Domain.InGame.Enemy.Boss;
+using KillChord.Runtime.InfraStructure.InGame.Enemy.Boss;
 
-namespace KillChord.Runtime.Composition.InGame.Enemy
+namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
 {
     /// <summary>
     ///     ボスの依存関係を構築する。

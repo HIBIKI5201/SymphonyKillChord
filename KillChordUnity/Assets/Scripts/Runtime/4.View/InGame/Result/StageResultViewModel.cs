@@ -4,7 +4,7 @@ using R3;
 using System;
 using System.Collections.Generic;
 
-namespace KillChord.Runtime.View
+namespace KillChord.Runtime.View.InGame.Result
 {
     /// <summary>
     ///    ステージ結果の表示に必要なデータを保持するビューモデル。

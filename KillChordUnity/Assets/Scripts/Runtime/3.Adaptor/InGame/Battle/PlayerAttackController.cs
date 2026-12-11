@@ -12,6 +12,7 @@ using KillChord.Runtime.Utility.Persistent;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using KillChord.Runtime.Adaptor.InGame.Player;
 
 namespace KillChord.Runtime.Adaptor.InGame.Battle
 {

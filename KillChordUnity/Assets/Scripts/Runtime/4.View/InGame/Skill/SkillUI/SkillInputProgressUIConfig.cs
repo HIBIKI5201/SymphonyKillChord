@@ -2,7 +2,7 @@ using LitMotion;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace KillChord.Runtime.View.InGame.Skill
+namespace KillChord.Runtime.View.InGame.Skill.SkillUI
 {
     /// <summary>
     ///     スキル入力進行UIの表示設定。

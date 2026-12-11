@@ -28,6 +28,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using UnityEngine;
+using KillChord.Runtime.Composition.InGame.Enemy.Boss;
 
 namespace KillChord.Runtime.Composition.InGame.Enemy
 {

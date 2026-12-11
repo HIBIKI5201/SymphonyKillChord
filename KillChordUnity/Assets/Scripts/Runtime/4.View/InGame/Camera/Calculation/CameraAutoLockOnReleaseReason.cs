@@ -1,4 +1,4 @@
-namespace KillChord.Runtime.View.InGame.Camera
+namespace KillChord.Runtime.View.InGame.Camera.Calculation
 {
     /// <summary>
     ///     オートロックオンを解除する理由。
