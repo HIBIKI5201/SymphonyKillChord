@@ -26,8 +26,8 @@ using KillChord.Runtime.View.Persistent.Layout;
 using KillChord.Runtime.View.Persistent.Load;
 using KillChord.Runtime.View.Persistent.Music;
 using SymphonyFramework.Attribute;
-using SymphonyFramework.SaveData;
-using SymphonyFramework.Services;
+using SymphonyFramework.ManuscriptModule;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -893,7 +893,7 @@ namespace KillChord.Runtime.Composition.OutGame.Title
             if (!Partitura.TryGet(out SelectedScenarioState selectedScenarioState))
             {
                 selectedScenarioState = new SelectedScenarioState();
-                if (!Partitura.Register(selectedScenarioState, ServiceLifetimeEnum.Persistent))
+                if (!Partitura.Register(selectedScenarioState, LifetimeEnum.Persistent))
                 {
                     Debug.LogError(
                         $"[{nameof(TitleSceneInitializer)}] {nameof(SelectedScenarioState)} を登録できませんでした。",
@@ -919,7 +919,7 @@ namespace KillChord.Runtime.Composition.OutGame.Title
             if (!Partitura.TryGet(out PendingNodeTransitionState pendingState))
             {
                 pendingState = new PendingNodeTransitionState();
-                if (!Partitura.Register(pendingState, ServiceLifetimeEnum.Persistent))
+                if (!Partitura.Register(pendingState, LifetimeEnum.Persistent))
                 {
                     Debug.LogWarning(
                         $"[{nameof(TitleSceneInitializer)}] {nameof(PendingNodeTransitionState)} を登録できないため、チュートリアル戦闘は OutGame から開始します。",

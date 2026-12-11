@@ -2,6 +2,7 @@ using KillChord.Runtime.Application.OutGame.SkillTree;
 using KillChord.Runtime.Domain.InGame.Skill;
 using KillChord.Runtime.Domain.OutGame.SkillTree;
 using KillChord.Runtime.Domain.OutGame.StageSelect;
+using KillChord.Tests.EditMode.Savedata;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
@@ -79,7 +80,7 @@ namespace KillChord.Tests.EditMode.SkillTree
                 { locked.SkillNodeIdVO, locked },
                 { child.SkillNodeIdVO, child },
             };
-            return new SkillTreeService(nodes, clearedStageIds: clearedStageIds);
+            return new SkillTreeService(nodes, new InMemorySaveDataStore(), clearedStageIds: clearedStageIds);
         }
     }
 }

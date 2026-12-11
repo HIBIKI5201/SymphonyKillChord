@@ -1,0 +1,11 @@
+.training-score-panel {
+    flex-direction: column;
+    padding: 8px;
+    background-color: rgba(0, 0, 0, 0.6);
+    border-radius: 6px;
+}
+
+.training-score-panel__label {
+    color: rgb(255, 255, 255);
+    font-size: 18px;
+}

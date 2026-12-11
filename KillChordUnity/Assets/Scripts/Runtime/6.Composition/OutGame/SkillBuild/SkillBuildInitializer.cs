@@ -21,8 +21,8 @@ using KillChord.Runtime.View.InGame.Skill;
 using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.View.OutGame.SkillBuild;
 using KillChord.Runtime.View.Persistent.Localization;
-using SymphonyFramework.SaveData;
-using SymphonyFramework.Services;
+using SymphonyFramework.ManuscriptModule;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -108,9 +108,13 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
         /// <returns> 成功した場合はtrue。 </returns>
         public override async Awaitable<bool> ResourceLoadAsync(CancellationToken cancellationToken)
         {
+            // 初期化の中断とこのモジュールの破棄の、どちらでもロードを止める。
+            using CancellationTokenSource linkedCts = CreateLinkedCancellationTokenSource(cancellationToken);
+            CancellationToken loadToken = linkedCts.Token;
+
             // 入手済みスキルとスキルビルドのリポジトリを読み込む。
-            _loadedOwnedSkillRepository = await _ownedSkillRepositoryKey.LoadAssetAsync<OwnedSkillRepository>(this, destroyCancellationToken);
-            _loadedSkillBuildRepository = await _skillBuildRepositoryKey.LoadAssetAsync<SkillBuildRepository>(this, destroyCancellationToken);
+            _loadedOwnedSkillRepository = await _ownedSkillRepositoryKey.LoadAssetAsync<OwnedSkillRepository>(this, loadToken);
+            _loadedSkillBuildRepository = await _skillBuildRepositoryKey.LoadAssetAsync<SkillBuildRepository>(this, loadToken);
 
             if (!ValidateLoadedRepositories())
             {
@@ -121,7 +125,11 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
             try
             {
                 _loadedSkillRepository =
-                    await _skillRepositoryKey.LoadAssetAsync<SkillRepository>(this, destroyCancellationToken);
+                    await _skillRepositoryKey.LoadAssetAsync<SkillRepository>(this, loadToken);
+            }
+            catch (System.OperationCanceledException)
+            {
+                throw;
             }
             catch (System.Exception ex)
             {
@@ -136,7 +144,11 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
             try
             {
                 _loadedSkillGenreIconCatalog =
-                    await _skillGenreIconCatalogKey.LoadAssetAsync<SkillGenreIconCatalogAsset>(this, destroyCancellationToken);
+                    await _skillGenreIconCatalogKey.LoadAssetAsync<SkillGenreIconCatalogAsset>(this, loadToken);
+            }
+            catch (System.OperationCanceledException)
+            {
+                throw;
             }
             catch (System.Exception ex)
             {
@@ -151,7 +163,11 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
             try
             {
                 _loadedSkillInputProgressUIConfig =
-                    await _skillInputProgressUIConfigKey.LoadAssetAsync<SkillInputProgressUIConfig>(this, destroyCancellationToken);
+                    await _skillInputProgressUIConfigKey.LoadAssetAsync<SkillInputProgressUIConfig>(this, loadToken);
+            }
+            catch (System.OperationCanceledException)
+            {
+                throw;
             }
             catch (System.Exception ex)
             {
@@ -279,7 +295,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
             {
                 _skillBuildDefinition = new SkillBuildDefinition(ToArray(_loadedEquippedSkills));
                 _skillBuildDefinition.EnsureSlotCount(baseSlotCount);
-                Partitura.Register(_skillBuildDefinition, ServiceLifetimeEnum.Persistent);
+                Partitura.Register(_skillBuildDefinition, LifetimeEnum.Persistent);
             }
             else
             {

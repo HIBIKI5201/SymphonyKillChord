@@ -1,0 +1,21 @@
+{
+    "name": "KillChord.Training.Editor",
+    "rootNamespace": "KillChord.Training.Editor",
+    "references": [
+        "KillChord.Training.Sample.Composition",
+        "KillChord.Training.Sample.InfraStructure",
+        "SymphonyFramework",
+        "SymphonyFramework.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

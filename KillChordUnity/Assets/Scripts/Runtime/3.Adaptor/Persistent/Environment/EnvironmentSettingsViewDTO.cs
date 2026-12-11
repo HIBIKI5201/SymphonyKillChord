@@ -9,6 +9,7 @@ namespace KillChord.Runtime.Adaptor.Persistent.Environment
         ///     環境設定の表示値を初期化する。
         /// </summary>
         public EnvironmentSettingsViewDTO(
+            bool isResolutionSelectable,
             string resolutionLabel,
             string screenModeLabel,
             string qualityLevelLabel,
@@ -29,6 +30,7 @@ namespace KillChord.Runtime.Adaptor.Persistent.Environment
             string buttonLayoutLabel,
             bool isJapaneseButtonLayout)
         {
+            IsResolutionSelectable = isResolutionSelectable;
             ResolutionLabel = resolutionLabel;
             ScreenModeLabel = screenModeLabel;
             QualityLevelLabel = qualityLevelLabel;
@@ -49,6 +51,9 @@ namespace KillChord.Runtime.Adaptor.Persistent.Environment
             ButtonLayoutLabel = buttonLayoutLabel;
             IsJapaneseButtonLayout = isJapaneseButtonLayout;
         }
+
+        /// <summary> 画面モードと解像度の項目を表示するかどうか。 </summary>
+        public bool IsResolutionSelectable { get; }
 
         /// <summary> 解像度の表示ラベル。 </summary>
         public string ResolutionLabel { get; }

@@ -17,12 +17,12 @@ using KillChord.Runtime.Composition.InGame.Skill;
 using KillChord.Runtime.Composition.InGame.Target;
 using KillChord.Runtime.Composition.InGame.UI;
 using KillChord.Runtime.Composition.Persistent.Camera;
-using KillChord.Runtime.Composition.Persistent.Input;
 using KillChord.Runtime.Domain.InGame.Battle;
 using KillChord.Runtime.Domain.InGame.Character;
 using KillChord.Runtime.Domain.InGame.Player;
 using KillChord.Runtime.Domain.InGame.Skill;
 using KillChord.Runtime.Domain.Persistent.Experiment;
+using KillChord.Runtime.Domain.Persistent.Input;
 using KillChord.Runtime.InfraStructure.Addressables;
 using KillChord.Runtime.InfraStructure.InGame.Character;
 using KillChord.Runtime.InfraStructure.InGame.Player;
@@ -39,7 +39,7 @@ using KillChord.Runtime.View.InGame.Skill;
 using KillChord.Runtime.View.InGame.UI;
 using KillChord.Runtime.View.Persistent.Input;
 using KillChord.Runtime.Composition.Bootstrap;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -131,17 +131,11 @@ namespace KillChord.Runtime.Composition.InGame.Player
         /// <summary> プレイヤーViewです。 </summary>
         public PlayerView PlayerView => _player;
 
-        /// <summary> スキル演出View一覧です。 </summary>
-        public SkillView[] SkillVisuals => _skillVisuals;
-
         /// <summary> スキル入力進捗UI設定です。 </summary>
         public SkillInputProgressUIConfig SkillInputProgressUIConfig => _inputProgressUIConfig;
 
-        /// <summary> テスト用装備スキルID一覧です。 </summary>
-        public SkillId[] EquippedSkillIds => ConvertToSkillIds(_equippedSkills);
-
         /// <summary> 試遊の案（移動・回避・硬直の調整）で、スキルの攻撃硬直に掛ける倍率です。案が無効なら1です。 </summary>
-        public float SkillRecoveryBeatsRate => _playerConfig != null && IsMovementTuningEnabled()
+        private float SkillRecoveryBeatsRate => _playerConfig != null && IsMovementTuningEnabled()
             ? _playerConfig.GetTunedRecoveryBeatsRate(LoadExperimentSettings().AttackRecoveryBeats)
             : 1f;
 
@@ -150,7 +144,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
         /// </summary>
         private void Awake()
         {
-            Partitura.Register(this, ServiceLifetimeEnum.Scene);
+            Partitura.Register(this, LifetimeEnum.Scene);
         }
 
         /// <summary>
@@ -229,14 +223,16 @@ namespace KillChord.Runtime.Composition.InGame.Player
             _playerAttackSignal = new PlayerAttackSignal();
             _justSlowMotionViewModel = new JustSlowMotionViewModel(_justSlowMotionSettings);
             _moduleContainer = new PlayerModuleContainer(
-                this,
                 _player,
                 _playerEntity,
                 playerStatusBonusContainer.PlayerStatusBonus,
                 _damageEffectView,
                 _playerAttackSignal,
-                _justSlowMotionViewModel);
-            Partitura.Register(_moduleContainer, ServiceLifetimeEnum.Persistent);
+                _justSlowMotionViewModel,
+                ConvertToSkillIds(_equippedSkills),
+                _skillVisuals,
+                SkillRecoveryBeatsRate);
+            Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
             _isModuleRegistered = true;
             return _player != null && _playerEntity != null;
         }
@@ -264,7 +260,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
             }
 
             Initialize(
-                sceneDependencyContainer.InputComposition,
+                sceneDependencyContainer.BufferedInputBuffer,
                 skillModuleContainer.SkillController,
                 skillModuleContainer.PendingAttackEffectService);
 
@@ -280,11 +276,11 @@ namespace KillChord.Runtime.Composition.InGame.Player
         /// <summary>
         ///     他モジュールと結合してPlayerViewを初期化します。
         /// </summary>
-        /// <param name="inputComposition"> 入力Compositionです。 </param>
+        /// <param name="bufferedInputBuffer"> 先行入力のバッファです。 </param>
         /// <param name="skillController"> スキルControllerです。 </param>
         /// <param name="pendingAttackEffectService"> スキル攻撃の演出を管理するサービスです。 </param>
         public void Initialize(
-            InputComposition inputComposition,
+            InputBufferingQueue bufferedInputBuffer,
             SkillController skillController,
             PendingAttackEffectService pendingAttackEffectService)
         {
@@ -413,7 +409,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
 
             PlayerMovementApplication move = new PlayerMovementApplication(parameter);
             PlayerApplication application = new PlayerApplication(move, dodge);
-            PlayerController playerMovementController = new PlayerController(application, inputComposition.GetBufferedInputBuffer);
+            PlayerController playerMovementController = new PlayerController(application, bufferedInputBuffer);
             _moduleContainer.SetPlayerController(playerMovementController);
 
             PlayerInputSuppressionState inputSuppressionState = new PlayerInputSuppressionState();

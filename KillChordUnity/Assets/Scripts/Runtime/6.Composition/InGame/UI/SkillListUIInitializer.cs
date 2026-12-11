@@ -10,7 +10,7 @@ using KillChord.Runtime.InfraStructure.Persistent.Experiment;
 using KillChord.Runtime.View.InGame.Mission;
 using KillChord.Runtime.View.InGame.Music;
 using KillChord.Runtime.View.InGame.Skill;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.InGame.UI
@@ -57,7 +57,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
             {
                 Debug.LogWarning($"[{nameof(SkillListUIInitializer)}] Justボーナス用の行Prefabが未設定のため、通常の行Prefabを使います。", this);
             }
-            Partitura.Register(this, ServiceLifetimeEnum.Scene);
+            Partitura.Register(this, LifetimeEnum.Scene);
             _isRegistered = true;
 
             return true;

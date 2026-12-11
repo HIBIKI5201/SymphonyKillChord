@@ -1,9 +1,9 @@
+using KillChord.Runtime.Application.Persistent.Savedata;
 using KillChord.Runtime.Domain.InGame.Skill;
 using KillChord.Runtime.Domain.OutGame.Resource;
 using KillChord.Runtime.Domain.OutGame.SkillTree;
 using KillChord.Runtime.Domain.OutGame.StageSelect;
 using KillChord.Runtime.Domain.Persistent.Savedata;
-using SymphonyFramework.SaveData;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -20,14 +20,17 @@ namespace KillChord.Runtime.Application.OutGame.SkillTree
         ///     スキルツリー処理で使用する依存関係を初期化する。
         /// </summary>
         /// <param name="skillNodeEntityDict"> ノード一覧です。 </param>
+        /// <param name="saveDataStore"> セーブデータの保存窓口です。 </param>
         /// <param name="lockPolicy"> 解放を禁止するノードの判定です。nullの場合は全ノードを解放できます。 </param>
         /// <param name="clearedStageIds"> クリア済みのステージIDです。ステージのクリアを条件にするノードの判定に使います。 </param>
         public SkillTreeService(
             Dictionary<SkillNodeId, SkillNodeEntity> skillNodeEntityDict,
+            ISaveDataStore saveDataStore,
             ISkillNodeLockPolicy lockPolicy = null,
             IReadOnlyCollection<StageId> clearedStageIds = null)
         {
             _skillNodeEntityDict = skillNodeEntityDict ?? throw new ArgumentNullException(nameof(skillNodeEntityDict));
+            _saveDataStore = saveDataStore ?? throw new ArgumentNullException(nameof(saveDataStore));
             _lockPolicy = lockPolicy;
             _clearedStageIds = clearedStageIds == null ? new HashSet<StageId>() : new HashSet<StageId>(clearedStageIds);
             _visitedNodes = new();
@@ -235,9 +238,7 @@ namespace KillChord.Runtime.Application.OutGame.SkillTree
         /// <returns></returns>
         public async ValueTask<SkillUnlockData> LoadSkillUnlockData()
         {
-            SaveData saveData = Manuscript.IsLoaded<SaveData>()
-                ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>();
+            SaveData saveData = await _saveDataStore.LoadAsync();
             return saveData.SkillUnlock;
         }
 
@@ -252,9 +253,6 @@ namespace KillChord.Runtime.Application.OutGame.SkillTree
             IReadOnlyList<SkillId> unlockedSkillIds,
             int currentPoints)
         {
-            SaveData saveData = Manuscript.IsLoaded<SaveData>()
-                ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>();
             int[] unlockedNodeValues = new int[unlockedNodes.Count];
             for (int i = 0; i < unlockedNodes.Count; i++)
             {
@@ -267,26 +265,14 @@ namespace KillChord.Runtime.Application.OutGame.SkillTree
                 unlockedSkillValues[i] = unlockedSkillIds[i].Value;
             }
 
-            int previousPoints = saveData.ResourceInventory.GetAmount(GameResourceIds.ResearchPoint);
-            int[] previousNodeIds = (int[])saveData.SkillUnlock.UnlockedSkillNodeIds.Clone();
-            int[] previousSkillIds = (int[])saveData.SkillUnlock.UnlockedSkillIds.Clone();
-
-            saveData.SkillUnlock.SetUnlockedSkillNodeIds(unlockedNodeValues);
-            saveData.SkillUnlock.SetUnlockedSkillIds(unlockedSkillValues);
-            saveData.ResourceInventory.SetAmount(GameResourceIds.ResearchPoint, currentPoints);
-
-            try
+            // 保存に失敗した場合は、保存窓口が変更前の状態へ戻す。
+            await _saveDataStore.UpdateAsync(saveData =>
             {
-                await Manuscript.SaveAsync<SaveData>();
-            }
-            catch
-            {
-                // SaveStore が返すキャッシュ参照を、保存試行前の状態へ戻す。
-                saveData.ResourceInventory.SetAmount(GameResourceIds.ResearchPoint, previousPoints);
-                saveData.SkillUnlock.SetUnlockedSkillNodeIds(previousNodeIds);
-                saveData.SkillUnlock.SetUnlockedSkillIds(previousSkillIds);
-                throw;
-            }
+                saveData.SkillUnlock.SetUnlockedSkillNodeIds(unlockedNodeValues);
+                saveData.SkillUnlock.SetUnlockedSkillIds(unlockedSkillValues);
+                saveData.ResourceInventory.SetAmount(GameResourceIds.ResearchPoint, currentPoints);
+                return true;
+            });
         }
 
         /// <summary>
@@ -417,14 +403,8 @@ namespace KillChord.Runtime.Application.OutGame.SkillTree
             SkillId[] remainingSkills = new SkillId[remainingSkillSet.Count];
             remainingSkillSet.CopyTo(remainingSkills);
             int resetPoints = checked(currentPoints + refundPoints);
-            SaveData saveData = Manuscript.IsLoaded<SaveData>()
-                ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>();
-            int previousPoints = saveData.ResourceInventory.GetAmount(GameResourceIds.ResearchPoint);
-            int[] previousNodeIds = (int[])saveData.SkillUnlock.UnlockedSkillNodeIds.Clone();
-            int[] previousSkillIds = (int[])saveData.SkillUnlock.UnlockedSkillIds.Clone();
-            List<int> previousEquipmentSkillIds = new List<int>(saveData.SkillBuild.EquipmentSkillIDs);
-            try
+            // 保存に失敗した場合は、保存窓口が変更前の状態へ戻す。
+            await _saveDataStore.UpdateAsync(saveData =>
             {
                 saveData.ResourceInventory.SetAmount(GameResourceIds.ResearchPoint, resetPoints);
                 saveData.SkillUnlock.SetUnlockedSkillNodeIds(ConvertNodeIds(remainingNodes));
@@ -432,17 +412,8 @@ namespace KillChord.Runtime.Application.OutGame.SkillTree
                 saveData.SkillBuild.SetEquipmentSkillIDs(FilterEquippedSkillIds(
                     saveData.SkillBuild.EquipmentSkillIDs,
                     remainingSkillSet));
-                await Manuscript.SaveAsync<SaveData>();
-            }
-            catch
-            {
-                // SaveStore が返すキャッシュ参照を、保存試行前の状態へ戻す。
-                saveData.ResourceInventory.SetAmount(GameResourceIds.ResearchPoint, previousPoints);
-                saveData.SkillUnlock.SetUnlockedSkillNodeIds(previousNodeIds);
-                saveData.SkillUnlock.SetUnlockedSkillIds(previousSkillIds);
-                saveData.SkillBuild.SetEquipmentSkillIDs(previousEquipmentSkillIds);
-                throw;
-            }
+                return true;
+            });
 
             return new SkillTreeResetResult(
                 refundPoints,
@@ -665,6 +636,7 @@ namespace KillChord.Runtime.Application.OutGame.SkillTree
 
         private readonly Dictionary<SkillNodeId, SkillNodeEntity> _skillNodeEntityDict;
         private readonly ISkillNodeLockPolicy _lockPolicy;
+        private readonly ISaveDataStore _saveDataStore;
         private readonly HashSet<SkillNodeEntity> _visitedNodes;
         private readonly HashSet<StageId> _clearedStageIds;
 

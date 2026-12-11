@@ -55,7 +55,7 @@ namespace KillChord.Runtime.Adaptor.Persistent.Environment
         /// </summary>
         public void CycleResolution(int direction)
         {
-            if (_availableResolutions.Count == 0)
+            if (!_resolutionApplier.IsResolutionSelectable || _availableResolutions.Count == 0)
             {
                 return;
             }
@@ -74,6 +74,11 @@ namespace KillChord.Runtime.Adaptor.Persistent.Environment
         /// </summary>
         public void ToggleScreenMode()
         {
+            if (!_resolutionApplier.IsResolutionSelectable)
+            {
+                return;
+            }
+
             _workingSettings.SetResolution(
                 _workingSettings.ResolutionWidth,
                 _workingSettings.ResolutionHeight,

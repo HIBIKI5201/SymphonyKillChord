@@ -12,6 +12,7 @@ using KillChord.Runtime.Composition.InGame.Music;
 using KillChord.Runtime.Composition.InGame.Player;
 using KillChord.Runtime.Composition.InGame.Sequence;
 using KillChord.Runtime.Composition.InGame.Target;
+using KillChord.Runtime.Domain.InGame.Character;
 using KillChord.Runtime.Domain.InGame.Enemy;
 using KillChord.Runtime.Domain.InGame.Mission.ClearCondition;
 using KillChord.Runtime.Domain.InGame.Stage;
@@ -22,7 +23,7 @@ using KillChord.Runtime.View.InGame.Character;
 using KillChord.Runtime.View.InGame.Enemy;
 using KillChord.Runtime.View.InGame.Player;
 using KillChord.Runtime.Composition.Bootstrap;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -168,7 +169,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
 
             _enemyPools.Initialize(_loadedEnemyDefinitionRepository);
             _moduleContainer = new EnemyModuleContainer(new EnemyWaveSpawnerState());
-            Partitura.Register(_moduleContainer, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
             _isModuleRegistered = true;
             _battleAIRegistry = new EnemyAIControllerRegistry();
             _moduleContainer.EnemyBattleAIRegistry = _battleAIRegistry;
@@ -208,7 +209,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             Initialize(targetSystemContainer.TargetSystemController, _enemyPools, _moduleContainer.EnemyWaveSpawnerState);
             _musicSyncService = musicSyncContainer.MusicSyncService;
             _musicSyncState = musicSyncContainer.MusicSyncState;
-            _playerInitializer = playerModuleContainer.PlayerInitializer;
+            _playerEntity = playerModuleContainer.PlayerEntity;
             _playerView = playerModuleContainer.PlayerView;
 
             if (!_initialized)
@@ -244,7 +245,6 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                         _enemyPools,
                         _damageNumberPoolView,
                         _damageEffectView));
-                _moduleContainer.BossInitializer = bossInitializer;
                 inGamePlayDirector?.AddGamePlayControllable(_bossWaveSpawner);
             }
 
@@ -276,10 +276,10 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             // ウェーブにボスがいないときは、シーンに表示したまま置いたボスを初期化し、ゲームの開始・終了の制御対象に加える。
             if (!_hasWaveBoss)
             {
-                _moduleContainer.BossInitializer = TryInitializeBoss(targetSystemContainer.TargetSystemController, _enemyPools, _damageEffectView);
-                if (_moduleContainer.BossInitializer != null)
+                BossInitializer sceneBossInitializer = TryInitializeBoss(targetSystemContainer.TargetSystemController, _enemyPools, _damageEffectView);
+                if (sceneBossInitializer != null)
                 {
-                    inGamePlayDirector?.AddGamePlayControllable(_moduleContainer.BossInitializer.LifeCycle);
+                    inGamePlayDirector?.AddGamePlayControllable(sceneBossInitializer.LifeCycle);
                 }
             }
 
@@ -308,9 +308,9 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             _musicSyncState = musicSyncContainer.MusicSyncState;
             _targetingSystem = targetingSystem;
             PlayerModuleContainer playerModuleContainer = ServiceLookup.GetOrNull<PlayerModuleContainer>();
-            _playerInitializer = playerModuleContainer?.PlayerInitializer;
+            _playerEntity = playerModuleContainer?.PlayerEntity;
             _playerView = playerModuleContainer?.PlayerView;
-            if (_playerInitializer == null || _playerView == null)
+            if (_playerEntity == null || _playerView == null)
             {
                 Debug.LogError("Playerモジュールの取得に失敗しました。", this);
                 return;
@@ -353,7 +353,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                     throw new ArgumentOutOfRangeException(nameof(enemyType), enemyType, "未対応の敵処理種別です。");
             }
 
-            lifeCycle.Initialize(_playerView.transform, _playerInitializer.PlayerEntity,
+            lifeCycle.Initialize(_playerView.transform, _playerEntity,
                 _musicSyncState, _musicSyncService, _targetingSystem, attackControllerGenerator,
                 shellPool, _damageNumberPoolView, _damageEffectView, _waveSpawnState, releaseCallback, enemyType, _battleAIRegistry,
                 _invincibilityRegistry);
@@ -419,7 +419,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         [SerializeField, Tooltip("ダメージ数値プールViewです。")]
         private DamageNumberPoolView _damageNumberPoolView;
 
-        private PlayerInitializer _playerInitializer;
+        private CharacterEntity _playerEntity;
         private PlayerView _playerView;
         private MusicSyncState _musicSyncState;
         private IMusicSyncService _musicSyncService;

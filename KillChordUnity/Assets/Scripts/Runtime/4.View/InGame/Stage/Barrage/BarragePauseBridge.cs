@@ -1,5 +1,5 @@
 using SymphonyFramework.Exceptions;
-using SymphonyFramework.Pause;
+using SymphonyFramework.FermataModule;
 using Unity.Entities;
 using UnityEngine;
 using UnityEngine.Playables;
@@ -39,7 +39,7 @@ namespace KillChord.Runtime.View.InGame.Stage.Barrage
             {
                 Fermata.Register(this);
             }
-            catch (SymphonyNotInitializedException)
+            catch (NotInitializedException)
             {
                 Debug.LogWarning(
                     $"[{nameof(BarragePauseBridge)}] PauseManagerが未初期化のため、ポーズ連動を登録できませんでした。",
@@ -56,7 +56,7 @@ namespace KillChord.Runtime.View.InGame.Stage.Barrage
             {
                 Fermata.Unregister(this);
             }
-            catch (SymphonyNotInitializedException)
+            catch (NotInitializedException)
             {
                 // アプリ終了時などPauseManagerが先に破棄された場合は解除不要のため無視する。
             }

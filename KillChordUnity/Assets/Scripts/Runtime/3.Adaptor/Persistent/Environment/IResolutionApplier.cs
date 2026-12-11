@@ -8,6 +8,12 @@ namespace KillChord.Runtime.Adaptor.Persistent.Environment
     public interface IResolutionApplier
     {
         /// <summary>
+        ///     プレイヤーが画面モードと解像度を選べる端末かどうか。
+        ///     スマートフォンのように端末の画面に合わせて表示する場合は false。
+        /// </summary>
+        bool IsResolutionSelectable { get; }
+
+        /// <summary>
         ///     選択可能な解像度の一覧を取得する。
         /// </summary>
         IReadOnlyList<ResolutionOption> GetAvailableResolutions();

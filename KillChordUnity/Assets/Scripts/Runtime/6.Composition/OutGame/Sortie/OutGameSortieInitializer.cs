@@ -10,7 +10,7 @@ using KillChord.Runtime.Composition.OutGame.StageSelect;
 using KillChord.Runtime.Composition.Persistent.Input;
 using KillChord.Runtime.Composition.Persistent.SceneManagement;
 using KillChord.Runtime.View.OutGame.Screen;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.OutGame.Sortie
@@ -80,7 +80,7 @@ namespace KillChord.Runtime.Composition.OutGame.Sortie
             OutGameSortieController controller = new OutGameSortieController(useCase);
 
             // ステージ詳細画面の出撃ボタンを押した時の処理を外部で呼び出せるようにするため、ServiceLocatorに登録しておく。
-            return Partitura.Register(controller, ServiceLifetimeEnum.Persistent);
+            return Partitura.Register(controller, LifetimeEnum.Persistent);
         }
 
         /// <summary>

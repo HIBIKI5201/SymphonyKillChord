@@ -2,7 +2,7 @@ using KillChord.Develop.Composition.InGame.SkillEffect;
 using KillChord.Runtime.Adaptor.InGame.Skill.Effect;
 using KillChord.Runtime.Composition.InGame.Skill.Effect;
 using KillChord.Runtime.Utility.Identity;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace KillChord.Develop.View.InGame.SkillEffect

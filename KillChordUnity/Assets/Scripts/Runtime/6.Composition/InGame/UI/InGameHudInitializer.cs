@@ -1,7 +1,7 @@
 using KillChord.Runtime.Adaptor.InGame.UI;
 using KillChord.Runtime.Composition.InGame.Bootstrap;
 using KillChord.Runtime.View.InGame.UI;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.InGame.UI
@@ -30,7 +30,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
         /// <inheritdoc/>
         public override bool Build()
         {
-            Partitura.Register<InGameHudInitializer>(this, ServiceLifetimeEnum.Scene);
+            Partitura.Register<InGameHudInitializer>(this, LifetimeEnum.Scene);
             return true;
         }
 

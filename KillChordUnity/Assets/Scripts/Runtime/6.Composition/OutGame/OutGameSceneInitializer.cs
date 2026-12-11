@@ -8,9 +8,9 @@ using KillChord.Runtime.Utility.Collections;
 using KillChord.Runtime.Utility.Constant;
 using KillChord.Runtime.Utility.Diagnostics;
 using KillChord.Runtime.View.OutGame.Screen;
-using SymphonyFramework.SaveData;
-using SymphonyFramework.Scenes;
-using SymphonyFramework.Services;
+using SymphonyFramework.ManuscriptModule;
+using SymphonyFramework.AttaccaModule;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -104,7 +104,7 @@ namespace KillChord.Runtime.Composition.OutGame
             }
 
             _outGameUiEvent = new OutGameUIEvent();
-            _isOwner = Partitura.Register(_outGameUiEvent, ServiceLifetimeEnum.Scene);
+            _isOwner = Partitura.Register(_outGameUiEvent, LifetimeEnum.Scene);
             return _isOwner;
         }
 

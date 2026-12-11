@@ -6,7 +6,7 @@ using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using KillChord.Runtime.View.Persistent.Music;
 using KillChord.Runtime.View.Persistent.Voice;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Threading;
 using UnityEngine;
@@ -69,7 +69,7 @@ namespace KillChord.Runtime.Composition.Persistent.Music
                 _audioSettingsViewModel,
                 _audioSettingsController);
 
-            return Partitura.Register(_moduleContainer, ServiceLifetimeEnum.Persistent);
+            return Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
         }
 
         /// <summary>

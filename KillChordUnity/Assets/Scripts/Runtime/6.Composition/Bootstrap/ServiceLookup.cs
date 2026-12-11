@@ -1,4 +1,4 @@
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 
 namespace KillChord.Runtime.Composition.Bootstrap
 {

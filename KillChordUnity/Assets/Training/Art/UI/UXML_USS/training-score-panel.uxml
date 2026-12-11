@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:VisualElement name="training-score-panel" class="training-score-panel">
+        <ui:Label name="training-score-panel__score-label" text="Score: 0" class="training-score-panel__label" />
+        <ui:Label name="training-score-panel__combo-label" text="Combo: 0" class="training-score-panel__label" />
+    </ui:VisualElement>
+</ui:UXML>

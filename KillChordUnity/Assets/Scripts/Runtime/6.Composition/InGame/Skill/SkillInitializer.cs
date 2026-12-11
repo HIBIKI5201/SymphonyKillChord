@@ -29,7 +29,7 @@ using KillChord.Runtime.View.InGame.Player;
 using KillChord.Runtime.View.InGame.Skill;
 using KillChord.Runtime.View.InGame.Skill.Effect;
 using KillChord.Runtime.Composition.Bootstrap;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -123,7 +123,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
                 {
                     buildDefinition.UpdateEquippedSkills(currentEquipment);
                 }
-                else if (!Partitura.Register(new SkillBuildDefinition(currentEquipment), ServiceLifetimeEnum.Persistent))
+                else if (!Partitura.Register(new SkillBuildDefinition(currentEquipment), LifetimeEnum.Persistent))
                 {
                     Debug.LogError($"[{nameof(SkillInitializer)}] 装備スキル定義を登録できませんでした。", this);
                     return false;
@@ -155,7 +155,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
             skillResultView?.Bind(_skillResultViewModel);
 
             _moduleContainer = new SkillModuleContainer(_skillResultViewModel);
-            Partitura.Register(_moduleContainer, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
             _isRegistered = true;
             return true;
         }
@@ -197,7 +197,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
             _skillCrosshairProgressUIInitializer = ServiceLookup.GetOrNull<SkillCrosshairProgressUIInitializer>();
             _skillListUIInitializer = ServiceLookup.GetOrNull<SkillListUIInitializer>();
 
-            SkillTemplate[] equippedSkills = ResolveEquippedSkills(playerModuleContainer.PlayerInitializer);
+            SkillTemplate[] equippedSkills = ResolveEquippedSkills(playerModuleContainer.EquippedSkillIds);
             SkillResultPresenter skillResultPresenter = new SkillResultPresenter(_skillResultViewModel);
             SkillCheckService skillCheckService = new SkillCheckService();
             SkillTargetResolver targetResolver = new SkillTargetResolver(
@@ -229,7 +229,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
                 _skillHitScheduler);
             SkillUseCase skillUsecase = new SkillUseCase(targetResolver, effectExecutorResolver, playerModuleContainer.PlayerEntity);
 
-            SkillView[] skillVisuals = ResolveSkillVisuals(playerModuleContainer.PlayerInitializer);
+            IReadOnlyList<SkillView> skillVisuals = ResolveSkillVisuals(playerModuleContainer.SkillVisuals);
             InitializeSkillVisuals(
                 skillVisuals,
                 ToSkillIds(equippedSkills),
@@ -247,7 +247,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
                 skillResultPresenter,
                 skillCheckService,
                 skillUsecase,
-                playerModuleContainer.PlayerInitializer));
+                playerModuleContainer.SkillRecoveryBeatsRate));
             _skillController.OnSkillAnimationRequested += playerModuleContainer.PlayerView.PlaySkillAnimation;
 
             // スキル発動中も、その拍に対応した武器を構えさせる。
@@ -433,7 +433,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
             SkillResultPresenter skillResultPresenter,
             SkillCheckService checkService,
             SkillUseCase skillUsecase,
-            PlayerInitializer playerInitializer)
+            float recoveryBeatsRate)
         {
             if (equippedSkills == null || equippedSkills.Count == 0)
             {
@@ -443,8 +443,6 @@ namespace KillChord.Runtime.Composition.InGame.Skill
             // 試遊で切り替えるゲージ注視の改善案のうち、スキル入力のJustボーナスを使うか。
             bool isJustBonusEnabled = new GaugeGazeExperimentSettingsStore().Load()
                 .IsEnabled(GaugeGazeExperimentFeature.SkillJustBonus);
-            // 試遊の案（移動・回避・硬直の調整）で、スキルの攻撃硬直に掛ける倍率。
-            float recoveryBeatsRate = playerInitializer != null ? playerInitializer.SkillRecoveryBeatsRate : 1f;
             List<SkillExecutionController> executionControllers = new List<SkillExecutionController>(equippedSkills.Count);
             for (int i = 0; i < equippedSkills.Count; i++)
             {
@@ -526,7 +524,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
         /// <summary>
         ///     装備中スキル一覧を解決します。
         /// </summary>
-        private SkillTemplate[] ResolveEquippedSkills(PlayerInitializer playerInitializer)
+        private SkillTemplate[] ResolveEquippedSkills(IReadOnlyList<SkillId> playerEquippedSkillIds)
         {
             // 空配列も正常な保存済み構成として扱い、以前の装備やテスト用設定へ戻さない。
             if (_saveDataEquippedSkills != null)
@@ -556,19 +554,19 @@ namespace KillChord.Runtime.Composition.InGame.Skill
                 }
             }
 
-            SkillId[] fallbackIds = ConvertToSkillIds(_equippedSkills);
-            if ((fallbackIds == null || fallbackIds.Length == 0) && playerInitializer != null)
+            IReadOnlyList<SkillId> fallbackIds = ConvertToSkillIds(_equippedSkills);
+            if ((fallbackIds == null || fallbackIds.Count == 0) && playerEquippedSkillIds != null)
             {
-                fallbackIds = playerInitializer.EquippedSkillIds;
+                fallbackIds = playerEquippedSkillIds;
             }
 
-            if (fallbackIds == null || fallbackIds.Length == 0 || _loadedSkillRepository == null)
+            if (fallbackIds == null || fallbackIds.Count == 0 || _loadedSkillRepository == null)
             {
                 return Array.Empty<SkillTemplate>();
             }
 
-            List<SkillTemplate> templates = new List<SkillTemplate>(fallbackIds.Length);
-            for (int i = 0; i < fallbackIds.Length; i++)
+            List<SkillTemplate> templates = new List<SkillTemplate>(fallbackIds.Count);
+            for (int i = 0; i < fallbackIds.Count; i++)
             {
                 if (_loadedSkillRepository.TryGetSkill(fallbackIds[i], out SkillTemplate template))
                 {
@@ -663,14 +661,14 @@ namespace KillChord.Runtime.Composition.InGame.Skill
         /// <summary>
         ///     使用するスキル演出View一覧を解決します。
         /// </summary>
-        private SkillView[] ResolveSkillVisuals(PlayerInitializer playerInitializer)
+        private IReadOnlyList<SkillView> ResolveSkillVisuals(IReadOnlyList<SkillView> playerSkillVisuals)
         {
             if (_skillVisuals != null && _skillVisuals.Length > 0)
             {
                 return _skillVisuals;
             }
 
-            return playerInitializer != null ? playerInitializer.SkillVisuals : Array.Empty<SkillView>();
+            return playerSkillVisuals ?? Array.Empty<SkillView>();
         }
 
         /// <summary>

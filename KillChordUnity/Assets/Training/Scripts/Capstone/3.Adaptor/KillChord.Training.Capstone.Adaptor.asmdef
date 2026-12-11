@@ -1,0 +1,21 @@
+{
+    "name": "KillChord.Training.Capstone.Adaptor",
+    "rootNamespace": "KillChord.Training.Capstone.Adaptor",
+    "references": [
+        "KillChord.Training.Capstone.Foundation",
+        "KillChord.Training.Capstone.Domain",
+        "KillChord.Training.Capstone.Application",
+        "ZString"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

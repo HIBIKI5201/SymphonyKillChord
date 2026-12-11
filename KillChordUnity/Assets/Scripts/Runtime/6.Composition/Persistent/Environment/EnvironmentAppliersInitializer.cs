@@ -1,6 +1,7 @@
+using KillChord.Runtime.Adaptor.Persistent.Environment;
 using KillChord.Runtime.Composition.Persistent.Bootstrap;
 using KillChord.Runtime.View.Persistent.Environment;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.Persistent.Environment
@@ -23,15 +24,18 @@ namespace KillChord.Runtime.Composition.Persistent.Environment
         /// <returns> 成功した場合はtrue。 </returns>
         public override bool Build()
         {
-            _resolutionApplier = new ResolutionApplier();
+            // スマートフォンは端末の画面に合わせて表示するため、解像度を変更しない適用先を使う。
+            _resolutionApplier = UnityEngine.Application.isMobilePlatform
+                ? new FixedResolutionApplier()
+                : new ResolutionApplier();
             _qualityApplier = new QualityApplier();
             _brightnessApplier = new BrightnessApplier(transform);
             _languageApplier = new LanguageApplier();
 
-            if (!Partitura.Register(_resolutionApplier, ServiceLifetimeEnum.Persistent)
-                || !Partitura.Register(_qualityApplier, ServiceLifetimeEnum.Persistent)
-                || !Partitura.Register(_brightnessApplier, ServiceLifetimeEnum.Persistent)
-                || !Partitura.Register(_languageApplier, ServiceLifetimeEnum.Persistent))
+            if (!Partitura.Register<IResolutionApplier>(_resolutionApplier, LifetimeEnum.Persistent)
+                || !Partitura.Register(_qualityApplier, LifetimeEnum.Persistent)
+                || !Partitura.Register(_brightnessApplier, LifetimeEnum.Persistent)
+                || !Partitura.Register(_languageApplier, LifetimeEnum.Persistent))
             {
                 Debug.LogError(
                     $"[{nameof(EnvironmentAppliersInitializer)}] 環境設定の適用先を登録できませんでした。",
@@ -47,10 +51,10 @@ namespace KillChord.Runtime.Composition.Persistent.Environment
         /// </summary>
         public override void Shutdown()
         {
-            if (Partitura.TryGet(out ResolutionApplier registeredResolutionApplier)
+            if (Partitura.TryGet(out IResolutionApplier registeredResolutionApplier)
                 && ReferenceEquals(registeredResolutionApplier, _resolutionApplier))
             {
-                Partitura.Unregister<ResolutionApplier>();
+                Partitura.Unregister<IResolutionApplier>();
             }
 
             if (Partitura.TryGet(out QualityApplier registeredQualityApplier)
@@ -77,7 +81,7 @@ namespace KillChord.Runtime.Composition.Persistent.Environment
             _languageApplier = null;
         }
 
-        private ResolutionApplier _resolutionApplier;
+        private IResolutionApplier _resolutionApplier;
         private QualityApplier _qualityApplier;
         private BrightnessApplier _brightnessApplier;
         private LanguageApplier _languageApplier;

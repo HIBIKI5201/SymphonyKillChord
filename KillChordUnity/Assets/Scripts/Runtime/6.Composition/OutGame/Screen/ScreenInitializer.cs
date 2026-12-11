@@ -17,9 +17,10 @@ using KillChord.Runtime.View.OutGame.SkillTree;
 using KillChord.Runtime.View.Persistent.Input;
 using KillChord.Runtime.View.Persistent.Layout;
 using KillChord.Runtime.View.Persistent.Load;
+using KillChord.Runtime.View.Persistent.SceneManagement;
 using SymphonyFramework.Attribute;
-using SymphonyFramework.SaveData;
-using SymphonyFramework.Services;
+using SymphonyFramework.ManuscriptModule;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Threading;
 using UnityEngine;
@@ -360,26 +361,28 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
 
             HomeScreenView homeScreenView = new HomeScreenView(homeRoot, _outGameUIEvent);
             _homeScreenView = homeScreenView;
-            _getHomePointsUseCase = new GetHomePointsUseCase();
+            _getHomePointsUseCase = new GetHomePointsUseCase(new ManuscriptSaveDataStore());
             StageSelectScreenView stageSelectScreenView = new StageSelectScreenView(stageSelectRoot, _outGameUIEvent);
             SkillTreeScreenView skillTreeScreenView = new SkillTreeScreenView(skillTreeRoot, _outGameUIEvent);
             SkillBuildScreenView skillBuildScreenView = new SkillBuildScreenView(skillBuildRoot, _outGameUIEvent, _comboHexIcon);
             _skillTreeScreenView = skillTreeScreenView;
             _skillBuildScreenView = skillBuildScreenView;
+            _applicationQuitter = new ApplicationQuitter();
             SettingScreenView settingScreenView = new SettingScreenView(
                 settingRoot,
                 _outGameUIEvent,
-                Partitura.TryGet(out PlayerInputView playerInputView) ? playerInputView : null);
+                Partitura.TryGet(out PlayerInputView playerInputView) ? playerInputView : null,
+                _applicationQuitter.IsQuitSupported);
 
             // SkillBuild 専用 Initializer から取得できるように登録する。
-            Partitura.Register(skillBuildScreenView, ServiceLifetimeEnum.Persistent);
-            Partitura.Register(skillTreeScreenView, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(skillBuildScreenView, LifetimeEnum.Persistent);
+            Partitura.Register(skillTreeScreenView, LifetimeEnum.Persistent);
             // StageSelectモジュールから強制出撃中の戻る操作を制限する。
-            Partitura.Register(stageSelectScreenView, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(stageSelectScreenView, LifetimeEnum.Persistent);
             // HomeCharacterPreviewInitializer から取得できるように登録する。
-            Partitura.Register(homeScreenView, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(homeScreenView, LifetimeEnum.Persistent);
             // SettingComposition から取得できるように登録する。
-            Partitura.Register(settingScreenView, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(settingScreenView, LifetimeEnum.Persistent);
 
             ScreenViewRegistry screenViewRegistry = new(
                 homeScreenView,
@@ -421,7 +424,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
 
             if (!Partitura.TryGet(out IScreenStateRepository registeredRepository))
             {
-                if (Partitura.Register<IScreenStateRepository>(screenStateRepository, ServiceLifetimeEnum.Persistent))
+                if (Partitura.Register<IScreenStateRepository>(screenStateRepository, LifetimeEnum.Persistent))
                 {
                     _registeredScreenStateRepository = screenStateRepository;
                 }
@@ -452,6 +455,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
             _outGameUIEvent.OnScreenClosed += HandleScreenClosed;
             _outGameUIEvent.OnStartGame += HandleStartGame;
             _outGameUIEvent.OnReturnToTitleRequested += HandleReturnToTitleRequested;
+            _outGameUIEvent.OnQuitGameRequested += HandleQuitGameRequested;
             _outGameUIEvent.OnOutGameUiVisibilityChanged += HandleOutGameUiVisibilityChanged;
             _isSubscribed = true;
         }
@@ -470,6 +474,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
             _outGameUIEvent.OnScreenClosed -= HandleScreenClosed;
             _outGameUIEvent.OnStartGame -= HandleStartGame;
             _outGameUIEvent.OnReturnToTitleRequested -= HandleReturnToTitleRequested;
+            _outGameUIEvent.OnQuitGameRequested -= HandleQuitGameRequested;
             _outGameUIEvent.OnOutGameUiVisibilityChanged -= HandleOutGameUiVisibilityChanged;
             _isSubscribed = false;
         }
@@ -667,6 +672,14 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
         }
 
         /// <summary>
+        ///     設定メニューで決定されたゲーム終了を実行する。
+        /// </summary>
+        private void HandleQuitGameRequested()
+        {
+            _applicationQuitter?.Quit();
+        }
+
+        /// <summary>
         ///     OutGameからタイトル画面へ遷移する。
         /// </summary>
         private async void HandleReturnToTitleRequested()
@@ -788,6 +801,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
         private GetHomePointsUseCase _getHomePointsUseCase;
         private bool _isInitialized = false;
         private bool _isSubscribed;
+        private ApplicationQuitter _applicationQuitter;
         private bool _isLoadingSubscribed;
         private LoadingScreenController _loadingScreenController;
         private bool _isOptionInputSubscribed;

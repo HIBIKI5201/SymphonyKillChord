@@ -18,8 +18,8 @@ namespace KillChord.Runtime.View.InGame.UI
         /// <summary> ステージのリスタートが要求された時に発火するイベント。 </summary>
         public event Action OnRestartRequested;
 
-        /// <summary> タイトルへ戻ることが要求された時に発火するイベント。 </summary>
-        public event Action OnReturnToTitleRequested;
+        /// <summary> ステージをあきらめることが要求された時に発火するイベント。戻り先はCompositionが決める。 </summary>
+        public event Action OnGiveUpRequested;
 
         /// <summary> ポーズを取り消して戦闘へ戻ることが要求された時に発火するイベント。 </summary>
         public event Action OnCancelRequested;
@@ -61,6 +61,14 @@ namespace KillChord.Runtime.View.InGame.UI
         public void SelectOptionButton()
         {
             SelectButton(_optionButton != null ? _optionButton : GetFirstButton());
+        }
+
+        /// <summary>
+        ///     あきらめる確認ダイアログを閉じた後に、あきらめるボタンへフォーカスを戻します。
+        /// </summary>
+        public void SelectGiveUpButton()
+        {
+            SelectButton(_returnToTitleButton != null ? _returnToTitleButton : GetFirstButton());
         }
 
         /// <summary>
@@ -181,7 +189,7 @@ namespace KillChord.Runtime.View.InGame.UI
         [SerializeField, Tooltip("ステージをリスタートするボタンです。")]
         private Button _restartButton;
 
-        [SerializeField, Tooltip("タイトルへ戻るボタンです。")]
+        [SerializeField, Tooltip("ステージをあきらめるボタンです。戻り先はステージに応じてCompositionが決めます。")]
         private Button _returnToTitleButton;
 
         [SerializeField, Tooltip("「ゲームに戻る」ボタンの文言のテキストです。")]
@@ -367,11 +375,16 @@ namespace KillChord.Runtime.View.InGame.UI
         }
 
         /// <summary>
-        ///     タイトルへ戻るボタンのクリックを通知する。
+        ///     あきらめるボタンのクリックを通知する。
         /// </summary>
         private void HandleReturnToTitleButtonClicked()
         {
-            OnReturnToTitleRequested?.Invoke();
+            if (!_isInteractionEnabled)
+            {
+                return;
+            }
+
+            OnGiveUpRequested?.Invoke();
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }

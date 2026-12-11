@@ -31,7 +31,7 @@ using KillChord.Runtime.View.OutGame.Scenario;
 using KillChord.Runtime.View.Persistent.Input;
 using KillChord.Runtime.View.Persistent.Voice;
 using KillChord.Runtime.Composition.Bootstrap;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -163,7 +163,7 @@ namespace KillChord.Runtime.Composition.InGame.Mission
             _hudVisibilityState = new MissionHudVisibilityState();
             _moduleContainer = new MissionModuleContainer(
                 missionRuntimeService, missionEventController, _hudVisibilityState, _rhythmClockState);
-            Partitura.Register(_moduleContainer, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
             _isModuleRegistered = true;
             return true;
         }
@@ -330,8 +330,8 @@ namespace KillChord.Runtime.Composition.InGame.Mission
             missionHudPresenter.Present();
 
             // 他のモジュールから使えるよう登録する。
-            Partitura.Register(missionRuntimeService, ServiceLifetimeEnum.Persistent);
-            Partitura.Register(missionEventController, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(missionRuntimeService, LifetimeEnum.Persistent);
+            Partitura.Register(missionEventController, LifetimeEnum.Persistent);
 
             _registeredMissionRuntimeService = true;
             _registeredMissionEventController = true;

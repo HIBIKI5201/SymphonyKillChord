@@ -6,7 +6,7 @@ using KillChord.Runtime.Domain.OutGame.SkillBuild;
 using KillChord.Runtime.Utility.Identity;
 using KillChord.Runtime.View.InGame.Skill.Effect;
 using KillChord.Runtime.Composition.Bootstrap;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -41,7 +41,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill.Effect
             _skillEffectSpawner.Initialize(postEffectOverlayPlayer);
 
             _moduleContainer = new SkillEffectModuleContainer(_skillEffectSpawner);
-            Partitura.Register(_moduleContainer, ServiceLifetimeEnum.Persistent);
+            Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
             _isRegistered = true;
             return true;
         }
@@ -118,10 +118,10 @@ namespace KillChord.Runtime.Composition.InGame.Skill.Effect
 
             // 改造画面を経由していない場合は、Player側のテスト装備設定を使用する。
             PlayerModuleContainer playerModuleContainer = ServiceLookup.GetOrNull<PlayerModuleContainer>();
-            SkillId[] playerSkillIds = playerModuleContainer?.PlayerInitializer?.EquippedSkillIds;
+            IReadOnlyList<SkillId> playerSkillIds = playerModuleContainer?.EquippedSkillIds;
             if (playerSkillIds != null)
             {
-                for (int i = 0; i < playerSkillIds.Length; i++)
+                for (int i = 0; i < playerSkillIds.Count; i++)
                 {
                     AddSkillId(playerSkillIds[i].Value);
                 }

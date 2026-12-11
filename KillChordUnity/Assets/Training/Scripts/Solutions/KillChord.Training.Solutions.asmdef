@@ -1,0 +1,30 @@
+{
+    "name": "KillChord.Training.Solutions",
+    "rootNamespace": "KillChord.Training.Solutions",
+    "references": [
+        "KillChord.Training.Sample.Utility",
+        "KillChord.Training.Sample.Domain",
+        "KillChord.Training.Sample.Application",
+        "KillChord.Training.Sample.Adaptor",
+        "KillChord.Training.Sample.View",
+        "KillChord.Training.Sample.InfraStructure",
+        "KillChord.Training.Sample.Composition",
+        "UniTask",
+        "ZString",
+        "LitMotion",
+        "SymphonyFramework",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR",
+        "SYMPHONY_TRAINING_SOLUTIONS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

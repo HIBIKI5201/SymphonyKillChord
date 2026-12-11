@@ -11,7 +11,7 @@ using KillChord.Runtime.InfraStructure.Persistent.Experiment;
 using KillChord.Runtime.View.InGame.Mission;
 using KillChord.Runtime.View.InGame.Music;
 using KillChord.Runtime.View.InGame.Skill;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.InGame.Skill
@@ -69,7 +69,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
 
                 SkillGuideProgressLayout.MoveAboveGauge(_viewRoot, _rhythmGuideView.transform, _emphasisGap);
             }
-            Partitura.Register(this, ServiceLifetimeEnum.Scene);
+            Partitura.Register(this, LifetimeEnum.Scene);
             _isRegistered = true;
 
             return true;

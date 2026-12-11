@@ -13,6 +13,9 @@ namespace KillChord.Runtime.Domain.Persistent.Savedata
         /// <summary> クリア済みステージ一覧。 </summary>
         public IReadOnlyList<StageClearData> ClearDatas => _clearDatas;
 
+        /// <summary> 反映済みクリア結果IDの保持件数の上限。 </summary>
+        public const int MAX_APPLIED_CLEAR_RESULT_COUNT = 64;
+
         /// <summary>
         ///     クリア結果を記録する。
         /// </summary>
@@ -40,6 +43,56 @@ namespace KillChord.Runtime.Domain.Persistent.Savedata
 
             bool evaluationChanged = record.AddAchievedEvaluationIds(achivedEvaluationIds);
             return isNewRecord || evaluationChanged;
+        }
+
+        /// <summary>
+        ///     指定したクリア結果を反映済みか確認する。
+        /// </summary>
+        /// <param name="clearResultId"> 確認するクリア結果ID。 </param>
+        /// <returns> 反映済みの場合はtrue。未初期化のIDは常にfalse。 </returns>
+        public bool HasAppliedClearResult(ClearResultId clearResultId)
+        {
+            if (clearResultId.IsEmpty)
+            {
+                return false;
+            }
+
+            List<string> appliedIds = AppliedClearResultIds;
+            for (int i = 0; i < appliedIds.Count; i++)
+            {
+                if (string.Equals(appliedIds[i], clearResultId.Value, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        ///     クリア結果を反映済みとして記録する。
+        ///     <para> 記録は直近 <see cref="MAX_APPLIED_CLEAR_RESULT_COUNT"/> 件だけ保持し、古いものから捨てる。 </para>
+        /// </summary>
+        /// <param name="clearResultId"> 記録するクリア結果ID。 </param>
+        /// <returns> 新しく記録した場合はtrue。記録済み・未初期化のIDはfalse。 </returns>
+        public bool RecordAppliedClearResult(ClearResultId clearResultId)
+        {
+            if (clearResultId.IsEmpty || HasAppliedClearResult(clearResultId))
+            {
+                return false;
+            }
+
+            List<string> appliedIds = AppliedClearResultIds;
+            appliedIds.Add(clearResultId.Value);
+
+            // 上限を超えた分は古い順に捨てる。
+            int overflowCount = appliedIds.Count - MAX_APPLIED_CLEAR_RESULT_COUNT;
+            if (overflowCount > 0)
+            {
+                appliedIds.RemoveRange(0, overflowCount);
+            }
+
+            return true;
         }
 
         /// <summary>
@@ -143,5 +196,9 @@ namespace KillChord.Runtime.Domain.Persistent.Savedata
         }
 
         [SerializeField, Tooltip("ステージごとのクリアデータ。")] private List<StageClearData> _clearDatas = new();
+        [SerializeField, Tooltip("反映済みのクリア結果ID（直近のみ、古い順）。")] private List<string> _appliedClearResultIds = new();
+
+        /// <summary> 反映済みクリア結果IDの一覧。旧セーブで欠けている場合は空の一覧を補う。 </summary>
+        private List<string> AppliedClearResultIds => _appliedClearResultIds ??= new();
     }
 }

@@ -1,7 +1,7 @@
 using KillChord.Runtime.Adaptor.Persistent.Music;
 using KillChord.Runtime.Composition.Persistent.Bootstrap;
 using KillChord.Runtime.View.Persistent.Music;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.Persistent.Music
@@ -67,7 +67,7 @@ namespace KillChord.Runtime.Composition.Persistent.Music
             // UI 操作音のプレイヤーとしてコンテナを登録する。
             _player = _soundEffectSource;
             _moduleContainer = new UISoundEffectModuleContainer(_player);
-            if (!Partitura.Register(_moduleContainer, ServiceLifetimeEnum.Persistent))
+            if (!Partitura.Register(_moduleContainer, LifetimeEnum.Persistent))
             {
                 Debug.LogError(
                     $"[{nameof(UISoundEffectInitializer)}] " +

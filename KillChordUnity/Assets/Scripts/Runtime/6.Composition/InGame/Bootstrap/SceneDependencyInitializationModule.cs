@@ -3,7 +3,7 @@ using KillChord.Runtime.Composition.Persistent.Input;
 using KillChord.Runtime.View.Persistent.Input;
 using KillChord.Runtime.View.Persistent.Music;
 using KillChord.Runtime.Composition.Bootstrap;
-using SymphonyFramework.Services;
+using SymphonyFramework.PartituraModule;
 using System.Threading;
 using UnityEngine;
 
@@ -70,13 +70,6 @@ namespace KillChord.Runtime.Composition.InGame.Bootstrap
                 return false;
             }
 
-            PlayerInitializer playerInitializer = ServiceLookup.GetOrNull<PlayerInitializer>();
-            if (playerInitializer == null)
-            {
-                Debug.LogError($"[{nameof(SceneDependencyInitializationModule)}] {nameof(PlayerInitializer)} の取得に失敗しました。", this);
-                return false;
-            }
-
             UnityEngine.Camera mainCamera = UnityEngine.Camera.main;
             if (mainCamera == null)
             {
@@ -88,11 +81,10 @@ namespace KillChord.Runtime.Composition.InGame.Bootstrap
             _container = new SceneDependencyModuleContainer(
                 _stageSceneInstance,
                 _musicPlayer,
-                inputComposition,
-                playerInitializer,
+                inputComposition.GetBufferedInputBuffer,
                 mainCamera);
-            Partitura.Register(_container, ServiceLifetimeEnum.Persistent);
-            _container.InputComposition.GetInputMapController.EnableOnly(InputMapNames.Common);
+            Partitura.Register(_container, LifetimeEnum.Persistent);
+            inputComposition.GetInputMapController.EnableOnly(InputMapNames.Common);
             _isRegistered = true;
             return true;
         }

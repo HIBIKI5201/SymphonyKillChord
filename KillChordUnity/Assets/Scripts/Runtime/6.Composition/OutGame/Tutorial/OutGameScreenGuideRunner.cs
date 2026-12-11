@@ -1,7 +1,7 @@
 using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.View.OutGame.Tutorial;
-using SymphonyFramework.SaveData;
+using SymphonyFramework.ManuscriptModule;
 using System;
 using System.Threading;
 using System.Threading.Tasks;

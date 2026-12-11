@@ -1,0 +1,117 @@
+# 第13章 プログラマー実践①：Domain層 Calculator設計（純粋関数とオーサリング） 動画台本（ずんだもん＋四国めたん）
+# 書式: 「キャラ名: セリフ」、[画像: ファイル名]、[間: 秒]、# はコメント。読みは tools/glossary.json、個別には {表示|読み}。
+
+[画像: title.png]
+[間: 0.6]
+四国めたん: みなさんこんにちは、四国めたんです。今日はプログラマー実践編の第1回、「{Domain|ドメイン}層 {Calculator|カリキュレーター}設計」を解説していくわね。
+ずんだもん: こんにちはなのだ！{Pure C#|ピュアシーシャープ}の{Domain|ドメイン}層に新しく{Calculator|カリキュレーター}っていう役割が増えたって聞いたのだ。今までと何が変わるのだ？
+四国めたん: いい質問ね。2026年12月8日に確定した設計方針で、複雑な計算ロジックを安全に分離してテストしやすくするための仕組みなのよ。さっそく目次を見てみましょう。
+
+[画像: toc.png]
+[間: 0.5]
+四国めたん: 今日はこの4つのパートで進めるわ。
+四国めたん: 1つ目は「{Functional Core, Imperative Shell|ファンクショナルコア・インペラティブシェル}」の考え方。2つ目は{Entity|エンティティ}・{VO|ブイオー}と{static Calculator|スタティックカリキュレーター}の責務境界。
+四国めたん: 3つ目は「参照透過性の厳守」、そして4つ目は{AttackPipeline|アタックパイプライン}と{BattleDamageCalculator|バトルダメージカリキュレーター}の実例よ。
+ずんだもん: 12分でみっちり実務レベルまで学べる構成なのだ！ついていくのだ！
+
+# --- 第1章：Functional Core, Imperative Shell ---
+[画像: 13-1_functional_core.png]
+[間: 0.5]
+四国めたん: まずは大原則となる「{Functional Core, Imperative Shell|ファンクショナルコア・インペラティブシェル}」から押さえましょう。
+ずんだもん: なんだか強そうな英語なのだ。どういう意味なのだ？
+四国めたん: 日本語にすると「関数型の核と、命令型の殻」よ。ゲームロジックの中心にある「計算やルール判定」を、副作用ゼロの純粋な関数として核、つまり{Domain|ドメイン}層に閉じ込めるの。
+四国めたん: 一方で、乱数を引く、現在時刻を読む、{HP|エイチピー}を書き換える、ログを出す、イベントを通知する、といった「外の世界とやり取りする手続き」は、外側の殻である{Application|アプリケーション}層が担当するわ。
+ずんだもん: なるほどなのだ！計算するだけの「核」と、段取りを組み立てる「殻」を分けるのだね。この段取りを組み立てることを「オーサリング」って呼ぶのだ？
+四国めたん: そうよ！{Application|アプリケーション}層がデータや乱数を集めて{Domain|ドメイン}層の純粋関数に渡し、返ってきた結果を使って状態を更新する。この役割分担を徹底すると、計算ロジックが{Unity|ユニティ}依存から完全に解放されて、{EditMode|エディットモード}テストが一瞬で回せるようになるの。
+
+# --- 第2章：Entity・VOとstatic Calculatorの責務境界 ---
+[画像: 13-2_domain_roles.png]
+[間: 0.5]
+四国めたん: じゃあ次に、{Domain|ドメイン}層のクラスロールを整理しましょう。これまで{Symphony Kill Chord|シンフォニーキルコード}の{Domain|ドメイン}層は、{Entity|エンティティ}と{ValueObject|バリューオブジェクト}の2つが中心だったわ。
+四国めたん: そこに今回、第3のロールとして「{Calculator|カリキュレーター}」が公式に追加されたの。配置先は 1.Domain/<Module>/、名前空間は KillChord.Runtime.Domain.<Module>、そして必ず public static class として定義するわ。
+ずんだもん: public static class なのだ？静的なクラスって規約で禁止されてなかったっけ？
+四国めたん: 鋭いわね、ずんだもん！{CG-058|シージーゼロゴーハチ}で禁止されているのは「状態を持つ静的シングルトン」よ。{Calculator|カリキュレーター}は可変フィールドを一切持たない完全なステートレスだから、静的クラスにしても安全で、インスタンス生成の{GC|ジーシー}コストもゼロになるの。
+
+[画像: 13-3_responsibility_boundary.png]
+[間: 0.5]
+ずんだもん: でもちょっと迷うのだ。計算処理って、{Entity|エンティティ}や{VO|ブイオー}の中に書いてもいい時と、{Calculator|カリキュレーター}に出すべき時があるのだ？
+四国めたん: まさにそこが一番大事な境界線よ！基準はとてもシンプル。
+四国めたん: 単一の{Entity|エンティティ}や{VO|ブイオー}の中だけで完結する判定や変換は、これまで通りその型自身に持たせて大丈夫。例えば体力がゼロ以下かを返す IsDead、値の範囲を制限するクランプ処理、AttackRecoveryBeats.ToInterval みたいな単位変換ね。
+四国めたん: 一方で、複数のパラメータやルールが絡み合う計算――例えば「攻撃力・クリティカル率・強制クリティカルフラグ・倍率」を全部見て最終ダメージを出す処理や、「バリア残量と確定ダメージと被弾可否」から吸収量を出す処理は、{Calculator|カリキュレーター}に集約するのよ。
+ずんだもん: 1つの型だけで完結するならその型の中、複数の要素やゲームルールが交差する計算なら{Calculator|カリキュレーター}なのだ！わかりやすいのだ！
+
+# --- 第3章：参照透過性の厳守 ---
+[画像: 13-4_referential_transparency.png]
+[間: 0.5]
+四国めたん: さて、{Calculator|カリキュレーター}を書くときに絶対に破ってはいけないのが「参照透過性」よ。同じ引数を渡したら、いつ・何回呼んでも必ず同じ結果が返る状態を指すわ。
+四国めたん: 守るべきルールは5つ。
+四国めたん: 1つ目、可変な static フィールドは禁止。置いていいのは const か static readonly だけよ。
+四国めたん: 2つ目、UnityEngine.Random や Time.time の直接参照は禁止。乱数や経過時間が必要なら、呼び出し元の{Application|アプリケーション}層から引数で注入するの。
+四国めたん: 3つ目、DevLog.Log やイベント発火などの副作用も禁止。
+四国めたん: 4つ目、受け取った引数を書き換える破壊的変更も禁止。値型や readonly struct、必要なら in 修飾子を使って安全に渡すわ。
+四国めたん: 5つ目、UnityEngine.Mathf は使わず、System.Math や System.MathF を使って{Pure C#|ピュアシーシャープ}で完結させること。
+ずんだもん: ううっ、Mathf.Max ってつい癖で書いちゃいそうなのだ……気をつけるのだ！
+
+[画像: 13-5_ok_ng_purity.png]
+[間: 0.5]
+四国めたん: 実際の{NG|エヌジー}例と{OK|オーケー}例を見比べてみましょう。
+四国めたん: 左の{NG|エヌジー}コードでは、メソッドの中で UnityEngine.Random.value を直接呼んで、さらに DevLog.Log でクリティカル発生ログを出し、Mathf.Max で丸めているわ。これだとテストでクリティカル発生時と非発生時を安定して再現できないの。
+四国めたん: 右の{OK|オーケー}コードを見て。乱数は float randomValue として引数で受け取り、計算には MathF.Max を使い、戻り値として CriticalCalculationResult という readonly struct を返しているわ。ログ出力は戻り値を受け取った{Application|アプリケーション}層が担当するの。
+ずんだもん: おお〜！これならテストコードから randomValue に 0.0f を渡せば絶対クリティカル、0.99f を渡せば絶対非クリティカルで検証できるのだ！最強なのだ！
+
+# --- 第4章：AttackPipeline/IAttackStepとの共存と実例 ---
+[画像: 13-6_pipeline_coexistence.png]
+[間: 0.5]
+ずんだもん: ところでめたん、既存の戦闘システムには {AttackPipeline|アタックパイプライン} とか {IAttackStep|アイアタックステップ} があるのだよね？それらは全部作り直すのだ？
+四国めたん: いいえ、全部作り直す必要はないわ。ここが2026年12月8日方針の賢いところなの。
+四国めたん: {AttackPipeline|アタックパイプライン} や、WeaponDamageStep・CriticalStep・OutOfRangeDamageStep といった各ステップは、そのまま{Application|アプリケーション}層の「オーサリング役」として残すわ。
+四国めたん: そして各ステップの中にベタ書きされていた純粋な数式だけを、{Domain|ドメイン}層の BattleDamageCalculator と、結果を運ぶ CriticalCalculationResult や BarrierAbsorptionResult といった結果{VO|ブイオー}へ抽出するの。
+四国めたん: ちなみに{Editor|エディタ}層にあるデバッグ用の TracingAttackStep は、{IAttackStep|アイアタックステップ} の外側からトレースしているだけだから一切変更不要なのよ。
+ずんだもん: 既存のパイプライン構造を活かしたまま、中身の数式だけを綺麗に{Domain|ドメイン}層へ引っ越すのだね！
+
+[画像: 13-7_before_after_critical.png]
+[間: 0.5]
+四国めたん: 具体的な{Before/After|ビフォーアフター}を2つ見ていきましょう。まずは CriticalStep.cs よ。
+四国めたん: {Before|ビフォー}では、CriticalStep の中で UnityEngine.Random.value を引き、強制クリティカル判定や倍率計算、StatusEffectSystem からの補正取得までごちゃっと書いていたわ。また以前の AttackCalculator.cs は{Application|アプリケーション}層にあって、可変な IAttacker や IDefender を直接受け取っていたの。
+四国めたん: {After|アフター}では、CriticalStep は StatusEffectSystem から補正値を取り、乱数 randomValue を1回採番するだけ。その値を BattleDamageCalculator.CalculateCritical に渡すわ。引数は currentDamage、criticalChance、randomValue、isCriticalForced、criticalDamageMultiplier の5つだけよ。
+ずんだもん: 依存していたオブジェクトが全部ただの数値とフラグになったのだ！これならどんな状態異常が増えても、{Calculator|カリキュレーター}は汚れないのだ！
+
+[画像: 13-8_before_after_barrier.png]
+[間: 0.5]
+四国めたん: 2つ目の実例は DamageExecutor.cs のバリア吸収処理よ。
+四国めたん: {Before|ビフォー}では、ダメージをバリアでどれだけ吸って、残りの{HP|エイチピー}にどれだけ通すかの計算と、TakeDamage による状態更新、NotifyDamageTaken による通知が1つのメソッドに同居していたわ。
+四国めたん: {After|アフター}では、計算部分を BattleDamageCalculator.CalculateBarrierAbsorption(incomingDamage, currentBarrier, confirmedDamage, canTakeDamage) に切り出して、BarrierAbsorptionResult を返すようにしたの。
+四国めたん: DamageExecutor は返ってきた結果を見て「バリアをこれだけ減らす」「{HP|エイチピー}にこれだけダメージを通す」「通知を送る」という状態適用だけに集中できるわ。
+ずんだもん: ConfirmedDamage.cs みたいにステップ内で DevLog.Log を出していた箇所も、同じように{Application|アプリケーション}層へ逃がすのだね！
+
+[画像: 13-9_calculator_code.png]
+[間: 0.5]
+四国めたん: 実際の BattleDamageCalculator のコードイメージも確認しておきましょう。
+四国めたん: public static class BattleDamageCalculator の中に、CalculateCritical メソッドがあるわ。bool isCritical = isCriticalForced || randomValue < criticalChance; と判定し、クリティカル時は MathF.Max(0f, currentDamage * criticalDamageMultiplier) を計算して、new CriticalCalculationResult(finalDamage, isCritical) を返すだけ。
+四国めたん: ここで大事な規約が1つ。{CG-055|シージーゼロゴーゴー}で「1ファイル1公開型」と決まっているから、CriticalCalculationResult や BarrierAbsorptionResult は BattleDamageCalculator.cs に同居させず、必ず別ファイルに分けて配置してね。
+ずんだもん: ファイル分けまで規約で決まってるのだ！うっかり同じファイルに書きそうだからメモしておくのだ！
+
+[画像: 13-10_pitfalls.png]
+[間: 0.5]
+四国めたん: 最後に実務でやりがちな落とし穴とレビュー観点を4つおさらいするわ。
+四国めたん: 1つ目、{Calculator|カリキュレーター}の引数に IAttacker や IDefender のような可変インターフェースを渡さないこと。必ず値型や readonly struct に分解して渡してね。
+四国めたん: 2つ目、結果{VO|ブイオー}を同じファイルに詰め込まないこと。{CG-055|シージーゼロゴーゴー}違反になるわ。
+四国めたん: 3つ目、デバッグしたいからといって{Calculator|カリキュレーター}内に DevLog.Log を書かないこと。ログはオーサリング側の{Application|アプリケーション}層で出すの。
+四国めたん: 4つ目、新しい計算メソッドを追加したら、必ず KillChord.Tests.EditMode で境界値テスト――例えばダメージ0、確率0と100%、バリア超過とちょうど割り切れる値――をセットで書くことよ。
+ずんだもん: 境界値テストまで書いてこそ、{Calculator|カリキュレーター}に分けたご利益が最大化されるのだ！
+
+[画像: summary.png]
+[間: 0.5]
+四国めたん: それでは今日のまとめよ。
+四国めたん: 1、複数要素が絡む純粋計算は{Domain|ドメイン}層の public static class である{Calculator|カリキュレーター}に集約する。
+四国めたん: 2、乱数・時刻・状態更新・ログ・通知は{Application|アプリケーション}層でオーサリングする。
+四国めたん: 3、参照透過性を守り、System.MathF と readonly struct で{Pure C#|ピュアシーシャープ}完結させる。
+四国めたん: 4、実装とセットで{EditMode|エディットモード}単体テストを書いて仕様変更に強いコードにする。
+ずんだもん: ばっちり理解できたのだ！次のダメージ計算タスクから早速実践してみるのだ！
+四国めたん: その調子よ。次回は「音楽同期システムとリズム判定」を解説するわ。お楽しみに！
+
+[画像: credit.png]
+[間: 0.5]
+四国めたん: ご視聴ありがとうございました。音声は、{VOICEVOX|ボイスボックス}、四国めたんと、
+ずんだもん: ずんだもんがお届けしたのだ！また次回なのだー！
+[間: 1.0]
