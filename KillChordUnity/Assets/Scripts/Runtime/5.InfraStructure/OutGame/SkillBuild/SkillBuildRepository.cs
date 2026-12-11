@@ -137,49 +137,55 @@ namespace KillChord.Runtime.InfraStructure.OutGame.SkillBuild
         }
 
         /// <summary>
-        ///     指定したスキルのレベルを1上げ、スキルのマスターデータで決まるコスト分の改造Pを消費する。
+        ///     指定したスキルの現在レベルを取得する。
         /// </summary>
         /// <param name="skillId"> 対象スキルID。 </param>
         /// <param name="baseLevel"> 保存記録が無い場合の基準レベル(テンプレートの初期レベル)。 </param>
-        /// <returns> 改造Pが不足している等の理由で実行できなかった場合は false。 </returns>
-        public async Task<bool> TryLevelUpSkillAsync(int skillId, int baseLevel)
+        /// <returns> 現在のレベル。 </returns>
+        public async ValueTask<int> GetSkillLevelAsync(int skillId, int baseLevel)
         {
-            SaveData saveData = Manuscript.IsLoaded<SaveData>()
-                ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>();
+            SaveData saveData = await GetSaveDataAsync();
+            return saveData.SkillBuild.GetSkillLevel(skillId, baseLevel);
+        }
 
+        /// <summary>
+        ///     所持している改造Pを取得する。
+        /// </summary>
+        /// <returns> 改造Pの所持数。 </returns>
+        public async ValueTask<int> GetSkillLevelupPointAsync()
+        {
+            SaveData saveData = await GetSaveDataAsync();
+            return saveData.ResourceInventory.GetAmount(GameResourceIds.SkillLevelupPoint);
+        }
+
+        /// <summary>
+        ///     スキルのレベルと改造Pの残りをまとめて保存する。保存に失敗した場合は保存前の値へ戻す。
+        /// </summary>
+        /// <param name="skillId"> 対象スキルID。 </param>
+        /// <param name="level"> 保存するレベル。 </param>
+        /// <param name="remainingSkillLevelupPoint"> 保存する改造Pの残り。 </param>
+        public async Task SaveSkillLevelAsync(int skillId, int level, int remainingSkillLevelupPoint)
+        {
+            SaveData saveData = await GetSaveDataAsync();
             int previousPoint = saveData.ResourceInventory.GetAmount(GameResourceIds.SkillLevelupPoint);
-            int previousLevel = saveData.SkillBuild.GetSkillLevel(skillId, baseLevel);
-            if (!TryGetLevelUpCost(skillId, previousLevel, out int cost) || previousPoint < cost)
-            {
-                return false;
-            }
+            // 保存記録が無いスキルは、保存前のレベルを今回の1つ下とみなして戻す。
+            int previousLevel = saveData.SkillBuild.GetSkillLevel(skillId, level - 1);
 
-            saveData.SkillBuild.SetSkillLevel(skillId, previousLevel + 1);
-            if (!saveData.ResourceInventory.TryConsume(GameResourceIds.SkillLevelupPoint, cost))
-            {
-                saveData.SkillBuild.SetSkillLevel(skillId, previousLevel);
-                return false;
-            }
-
+            saveData.SkillBuild.SetSkillLevel(skillId, level);
+            saveData.ResourceInventory.SetAmount(GameResourceIds.SkillLevelupPoint, remainingSkillLevelupPoint);
             try
             {
                 await Manuscript.SaveAsync<SaveData>();
             }
             catch
             {
-                // SaveStore は同一インスタンスをキャッシュするため、
+                // Manuscript は同一インスタンスをキャッシュするため、
                 // 書き込み失敗時はキャッシュ上の値も保存前へ戻す。
                 saveData.SkillBuild.SetSkillLevel(skillId, previousLevel);
                 saveData.ResourceInventory.SetAmount(GameResourceIds.SkillLevelupPoint, previousPoint);
                 throw;
             }
-
-            return true;
         }
-
-        private const int FALLBACK_LEVEL_UP_COST = 1;
-        private const int FALLBACK_MAX_LEVEL = 10;
 
         [SerializeField, Tooltip("スキル ID から SkillTemplate を取得するリポジトリ。")]
         private SkillRepository _skillRepository;
@@ -199,22 +205,14 @@ namespace KillChord.Runtime.InfraStructure.OutGame.SkillBuild
         }
 
         /// <summary>
-        ///     指定したスキルを現在レベルから1つ上げるときのコストの取得を試みる。
-        ///     スキルのマスターデータが見つからない場合は、1回1・上限10として扱う。
+        ///     セーブデータを取得する。未ロードの場合はロードする。
         /// </summary>
-        /// <param name="skillId"> 対象スキルID。 </param>
-        /// <param name="currentLevel"> 現在のレベル。 </param>
-        /// <param name="cost"> 取得したコスト。 </param>
-        /// <returns> レベル上限に達していない場合は true。 </returns>
-        private bool TryGetLevelUpCost(int skillId, int currentLevel, out int cost)
+        /// <returns> セーブデータ。 </returns>
+        private static async ValueTask<SaveData> GetSaveDataAsync()
         {
-            if (_skillRepository != null && _skillRepository.TryGetSkill(new SkillId(skillId), out SkillTemplate template))
-            {
-                return template.TryGetLevelUpCost(currentLevel, out cost);
-            }
-
-            cost = FALLBACK_LEVEL_UP_COST;
-            return currentLevel < FALLBACK_MAX_LEVEL;
+            return Manuscript.IsLoaded<SaveData>()
+                ? Manuscript.Get<SaveData>()
+                : await Manuscript.LoadAsync<SaveData>();
         }
 
         /// <summary>

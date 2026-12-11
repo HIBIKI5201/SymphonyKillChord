@@ -1,4 +1,5 @@
 using KillChord.Runtime.Domain.OutGame.SkillBuild;
+using KillChord.Runtime.Domain.Player;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -49,13 +50,33 @@ namespace KillChord.Runtime.Application.OutGame.SkillBuild
 
         /// <summary>
         ///     指定したスキルのレベルを1上げ、スキルごとのコスト分の改造Pを消費する。
+        ///     レベル上限・コスト・改造Pの残量の判定はここで行い、リポジトリには結果の保存だけを任せる。
         /// </summary>
-        /// <param name="skillId"> 対象スキルID。 </param>
-        /// <param name="baseLevel"> 保存記録が無い場合の基準レベル(テンプレートの初期レベル)。 </param>
-        /// <returns> 改造Pが不足している等の理由で実行できなかった場合は false。 </returns>
-        public Task<bool> LevelUpSkillAsync(int skillId, int baseLevel)
+        /// <param name="skillTemplate"> 対象スキルのテンプレート。 </param>
+        /// <returns> レベル上限に達している、または改造Pが不足している場合は false。 </returns>
+        /// <exception cref="ArgumentNullException"></exception>
+        public async Task<bool> LevelUpSkillAsync(SkillTemplate skillTemplate)
         {
-            return _skillBuildRepository.TryLevelUpSkillAsync(skillId, baseLevel);
+            if (skillTemplate == null)
+            {
+                throw new ArgumentNullException(nameof(skillTemplate));
+            }
+
+            int skillId = skillTemplate.Id.Value;
+            int currentLevel = await _skillBuildRepository.GetSkillLevelAsync(skillId, skillTemplate.Level.Value);
+            if (!skillTemplate.TryGetLevelUpCost(currentLevel, out int cost))
+            {
+                return false;
+            }
+
+            int currentPoint = await _skillBuildRepository.GetSkillLevelupPointAsync();
+            if (currentPoint < cost)
+            {
+                return false;
+            }
+
+            await _skillBuildRepository.SaveSkillLevelAsync(skillId, currentLevel + 1, currentPoint - cost);
+            return true;
         }
 
         private readonly SkillBuildDefinition _skillBuildDefinition;

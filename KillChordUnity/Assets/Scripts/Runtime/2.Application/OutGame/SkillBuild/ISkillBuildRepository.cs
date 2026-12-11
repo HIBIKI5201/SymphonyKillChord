@@ -28,11 +28,25 @@ namespace KillChord.Runtime.Application.OutGame.SkillBuild
         ValueTask<IReadOnlyDictionary<int, int>> GetSkillLevelsAsync();
 
         /// <summary>
-        ///     指定したスキルのレベルを1上げ、スキルごとのコスト分の改造Pを消費する。
+        ///     指定したスキルの現在レベルを取得する。
         /// </summary>
         /// <param name="skillId"> 対象スキルID。 </param>
         /// <param name="baseLevel"> 保存記録が無い場合の基準レベル(テンプレートの初期レベル)。 </param>
-        /// <returns> 改造Pが不足している等の理由で実行できなかった場合は false。 </returns>
-        Task<bool> TryLevelUpSkillAsync(int skillId, int baseLevel);
+        /// <returns> 現在のレベル。 </returns>
+        ValueTask<int> GetSkillLevelAsync(int skillId, int baseLevel);
+
+        /// <summary>
+        ///     所持している改造Pを取得する。
+        /// </summary>
+        /// <returns> 改造Pの所持数。 </returns>
+        ValueTask<int> GetSkillLevelupPointAsync();
+
+        /// <summary>
+        ///     スキルのレベルと改造Pの残りをまとめて保存する。保存に失敗した場合は保存前の値へ戻す。
+        /// </summary>
+        /// <param name="skillId"> 対象スキルID。 </param>
+        /// <param name="level"> 保存するレベル。 </param>
+        /// <param name="remainingSkillLevelupPoint"> 保存する改造Pの残り。 </param>
+        Task SaveSkillLevelAsync(int skillId, int level, int remainingSkillLevelupPoint);
     }
 }
