@@ -1,3 +1,4 @@
+using KillChord.Runtime.Application.InGame.Music;
 using KillChord.Runtime.Domain.InGame.Music;
 using KillChord.Runtime.Domain.OutGame.StageSelect;
 using KillChord.Runtime.Utility.Identity;
@@ -37,10 +38,36 @@ namespace KillChord.Runtime.InfraStructure.InGame.Music
 
                 settings.Add(new BeatJudgmentSetting(
                     data.BeatType, data.JustStartNormalized, data.JustEndNormalized,
-                    data.IsNarrowRange, new StageId(data.UnlockStageId.Id)));
+                    data.IsNarrowRange));
             }
 
             return new RhythmJudgmentDefinitionFactory(settings, _narrowRangeJustWidthRatio);
+        }
+
+        /// <summary>
+        ///     拍子ごとの解放条件のステージを取得する。解放条件の無い拍子は含めない。
+        /// </summary>
+        /// <returns> 拍子ごとの解放条件のステージ。 </returns>
+        public IReadOnlyDictionary<BeatType, StageId> GetUnlockStageIds()
+        {
+            Dictionary<BeatType, StageId> unlockStageIds = new();
+            if (_beatSettings == null)
+            {
+                return unlockStageIds;
+            }
+
+            for (int i = 0; i < _beatSettings.Length; i++)
+            {
+                BeatSettingData data = _beatSettings[i];
+                if (data == null || data.UnlockStageId.Id == 0)
+                {
+                    continue;
+                }
+
+                unlockStageIds[data.BeatType] = new StageId(data.UnlockStageId.Id);
+            }
+
+            return unlockStageIds;
         }
 
         [Tooltip("拍子ごとのジャスト範囲と解放条件。判定範囲は、使える拍子の拍の位置の中間を境目にして自動で決まる。")]

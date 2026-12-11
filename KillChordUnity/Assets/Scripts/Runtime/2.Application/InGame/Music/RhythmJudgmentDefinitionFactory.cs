@@ -1,13 +1,14 @@
-using KillChord.Runtime.Domain.OutGame.StageSelect;
+using KillChord.Runtime.Domain.InGame.Music;
 using System;
 using System.Collections.Generic;
 
-namespace KillChord.Runtime.Domain.InGame.Music
+namespace KillChord.Runtime.Application.InGame.Music
 {
     /// <summary>
     ///     使える拍子の組み合わせから、リズム判定の定義（ゲージの範囲）を作るクラス。
     ///     通常の拍子は、隣り合う拍子の拍の位置（1小節 ÷ 拍子）の中間を境目にして範囲を分ける。
     ///     ジャストの付近だけを判定範囲にする拍子は、ジャストの幅に倍率を掛けた幅を、ジャストの中心から前後に取る。
+    ///     どの拍子を使えるか（解放条件）はこのクラスでは扱わず、呼び出し側が決める。
     /// </summary>
     public class RhythmJudgmentDefinitionFactory
     {
@@ -48,39 +49,6 @@ namespace KillChord.Runtime.Domain.InGame.Music
 
         /// <summary> 設定されている全ての拍子。 </summary>
         public IReadOnlyList<BeatType> AllBeatTypes => _allBeatTypes;
-
-        /// <summary>
-        ///     クリア済みのステージと挑戦中のステージから、使える拍子を求める。
-        ///     解放条件のステージに挑戦中の場合も、その拍子を使える。
-        /// </summary>
-        /// <param name="clearedStageIds"> クリア済みのステージID。 </param>
-        /// <param name="currentStageId"> 挑戦中のステージID。無い場合はnull。 </param>
-        /// <returns> 使える拍子。 </returns>
-        public IReadOnlyList<BeatType> ResolveAvailableBeatTypes(
-            IReadOnlyCollection<StageId> clearedStageIds,
-            StageId? currentStageId)
-        {
-            if (clearedStageIds == null)
-            {
-                throw new ArgumentNullException(nameof(clearedStageIds));
-            }
-
-            HashSet<StageId> clearedStages = new(clearedStageIds);
-            List<BeatType> availableBeatTypes = new(_settings.Count);
-            for (int i = 0; i < _settings.Count; i++)
-            {
-                BeatJudgmentSetting setting = _settings[i];
-                bool isUnlocked = !setting.HasUnlockCondition
-                    || clearedStages.Contains(setting.UnlockStageId)
-                    || (currentStageId.HasValue && currentStageId.Value.Equals(setting.UnlockStageId));
-                if (isUnlocked)
-                {
-                    availableBeatTypes.Add(setting.BeatType);
-                }
-            }
-
-            return availableBeatTypes;
-        }
 
         /// <summary>
         ///     使える拍子だけでリズム判定の定義を作る。使えない拍子は、範囲もジャストもゲージから消える。

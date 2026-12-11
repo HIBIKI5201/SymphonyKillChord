@@ -201,7 +201,9 @@ namespace KillChord.Runtime.Composition.InGame.Music
             IReadOnlyList<StageId> clearedStageIds = Manuscript.IsLoaded<SaveData>()
                 ? new SaveDataClearStageRepository(Manuscript.Get<SaveData>().StageProgress).GetClearedStageIds()
                 : Array.Empty<StageId>();
-            IReadOnlyList<BeatType> availableBeatTypes = factory.ResolveAvailableBeatTypes(
+            BeatTypeUnlockResolver unlockResolver = new(_rhythmJudgmentDefinitionAsset.GetUnlockStageIds());
+            IReadOnlyList<BeatType> availableBeatTypes = unlockResolver.ResolveAvailableBeatTypes(
+                factory.AllBeatTypes,
                 clearedStageIds,
                 selectedBattleStageState.CurrentStageDefinition.StageId);
             return factory.Create(availableBeatTypes);
