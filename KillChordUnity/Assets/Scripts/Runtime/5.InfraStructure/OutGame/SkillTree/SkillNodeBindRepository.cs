@@ -31,10 +31,6 @@ namespace KillChord.Runtime.InfraStructure.OutGame.SkillTree
         /// </summary>
         public SkillNodeBindData FindByName(string name)
         {
-#if UNITY_EDITOR
-            // エディタではアセットの編集を反映するため、毎回作り直す。
-            _nameMap = null;
-#endif
             if (name == null)
             {
                 return null;
@@ -46,6 +42,12 @@ namespace KillChord.Runtime.InfraStructure.OutGame.SkillTree
 
         /// <inheritdoc/>
         protected override IReadOnlyList<SkillNodeBindData> GetEntries() => _skillNodeBinds;
+
+        /// <inheritdoc/>
+        protected override void OnCacheInvalidated()
+        {
+            _nameMap = null;
+        }
 
         [SerializeField, FormerlySerializedAs("SkillNodeBinds"), Tooltip("スキルノードの対応データ一覧。")]
         private SkillNodeBindData[] _skillNodeBinds;

@@ -461,7 +461,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
         {
             SaveData saveData = Manuscript.IsLoaded<SaveData>()
                 ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>();
+                : await Manuscript.LoadAsync<SaveData>(destroyCancellationToken);
             return saveData.ResourceInventory.GetAmount(GameResourceIds.SkillLevelupPoint);
         }
 
