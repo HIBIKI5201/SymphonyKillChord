@@ -2,7 +2,7 @@ using KillChord.Runtime.Domain.OutGame.SkillBuild;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace KillChord.Runtime.Application
+namespace KillChord.Runtime.Application.OutGame.SkillBuild
 {
     /// <summary>
     ///     プレイヤーの取得済みスキルに関するデータの永続化や取得を担当するリポジトリインターフェース。

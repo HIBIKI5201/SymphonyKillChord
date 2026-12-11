@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-namespace KillChord.Runtime.View
+namespace KillChord.Runtime.View.InGame.Animation
 {
     /// <summary>
     ///     アニメーションカタログの1件分の表示設定です。

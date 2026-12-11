@@ -12,7 +12,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Skill
     /// <summary>
     ///     スキル専用の攻撃実行アダプターです。
     /// </summary>
-    public sealed class SkillAttackController : IAttackController
+    public sealed class SkillAttackController : IAttackExecutionPort
     {
         /// <summary>
         ///     スキル専用攻撃コントローラーを初期化します。

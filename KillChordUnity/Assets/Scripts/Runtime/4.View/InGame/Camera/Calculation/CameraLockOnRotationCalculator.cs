@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace KillChord.Runtime.View.InGame.Camera
+namespace KillChord.Runtime.View.InGame.Camera.Calculation
 {
     /// <summary>
     ///     カメラのロックオン時の回転制御を担当するクラス。

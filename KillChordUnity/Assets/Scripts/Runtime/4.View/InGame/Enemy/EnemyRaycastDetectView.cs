@@ -2,6 +2,7 @@ using KillChord.Runtime.Adaptor.InGame.Enemy;
 using System;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
+using KillChord.Runtime.Adaptor.InGame.Enemy.Boss;
 
 namespace KillChord.Runtime.View.InGame.Enemy
 {

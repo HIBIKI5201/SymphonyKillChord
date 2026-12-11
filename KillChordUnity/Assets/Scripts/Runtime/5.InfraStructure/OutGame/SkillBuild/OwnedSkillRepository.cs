@@ -9,17 +9,15 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
+using KillChord.Runtime.Application.OutGame.SkillBuild;
 
-namespace KillChord.Runtime.InfraStructure
+namespace KillChord.Runtime.InfraStructure.OutGame.SkillBuild
 {
     /// <summary>
     ///     入手済みスキルリポジトリの実装クラス。
     /// </summary>
     [CreateAssetMenu(fileName = nameof(OwnedSkillRepository),
         menuName = PathConst.CREATE_ASSET_MENU_PATH + "SkillBuild/" + nameof(OwnedSkillRepository))]
-    /// <summary>
-    ///     入手済みスキルを管理するリポジトリ。
-    /// </summary>
     public class OwnedSkillRepository : ScriptableObject, IOwnedSkillRepository
     {
         /// <summary>

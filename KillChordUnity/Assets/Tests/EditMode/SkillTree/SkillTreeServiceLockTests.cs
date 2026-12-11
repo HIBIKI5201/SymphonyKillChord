@@ -5,6 +5,8 @@ using KillChord.Tests.EditMode.Savedata;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
+using KillChord.Runtime.Domain.OutGame.SkillTree.Entity;
+using KillChord.Runtime.Domain.OutGame.SkillTree.ValueObject;
 
 namespace KillChord.Tests.EditMode.SkillTree
 {

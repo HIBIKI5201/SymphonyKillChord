@@ -11,9 +11,6 @@ namespace KillChord.Runtime.InfraStructure.InGame.Character
     [CreateAssetMenu(
         fileName = nameof(CharacterDefinitionRepository),
         menuName = "KillChord/Character/" + nameof(CharacterDefinitionRepository))]
-    /// <summary>
-    ///     キャラクター定義を ID で検索するリポジトリ。
-    /// </summary>
     public sealed class CharacterDefinitionRepository
         : ScriptableObjectRepositoryBase<CharacterDefinitionId, CharacterDefinitionAsset, CharacterDefinitionAsset>
     {

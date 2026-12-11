@@ -2,6 +2,7 @@ using KillChord.Runtime.Domain.OutGame.StageSelect;
 using KillChord.Runtime.Domain.Persistent.Savedata;
 using System;
 using System.Collections.Generic;
+using KillChord.Runtime.Application.OutGame.StageSelect;
 
 namespace KillChord.Runtime.InfraStructure.OutGame.StageSelect
 {

@@ -1,5 +1,6 @@
 using KillChord.Runtime.Domain.OutGame.SkillTree;
 using System.Collections.Generic;
+using KillChord.Runtime.Domain.OutGame.SkillTree.Entity;
 
 namespace KillChord.Runtime.Application.OutGame.SkillTree
 {

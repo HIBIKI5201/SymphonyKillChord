@@ -1,7 +1,7 @@
 using KillChord.Runtime.Adaptor.InGame.Animation;
 using UnityEngine;
 
-namespace KillChord.Runtime.View
+namespace KillChord.Runtime.View.InGame.Animation
 {
     /// <summary>
     ///     キャラクターアニメーションの連続状態を保持するViewModel。

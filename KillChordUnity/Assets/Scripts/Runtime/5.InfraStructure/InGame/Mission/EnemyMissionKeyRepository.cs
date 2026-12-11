@@ -11,9 +11,6 @@ namespace KillChord.Runtime.InfraStructure.InGame.Mission
     [CreateAssetMenu(
         fileName = nameof(EnemyMissionKeyRepository),
         menuName = "KillChord/Mission/" + nameof(EnemyMissionKeyRepository))]
-    /// <summary>
-    ///     敵のミッションキーを ID で検索するリポジトリ。
-    /// </summary>
     public sealed class EnemyMissionKeyRepository
         : ScriptableObjectRepositoryBase<EnemyMissionKey, EnemyMissionKeyAsset, EnemyMissionKeyAsset>
     {

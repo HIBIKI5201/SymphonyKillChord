@@ -4,7 +4,7 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace KillChord.Runtime.View.InGame.Skill
+namespace KillChord.Runtime.View.InGame.Skill.SkillUI
 {
     /// <summary>
     ///     スキル一覧UIの、コマンド1拍分の表示を管理するクラス。

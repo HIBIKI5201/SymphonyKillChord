@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace KillChord.Runtime.Adaptor.InGame.Skill
+namespace KillChord.Runtime.Adaptor.InGame.Skill.SkillUI
 {
     /// <summary>
     ///     リズムGUI下部のスキルコマンド表示を、全スキルの入力進捗から横断的に制御するコントローラー。

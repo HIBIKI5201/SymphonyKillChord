@@ -1,6 +1,6 @@
 using System;
 
-namespace KillChord.Runtime.Adaptor.InGame.Skill
+namespace KillChord.Runtime.Adaptor.InGame.Skill.SkillUI
 {
     /// <summary>
     ///     スキル入力進行状態をViewに反映するプレゼンタークラス。

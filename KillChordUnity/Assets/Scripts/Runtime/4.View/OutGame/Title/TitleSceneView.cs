@@ -246,15 +246,27 @@ namespace KillChord.Runtime.View.OutGame.Title
         ///     アウトゲームシーンに遷移する。
         /// </summary>
         /// <param name="evt"></param>
-        private void OnPointDownEvent(PointerDownEvent evt)
+        private async void OnPointDownEvent(PointerDownEvent evt)
         {
-            StartGame();
+            try
+            {
+                await StartGameAsync();
+            }
+            catch (OperationCanceledException)
+            {
+                // 画面の破棄による中断は正常系として扱う。
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception, this);
+            }
         }
 
         /// <summary>
         ///     アウトゲームシーンへ遷移してゲームを開始する。
         /// </summary>
-        private async void StartGame()
+        /// <returns> 遷移の完了を待つAwaitable。 </returns>
+        private async Awaitable StartGameAsync()
         {
             // 開始処理中や操作できない状態では受け付けない。
             if (_isDisposed || _isStarting || !_touchArea.enabledInHierarchy)
@@ -302,11 +314,10 @@ namespace KillChord.Runtime.View.OutGame.Title
             else
             {
                 RestoreStartInteraction();
-#if UNITY_EDITOR
                 Debug.LogError(
                     $"[{nameof(TitleSceneView)}] "
-                    + $"{_currentSceneName} -> {_targetSceneName} への遷移に失敗しました。");
-#endif
+                    + $"{_currentSceneName} -> {_targetSceneName} への遷移に失敗しました。",
+                    this);
             }
         }
 
@@ -345,10 +356,22 @@ namespace KillChord.Runtime.View.OutGame.Title
         ///     決定操作でゲームを開始する。
         /// </summary>
         /// <param name="evt"> ナビゲーション決定イベント。 </param>
-        private void OnNavigationSubmit(NavigationSubmitEvent evt)
+        private async void OnNavigationSubmit(NavigationSubmitEvent evt)
         {
-            StartGame();
+            // 決定操作が他の要素へ伝わらないよう、待つ前に止める。
             evt.StopPropagation();
+            try
+            {
+                await StartGameAsync();
+            }
+            catch (OperationCanceledException)
+            {
+                // 画面の破棄による中断は正常系として扱う。
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception, this);
+            }
         }
 
         /// <summary>

@@ -1,7 +1,7 @@
 using System;
 using KillChord.Runtime.Adaptor.InGame.Animation;
 
-namespace KillChord.Runtime.View
+namespace KillChord.Runtime.View.InGame.Animation
 {
     /// <summary>
     ///     キャラクター共通の瞬間アニメーションイベントを伝達するSignal。

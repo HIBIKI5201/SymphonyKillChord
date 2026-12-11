@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace KillChord.Runtime.View
+namespace KillChord.Runtime.View.InGame.Animation
 {
     /// <summary>
     ///     ワンショットアニメーションの時間進行とブレンド時間を計算する。

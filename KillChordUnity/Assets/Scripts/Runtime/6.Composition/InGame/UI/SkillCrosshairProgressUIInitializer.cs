@@ -6,6 +6,8 @@ using KillChord.Runtime.Domain.InGame.Skill;
 using KillChord.Runtime.View.InGame.Skill;
 using SymphonyFramework.PartituraModule;
 using UnityEngine;
+using KillChord.Runtime.Adaptor.InGame.Skill.SkillUI;
+using KillChord.Runtime.View.InGame.Skill.SkillUI;
 
 namespace KillChord.Runtime.Composition.InGame.UI
 {

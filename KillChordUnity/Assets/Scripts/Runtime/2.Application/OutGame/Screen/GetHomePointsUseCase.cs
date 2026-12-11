@@ -35,27 +35,4 @@ namespace KillChord.Runtime.Application.OutGame.Screen
 
         private readonly ISaveDataStore _saveDataStore;
     }
-
-    /// <summary>
-    ///     ホーム画面のトップバーに表示するポイントの組。
-    /// </summary>
-    public readonly struct HomePoints
-    {
-        /// <summary>
-        ///     ポイントの組を初期化します。
-        /// </summary>
-        /// <param name="rebuildPoints"> 改造ポイント。 </param>
-        /// <param name="unlockPoints"> 解放ポイント。 </param>
-        public HomePoints(int rebuildPoints, int unlockPoints)
-        {
-            RebuildPoints = rebuildPoints;
-            UnlockPoints = unlockPoints;
-        }
-
-        /// <summary> 改造ポイント。 </summary>
-        public int RebuildPoints { get; }
-
-        /// <summary> 解放ポイント。 </summary>
-        public int UnlockPoints { get; }
-    }
 }

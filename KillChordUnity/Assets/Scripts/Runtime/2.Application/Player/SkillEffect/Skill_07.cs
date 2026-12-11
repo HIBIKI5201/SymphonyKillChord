@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Random = UnityEngine.Random;
+using KillChord.Runtime.Application.InGame.Battle;
 
 namespace KillChord.Runtime.Application.Player.SkillEffect
 {
@@ -21,7 +22,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
         ///     スキル効果を初期化します。
         /// </summary>
         /// <param name="attackController"> 攻撃実行器です。 </param>
-        public Skill_07(IAttackController attackController)
+        public Skill_07(IAttackExecutionPort attackController)
         {
             _attackController = attackController ?? throw new ArgumentNullException(nameof(attackController));
         }
@@ -81,7 +82,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
 
         private const float PLAYER_DAMAGE_UNIT_MULTIPLIER = 10f;
 
-        private readonly IAttackController _attackController;
+        private readonly IAttackExecutionPort _attackController;
         private readonly Dictionary<CharacterEntity, int> _hitCounts = new();
         private readonly List<int> _candidateIndices = new();
 

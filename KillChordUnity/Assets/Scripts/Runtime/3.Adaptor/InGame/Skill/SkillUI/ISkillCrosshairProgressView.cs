@@ -1,4 +1,4 @@
-namespace KillChord.Runtime.Adaptor.InGame.Skill
+namespace KillChord.Runtime.Adaptor.InGame.Skill.SkillUI
 {
     /// <summary>
     ///     クロスヘア上のリズムコマンド表示Viewインタフェース。

@@ -5,6 +5,8 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
+using KillChord.Runtime.Domain.OutGame.SkillTree.Entity;
+using KillChord.Runtime.Domain.OutGame.SkillTree.ValueObject;
 
 namespace KillChord.Runtime.InfraStructure.OutGame.SkillTree
 {

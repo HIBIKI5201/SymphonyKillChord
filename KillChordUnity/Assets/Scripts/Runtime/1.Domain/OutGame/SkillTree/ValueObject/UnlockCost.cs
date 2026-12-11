@@ -1,6 +1,6 @@
 using System;
 
-namespace KillChord.Runtime.Domain.OutGame.SkillTree
+namespace KillChord.Runtime.Domain.OutGame.SkillTree.ValueObject
 {
     /// <summary>
     /// スキルのアンロックに必要なコストを表します。

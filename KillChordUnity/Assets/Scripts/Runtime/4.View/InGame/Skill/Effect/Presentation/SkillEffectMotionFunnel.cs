@@ -4,7 +4,7 @@ using LitMotion;
 using Unity.Transforms;
 using UnityEngine;
 
-namespace KillChord.Runtime.View
+namespace KillChord.Runtime.View.InGame.Skill.Effect.Presentation
 {
     /// <summary>
     ///     エフェクトを螺旋状に回しながら到達点へ移動させるスキル演出。

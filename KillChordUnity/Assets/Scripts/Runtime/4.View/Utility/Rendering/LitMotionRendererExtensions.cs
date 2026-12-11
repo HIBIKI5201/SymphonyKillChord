@@ -2,7 +2,7 @@ using System;
 using LitMotion;
 using UnityEngine;
 
-namespace KillChord.Runtime.Utility.Rendering
+namespace KillChord.Runtime.View.Utility.Rendering
 {
     /// <summary>
     ///     LitMotionのモーションをRendererのMaterialPropertyBlockへバインドする拡張です。

@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace KillChord.Runtime.View
+namespace KillChord.Runtime.View.InGame.Animation
 {
     /// <summary>
     ///     ジャスト成立時のスローモーションと、その後に遅れを取り戻す再生倍率を時刻から計算する。

@@ -34,6 +34,8 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using UnityEngine;
+using KillChord.Runtime.Adaptor.InGame.Skill.SkillUI;
+using KillChord.Runtime.View.InGame.Skill.SkillUI;
 
 namespace KillChord.Runtime.Composition.InGame.Skill
 {

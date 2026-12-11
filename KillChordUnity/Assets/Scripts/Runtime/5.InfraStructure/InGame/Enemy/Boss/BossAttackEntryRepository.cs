@@ -1,7 +1,7 @@
 ﻿using KillChord.Runtime.Utility.Constant;
 using UnityEngine;
 
-namespace KillChord.Runtime.InfraStructure.InGame.Enemy
+namespace KillChord.Runtime.InfraStructure.InGame.Enemy.Boss
 {
     /// <summary>
     ///     ボスの攻撃定義の集合。

@@ -3,7 +3,7 @@ using KillChord.Runtime.Domain.InGame.Battle;
 using KillChord.Runtime.Utility.Diagnostics;
 using UnityEngine;
 
-namespace KillChord.Runtime.Application.InGame.Enemy
+namespace KillChord.Runtime.Application.InGame.Enemy.Boss
 {
     /// <summary>
     ///     敵の3方向攻撃のUsecaseクラス。

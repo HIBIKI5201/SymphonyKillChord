@@ -1,6 +1,6 @@
 using System;
 
-namespace KillChord.Runtime.Domain.OutGame.SkillTree
+namespace KillChord.Runtime.Domain.OutGame.SkillTree.ValueObject
 {
     /// <summary>
     ///     スキルツリーで使用するアンロックポイントを表します。

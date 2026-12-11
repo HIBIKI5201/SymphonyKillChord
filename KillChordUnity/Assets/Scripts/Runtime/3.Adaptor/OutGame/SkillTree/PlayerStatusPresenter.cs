@@ -3,6 +3,8 @@ using KillChord.Runtime.Domain.OutGame.SkillTree;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using KillChord.Runtime.Domain.OutGame.SkillTree.Entity;
+using KillChord.Runtime.Domain.OutGame.SkillTree.ValueObject;
 
 namespace KillChord.Runtime.Adaptor.OutGame.SkillTree
 {
