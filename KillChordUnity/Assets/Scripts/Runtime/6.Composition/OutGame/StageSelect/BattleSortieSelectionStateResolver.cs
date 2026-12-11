@@ -16,7 +16,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         /// <returns> 生成したサービスです。 </returns>
         public static BattleSortieSelectionService CreateSelectionService()
         {
-            return new BattleSortieSelectionService(ResolveSelectedBattleStageState, ResolveSelectedMissionState);
+            return new BattleSortieSelectionService(ResolveSelectedBattleStageState, CreateMissionSelectController);
         }
 
         /// <summary>
@@ -33,6 +33,15 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             selectedBattleStageState = new SelectedBattleStageState();
             Partitura.Register(selectedBattleStageState, LifetimeEnum.Persistent);
             return selectedBattleStageState;
+        }
+
+        /// <summary>
+        ///     共有のミッション選択状態を操作するControllerを生成します。
+        /// </summary>
+        /// <returns> 生成したControllerです。 </returns>
+        private static OutGameMissionSelectController CreateMissionSelectController()
+        {
+            return new OutGameMissionSelectController(ResolveSelectedMissionState());
         }
 
         /// <summary>

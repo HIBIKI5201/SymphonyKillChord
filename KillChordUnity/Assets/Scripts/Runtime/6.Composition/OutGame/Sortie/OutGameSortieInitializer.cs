@@ -35,28 +35,22 @@ namespace KillChord.Runtime.Composition.OutGame.Sortie
         {
             if (!Partitura.TryGet(out OutGameUIEvent outGameUIEvent))
             {
-#if UNITY_EDITOR
                 Debug.LogError($"[{nameof(OutGameSortieInitializer)}] OutGameUIEvent が取得できませんでした。", this);
-#endif
                 return false;
             }
 
             if (!Partitura.TryGet(out InputComposition inputComposition))
             {
-#if UNITY_EDITOR
                 Debug.LogError($"[{nameof(OutGameSortieInitializer)}] InputComposition が取得できませんでした。", this);
-#endif
                 return false;
             }
 
             if (!Partitura.TryGet(out SceneTransitionUseCase sceneTransitionUseCase))
             {
-#if UNITY_EDITOR
                 Debug.LogError(
                     $"[{nameof(OutGameSortieInitializer)}] " +
                     $"{nameof(SceneTransitionUseCase)}が取得できませんでした。",
                     this);
-#endif
                 return false;
             }
 

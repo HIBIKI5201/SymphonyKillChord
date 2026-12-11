@@ -11,9 +11,12 @@ namespace KillChord.Runtime.View.InGame.Sequence
         /// <summary>
         ///     ステージに生成されたプレイヤーを設定します。
         /// </summary>
-        public void Initialize(Transform player)
+        /// <param name="player"> 注視するプレイヤーのTransform。 </param>
+        /// <param name="mainCamera"> 戦闘を映しているメインカメラ。 </param>
+        public void Initialize(Transform player, UnityEngine.Camera mainCamera)
         {
             _player = player;
+            _mainCamera = mainCamera;
         }
 
         /// <summary>
@@ -21,7 +24,7 @@ namespace KillChord.Runtime.View.InGame.Sequence
         /// </summary>
         public void Play(float duration)
         {
-            UnityEngine.Camera mainCamera = UnityEngine.Camera.main;
+            UnityEngine.Camera mainCamera = _mainCamera;
             if (_player == null || _virtualCamera == null || mainCamera == null)
             {
                 Debug.LogError($"[{nameof(StageClearCameraView)}] プレイヤーまたはカメラが未設定です。", this);
@@ -83,6 +86,7 @@ namespace KillChord.Runtime.View.InGame.Sequence
         private float _duration;
         private float _elapsed;
         private bool _ownsCamera;
+        private UnityEngine.Camera _mainCamera;
 
         /// <summary>
         ///     ゲーム停止中も演出を進め、リザルト表示中は正面の構図を保持します。

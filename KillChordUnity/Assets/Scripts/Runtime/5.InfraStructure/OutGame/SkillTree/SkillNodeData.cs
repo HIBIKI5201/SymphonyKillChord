@@ -5,6 +5,7 @@ using KillChord.Runtime.View.Persistent.Localization;
 using SymphonyFramework.Attribute;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.Video;
 
 namespace KillChord.Runtime.InfraStructure.OutGame.SkillTree
@@ -20,12 +21,21 @@ namespace KillChord.Runtime.InfraStructure.OutGame.SkillTree
 
         /// <summary> 親ノード数を取得する。 </summary>
         public int ParentNodeCount => _parentNodeIds == null ? 0 : _parentNodeIds.Length;
-        /// <summary> 解放に必要なポイント </summary>
-        public int UnlockCost;
-        /// <summary> スキル説明文 </summary>
-        [TextArea] public string SkillDetail;
-        /// <summary> スキルプレビュー動画 </summary>
-        public VideoClip PreviewVideoClip;
+        /// <summary> 解放に必要なポイント。 </summary>
+        public int UnlockCost => _unlockCost;
+
+        /// <summary> スキル説明文。 </summary>
+        public string SkillDetail => _skillDetail;
+
+        /// <summary> スキルプレビュー動画。 </summary>
+        public VideoClip PreviewVideoClip => _previewVideoClip;
+
+        [SerializeField, FormerlySerializedAs("UnlockCost"), Tooltip("解放に必要なポイント。")]
+        private int _unlockCost;
+        [SerializeField, TextArea, FormerlySerializedAs("SkillDetail"), Tooltip("スキル説明文。")]
+        private string _skillDetail;
+        [SerializeField, FormerlySerializedAs("PreviewVideoClip"), Tooltip("スキルプレビュー動画。")]
+        private VideoClip _previewVideoClip;
 
         [Header("ノードを解放した時の報酬")]
         [SerializeReference, SubclassSelector, Tooltip("ノードを解放した時に獲得するステータスボーナス効果。")]

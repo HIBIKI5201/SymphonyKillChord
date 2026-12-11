@@ -9,7 +9,7 @@ namespace KillChord.Runtime.Adaptor.Persistent.SceneManagement
     /// <summary>
     ///     Viewからのシーン遷移要求を受け取り、シーン遷移サービスを呼び出すコントローラー。
     /// </summary>
-    public class SceneTransitionController
+    public class SceneTransitionController : IDisposable
     {
         /// <summary>
         ///     常駐寿命と初期化待機上限を指定して生成します。
@@ -237,6 +237,15 @@ namespace KillChord.Runtime.Adaptor.Persistent.SceneManagement
             _scenarioBattleSceneName = null;
             _scenarioBattleInitializationToken = default;
             _isScenarioBattleSortieActive = false;
+        }
+
+        /// <summary>
+        ///     進行中の専用出撃の初期化を止め、保持しているキャンセル用の資源を破棄します。
+        /// </summary>
+        public void Dispose()
+        {
+            _scenarioBattleInitializationStop?.Cancel();
+            EndScenarioBattleSortie();
         }
 
         /// <summary>

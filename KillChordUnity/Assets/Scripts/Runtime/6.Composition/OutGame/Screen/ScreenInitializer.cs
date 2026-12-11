@@ -272,32 +272,24 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
         {
             if (!Partitura.TryGet(out _outGameUIEvent))
             {
-#if UNITY_EDITOR
                 Debug.LogError($"[{nameof(ScreenInitializer)}] OutGameUIEvent が取得できませんでした.", this);
-#endif
                 return false;
             }
 
             if (_uiDocument == null)
             {
-#if UNITY_EDITOR
                 Debug.LogError($"[{nameof(ScreenInitializer)}] UIDocument が設定されていません。", this);
-#endif
                 return false;
             }
             if (_loadedScreenRuleData == null)
             {
-#if UNITY_EDITOR
                 Debug.LogError($"[{nameof(ScreenInitializer)}] ScreenRuleData が設定されていません。", this);
-#endif
                 return false;
             }
 
             if (!Partitura.TryGet(out _sceneTransitionController))
             {
-#if UNITY_EDITOR
                 Debug.LogError($"[{nameof(ScreenInitializer)}] SceneTransitionController が取得できませんでした.", this);
-#endif
                 return false;
             }
 
@@ -318,44 +310,32 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
             // 各画面のルート要素が見つからない場合は、エラーログを出力して初期化を中断します。
             if (homeRoot == null)
             {
-#if UNITY_EDITOR
                 Debug.LogError($"[{nameof(ScreenInitializer)}] {HOMESCREEN_NAME} が見つかりませんでした。", this);
-#endif
                 return false;
             }
             if (stageSelectRoot == null)
             {
-#if UNITY_EDITOR
                 Debug.LogError($"[{nameof(ScreenInitializer)}] {STAGESELECTSCREEN_NAME} が見つかりませんでした。", this);
-#endif
                 return false;
             }
             if (skillTreeRoot == null)
             {
-#if UNITY_EDITOR
                 Debug.LogError($"[{nameof(ScreenInitializer)}] {SKILLTREESCREEN_NAME} が見つかりませんでした。", this);
-#endif
                 return false;
             }
             if (playerStatusRoot == null)
             {
-#if UNITY_EDITOR
                 Debug.LogError($"[{nameof(ScreenInitializer)}] {SKILLTREESCREEN_PLAYERSTATUS_NAME} が見つかりませんでした。", this);
-#endif
                 return false;
             }
             if (skillBuildRoot == null)
             {
-#if UNITY_EDITOR
                 Debug.LogError($"[{nameof(ScreenInitializer)}] {SKILLBUILDSCREEN_NAME} が見つかりませんでした。", this);
-#endif
                 return false;
             }
             if (settingRoot == null)
             {
-#if UNITY_EDITOR
                 Debug.LogError($"[{nameof(ScreenInitializer)}] {SETTINGSCREEN_NAME} が見つかりませんでした。", this);
-#endif
                 return false;
             }
 

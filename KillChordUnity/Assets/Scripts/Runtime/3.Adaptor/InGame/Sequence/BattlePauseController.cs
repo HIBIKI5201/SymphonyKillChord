@@ -5,7 +5,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Sequence
     /// <summary>
     ///     戦闘ポーズのコントローラー。
     /// </summary>
-    public class BattlePauseController : IScenarioBattlePauseController
+    public class BattlePauseController : IScenarioBattlePauseController, IDisposable
     {
         /// <summary>
         ///     ポーズ処理のモジュールを指定して生成する。
@@ -189,11 +189,29 @@ namespace KillChord.Runtime.Adaptor.InGame.Sequence
             return true;
         }
 
+        /// <summary>
+        ///     ポーズ処理のモジュールへの購読を解除する。
+        /// </summary>
+        public void Dispose()
+        {
+            if (_isDisposed)
+            {
+                return;
+            }
+
+            _isDisposed = true;
+            if (_module != null)
+            {
+                _module.OnResumeCountdownCompleted -= HandleResumeCountdownCompleted;
+            }
+        }
+
         private bool _wasPausedBeforeScenario;
         private bool _isScenarioPauseActive;
         private bool _isPaused;
         private bool _isResumeCountingDown;
         private bool _isResumeLocked;
+        private bool _isDisposed;
         private readonly IBattlePauseModule _module;
 
         /// <summary>

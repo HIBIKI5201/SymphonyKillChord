@@ -1,6 +1,8 @@
 using KillChord.Runtime.Domain.OutGame.SkillTree;
 using KillChord.Runtime.Utility.Identity;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace KillChord.Runtime.InfraStructure.OutGame.SkillTree
 {
@@ -14,12 +16,21 @@ namespace KillChord.Runtime.InfraStructure.OutGame.SkillTree
         /// <summary> 対応するスキルノードのIDを取得する。 </summary>
         public SkillNodeId SkillNodeId => new SkillNodeId(_skillNodeId.Id);
 
-        /// <summary> UI Toolkit上の要素名 </summary>
-        public string NodeName;
-        /// <summary> 来ている方向の接続線の要素名 </summary>
-        public string[] FromConnNames;
-        /// <summary> 次に行ける接続線の要素名 </summary>
-        public string[] ToConnNames;
+        /// <summary> UI Toolkit上の要素名。 </summary>
+        public string NodeName => _nodeName;
+
+        /// <summary> 来ている方向の接続線の要素名。 </summary>
+        public IReadOnlyList<string> FromConnNames => _fromConnNames;
+
+        /// <summary> 次に行ける接続線の要素名。 </summary>
+        public IReadOnlyList<string> ToConnNames => _toConnNames;
+
+        [SerializeField, FormerlySerializedAs("NodeName"), Tooltip("UI Toolkit上の要素名。")]
+        private string _nodeName;
+        [SerializeField, FormerlySerializedAs("FromConnNames"), Tooltip("来ている方向の接続線の要素名。")]
+        private string[] _fromConnNames;
+        [SerializeField, FormerlySerializedAs("ToConnNames"), Tooltip("次に行ける接続線の要素名。")]
+        private string[] _toConnNames;
 
         [SerializeField, Tooltip("対応するスキルノードのID。")]
         [SourceDataCollection("SkillNode")]

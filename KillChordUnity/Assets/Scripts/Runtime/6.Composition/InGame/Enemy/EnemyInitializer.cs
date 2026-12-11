@@ -219,7 +219,15 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
 
             PrewarmEnemyPools();
 
-            _enemySpawnPositionSearcher.Initialize(_playerView.transform);
+            // 敵の生成位置はシーンに置かれているため、Composition層で集めてViewへ渡す。
+            SpawnPositionPair[] spawnPositionPairs = FindObjectsByType<SpawnPositionPair>(FindObjectsSortMode.None);
+            if (spawnPositionPairs.Length < 1)
+            {
+                Debug.LogError($"[{nameof(EnemyInitializer)}] 敵の生成位置（{nameof(SpawnPositionPair)}）がシーンに見つかりません。", this);
+                return false;
+            }
+
+            _enemySpawnPositionSearcher.Initialize(_playerView.transform, spawnPositionPairs);
             _enemyInfantrySpawner.Initialize();
             _enemyArtillerySpawner.Initialize();
 

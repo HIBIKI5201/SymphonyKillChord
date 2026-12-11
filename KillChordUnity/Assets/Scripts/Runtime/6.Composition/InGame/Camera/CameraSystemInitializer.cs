@@ -10,9 +10,6 @@ using KillChord.Runtime.Composition.Bootstrap;
 using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
-#if UNITY_EDITOR
-#endif
-
 namespace KillChord.Runtime.Composition.InGame.Camera
 {
     /// <summary>

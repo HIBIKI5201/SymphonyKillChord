@@ -8,7 +8,6 @@ using UnityEngine;
 
 namespace KillChord.Runtime.Composition.InGame.UI
 {
-    using Camera = UnityEngine.Camera;
     /// <summary>
     ///     ロックオン中の敵HP HUDに関するクラスの生成と依存関係の解決を行う初期化クラス。
     /// </summary>
@@ -40,35 +39,26 @@ namespace KillChord.Runtime.Composition.InGame.UI
                 return false;
             }
 
-            if (_view == null)
+            // HUDの位置計算には、シーンの依存として登録されたメインカメラを使う。
+            SceneDependencyModuleContainer sceneDependencyContainer = ServiceLookup.GetOrNull<SceneDependencyModuleContainer>();
+            if (sceneDependencyContainer == null || sceneDependencyContainer.MainCamera == null)
             {
-                Debug.LogError($"{nameof(_view)} がアサインされていません。");
+                Debug.LogError($"[{nameof(HUDEnemyHealthInitializer)}] メインカメラを取得できません。", this);
                 return false;
             }
 
-            if (Camera.main == null)
-            {
-                Debug.LogError($"[{nameof(HUDEnemyHealthInitializer)}] {nameof(Camera)}.main が見つかりません。", this);
-                return false;
-            }
-
-            _viewModel = new HUDEnemyHealthViewModel(_view);
+            _viewModel = new HUDEnemyHealthViewModel(sceneDependencyContainer.MainCamera);
+            _view.Bind(_viewModel);
             _presenter = new HUDEnemyHealthPresenter(targetSystemModuleContainer.TargetSystemController, _viewModel);
             _view.OnUpdate += _presenter.Update;
 
             return true;
         }
 
-        [SerializeField, Tooltip("ロックオン中の敵HPを表示する View コンポーネント。")]
-        private HUDEnemyHealthView _view;
-
-        private HUDEnemyHealthViewModel _viewModel;
-        private HUDEnemyHealthPresenter _presenter;
-
         /// <summary>
-        ///     ビューの更新イベントからプレゼンターの購読を解除する。
+        ///     ビューの更新イベントからプレゼンターの購読を解除し、ViewModelを破棄する。
         /// </summary>
-        private void OnDestroy()
+        public override void Shutdown()
         {
             if (_view != null && _presenter != null)
             {
@@ -78,6 +68,20 @@ namespace KillChord.Runtime.Composition.InGame.UI
             _viewModel?.Dispose();
             _viewModel = null;
             _presenter = null;
+        }
+
+        [SerializeField, Tooltip("ロックオン中の敵HPを表示する View コンポーネント。")]
+        private HUDEnemyHealthView _view;
+
+        private HUDEnemyHealthViewModel _viewModel;
+        private HUDEnemyHealthPresenter _presenter;
+
+        /// <summary>
+        ///     終了処理を経ずに破棄された場合も、購読を残さないよう終了する。
+        /// </summary>
+        private void OnDestroy()
+        {
+            Shutdown();
         }
     }
 }

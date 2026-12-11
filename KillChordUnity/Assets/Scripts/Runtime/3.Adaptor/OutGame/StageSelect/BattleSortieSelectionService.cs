@@ -15,15 +15,15 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
         ///     選択状態はシーン間で共有されるため、出撃準備のたびに取得します。
         /// </summary>
         /// <param name="selectedBattleStageStateResolver"> バトルステージ選択状態を返す処理です。 </param>
-        /// <param name="selectedMissionStateResolver"> ミッション選択状態を返す処理です。 </param>
+        /// <param name="missionSelectControllerResolver"> 共有のミッション選択状態を操作するControllerを返す処理です。 </param>
         public BattleSortieSelectionService(
             Func<SelectedBattleStageState> selectedBattleStageStateResolver,
-            Func<SelectedMissionState> selectedMissionStateResolver)
+            Func<OutGameMissionSelectController> missionSelectControllerResolver)
         {
             _selectedBattleStageStateResolver = selectedBattleStageStateResolver
                 ?? throw new ArgumentNullException(nameof(selectedBattleStageStateResolver));
-            _selectedMissionStateResolver = selectedMissionStateResolver
-                ?? throw new ArgumentNullException(nameof(selectedMissionStateResolver));
+            _missionSelectControllerResolver = missionSelectControllerResolver
+                ?? throw new ArgumentNullException(nameof(missionSelectControllerResolver));
         }
 
         /// <summary>
@@ -45,13 +45,13 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
             }
 
             SelectedBattleStageState selectedBattleStageState = _selectedBattleStageStateResolver();
-            SelectedMissionState selectedMissionState = _selectedMissionStateResolver();
+            OutGameMissionSelectController missionSelectController = _missionSelectControllerResolver();
             selectedBattleStageState.SelectBattleStage(stageDefinition, returnSceneName);
-            new OutGameMissionSelectController(selectedMissionState).Select(stageDefinition.MissionId);
+            missionSelectController.Select(stageDefinition.MissionId);
             return true;
         }
 
         private readonly Func<SelectedBattleStageState> _selectedBattleStageStateResolver;
-        private readonly Func<SelectedMissionState> _selectedMissionStateResolver;
+        private readonly Func<OutGameMissionSelectController> _missionSelectControllerResolver;
     }
 }

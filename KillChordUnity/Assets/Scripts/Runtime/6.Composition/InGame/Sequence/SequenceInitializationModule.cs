@@ -165,7 +165,15 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
             _stageSequenceVoiceView.Initialize(
                 playerContainer.PlayerView);
 
-            _stageSequenceView.InitializeClearCamera(playerContainer.PlayerView.transform);
+            // クリア演出の始点には、シーンの依存として登録されたメインカメラを使う。
+            UnityEngine.Camera mainCamera = ServiceLookup.GetOrNull<SceneDependencyModuleContainer>()?.MainCamera;
+            if (mainCamera == null)
+            {
+                Debug.LogError($"[{nameof(SequenceInitializationModule)}] メインカメラを取得できません。", this);
+                return false;
+            }
+
+            _stageSequenceView.InitializeClearCamera(playerContainer.PlayerView.transform, mainCamera);
 
             _stageResultController = stageResultContainer.Controller;
 
@@ -247,6 +255,8 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
                 _isRegistered = false;
             }
 
+            _battlePauseController?.Dispose();
+            _battlePauseController = null;
             _battlePauseModule?.Dispose();
             _battlePauseModule = null;
             _container = null;

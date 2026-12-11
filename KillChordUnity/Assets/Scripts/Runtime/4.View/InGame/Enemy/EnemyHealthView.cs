@@ -16,12 +16,21 @@ namespace KillChord.Runtime.View.InGame.Enemy
         /// </summary>
         /// <param name="presenter"> HP HUDのPresenter。 </param>
         /// <param name="damageNumberPoolView"> ダメージ数値のプール。 </param>
+        /// <param name="targetCamera"> HP表示とダメージ数値を向けるカメラ。nullの場合は向きを変えない。 </param>
         public void Initialize(
             IHealthHudPresenter presenter,
-            DamageNumberPoolView damageNumberPoolView)
+            DamageNumberPoolView damageNumberPoolView,
+            UnityEngine.Camera targetCamera)
         {
             _presenter = presenter;
             _damageNumberPoolView = damageNumberPoolView;
+            _targetCamera = targetCamera;
+
+            // HP表示をカメラへ向けるViewにも、同じカメラを渡す。
+            foreach (EnemyHealthBillboardView billboardView in GetComponentsInChildren<EnemyHealthBillboardView>(true))
+            {
+                billboardView.SetTargetCamera(targetCamera);
+            }
         }
 
         /// <summary>
@@ -88,6 +97,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
 
         private IHealthHudPresenter _presenter;
         private DamageNumberPoolView _damageNumberPoolView;
+        private UnityEngine.Camera _targetCamera;
 
         /// <summary>
         ///     下半円上からランダムなダメージ数値の表示位置を取得する。
@@ -95,7 +105,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
         /// <returns> ダメージ数値の表示位置。 </returns>
         private Vector3 GetDamageNumberPos()
         {
-            UnityEngine.Camera targetCamera = UnityEngine.Camera.main;
+            UnityEngine.Camera targetCamera = _targetCamera;
             Vector3 headPosition = _damageNumberSpawnPoint.position;
 
             if (targetCamera == null)
@@ -124,9 +134,9 @@ namespace KillChord.Runtime.View.InGame.Enemy
         /// </summary>
         /// <param name="position"> ダメージ数値の表示位置。 </param>
         /// <returns> ダメージ数値の表示回転。 </returns>
-        private static Quaternion GetDamageNumberRotation(Vector3 position)
+        private Quaternion GetDamageNumberRotation(Vector3 position)
         {
-            UnityEngine.Camera targetCamera = UnityEngine.Camera.main;
+            UnityEngine.Camera targetCamera = _targetCamera;
 
             if (targetCamera == null)
             {
