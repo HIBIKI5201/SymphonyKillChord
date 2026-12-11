@@ -1,0 +1,21 @@
+{
+    "name": "KillChord.Training.Sample.Adaptor",
+    "rootNamespace": "KillChord.Training.Sample.Adaptor",
+    "references": [
+        "KillChord.Training.Sample.Utility",
+        "KillChord.Training.Sample.Domain",
+        "KillChord.Training.Sample.Application",
+        "ZString"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

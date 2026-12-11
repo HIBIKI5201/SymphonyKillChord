@@ -1,0 +1,31 @@
+{
+    "name": "KillChord.Training.Tests.EditMode",
+    "rootNamespace": "KillChord.Training.Tests.EditMode",
+    "references": [
+        "KillChord.Training.Basics",
+        "KillChord.Training.Sample.Utility",
+        "KillChord.Training.Sample.Domain",
+        "KillChord.Training.Sample.Application",
+        "KillChord.Training.Sample.Adaptor",
+        "KillChord.Training.Sample.InfraStructure",
+        "UniTask",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll",
+        "R3.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

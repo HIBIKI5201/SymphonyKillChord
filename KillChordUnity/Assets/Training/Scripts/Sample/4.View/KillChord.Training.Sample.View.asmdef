@@ -1,0 +1,25 @@
+{
+    "name": "KillChord.Training.Sample.View",
+    "rootNamespace": "KillChord.Training.Sample.View",
+    "references": [
+        "KillChord.Training.Sample.Utility",
+        "KillChord.Training.Sample.Adaptor",
+        "UniTask",
+        "ZString",
+        "LitMotion",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem",
+        "SymphonyFramework"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
