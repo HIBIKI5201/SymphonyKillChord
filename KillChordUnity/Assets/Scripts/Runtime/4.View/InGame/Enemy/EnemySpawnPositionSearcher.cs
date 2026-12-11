@@ -18,9 +18,10 @@ namespace KillChord.Runtime.View.InGame.Enemy
         ///     初期化処理。
         /// </summary>
         /// <param name="playerTransform"> プレイヤーのTransformです。 </param>
-        public void Initialize(Transform playerTransform)
+        /// <param name="positionPairs"> シーンに置かれた敵の生成位置です。Composition層から渡します。 </param>
+        public void Initialize(Transform playerTransform, SpawnPositionPair[] positionPairs)
         {
-            _positionPairs = GameObject.FindObjectsByType<SpawnPositionPair>(FindObjectsSortMode.None);
+            _positionPairs = positionPairs;
             if (_positionPairs == null || _positionPairs.Length < 1)
             {
                 throw new Exception("[EnemySpawnPositionSearcher] 敵生成の位置情報が見つかりませんでした。");

@@ -1,8 +1,7 @@
 
-using KillChord.Runtime.Adaptor.InGame.Enemy;
 using KillChord.Runtime.Domain.InGame.Battle;
 
-namespace KillChord.Runtime.View.InGame.Enemy
+namespace KillChord.Runtime.Adaptor.InGame.Enemy
 {
     /// <summary>
     ///     砲弾のライフサイクルを管理するインターフェース。
@@ -12,7 +11,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
         /// <summary>
         ///     有効化処理。
         /// </summary>
-        /// <param name="enemyBattleState"></param>
+        /// <param name="enemyBattleState"> 砲弾を撃つ敵の戦闘状態です。 </param>
         public void Activate(EnemyBattleState enemyBattleState);
     }
 }

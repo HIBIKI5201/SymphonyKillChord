@@ -5,6 +5,7 @@ using KillChord.Runtime.Adaptor.InGame.Target;
 using KillChord.Runtime.Adaptor.InGame.UI;
 using KillChord.Runtime.Application.InGame.Enemy;
 using KillChord.Runtime.Application.InGame.Music;
+using KillChord.Runtime.Composition.InGame.Bootstrap;
 using KillChord.Runtime.Composition.InGame.Mission;
 using KillChord.Runtime.Domain.InGame.Battle;
 using KillChord.Runtime.Domain.InGame.Character;
@@ -221,7 +222,11 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             // View接続
             _view.Initialize(aiController, target, damageEffectView);
             _healthView.Bind(viewModel);
-            _healthView.Initialize(healthHudPresenter, damageNumberPoolView);
+            // HP表示とダメージ数値は、シーンの依存として登録されたメインカメラへ向ける。
+            UnityEngine.Camera mainCamera = Partitura.TryGet(out SceneDependencyModuleContainer sceneDependencyContainer)
+                ? sceneDependencyContainer.MainCamera
+                : null;
+            _healthView.Initialize(healthHudPresenter, damageNumberPoolView, mainCamera);
             _raycastView.Initialize(target, spec.AttackRangeMax.Value);
             _tripleShotRaycastView.Initialize(target, spec.AttackRangeMax.Value);
             _attackPositionSearchView.Initialize();

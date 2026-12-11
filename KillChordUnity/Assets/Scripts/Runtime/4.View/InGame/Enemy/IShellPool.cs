@@ -1,3 +1,5 @@
+using KillChord.Runtime.Adaptor.InGame.Enemy;
+
 namespace KillChord.Runtime.View.InGame.Enemy
 {
     /// <summary>

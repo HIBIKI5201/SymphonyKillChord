@@ -3,13 +3,14 @@ using KillChord.Runtime.Application.InGame.Music;
 using KillChord.Runtime.Domain.InGame.Music;
 using KillChord.Runtime.Utility.Constant;
 using R3;
+using System;
 
 namespace KillChord.Runtime.Adaptor.InGame.Music
 {
     /// <summary>
     ///     音楽との同期タイミングの更新を制御するコントローラークラス。
     /// </summary>
-    public class MusicSyncController
+    public class MusicSyncController : IDisposable
     {
         /// <summary>
         ///     新しいコントローラーを生成する。
@@ -45,6 +46,11 @@ namespace KillChord.Runtime.Adaptor.InGame.Music
         /// <param name="unscaledDeltaSeconds"> 前フレームからの実時間の経過秒数。 </param>
         public void Tick(double playTime, double unscaledDeltaSeconds = 0d)
         {
+            if (_isDisposed)
+            {
+                return;
+            }
+
             if (_hold.IsHolding)
             {
                 double holdPlayTime = ToAdjustedPlayTime(playTime);
@@ -114,6 +120,21 @@ namespace KillChord.Runtime.Adaptor.InGame.Music
             PublishHoldState();
         }
 
+        /// <summary>
+        ///     公開している状態の通知を破棄する。
+        /// </summary>
+        public void Dispose()
+        {
+            if (_isDisposed)
+            {
+                return;
+            }
+
+            _isDisposed = true;
+            _isResumeHolding.Dispose();
+            _resumeRemainingBeatCount.Dispose();
+        }
+
         /// <summary> 実時間でこの小節数を過ぎても同期が戻らないときは、ずれを取り消して再開する。 </summary>
         private const double HOLD_TIMEOUT_BAR_COUNT = 2d;
 
@@ -128,6 +149,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Music
         private readonly ReactiveProperty<int> _resumeRemainingBeatCount = new(0);
         private double _lastAdjustedPlayTime;
         private bool _hasTicked;
+        private bool _isDisposed;
 
         /// <summary>
         ///     音源の再生時間を、ずれと判定オフセットを反映したゲーム側の時間へ換算する。
@@ -145,6 +167,12 @@ namespace KillChord.Runtime.Adaptor.InGame.Music
         /// </summary>
         private void PublishHoldState()
         {
+            // 破棄した後は、通知先が無いため何もしない。
+            if (_isDisposed)
+            {
+                return;
+            }
+
             if (!_hold.IsHolding)
             {
                 _resumeRemainingBeatCount.Value = 0;
