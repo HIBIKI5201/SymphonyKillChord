@@ -26,17 +26,18 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         /// <param name="comboHudPresenter"> コンボHUDへ現在のコンボ数を反映するPresenterです。 </param>
         /// <param name="isJustOnlyCombo"> Justのときだけコンボを増やし、Justを外すとコンボを終える場合はtrueです。 </param>
         /// <param name="attackActionClassifier">
-        ///     1回の攻撃を、拍子の攻撃とJust攻撃の行動に分ける処理です。nullの場合は通常の間隔の判定を使います。
+        ///     1回の攻撃を、拍子の攻撃とJust攻撃の行動に分ける処理です。Composition から必ず渡します。
         /// </param>
         public MissionProgressRecorderController(
             MissionProgress missionProgress,
             MissionEventController missionEventController,
             ComboHudPresenter comboHudPresenter,
-            bool isJustOnlyCombo = false,
-            IAttackActionClassifier attackActionClassifier = null)
+            bool isJustOnlyCombo,
+            IAttackActionClassifier attackActionClassifier)
         {
             _isJustOnlyCombo = isJustOnlyCombo;
-            _attackActionClassifier = attackActionClassifier ?? new IntervalAttackActionClassifier();
+            _attackActionClassifier = attackActionClassifier
+                ?? throw new ArgumentNullException(nameof(attackActionClassifier));
             _missionProgress = missionProgress
                 ?? throw new ArgumentNullException(nameof(missionProgress));
             _missionEventController = missionEventController

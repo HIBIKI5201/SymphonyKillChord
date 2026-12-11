@@ -22,16 +22,16 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         /// <param name="view"> 成功・失敗の表示先です。 </param>
         /// <param name="attackActionClassifier">
         ///     1回の攻撃を、拍子の攻撃とJust攻撃の行動に分ける処理です。ミッションの記録と同じものを渡します。
-        ///     nullの場合は通常の間隔の判定を使います。
         /// </param>
         public TutorialAttackFeedbackPresenter(
             IPlayerAttackSignal attackSignal,
             Func<MissionRuntimeService> missionRuntimeServiceProvider,
             SelectedBattleStageState selectedBattleStageState,
             ITutorialAttackFeedbackView view,
-            IAttackActionClassifier attackActionClassifier = null)
+            IAttackActionClassifier attackActionClassifier)
         {
-            _attackActionClassifier = attackActionClassifier ?? new IntervalAttackActionClassifier();
+            _attackActionClassifier = attackActionClassifier
+                ?? throw new ArgumentNullException(nameof(attackActionClassifier));
             _attackSignal = attackSignal ?? throw new ArgumentNullException(nameof(attackSignal));
             _missionRuntimeServiceProvider = missionRuntimeServiceProvider
                 ?? throw new ArgumentNullException(nameof(missionRuntimeServiceProvider));
