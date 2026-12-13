@@ -295,9 +295,9 @@ namespace KillChord.Runtime.Composition.InGame.UI
         [SerializeField, SourceDataAddress] private string _hapticsConfigKey;
         [Tooltip("試遊の案（ゲージの波を小さく）で、ブロックの伸び縮みの差に掛ける倍率。")]
         [SerializeField, Range(0f, 1f)] private float _reducedWaveScale = 0.35f;
-        [Tooltip("チュートリアルの時計型のリズムUIの円の半径（キャンバスの単位）。")]
+        [Tooltip("チュートリアルのメトロノーム型のリズムUIの大きさの基準（キャンバスの単位）。振り子の長さはこの1.6倍。")]
         [SerializeField, Min(40f)] private float _clockRadius = 120f;
-        [Tooltip("チュートリアルの時計型のリズムUIの中心の位置。画面の下の中央から見た位置（キャンバスの単位）。")]
+        [Tooltip("チュートリアルのメトロノーム型のリズムUIの中心の位置。画面の下の中央から見た位置（キャンバスの単位）。")]
         [SerializeField] private Vector2 _clockPosition = new Vector2(0f, 300f);
 
         private bool _isRegisteredToPlayDirector;
@@ -313,7 +313,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
         private bool _isRingActive;
         private RhythmClockState _clockState;
         private Func<int?> _clockTargetBeatCountProvider;
-        private RhythmClockView _clockView;
+        private RhythmMetronomeView _clockView;
         private RhythmClockViewModel _clockViewModel;
         private MissionHudVisibilityState _hudVisibilityState;
 
@@ -481,14 +481,14 @@ namespace KillChord.Runtime.Composition.InGame.UI
             Canvas canvas = _rhythmGuideView.GetComponentInParent<Canvas>();
             if (canvas == null)
             {
-                Debug.LogWarning($"[{nameof(RhythmGuideInitializer)}] キャンバスが見つからないため、時計型のリズムUIを出せません。", this);
+                Debug.LogWarning($"[{nameof(RhythmGuideInitializer)}] キャンバスが見つからないため、メトロノーム型のリズムUIを出せません。", this);
                 return;
             }
 
-            GameObject clockObject = new GameObject(nameof(RhythmClockView), typeof(RectTransform));
+            GameObject clockObject = new GameObject(nameof(RhythmMetronomeView), typeof(RectTransform));
             clockObject.layer = _rhythmGuideView.gameObject.layer;
             clockObject.transform.SetParent(canvas.rootCanvas.transform, false);
-            _clockView = clockObject.AddComponent<RhythmClockView>();
+            _clockView = clockObject.AddComponent<RhythmMetronomeView>();
             _clockView.Initialize(
                 _clockRadius,
                 _clockPosition,

@@ -35,5 +35,5 @@ MonoBehaviour:
     _id: enemy_wave_tutorial
     _hashId: -883279159
   _missionDefinitionId:
-    _id: Tutorial
-    _hashId: 908731280
+    _id: Tutorial_Clock
+    _hashId: -2115180315
