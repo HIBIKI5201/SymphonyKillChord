@@ -139,7 +139,6 @@ namespace KillChord.DebugWorld.Hub
         private static readonly (GaugeGazeExperimentFeature Feature, string Label)[] GAMEPLAY_FEATURES =
         {
             (GaugeGazeExperimentFeature.SkillJustBonus, "スキル入力のJustボーナス"),
-            (GaugeGazeExperimentFeature.JustOnlyCombo, "Justのときだけ増えるコンボ"),
             (GaugeGazeExperimentFeature.SkillGaugeEmphasis, "スキルゲージをリズムゲージの上に"),
             (GaugeGazeExperimentFeature.GaugeWaveReduction, "ゲージの波を小さく"),
             (GaugeGazeExperimentFeature.MovementTuning, "移動・回避・硬直の調整"),

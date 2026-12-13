@@ -14,7 +14,10 @@ namespace KillChord.Runtime.Domain.Persistent.Experiment
         /// <summary> スキル入力のJustの割合でスキルの効果を強くし、キルコードのJust倍率をなくす。 </summary>
         SkillJustBonus = 1 << 0,
 
-        /// <summary> Justのときだけコンボを増やし、Justを外すとコンボを終える。 </summary>
+        /// <summary>
+        ///     旧版の保存値で使っていた、Justのときだけコンボを増やす案です。
+        ///     本番に組み込んだため切り替えには使わず、保存値のビットを空けておくためにだけ残します。
+        /// </summary>
         JustOnlyCombo = 1 << 1,
 
         /// <summary> スキルゲージをリズムゲージの上に置き、リズムゲージより目立たせる。 </summary>
