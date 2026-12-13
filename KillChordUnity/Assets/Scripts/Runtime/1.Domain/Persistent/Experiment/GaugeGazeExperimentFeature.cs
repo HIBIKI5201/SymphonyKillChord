@@ -11,7 +11,10 @@ namespace KillChord.Runtime.Domain.Persistent.Experiment
     {
         None = 0,
 
-        /// <summary> スキル入力のJustの割合でスキルの効果を強くし、キルコードのJust倍率をなくす。 </summary>
+        /// <summary>
+        ///     旧版の保存値で使っていた、スキル入力のJustボーナスの案です。
+        ///     本番に組み込んだため切り替えには使わず、保存値のビットを空けておくためにだけ残します。
+        /// </summary>
         SkillJustBonus = 1 << 0,
 
         /// <summary>

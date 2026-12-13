@@ -16,7 +16,7 @@ namespace KillChord.Tests.EditMode.Experiment
         {
             GaugeGazeExperimentSettings settings = GaugeGazeExperimentSettings.CreateDefault();
 
-            Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.SkillJustBonus), Is.True);
+            Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.GaugeWaveReduction), Is.True);
             Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.OneBarGauge), Is.True);
             Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.StandingWave), Is.True);
             Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.CenteredGauge), Is.False);
@@ -35,7 +35,7 @@ namespace KillChord.Tests.EditMode.Experiment
 
             Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.ScreenEdgeRing), Is.True);
             Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.LargeRing), Is.False);
-            Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.SkillJustBonus), Is.True);
+            Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.GaugeWaveReduction), Is.True);
         }
 
         /// <summary>

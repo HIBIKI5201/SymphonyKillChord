@@ -33,7 +33,6 @@ namespace KillChord.Runtime.Adaptor.InGame.Skill
             ISkillVisual skillVisual,
             SkillDefinition skillDefinition,
             SkillRhythmState skillRhythmState,
-            bool isJustBonusEnabled = false,
             float recoveryBeatsRate = 1f)
         {
             _presenter = presenter;
@@ -44,7 +43,6 @@ namespace KillChord.Runtime.Adaptor.InGame.Skill
             _skillVisual = skillVisual;
             _skillDefinition = skillDefinition;
             _skillRhythmState = skillRhythmState;
-            _isJustBonusEnabled = isJustBonusEnabled;
             _recoveryBeats = new AttackRecoveryBeats(skillDefinition.RecoveryBeats.Value * recoveryBeatsRate);
         }
 
@@ -82,8 +80,8 @@ namespace KillChord.Runtime.Adaptor.InGame.Skill
                 return new SkillExecutionResult(SkillExecutionResultType.InputProgressed);
             }
 
-            float? justBonusEffectRate = CalculateJustBonusEffectRate();
-            int justStepMask = _isJustBonusEnabled ? CalculateJustStepMask() : 0;
+            float justBonusEffectRate = CalculateJustBonusEffectRate();
+            int justStepMask = CalculateJustStepMask();
             bool canExecute = _skillUseCase.TryExecuteSkill(_skillDefinition, beatType, isJustHit, justBonusEffectRate);
             if (canExecute)
             {
@@ -129,14 +127,9 @@ namespace KillChord.Runtime.Adaptor.InGame.Skill
         /// <summary>
         ///     コマンドの入力のうちJustで入力した割合から、Justボーナスの効果の割合を求めます。
         /// </summary>
-        /// <returns> 効果の割合です。Justボーナスを使わない場合はnullです。 </returns>
-        private float? CalculateJustBonusEffectRate()
+        /// <returns> 効果の割合です。 </returns>
+        private float CalculateJustBonusEffectRate()
         {
-            if (!_isJustBonusEnabled)
-            {
-                return null;
-            }
-
             // 一致したコマンドは入力履歴の新しい方からパターンの長さ分にあたる。
             int inputCount = _skillDefinition.SkillPattern.Signatures.Length;
             int justCount = _skillRhythmState.CountRecentJust(inputCount);
@@ -206,7 +199,6 @@ namespace KillChord.Runtime.Adaptor.InGame.Skill
         private readonly ISkillVisual _skillVisual;
         private readonly SkillDefinition _skillDefinition;
         private readonly SkillRhythmState _skillRhythmState;
-        private readonly bool _isJustBonusEnabled;
         /// <summary> 発動時の攻撃硬直（拍数）。試遊の案（移動・回避・硬直の調整）の倍率を掛けたもの。 </summary>
         private readonly AttackRecoveryBeats _recoveryBeats;
     }

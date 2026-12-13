@@ -52,12 +52,6 @@ namespace KillChord.Runtime.Composition.InGame.UI
             GaugeGazeExperimentSettings experimentSettings = new GaugeGazeExperimentSettingsStore().Load();
             // 試遊の案：スキルの一覧をリズムゲージの上に置いて目立たせる。
             _isEmphasisEnabled = experimentSettings.IsEnabled(GaugeGazeExperimentFeature.SkillGaugeEmphasis);
-            // 試遊の案：スキル入力のJustボーナスが有効なら、Justと効果の割合を出す行Prefabに入れ替える。
-            _isJustBonusRowEnabled = experimentSettings.IsEnabled(GaugeGazeExperimentFeature.SkillJustBonus);
-            if (_isJustBonusRowEnabled && _justBonusRowViewPrefab == null)
-            {
-                Debug.LogWarning($"[{nameof(SkillListUIInitializer)}] Justボーナス用の行Prefabが未設定のため、通常の行Prefabを使います。", this);
-            }
             Partitura.Register(this, LifetimeEnum.Scene);
             _isRegistered = true;
 
@@ -87,11 +81,16 @@ namespace KillChord.Runtime.Composition.InGame.UI
         /// </summary>
         /// <param name="definition"> 対象のスキル定義。 </param>
         /// <param name="skillIcon"> 行に表示するスキルアイコン。未設定の場合はnull。 </param>
-        /// <returns> 生成した行View。 </returns>
+        /// <returns> 生成した行View。行Prefabが正しくない場合はnull。 </returns>
         public ISkillInputProgressRowView CreateSkillListRow(SkillDefinition definition, Sprite skillIcon)
         {
             PlaceAboveGaugeIfNeeded();
             SkillListRowView rowView = InstantiateRowView();
+            if (rowView == null)
+            {
+                return null;
+            }
+
             rowView.SetTimeProvider(BattlePlayTimeProvider.Create());
             rowView.Initialize(_viewSetting.AnimationSetting, skillIcon);
 
@@ -112,10 +111,8 @@ namespace KillChord.Runtime.Composition.InGame.UI
 
         [SerializeField, Tooltip("拍子ごとのアイコン・色設定。他UIと同じアセットを流用可。")]
         private SkillInputProgressUIConfig _uiConfig;
-        [SerializeField, Tooltip("1スキル分の行Prefab。")]
-        private SkillListRowView _rowViewPrefab;
-        [SerializeField, Tooltip("試遊の案（スキル入力のJustボーナス）が有効なときに使う行Prefab。Justと効果の割合を出すViewが付いた差分Prefabを設定する。")]
-        private SkillListJustBonusView _justBonusRowViewPrefab;
+        [SerializeField, Tooltip("1スキル分の行Prefab。Justと効果の割合を出すViewが付いたPrefabを設定する。")]
+        private SkillListJustBonusView _rowViewPrefab;
         [SerializeField, Tooltip("コマンド1拍分のPrefab。")]
         private SkillListStepView _stepViewPrefab;
         [SerializeField, Tooltip("行を並べる親Transform。")]
@@ -128,29 +125,24 @@ namespace KillChord.Runtime.Composition.InGame.UI
         private SkillInputProgressViewSetting _viewSetting;
         private bool _isRegistered;
         private bool _isEmphasisEnabled;
-        private bool _isJustBonusRowEnabled;
         /// <summary> 目標ステップで一覧を隠すViewModel。ミッションが無い場合はnull。 </summary>
         private HudElementVisibilityViewModel _visibilityViewModel;
 
         /// <summary>
-        ///     試遊の案に合わせた行Prefabから、1スキル分の行を生成する。
+        ///     行Prefabから、1スキル分の行を生成する。
         /// </summary>
-        /// <returns> 生成した行Viewです。 </returns>
+        /// <returns> 生成した行Viewです。行Prefabに <see cref="SkillListRowView"/> がない場合はnullです。 </returns>
         private SkillListRowView InstantiateRowView()
         {
-            if (_isJustBonusRowEnabled && _justBonusRowViewPrefab != null)
+            SkillListJustBonusView justBonusView = Instantiate(_rowViewPrefab, _rowRoot);
+            if (justBonusView.TryGetComponent(out SkillListRowView rowView))
             {
-                SkillListJustBonusView justBonusView = Instantiate(_justBonusRowViewPrefab, _rowRoot);
-                if (justBonusView.TryGetComponent(out SkillListRowView justBonusRowView))
-                {
-                    return justBonusRowView;
-                }
-
-                Debug.LogWarning($"[{nameof(SkillListUIInitializer)}] Justボーナス用の行Prefabに {nameof(SkillListRowView)} がないため、通常の行Prefabを使います。", this);
-                Destroy(justBonusView.gameObject);
+                return rowView;
             }
 
-            return Instantiate(_rowViewPrefab, _rowRoot);
+            Debug.LogError($"[{nameof(SkillListUIInitializer)}] 行Prefabに {nameof(SkillListRowView)} がありません。", this);
+            Destroy(justBonusView.gameObject);
+            return null;
         }
         private bool _isPlacedAboveGauge;
 

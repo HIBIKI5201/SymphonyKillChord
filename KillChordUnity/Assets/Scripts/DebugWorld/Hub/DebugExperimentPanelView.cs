@@ -138,7 +138,6 @@ namespace KillChord.DebugWorld.Hub
         /// <summary> 戦闘とゲージの欄に並べる案と表示名です。 </summary>
         private static readonly (GaugeGazeExperimentFeature Feature, string Label)[] GAMEPLAY_FEATURES =
         {
-            (GaugeGazeExperimentFeature.SkillJustBonus, "スキル入力のJustボーナス"),
             (GaugeGazeExperimentFeature.SkillGaugeEmphasis, "スキルゲージをリズムゲージの上に"),
             (GaugeGazeExperimentFeature.GaugeWaveReduction, "ゲージの波を小さく"),
             (GaugeGazeExperimentFeature.MovementTuning, "移動・回避・硬直の調整"),
