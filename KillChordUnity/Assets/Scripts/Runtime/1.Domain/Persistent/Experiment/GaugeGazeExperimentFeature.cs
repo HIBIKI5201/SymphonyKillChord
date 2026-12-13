@@ -23,7 +23,10 @@ namespace KillChord.Runtime.Domain.Persistent.Experiment
         /// </summary>
         JustOnlyCombo = 1 << 1,
 
-        /// <summary> スキルゲージをリズムゲージの上に置き、リズムゲージより目立たせる。 </summary>
+        /// <summary>
+        ///     旧版の保存値で使っていた、スキルゲージをリズムゲージの上に置く案です。
+        ///     本番に組み込んだため切り替えには使わず、保存値のビットを空けておくためにだけ残します。
+        /// </summary>
         SkillGaugeEmphasis = 1 << 2,
 
         /// <summary> リズムゲージの波（ブロックの伸び縮み）を小さくする。 </summary>
