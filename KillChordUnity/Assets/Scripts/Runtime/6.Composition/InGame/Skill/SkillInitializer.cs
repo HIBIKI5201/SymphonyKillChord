@@ -16,12 +16,10 @@ using KillChord.Runtime.Composition.InGame.UI;
 using KillChord.Runtime.Domain.InGame.Music;
 using KillChord.Runtime.Domain.InGame.Skill;
 using KillChord.Runtime.Domain.OutGame.SkillBuild;
-using KillChord.Runtime.Domain.Persistent.Experiment;
 using KillChord.Runtime.Domain.Player;
 using KillChord.Runtime.InfraStructure.Addressables;
 using KillChord.Runtime.InfraStructure.InGame.Mission;
 using KillChord.Runtime.InfraStructure.OutGame.SkillBuild;
-using KillChord.Runtime.InfraStructure.Persistent.Experiment;
 using KillChord.Runtime.InfraStructure.Player;
 using KillChord.Runtime.Utility.Constant;
 using KillChord.Runtime.Utility.Identity;
@@ -442,9 +440,6 @@ namespace KillChord.Runtime.Composition.InGame.Skill
                 return Array.Empty<SkillExecutionController>();
             }
 
-            // 試遊で切り替えるゲージ注視の改善案のうち、スキル入力のJustボーナスを使うか。
-            bool isJustBonusEnabled = new GaugeGazeExperimentSettingsStore().Load()
-                .IsEnabled(GaugeGazeExperimentFeature.SkillJustBonus);
             List<SkillExecutionController> executionControllers = new List<SkillExecutionController>(equippedSkills.Count);
             for (int i = 0; i < equippedSkills.Count; i++)
             {
@@ -468,7 +463,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
 
                 SkillCooldownState cooldownState = new SkillCooldownState(definition);
                 SkillRhythmState rhythmState = new SkillRhythmState(definition.SkillPattern.Signatures.Length * 2);
-                SkillInputProgressController progressController = BuildSkillProgressModules(definition, skillTemplate.Icon, isJustBonusEnabled);
+                SkillInputProgressController progressController = BuildSkillProgressModules(definition, skillTemplate.Icon);
                 SkillExecutionController executionController = new SkillExecutionController(
                     skillResultPresenter,
                     progressController,
@@ -478,7 +473,6 @@ namespace KillChord.Runtime.Composition.InGame.Skill
                     view,
                     definition,
                     rhythmState,
-                    isJustBonusEnabled,
                     recoveryBeatsRate);
                 executionControllers.Add(executionController);
             }
@@ -491,9 +485,8 @@ namespace KillChord.Runtime.Composition.InGame.Skill
         /// </summary>
         /// <param name="definition"> 対象のスキル定義です。 </param>
         /// <param name="skillIcon"> 対象のスキルアイコンです。未設定の場合はnull。 </param>
-        /// <param name="isJustBonusEnabled"> 試遊の案（スキル入力のJustボーナス）を使う場合はtrue。UIにJustと効果の割合を出します。 </param>
         /// <returns> 構築した入力進捗Controllerです。 </returns>
-        private SkillInputProgressController BuildSkillProgressModules(SkillDefinition definition, Sprite skillIcon, bool isJustBonusEnabled)
+        private SkillInputProgressController BuildSkillProgressModules(SkillDefinition definition, Sprite skillIcon)
         {
             ISkillInputProgressRowView rowView = _skillInputProgressUIInitializer.CreateInputProgressRow(definition, skillIcon);
 
@@ -519,7 +512,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
             return new SkillInputProgressController(
                 state,
                 presenter,
-                isJustBonusEnabled ? definition.JustBonus : null,
+                definition.JustBonus,
                 definition.SkillPattern.Signatures.Length);
         }
 
