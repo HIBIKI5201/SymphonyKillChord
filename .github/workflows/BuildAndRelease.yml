@@ -1035,7 +1035,7 @@ jobs:
           $Aapt2 = $null
 
           # UNITY_EXE_PATH からバンドルを遡り、Unity.app の親ディレクトリ（バージョンルート）を特定する
-          # 例: .../6000.3.10f1/Unity.app/Contents/MacOS/Unity → バージョンルートは .../6000.3.10f1
+          # 例: .../6000.7.0f1/Unity.app/Contents/MacOS/Unity → バージョンルートは .../6000.7.0f1
           $CurrentPath = Split-Path $env:UNITY_EXE_PATH -Parent
           $AppBundlePath = $null
           while ($CurrentPath) {

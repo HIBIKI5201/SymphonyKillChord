@@ -425,7 +425,6 @@ elseif ($Check) {
 else {
     Write-Host '  Unity CLI を入れています...'
     try {
-        $env:UNITY_CLI_CHANNEL = 'beta'
         Invoke-RestMethod 'https://public-cdn.cloud.unity3d.com/hub/prod/cli/install.ps1' | Invoke-Expression
         # インストーラーはユーザーの PATH に足すだけなので、このセッションでも使えるよう読み直す。
         $env:Path = [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + [Environment]::GetEnvironmentVariable('Path', 'Machine')

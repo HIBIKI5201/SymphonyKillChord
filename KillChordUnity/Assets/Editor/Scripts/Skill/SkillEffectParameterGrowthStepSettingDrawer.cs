@@ -108,7 +108,7 @@ namespace KillChord.Editor.Skill
                 return false;
             }
 
-            string key = property.serializedObject.targetObject.GetInstanceID() + "|" + arrayPropertyPath;
+            string key = property.serializedObject.targetObject.GetEntityId() + "|" + arrayPropertyPath;
             LastKnownArraySizes.TryGetValue(key, out int previousSize);
             LastKnownArraySizes[key] = currentSize;
             return currentSize > previousSize;

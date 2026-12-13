@@ -523,7 +523,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
                 return;
             }
 
-            InGamePlayDirector inGamePlayDirector = FindFirstObjectByType<InGamePlayDirector>();
+            InGamePlayDirector inGamePlayDirector = FindAnyObjectByType<InGamePlayDirector>();
             if (inGamePlayDirector == null)
             {
                 Debug.LogError($"[{nameof(RhythmGuideInitializer)}] {nameof(InGamePlayDirector)} が見つかりません。", this);

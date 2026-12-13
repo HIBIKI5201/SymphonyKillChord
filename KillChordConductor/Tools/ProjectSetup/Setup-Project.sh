@@ -426,7 +426,7 @@ elif [ "$CHECK" -eq 1 ]; then
     add_result 'Unity CLI' 'Error' '入っていません。'
 else
     echo '  Unity CLI を入れています...'
-    if curl -fsSL 'https://public-cdn.cloud.unity3d.com/hub/prod/cli/install.sh' | UNITY_CLI_CHANNEL='beta' bash; then
+    if curl -fsSL 'https://public-cdn.cloud.unity3d.com/hub/prod/cli/install.sh' | bash; then
         if UNITY_CLI="$(find_unity_cli)"; then
             add_result 'Unity CLI' 'Fixed' "$("$UNITY_CLI" --version 2> /dev/null) を入れました。新しく開いたターミナルから unity コマンドを使えます。"
         else

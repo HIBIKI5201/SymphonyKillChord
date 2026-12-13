@@ -10,15 +10,17 @@ try {
     'monitor-start': ['run-id', 'seconds'], 'monitor-status': [], 'monitor-stop': ['run-id'],
   };
   if (!Object.hasOwn(allowed, command)) {
-    throw new Error('Usage: ai-debug-qa.mjs snapshot [--no-ui] | button --id N --path PATH | run --qa CBT:12-3 [--seconds 900] [--queue green:4,orange:8] [--repeat 1000] | monitor-start --run-id UUID [--seconds 900] | monitor-status | monitor-stop --run-id UUID');
+    throw new Error('Usage: ai-debug-qa.mjs snapshot [--no-ui] | button --id ENTITY_ID --path PATH | run --qa CBT:12-3 [--seconds 900] [--queue green:4,orange:8] [--repeat 1000] | monitor-start --run-id UUID [--seconds 900] | monitor-status | monitor-stop --run-id UUID');
   }
   const options = parseOptions(args, allowed[command], command === 'snapshot' ? ['no-ui'] : []);
   let expression;
   if (command === 'snapshot') { expression = `AIDebugQaApi.GetSnapshotJson(${!options['no-ui']})`; }
   if (command === 'button') {
-    const id = numberOption(options, 'id', NaN, -2147483648, 2147483647, true);
+    // Unity 6.7 以降のボタンIDは 64bit の EntityId。JSONの数値では精度が落ちるため10進の文字列で渡す。
+    const id = String(options.id ?? '');
+    if (!/^\d{1,20}$/.test(id)) { throw new Error('button requires --id ENTITY_ID (decimal entityId from a fresh snapshot)'); }
     if (!options.path) { throw new Error('button requires --path from a fresh snapshot'); }
-    expression = `AIDebugQaApi.InvokeButton(${id}, ${csharpString(options.path)})`;
+    expression = `AIDebugQaApi.InvokeButton(${csharpString(id)}, ${csharpString(options.path)})`;
   }
   if (command === 'monitor-status') { expression = 'AIDebugQaMonitor.GetStatusJson()'; }
   if (command === 'monitor-start' || command === 'monitor-stop') {

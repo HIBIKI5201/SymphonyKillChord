@@ -48,7 +48,7 @@ namespace KillChord.Runtime.Composition.InGame.Camera
             Initialize(targetContainer.TargetSystemViewModel, targetContainer.TargetSystemController);
 
 #if UNITY_ANDROID || UNITY_IOS
-            MobileInput mobileInput = FindFirstObjectByType<MobileInput>();
+            MobileInput mobileInput = FindAnyObjectByType<MobileInput>();
             PlayerInputView playerInputView = ServiceLookup.GetOrNull<PlayerInputView>();
             if (mobileInput != null && playerInputView != null)
             {

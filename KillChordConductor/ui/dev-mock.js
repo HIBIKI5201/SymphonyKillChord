@@ -76,9 +76,9 @@
         { path: "Docs/NotionSpecifications", state: fresh ? "missing" : "ok" },
         { path: "KillChordCRI", state: fresh ? "missing" : "modified" },
       ],
-      unity: { projectVersion: "6000.3.10f1", revision: "e35f0c77bd8e", cli: fresh ? "" : "C:\\Program Files\\Unity CLI\\unity.exe",
-        editor: fresh ? "" : "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.10f1\\Editor\\Unity.exe", isOpen: false,
-        hubInstallUrl: "unityhub://6000.3.10f1/e35f0c77bd8e" },
+      unity: { projectVersion: "6000.7.0f1", revision: "ea2b73bb28cf", cli: fresh ? "" : "C:\\Program Files\\Unity CLI\\unity.exe",
+        editor: fresh ? "" : "C:\\Program Files\\Unity\\Hub\\Editor\\6000.7.0f1\\Editor\\Unity.exe", isOpen: false,
+        hubInstallUrl: "unityhub://6000.7.0f1/ea2b73bb28cf" },
       cri: { project: fresh ? "" : "C:\\...\\Sound\\CRIAtomCraft\\SymphonyKillChord.atmcproject", app: fresh ? "" : "C:\\CRI\\tools\\criatomex\\CriAtomCraft.exe" },
       assets: { driveFolder: settings.driveFolder || "" },
       docs: { hasSpecMirror: !fresh },
@@ -104,8 +104,8 @@
       case "config set": settings[args[2]] = args[3]; return ok("");
       case "config unset": delete settings[args[2]]; return ok("");
       case "version": return ok("conductor 1.1.0\n");
-      case "unity open": return fresh ? fail(3, "Unity 6000.3.10f1 が見つかりません。conductor unity install で Unity Hub から入れてください。") : ok("Unity CLI で Unity 6000.3.10f1 を開いています。\n");
-      case "unity install": return ok("Unity Hub で Unity 6000.3.10f1 を入れる画面を開きました。\n");
+      case "unity open": return fresh ? fail(3, "Unity 6000.7.0f1 が見つかりません。conductor unity install で Unity Hub から入れてください。") : ok("Unity CLI で Unity 6000.7.0f1 を開いています。\n");
+      case "unity install": return ok("Unity Hub で Unity 6000.7.0f1 を入れる画面を開きました。\n");
       case "cri open": return fresh ? fail(3, "KillChordCRI に CRI Atom Craft のプロジェクトがありません。") : ok("CRI Atom Craft でプロジェクトを開いています。\n");
       case "assets open": return settings.driveFolder ? ok("Google Drive のフォルダを開きました。\n") : fail(3, "Google Drive の SymphonyKillChord フォルダが見つかりません。");
       case "assets import": return fail(3, "Unity でこのプロジェクトが開いていません。先に conductor unity open で開いてください。");

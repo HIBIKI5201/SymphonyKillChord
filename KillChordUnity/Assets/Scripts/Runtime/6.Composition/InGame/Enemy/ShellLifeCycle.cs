@@ -63,7 +63,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         public void Initialize(Action<ShellLifeCycle> releaseCallback, ReusableParticleSystemView shellExplosionEffectView, ReusableSoundEffectView shellExplosionSoundView)
         {
             // 音楽同期とプレイヤーの参照を取得する。
-            if (!_musicSyncInitializer) _musicSyncInitializer = FindFirstObjectByType<MusicSyncInitializer>();
+            if (!_musicSyncInitializer) _musicSyncInitializer = FindAnyObjectByType<MusicSyncInitializer>();
             if (!_musicSyncView) _musicSyncView = FindAnyObjectByType<MusicSyncView>();
 
             if (_musicSyncView.MusicSyncState == null)

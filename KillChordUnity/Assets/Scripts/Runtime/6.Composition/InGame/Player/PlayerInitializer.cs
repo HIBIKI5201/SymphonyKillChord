@@ -267,7 +267,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
                 skillModuleContainer.SkillController,
                 skillModuleContainer.PendingAttackEffectService);
 
-            InGamePlayDirector inGamePlayDirector = FindFirstObjectByType<InGamePlayDirector>();
+            InGamePlayDirector inGamePlayDirector = FindAnyObjectByType<InGamePlayDirector>();
             if (inGamePlayDirector != null && _player != null)
             {
                 inGamePlayDirector.AddGamePlayControllable(_player);
@@ -448,7 +448,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
         {
             if (_cameraSystemView == null)
             {
-                _cameraSystemView = FindFirstObjectByType<CameraSystemView>();
+                _cameraSystemView = FindAnyObjectByType<CameraSystemView>();
             }
 
             if (_cameraSystemView == null)

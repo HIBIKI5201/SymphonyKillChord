@@ -240,7 +240,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                 && objectiveSequence.HasStepWithCondition<WaveStartClearCondition>();
 
             // ウェーブにボスがいれば、ボスをウェーブで出現させるスポナーを作る。
-            InGamePlayDirector inGamePlayDirector = FindFirstObjectByType<InGamePlayDirector>();
+            InGamePlayDirector inGamePlayDirector = FindAnyObjectByType<InGamePlayDirector>();
             if (_hasWaveBoss)
             {
                 BossInitializer bossInitializer = _waveBossInitializer;
@@ -501,7 +501,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             FindObjectsInactive findObjectsInactive = _hasWaveBoss
                 ? FindObjectsInactive.Include
                 : FindObjectsInactive.Exclude;
-            return FindFirstObjectByType<BossInitializer>(findObjectsInactive);
+            return FindAnyObjectByType<BossInitializer>(findObjectsInactive);
         }
 
         /// <summary>
@@ -556,7 +556,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         /// <returns> 存在する場合はBossInitializer。 </returns>
         private BossInitializer TryInitializeBoss(TargetSystemController targetingSystem, EnemyPools enemyPools, ReusableParticleSystemView damageEffectView)
         {
-            BossInitializer initializer = GameObject.FindFirstObjectByType<BossInitializer>();
+            BossInitializer initializer = GameObject.FindAnyObjectByType<BossInitializer>();
             if (initializer == null)
             {
                 return null;

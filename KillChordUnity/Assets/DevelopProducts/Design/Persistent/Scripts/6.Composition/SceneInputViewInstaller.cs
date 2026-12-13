@@ -15,7 +15,7 @@ namespace DevelopProducts.Persistent.Composition
 
         private void Start()
         {
-            PersistentInputInstaller persistentInstaller = FindFirstObjectByType<PersistentInputInstaller>();
+            PersistentInputInstaller persistentInstaller = FindAnyObjectByType<PersistentInputInstaller>();
 
             if (persistentInstaller == null)
             {

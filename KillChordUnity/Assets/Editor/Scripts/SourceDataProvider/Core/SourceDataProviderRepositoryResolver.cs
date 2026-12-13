@@ -272,7 +272,7 @@ namespace KillChord.Editor.SourceDataProvider.Core
             }
 
             // プロパティパスが空ならアセット自体を、指定があればそのプロパティ以下を走査する。
-            HashSet<int> visitedInstanceIds = new();
+            HashSet<EntityId> visitedEntityIds = new();
             SerializedObject serializedObject = new(dataAsset);
             bool useRootObject = string.IsNullOrWhiteSpace(mapping.PropertyPath);
             SerializedProperty rootProperty = useRootObject
@@ -281,7 +281,7 @@ namespace KillChord.Editor.SourceDataProvider.Core
 
             if (useRootObject)
             {
-                CollectFromObject(dataAsset, dataAsset, collectionKey, options, visitedInstanceIds);
+                CollectFromObject(dataAsset, dataAsset, collectionKey, options, visitedEntityIds);
             }
             else if (rootProperty != null)
             {
@@ -291,7 +291,7 @@ namespace KillChord.Editor.SourceDataProvider.Core
                     rootProperty,
                     collectionKey,
                     options,
-                    visitedInstanceIds);
+                    visitedEntityIds);
             }
 
             // ID 順に並べて返す。
@@ -377,15 +377,15 @@ namespace KillChord.Editor.SourceDataProvider.Core
         /// <param name="target"> 走査対象のUnityオブジェクトです。 </param>
         /// <param name="collectionKey"> 収集するCollectionKeyです。 </param>
         /// <param name="options"> 収集結果です。 </param>
-        /// <param name="visitedInstanceIds"> 走査済みオブジェクトのInstanceID一覧です。 </param>
+        /// <param name="visitedEntityIds"> 走査済みオブジェクトのEntityId一覧です。 </param>
         private static void CollectFromObject(
             ScriptableObject dataAsset,
             UnityEngine.Object target,
             string collectionKey,
             List<SourceDataIDOption> options,
-            HashSet<int> visitedInstanceIds)
+            HashSet<EntityId> visitedEntityIds)
         {
-            if (target == null || !visitedInstanceIds.Add(target.GetInstanceID()))
+            if (target == null || !visitedEntityIds.Add(target.GetEntityId()))
             {
                 return;
             }
@@ -403,7 +403,7 @@ namespace KillChord.Editor.SourceDataProvider.Core
                     iterator,
                     collectionKey,
                     options,
-                    visitedInstanceIds);
+                    visitedEntityIds);
             }
         }
 
@@ -415,18 +415,18 @@ namespace KillChord.Editor.SourceDataProvider.Core
         /// <param name="rootProperty"> 走査起点のプロパティです。 </param>
         /// <param name="collectionKey"> 収集するCollectionKeyです。 </param>
         /// <param name="options"> 収集結果です。 </param>
-        /// <param name="visitedInstanceIds"> 走査済みオブジェクトのInstanceID一覧です。 </param>
+        /// <param name="visitedEntityIds"> 走査済みオブジェクトのEntityId一覧です。 </param>
         private static void CollectFromProperty(
             ScriptableObject dataAsset,
             SerializedObject serializedObject,
             SerializedProperty rootProperty,
             string collectionKey,
             List<SourceDataIDOption> options,
-            HashSet<int> visitedInstanceIds)
+            HashSet<EntityId> visitedEntityIds)
         {
             SerializedProperty iterator = rootProperty.Copy();
             SerializedProperty endProperty = iterator.GetEndProperty();
-            CollectCurrentProperty(dataAsset, serializedObject, iterator, collectionKey, options, visitedInstanceIds);
+            CollectCurrentProperty(dataAsset, serializedObject, iterator, collectionKey, options, visitedEntityIds);
             bool enterChildren = true;
 
             while (iterator.NextVisible(enterChildren)
@@ -439,7 +439,7 @@ namespace KillChord.Editor.SourceDataProvider.Core
                     iterator,
                     collectionKey,
                     options,
-                    visitedInstanceIds);
+                    visitedEntityIds);
             }
         }
 
@@ -451,21 +451,21 @@ namespace KillChord.Editor.SourceDataProvider.Core
         /// <param name="property"> 走査対象のプロパティです。 </param>
         /// <param name="collectionKey"> 収集するCollectionKeyです。 </param>
         /// <param name="options"> 収集結果です。 </param>
-        /// <param name="visitedInstanceIds"> 走査済みオブジェクトのInstanceID一覧です。 </param>
+        /// <param name="visitedEntityIds"> 走査済みオブジェクトのEntityId一覧です。 </param>
         private static void CollectCurrentProperty(
             ScriptableObject dataAsset,
             SerializedObject serializedObject,
             SerializedProperty property,
             string collectionKey,
             List<SourceDataIDOption> options,
-            HashSet<int> visitedInstanceIds)
+            HashSet<EntityId> visitedEntityIds)
         {
             // ScriptableObject の参照であれば、その中身を走査する。
             if (property.propertyType == SerializedPropertyType.ObjectReference)
             {
                 if (property.objectReferenceValue is ScriptableObject scriptableObject)
                 {
-                    CollectFromObject(dataAsset, scriptableObject, collectionKey, options, visitedInstanceIds);
+                    CollectFromObject(dataAsset, scriptableObject, collectionKey, options, visitedEntityIds);
                 }
                 return;
             }
