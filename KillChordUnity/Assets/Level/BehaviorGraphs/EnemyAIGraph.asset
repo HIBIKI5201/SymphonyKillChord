@@ -98,8 +98,8 @@ MonoBehaviour:
   - rid: 8941665139880624409
   - rid: 8941665139880624410
   - rid: 8941665139880624871
-  m_VersionTimestamp: 639240584775988346
-  m_SerializedVersion: 2
+  m_VersionTimestamp: 639328171187135158
+  m_SerializedVersion: 3
   m_DebugInfo: {fileID: 6394660027214620352}
   m_RuntimeGraph: {fileID: 4520507370308768518}
   AssetID:
@@ -112,8 +112,7 @@ MonoBehaviour:
   m_NodeModelsInfo:
   - Name: On Start
     Story: 
-    RuntimeTypeString: Unity.Behavior.Start, Unity.Behavior, Version=0.0.0.0, Culture=neutral,
-      PublicKeyToken=null
+    RuntimeTypeString: Unity.Behavior.Start, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
     RuntimeTypeID:
       m_Value0: 3335272451348827663
       m_Value1: 11549843281177505721
@@ -121,30 +120,25 @@ MonoBehaviour:
     NamedChildren: []
     IsPlaceholder: 0
   - Name: MoveToAttack
-    Story: "\u653B\u6483\u53EF\u80FD\u306A\u4F4D\u7F6E\u307E\u3067\u79FB\u52D5\u3059\u308B
-      [Movement] [State]"
-    RuntimeTypeString: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.MoveToAttackAction,
-      KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    Story: "\u653B\u6483\u53EF\u80FD\u306A\u4F4D\u7F6E\u307E\u3067\u79FB\u52D5\u3059\u308B [Movement] [State]"
+    RuntimeTypeString: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.MoveToAttackAction, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
     RuntimeTypeID:
       m_Value0: 11012707323019231883
       m_Value1: 3135116920785934511
     Variables:
     - Name: Movement
       Type:
-        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyMovementAIFacade,
-          KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyMovementAIFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
     - Name: State
       Type:
-        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade,
-          KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
     NamedChildren: []
-    IsPlaceholder: 0
+    IsPlaceholder: 1
   - Name: Try In Order
     Story: 
-    RuntimeTypeString: Unity.Behavior.SelectorComposite, Unity.Behavior, Version=0.0.0.0,
-      Culture=neutral, PublicKeyToken=null
+    RuntimeTypeString: Unity.Behavior.SelectorComposite, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
     RuntimeTypeID:
       m_Value0: 11477120919463386923
       m_Value1: 7730102824742023565
@@ -153,28 +147,24 @@ MonoBehaviour:
     IsPlaceholder: 0
   - Name: StopMoving
     Story: "\u79FB\u52D5\u3092\u505C\u6B62\u3059\u308B [Movement] [State]"
-    RuntimeTypeString: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.StopMovingAction,
-      KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeString: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.StopMovingAction, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
     RuntimeTypeID:
       m_Value0: 8589369632881435506
       m_Value1: 5096057573258365483
     Variables:
     - Name: Movement
       Type:
-        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyMovementAIFacade,
-          KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyMovementAIFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
     - Name: State
       Type:
-        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade,
-          KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
     NamedChildren: []
-    IsPlaceholder: 0
+    IsPlaceholder: 1
   - Name: Conditional Guard (Modifier)
     Story: 
-    RuntimeTypeString: Unity.Behavior.ConditionalGuardModifier, Unity.Behavior, Version=0.0.0.0,
-      Culture=neutral, PublicKeyToken=null
+    RuntimeTypeString: Unity.Behavior.ConditionalGuardModifier, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
     RuntimeTypeID:
       m_Value0: 3048858705937822632
       m_Value1: 3282115049331433116
@@ -183,33 +173,28 @@ MonoBehaviour:
     IsPlaceholder: 0
   - Name: AttackTarget
     Story: "\u5BFE\u8C61\u3092\u653B\u6483\u3059\u308B [Battle] [State] [Movement]"
-    RuntimeTypeString: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.AttackTargetAction,
-      KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeString: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.AttackTargetAction, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
     RuntimeTypeID:
       m_Value0: 2102089666372246625
       m_Value1: 10926511086557285780
     Variables:
     - Name: Battle
       Type:
-        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyBattleAIFacade,
-          KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyBattleAIFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
     - Name: State
       Type:
-        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade,
-          KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
     - Name: Movement
       Type:
-        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyMovementAIFacade,
-          KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-      Tooltip:
+        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyMovementAIFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+      Tooltip: 
     NamedChildren: []
-    IsPlaceholder: 0
+    IsPlaceholder: 1
   - Name: Priority Abort
     Story: 
-    RuntimeTypeString: Unity.Behavior.ObserverAbortModifier, Unity.Behavior, Version=0.0.0.0,
-      Culture=neutral, PublicKeyToken=null
+    RuntimeTypeString: Unity.Behavior.ObserverAbortModifier, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
     RuntimeTypeID:
       m_Value0: 2182624638178110078
       m_Value1: 1891369231424789615
@@ -218,8 +203,7 @@ MonoBehaviour:
     IsPlaceholder: 0
   - Name: Repeat Until Failure
     Story: 
-    RuntimeTypeString: Unity.Behavior.RepeatUntilFailModifier, Unity.Behavior, Version=0.0.0.0,
-      Culture=neutral, PublicKeyToken=null
+    RuntimeTypeString: Unity.Behavior.RepeatUntilFailModifier, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
     RuntimeTypeID:
       m_Value0: 11621593790572692340
       m_Value1: 10219770791897163173
@@ -227,42 +211,35 @@ MonoBehaviour:
     NamedChildren: []
     IsPlaceholder: 0
   - Name: GetStunned
-    Story: "\u30B9\u30BF\u30F3\u72B6\u614B\u3092\u958B\u59CB\u3059\u308B [State]
-      [Battle]"
-    RuntimeTypeString: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.GetStunnedAction,
-      KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    Story: "\u30B9\u30BF\u30F3\u72B6\u614B\u3092\u958B\u59CB\u3059\u308B [State] [Battle]"
+    RuntimeTypeString: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.GetStunnedAction, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
     RuntimeTypeID:
       m_Value0: 12267978893517168197
       m_Value1: 11038930453142813358
     Variables:
     - Name: State
       Type:
-        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade,
-          KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
     - Name: Battle
       Type:
-        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyBattleAIFacade,
-          KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyBattleAIFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
     NamedChildren: []
-    IsPlaceholder: 0
+    IsPlaceholder: 1
   - Name: WaitForDiscovery
-    Story: "\u30D7\u30EC\u30A4\u30E4\u30FC\u3092\u767A\u898B\u3059\u308B\u307E\u3067\u5F85\u6A5F\u3059\u308B
-      [State]"
-    RuntimeTypeString: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.WaitForDiscoveryAction,
-      KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    Story: "\u30D7\u30EC\u30A4\u30E4\u30FC\u3092\u767A\u898B\u3059\u308B\u307E\u3067\u5F85\u6A5F\u3059\u308B [State]"
+    RuntimeTypeString: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.WaitForDiscoveryAction, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
     RuntimeTypeID:
       m_Value0: 4485786063967571069
       m_Value1: 8101797940477762207
     Variables:
     - Name: State
       Type:
-        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade,
-          KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
     NamedChildren: []
-    IsPlaceholder: 0
+    IsPlaceholder: 1
   m_Blackboards: []
   m_MainBlackboardAuthoringAsset: {fileID: 3023340878292519551}
   m_CommandBuffer:
@@ -271,6 +248,8 @@ MonoBehaviour:
   m_BlackboardMissingManagedRef: 0
   m_GraphMissingManagedRef: 0
   m_HasMissingTypeInManagedRef: 0
+  m_EnumDependencyCache:
+    Entries: []
   references:
     version: 2
     RefIds:
@@ -287,8 +266,7 @@ MonoBehaviour:
         PortModels:
         - rid: 5112082935029432436
         NodeType:
-          m_SerializableType: Unity.Behavior.Start, Unity.Behavior, Version=0.0.0.0,
-            Culture=neutral, PublicKeyToken=null
+          m_SerializableType: Unity.Behavior.Start, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 3335272451348827663
           m_Value1: 11549843281177505721
@@ -317,8 +295,7 @@ MonoBehaviour:
         - rid: 5112082949080088927
         - rid: 5112082949080088928
         NodeType:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.MoveToAttackAction,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.MoveToAttackAction, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 11012707323019231883
           m_Value1: 3135116920785934511
@@ -350,8 +327,7 @@ MonoBehaviour:
       data:
         FieldName: Movement
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyMovementAIFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyMovementAIFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 5112082949080089031
         LinkedVariable:
@@ -361,8 +337,7 @@ MonoBehaviour:
       data:
         FieldName: State
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 5112082949080089032
         LinkedVariable:
@@ -415,8 +390,7 @@ MonoBehaviour:
         - rid: 5112082976799719569
         - rid: 5112082976799719570
         NodeType:
-          m_SerializableType: Unity.Behavior.SelectorComposite, Unity.Behavior, Version=0.0.0.0,
-            Culture=neutral, PublicKeyToken=null
+          m_SerializableType: Unity.Behavior.SelectorComposite, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 11477120919463386923
           m_Value1: 7730102824742023565
@@ -455,8 +429,7 @@ MonoBehaviour:
         - rid: 5112082976799719724
         - rid: 5112082976799719725
         NodeType:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.StopMovingAction,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.StopMovingAction, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 8589369632881435506
           m_Value1: 5096057573258365483
@@ -487,8 +460,7 @@ MonoBehaviour:
       data:
         FieldName: Movement
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyMovementAIFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyMovementAIFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 5112082976799719728
         LinkedVariable:
@@ -498,8 +470,7 @@ MonoBehaviour:
       data:
         FieldName: State
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 5112082976799719729
         LinkedVariable:
@@ -552,8 +523,7 @@ MonoBehaviour:
         - rid: 5112082976799719791
         - rid: 5112082976799719792
         NodeType:
-          m_SerializableType: Unity.Behavior.ConditionalGuardModifier, Unity.Behavior,
-            Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: Unity.Behavior.ConditionalGuardModifier, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 3048858705937822632
           m_Value1: 3282115049331433116
@@ -590,8 +560,7 @@ MonoBehaviour:
       type: {class: ConditionModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         ConditionType:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Condition.IsTargetInAttackRangeCondition,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Condition.IsTargetInAttackRangeCondition, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         ConditionTypeID:
           m_Value0: 10383351809197509104
           m_Value1: 1500033993925359567
@@ -607,8 +576,7 @@ MonoBehaviour:
       data:
         FieldName: State
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 5112082976799719814
         LinkedVariable:
@@ -626,8 +594,7 @@ MonoBehaviour:
       data:
         FieldName: Bool
         Type:
-          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
-            PublicKeyToken=b77a5c561934e089
+          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
         LocalValue:
           rid: 5112082976799719831
         LinkedVariable:
@@ -644,8 +611,7 @@ MonoBehaviour:
       type: {class: ConditionModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         ConditionType:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Condition.IsAimSightClearCondition,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Condition.IsAimSightClearCondition, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         ConditionTypeID:
           m_Value0: 1331152741325176827
           m_Value1: 7486621325230560048
@@ -661,8 +627,7 @@ MonoBehaviour:
       data:
         FieldName: State
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 5112082976799719873
         LinkedVariable:
@@ -680,8 +645,7 @@ MonoBehaviour:
       data:
         FieldName: Bool
         Type:
-          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
-            PublicKeyToken=b77a5c561934e089
+          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
         LocalValue:
           rid: 5112082976799719905
         LinkedVariable:
@@ -726,8 +690,7 @@ MonoBehaviour:
         - rid: 5112082976799720109
         - rid: 5112082976799720110
         NodeType:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.AttackTargetAction,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.AttackTargetAction, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 2102089666372246625
           m_Value1: 10926511086557285780
@@ -759,8 +722,7 @@ MonoBehaviour:
       data:
         FieldName: Battle
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyBattleAIFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyBattleAIFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 5112082976799720113
         LinkedVariable:
@@ -770,31 +732,11 @@ MonoBehaviour:
       data:
         FieldName: State
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 5112082976799720114
         LinkedVariable:
           rid: 5112082976799720000
-    - rid: 8941665139880626001
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: Movement
-        Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyMovementAIFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-        LocalValue:
-          rid: 8941665139880626002
-        LinkedVariable:
-          rid: 5112082949080089033
-    - rid: 8941665139880626002
-      type: {class: 'BlackboardVariable`1[[KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyMovementAIFacade, KillChord.View]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name:
-        m_Value: {fileID: 0}
     - rid: 5112082976799720113
       type: {class: 'BlackboardVariable`1[[KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyBattleAIFacade, KillChord.View]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -833,8 +775,7 @@ MonoBehaviour:
         - rid: 5112082976799720240
         - rid: 5112082976799720241
         NodeType:
-          m_SerializableType: Unity.Behavior.ConditionalGuardModifier, Unity.Behavior,
-            Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: Unity.Behavior.ConditionalGuardModifier, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 3048858705937822632
           m_Value1: 3282115049331433116
@@ -869,8 +810,7 @@ MonoBehaviour:
       type: {class: ConditionModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         ConditionType:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Condition.IsAttackingCondition,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Condition.IsAttackingCondition, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         ConditionTypeID:
           m_Value0: 10161038469285207466
           m_Value1: 13687708551416583149
@@ -886,8 +826,7 @@ MonoBehaviour:
       data:
         FieldName: Bool
         Type:
-          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
-            PublicKeyToken=b77a5c561934e089
+          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
         LocalValue:
           rid: 5112082976799720254
         LinkedVariable:
@@ -897,8 +836,7 @@ MonoBehaviour:
       data:
         FieldName: State
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 5112082976799720255
         LinkedVariable:
@@ -923,8 +861,7 @@ MonoBehaviour:
       type: {class: ConditionModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         ConditionType:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Condition.IsAttackingCondition,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Condition.IsAttackingCondition, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         ConditionTypeID:
           m_Value0: 10161038469285207466
           m_Value1: 13687708551416583149
@@ -940,8 +877,7 @@ MonoBehaviour:
       data:
         FieldName: Bool
         Type:
-          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
-            PublicKeyToken=b77a5c561934e089
+          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
         LocalValue:
           rid: 5112082979043410060
         LinkedVariable:
@@ -951,8 +887,7 @@ MonoBehaviour:
       data:
         FieldName: State
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 5112082979043410061
         LinkedVariable:
@@ -995,8 +930,7 @@ MonoBehaviour:
         - rid: 5112082979707945497
         - rid: 5112082979707945498
         NodeType:
-          m_SerializableType: Unity.Behavior.ObserverAbortModifier, Unity.Behavior,
-            Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: Unity.Behavior.ObserverAbortModifier, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 2182624638178110078
           m_Value1: 1891369231424789615
@@ -1038,8 +972,7 @@ MonoBehaviour:
         - rid: 5112082980088054022
         - rid: 5112082980088054023
         NodeType:
-          m_SerializableType: Unity.Behavior.ConditionalGuardModifier, Unity.Behavior,
-            Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: Unity.Behavior.ConditionalGuardModifier, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 3048858705937822632
           m_Value1: 3282115049331433116
@@ -1074,8 +1007,7 @@ MonoBehaviour:
       type: {class: ConditionModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         ConditionType:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Condition.IsStunnedCondition,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Condition.IsStunnedCondition, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         ConditionTypeID:
           m_Value0: 15470212617122557828
           m_Value1: 14770888291135841713
@@ -1091,8 +1023,7 @@ MonoBehaviour:
       data:
         FieldName: Bool
         Type:
-          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
-            PublicKeyToken=b77a5c561934e089
+          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
         LocalValue:
           rid: 5112082980088054042
         LinkedVariable:
@@ -1102,8 +1033,7 @@ MonoBehaviour:
       data:
         FieldName: State
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 5112082980088054043
         LinkedVariable:
@@ -1138,8 +1068,7 @@ MonoBehaviour:
       type: {class: ConditionModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         ConditionType:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Condition.IsStunnedCondition,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Condition.IsStunnedCondition, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         ConditionTypeID:
           m_Value0: 15470212617122557828
           m_Value1: 14770888291135841713
@@ -1155,8 +1084,7 @@ MonoBehaviour:
       data:
         FieldName: Bool
         Type:
-          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
-            PublicKeyToken=b77a5c561934e089
+          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
         LocalValue:
           rid: 5112082980088054255
         LinkedVariable:
@@ -1166,8 +1094,7 @@ MonoBehaviour:
       data:
         FieldName: State
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 5112082980088054256
         LinkedVariable:
@@ -1200,8 +1127,7 @@ MonoBehaviour:
         - rid: 5112082980088054347
         - rid: 5112082980088054348
         NodeType:
-          m_SerializableType: Unity.Behavior.RepeatUntilFailModifier, Unity.Behavior,
-            Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: Unity.Behavior.RepeatUntilFailModifier, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 11621593790572692340
           m_Value1: 10219770791897163173
@@ -1245,8 +1171,7 @@ MonoBehaviour:
         - rid: 5112082980088054431
         - rid: 5112082980088054432
         NodeType:
-          m_SerializableType: Unity.Behavior.SelectorComposite, Unity.Behavior, Version=0.0.0.0,
-            Culture=neutral, PublicKeyToken=null
+          m_SerializableType: Unity.Behavior.SelectorComposite, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 11477120919463386923
           m_Value1: 7730102824742023565
@@ -1294,8 +1219,7 @@ MonoBehaviour:
         - rid: 5112082995642630438
         - rid: 5112082995642630439
         NodeType:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.GetStunnedAction,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.GetStunnedAction, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 12267978893517168197
           m_Value1: 11038930453142813358
@@ -1326,8 +1250,7 @@ MonoBehaviour:
       data:
         FieldName: State
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 5112082995642630441
         LinkedVariable:
@@ -1345,8 +1268,7 @@ MonoBehaviour:
       data:
         FieldName: Battle
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyBattleAIFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyBattleAIFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 5112082995642630567
         LinkedVariable:
@@ -1371,8 +1293,7 @@ MonoBehaviour:
         - rid: 5112082995642630673
         - rid: 5112082995642630674
         NodeType:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.StopMovingAction,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.StopMovingAction, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 8589369632881435506
           m_Value1: 5096057573258365483
@@ -1404,8 +1325,7 @@ MonoBehaviour:
       data:
         FieldName: Movement
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyMovementAIFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyMovementAIFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 5112082995642630677
         LinkedVariable:
@@ -1415,8 +1335,7 @@ MonoBehaviour:
       data:
         FieldName: State
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 5112082995642630678
         LinkedVariable:
@@ -1449,8 +1368,7 @@ MonoBehaviour:
         - rid: 8941665139880624412
         - rid: 8941665139880624413
         NodeType:
-          m_SerializableType: Unity.Behavior.ConditionalGuardModifier, Unity.Behavior,
-            Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: Unity.Behavior.ConditionalGuardModifier, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 3048858705937822632
           m_Value1: 3282115049331433116
@@ -1473,8 +1391,7 @@ MonoBehaviour:
         - rid: 8941665139880624415
         - rid: 8941665139880624416
         NodeType:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.StopMovingAction,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.StopMovingAction, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 8589369632881435506
           m_Value1: 5096057573258365483
@@ -1526,8 +1443,7 @@ MonoBehaviour:
       data:
         FieldName: Movement
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyMovementAIFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyMovementAIFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 8941665139880624428
         LinkedVariable:
@@ -1537,8 +1453,7 @@ MonoBehaviour:
       data:
         FieldName: State
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 8941665139880624429
         LinkedVariable:
@@ -1593,8 +1508,7 @@ MonoBehaviour:
       type: {class: ConditionModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         ConditionType:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Condition.IsDiscoveredCondition,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Condition.IsDiscoveredCondition, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         ConditionTypeID:
           m_Value0: 9169550817393506483
           m_Value1: 10523496045777301926
@@ -1610,8 +1524,7 @@ MonoBehaviour:
       data:
         FieldName: Bool
         Type:
-          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
-            PublicKeyToken=b77a5c561934e089
+          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
         LocalValue:
           rid: 8941665139880624659
         LinkedVariable:
@@ -1621,8 +1534,7 @@ MonoBehaviour:
       data:
         FieldName: State
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 8941665139880624660
         LinkedVariable:
@@ -1655,8 +1567,7 @@ MonoBehaviour:
         - rid: 8941665139880624872
         - rid: 8941665139880624873
         NodeType:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.WaitForDiscoveryAction,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BehaviorGraphNode.Action.WaitForDiscoveryAction, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 4485786063967571069
           m_Value1: 8101797940477762207
@@ -1686,14 +1597,31 @@ MonoBehaviour:
       data:
         FieldName: State
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 8941665139880624875
         LinkedVariable:
           rid: 8941665139880624423
     - rid: 8941665139880624875
       type: {class: 'BlackboardVariable`1[[KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyStateFacade, KillChord.View]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 8941665139880626001
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: Movement
+        Type:
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyMovementAIFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 8941665139880626002
+        LinkedVariable:
+          rid: 5112082949080089033
+    - rid: 8941665139880626002
+      type: {class: 'BlackboardVariable`1[[KillChord.Runtime.View.InGame.Enemy.AIFacade.EnemyMovementAIFacade, KillChord.View]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
           m_Value0: 0
@@ -1811,7 +1739,7 @@ MonoBehaviour:
         BlackboardGroupReferences: []
         Root:
           rid: 8941665139880625048
-        m_VersionTimestamp: 639240584775988346
+        m_VersionTimestamp: 639328171187135158
     - rid: 5112082935029432439
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:

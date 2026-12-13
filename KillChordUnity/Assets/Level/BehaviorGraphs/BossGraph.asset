@@ -210,7 +210,7 @@ MonoBehaviour:
         BlackboardGroupReferences: []
         Root:
           rid: 4420143682420765
-        m_VersionTimestamp: 639188147400770972
+        m_VersionTimestamp: 639328171187135158
     - rid: 8353671707150779267
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -364,8 +364,8 @@ MonoBehaviour:
   - rid: 8353671723336074144
   - rid: 8353671723336074171
   - rid: 8353671723336074234
-  m_VersionTimestamp: 639188147400770972
-  m_SerializedVersion: 2
+  m_VersionTimestamp: 639328171187135158
+  m_SerializedVersion: 3
   m_DebugInfo: {fileID: -6316138842400658221}
   m_RuntimeGraph: {fileID: -2324828011024662561}
   AssetID:
@@ -378,85 +378,73 @@ MonoBehaviour:
   m_NodeModelsInfo:
   - Name: On Start
     Story: 
-    RuntimeTypeString: Unity.Behavior.Start, Unity.Behavior, Version=0.0.0.0, Culture=neutral,
-      PublicKeyToken=null
+    RuntimeTypeString: Unity.Behavior.Start, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
     RuntimeTypeID:
       m_Value0: 3335272451348827663
       m_Value1: 11549843281177505721
     Variables: []
     NamedChildren: []
     IsPlaceholder: 0
-  - Name: BossStopMoving
-    Story: "\u79FB\u52D5\u3092\u505C\u6B62\u3059\u308B(Boss) [Movement] [State]"
-    RuntimeTypeString: KillChord.Runtime.View.InGame.Enemy.BossStopMovingAction,
-      KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-    RuntimeTypeID:
-      m_Value0: 2974899849266516675
-      m_Value1: 2555981178401508609
-    Variables:
-    - Name: Movement
-      Type:
-        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossMovementAIFacade,
-          KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-      Tooltip: 
-    - Name: State
-      Type:
-        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossStateFacade,
-          KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-      Tooltip: 
-    NamedChildren: []
-    IsPlaceholder: 0
   - Name: Repeat Until Failure
     Story: 
-    RuntimeTypeString: Unity.Behavior.RepeatUntilFailModifier, Unity.Behavior, Version=0.0.0.0,
-      Culture=neutral, PublicKeyToken=null
+    RuntimeTypeString: Unity.Behavior.RepeatUntilFailModifier, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
     RuntimeTypeID:
       m_Value0: 11621593790572692340
       m_Value1: 10219770791897163173
     Variables: []
     NamedChildren: []
     IsPlaceholder: 0
+  - Name: BossStopMoving
+    Story: "\u79FB\u52D5\u3092\u505C\u6B62\u3059\u308B(Boss) [Movement] [State]"
+    RuntimeTypeString: KillChord.Runtime.View.InGame.Enemy.BossStopMovingAction, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 2974899849266516675
+      m_Value1: 2555981178401508609
+    Variables:
+    - Name: Movement
+      Type:
+        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossMovementAIFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    - Name: State
+      Type:
+        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    NamedChildren: []
+    IsPlaceholder: 1
   - Name: BossMoveToAttack
-    Story: "\u653B\u6483\u53EF\u80FD\u306A\u4F4D\u7F6E\u307E\u3067\u79FB\u52D5\u3059\u308B(Boss)
-      [Movement] [State]"
-    RuntimeTypeString: KillChord.Runtime.View.InGame.Enemy.BossMoveToAttackAction,
-      KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    Story: "\u653B\u6483\u53EF\u80FD\u306A\u4F4D\u7F6E\u307E\u3067\u79FB\u52D5\u3059\u308B(Boss) [Movement] [State]"
+    RuntimeTypeString: KillChord.Runtime.View.InGame.Enemy.BossMoveToAttackAction, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
     RuntimeTypeID:
       m_Value0: 1749550554756145586
       m_Value1: 1326303793270471824
     Variables:
     - Name: Movement
       Type:
-        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossMovementAIFacade,
-          KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossMovementAIFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
     - Name: State
       Type:
-        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossStateFacade,
-          KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
     NamedChildren: []
-    IsPlaceholder: 0
+    IsPlaceholder: 1
   - Name: BossAttackTarget
     Story: "\u5BFE\u8C61\u3092\u653B\u6483\u3059\u308B(Boss) [Battle] [State]"
-    RuntimeTypeString: KillChord.Runtime.View.InGame.Enemy.BossAttackTargetAction,
-      KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    RuntimeTypeString: KillChord.Runtime.View.InGame.Enemy.BossAttackTargetAction, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
     RuntimeTypeID:
       m_Value0: 524306401045180577
       m_Value1: 96527452092935049
     Variables:
     - Name: Battle
       Type:
-        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossBattleAIFacade,
-          KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossBattleAIFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
     - Name: State
       Type:
-        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossStateFacade,
-          KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
     NamedChildren: []
-    IsPlaceholder: 0
+    IsPlaceholder: 1
   m_Blackboards: []
   m_MainBlackboardAuthoringAsset: {fileID: -1925673734827059310}
   m_CommandBuffer:
@@ -465,11 +453,11 @@ MonoBehaviour:
   m_BlackboardMissingManagedRef: 0
   m_GraphMissingManagedRef: 0
   m_HasMissingTypeInManagedRef: 0
+  m_EnumDependencyCache:
+    Entries: []
   references:
     version: 2
     RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
     - rid: 8353671707150779272
       type: {class: StartNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
@@ -481,8 +469,7 @@ MonoBehaviour:
         PortModels:
         - rid: 8353671707150779273
         NodeType:
-          m_SerializableType: Unity.Behavior.Start, Unity.Behavior, Version=0.0.0.0,
-            Culture=neutral, PublicKeyToken=null
+          m_SerializableType: Unity.Behavior.Start, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 3335272451348827663
           m_Value1: 11549843281177505721
@@ -511,8 +498,7 @@ MonoBehaviour:
         - rid: 8353671722807853180
         - rid: 8353671722807853181
         NodeType:
-          m_SerializableType: Unity.Behavior.RepeatUntilFailModifier, Unity.Behavior,
-            Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: Unity.Behavior.RepeatUntilFailModifier, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 11621593790572692340
           m_Value1: 10219770791897163173
@@ -556,8 +542,7 @@ MonoBehaviour:
         - rid: 8353671723336074145
         - rid: 8353671723336074146
         NodeType:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossStopMovingAction,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossStopMovingAction, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 2974899849266516675
           m_Value1: 2555981178401508609
@@ -596,8 +581,7 @@ MonoBehaviour:
         - rid: 8353671723336074172
         - rid: 8353671723336074173
         NodeType:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossMoveToAttackAction,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossMoveToAttackAction, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 1749550554756145586
           m_Value1: 1326303793270471824
@@ -636,8 +620,7 @@ MonoBehaviour:
         - rid: 8353671723336074235
         - rid: 8353671723336074236
         NodeType:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossAttackTargetAction,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossAttackTargetAction, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 524306401045180577
           m_Value1: 96527452092935049
@@ -668,8 +651,7 @@ MonoBehaviour:
       data:
         FieldName: Movement
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossMovementAIFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossMovementAIFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 8921973433662963853
         LinkedVariable:
@@ -679,8 +661,7 @@ MonoBehaviour:
       data:
         FieldName: State
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossStateFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 8921973433662963854
         LinkedVariable:
@@ -690,8 +671,7 @@ MonoBehaviour:
       data:
         FieldName: Movement
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossMovementAIFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossMovementAIFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 8921973433662963855
         LinkedVariable:
@@ -701,8 +681,7 @@ MonoBehaviour:
       data:
         FieldName: State
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossStateFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 8921973433662963856
         LinkedVariable:
@@ -712,8 +691,7 @@ MonoBehaviour:
       data:
         FieldName: Battle
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossBattleAIFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossBattleAIFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 8921973433662963857
         LinkedVariable:
@@ -723,8 +701,7 @@ MonoBehaviour:
       data:
         FieldName: State
         Type:
-          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossStateFacade,
-            KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_SerializableType: KillChord.Runtime.View.InGame.Enemy.BossStateFacade, KillChord.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 8921973433662963858
         LinkedVariable:

@@ -20,19 +20,25 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 8353de4b09cc6674393d85367d46fcab
     m_Address: EnemyMissionKeyRepository
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: b30935a5032ae8148a6abe059bf9f941
     m_Address: MissionDefinitionRepository
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: d50a7120a39130c4f981d12c9d268c81, type: 2}
   m_SchemaSet:
     m_Schemas:
     - {fileID: 11400000, guid: 62bee3edc3f73594bbfe38ac38fd2034, type: 2}
     - {fileID: 11400000, guid: 0a90dcd4e3757374f92e1e0b78506a1c, type: 2}
+    m_SchemaDisplayOrder: []
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1
