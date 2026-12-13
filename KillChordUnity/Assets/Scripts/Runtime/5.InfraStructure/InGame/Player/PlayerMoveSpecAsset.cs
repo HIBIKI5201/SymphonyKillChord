@@ -59,7 +59,7 @@ namespace KillChord.Runtime.InfraStructure.InGame.Player
         }
 
         /// <summary> 通常攻撃の攻撃硬直の既定値（拍数）。 </summary>
-        private const float DEFAULT_ATTACK_RECOVERY_BEATS = 0.35f;
+        private const float DEFAULT_ATTACK_RECOVERY_BEATS = 0.5f;
 
         /// <summary> 通常攻撃の移動硬直の既定値（拍数）。 </summary>
         private const float DEFAULT_MOVE_RECOVERY_BEATS = 0.5f;
