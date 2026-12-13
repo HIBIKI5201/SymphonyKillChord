@@ -644,7 +644,7 @@
       "url": "https://packages.unity.com"
     },
     "symphonyframework": {
-      "version": "https://github.com/HIBIKI5201/SymphonyFramework.git#a3d889d13c96fea0f3d7ca8d3493d96c912a7f22",
+      "version": "https://github.com/HIBIKI5201/SymphonyFramework.git#05bee1fd35991695a7c0397144f7fd7231811e3e",
       "depth": 0,
       "source": "git",
       "dependencies": {
@@ -657,7 +657,7 @@
         "com.unity.nuget.newtonsoft-json": "3.2.2",
         "com.unity.test-framework": "1.6.0"
       },
-      "hash": "a3d889d13c96fea0f3d7ca8d3493d96c912a7f22"
+      "hash": "05bee1fd35991695a7c0397144f7fd7231811e3e"
     },
     "taremin.copy-components-by-regex": {
       "version": "https://github.com/Taremin/CopyComponentsByRegex.git",
