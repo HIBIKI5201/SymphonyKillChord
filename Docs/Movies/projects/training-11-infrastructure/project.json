@@ -1,0 +1,17 @@
+{
+  "title": "Symphony Kill Chord 新規メンバー研修 第11章 データの入口: InfraStructure",
+  "description": "第11章 ScriptableObject→VO変換・SerializeReference・Repository・ランタイム汚染防止について解説します。\n\nVOICEVOX:ずんだもん\nVOICEVOX:四国めたん",
+  "tags": [
+    "Unity",
+    "C#",
+    "研修"
+  ],
+  "privacy": "unlisted",
+  "notion_page_id": "4207c2c6-cc02-81ef-89e5-cf878934fc20",
+  "youtube": {
+    "video_id": "rxznKdtAq40",
+    "url": "https://youtu.be/rxznKdtAq40",
+    "privacy": "unlisted",
+    "uploaded_at": "2026-12-14"
+  }
+}

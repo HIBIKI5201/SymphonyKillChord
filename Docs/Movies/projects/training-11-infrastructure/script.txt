@@ -1,0 +1,68 @@
+[画像: 01_title.png]
+[間: 0.5]
+四国めたん: みなさんこんにちは！{SymphonyKillChord|シンフォニーキルコード} プログラマー研修、第11章「データの入口：{InfraStructure|インフラストラクチャー}」を始めます。案内役の四国めたんです。
+ずんだもん: ずんだもんなのだ！全17章の基礎編、今回は{ScriptableObject|スクリプタブルオブジェクト}や{Repository|リポジトリ}など、外部データとアプリを繋ぐ 5.InfraStructure 層をマスターするのだ！
+[間: 0.3]
+四国めたん: なお、研修ドキュメントは{PD|ピーディー}の{Notion|ノーション}が唯一の正本で、リポジトリ側のマークダウンファイルは同期キャッシュよ。細かいコードやクイズは正本も合わせて確認してね。
+
+[画像: 02_asset_to_domain.png]
+[間: 0.4]
+ずんだもん: プランナーさんが{Inspector|インスペクター}で調整した{ScriptableObject|スクリプタブルオブジェクト}の数値、そのまま 1.Domain の計算クラスから読めば一番ラクじゃないのだ？
+四国めたん: それは絶対ダメよ！1.Domain や 2.Application は ScriptableObject を直接参照してはいけないの。理由は3つあるわ。1つ目、ScriptableObject は UnityEngine の型だから、依存すると純粋{C#|シーシャープ}での高速な単体テストが崩れること。
+ずんだもん: 2つ目は、将来データの読み込み元を{JSON|ジェイソン}や{Addressables|アドレッサブルズ}、サーバー{API|エーピーアイ}に変えたくなったとき、InfraStructure 層を差し替えるだけで済むからなのだね！
+四国めたん: そして3つ目、{Inspector|インスペクター}で編集しやすい構造と、ロジックが扱いやすい不変構造は別物だからよ。だから境界である 5.InfraStructure 層で ScriptableObject を読み取り、1.Domain の不変な readonly struct や値オブジェクトに変換して渡すの。
+
+[画像: 03_serialize_reference.png]
+[間: 0.4]
+ずんだもん: でもさ、スキル効果とか敵の行動パターンって、種類ごとにパラメータが違うのに同じリストに並べたいことが多いのだ！普通の [SerializeField] だと interface を出せないのだ！
+四国めたん: そこで活躍するのが [SerializeReference] とカスタム属性 [SubclassSelector] の組み合わせよ！{ISkillBonusData|アイ・スキルボーナスデータ} みたいなインターフェース型フィールドにこの2つを付ければ、{Inspector|インスペクター}上のプルダウンから {FlatBonusData|フラットボーナスデータ} や {HighComboBonusData|ハイコンボボーナスデータ} などの実装クラスを多態的に選べるようになるの。
+ずんだもん: おおっ、めちゃくちゃ便利なのだ！気をつけることはあるのだ？
+四国めたん: 3つあるわ。1つ目、具象クラスに [Serializable] を付け忘れないこと。2つ目、クラス名変更や名前空間移動で既存アセットの参照が切れるから、[MovedFrom] 属性などで配慮すること。3つ目、設定データの表現に留めて複雑なゲーム状態遷移は持ち込まないことよ。
+
+[画像: 04_repository_rules.png]
+[間: 0.4]
+四国めたん: ここで{Repository|リポジトリ}の配置ルールをおさらいしましょう。データ取得元や保存先を隠蔽する契約 {ITrainingScoreRepository|アイ・トレーニングスコアリポジトリ} は 2.Application 層、具象実装の {InMemoryTrainingScoreRepository|インメモリ・トレーニングスコアリポジトリ} は 5.InfraStructure 層、そして{DI|ディーアイ}注入は 6.Composition 層よ。
+ずんだもん: {Repository|リポジトリ}に書いていいのは、アセットやファイルからの読み出し、{Domain|ドメイン}の{VO|ブイオー}への変換、セーブ・ロード、インメモリキャッシュまでなのだ！
+四国めたん: コンボ計算みたいなビジネスロジックや、{TMP_Text|ティーエムピーテキスト}の画面表示は絶対に書いちゃダメよ。
+
+[画像: 05_runtime_pollution.png]
+[間: 0.4]
+四国めたん: さあ、本章で一番気をつけてほしい落とし穴が「{ScriptableObject|スクリプタブルオブジェクト}のランタイム汚染」よ！
+ずんだもん: ランタイム汚染？なにか怖い響きなのだ……。
+四国めたん: {Unity|ユニティ}エディタのプレイモード中に ScriptableObject のフィールドを直接書き換えると、プレイモードを止めても変更が .asset ファイルに残ったままになるのよ！
+ずんだもん: ひえっ！それじゃあ{Git|ギット}の差分に変なマスタ変更が混ざったり、2回目の再生で1回目の強化状態が引き継がれて再現不能バグになっちゃうのだ！
+四国めたん: だから鉄則は3つ！1つ目、[SerializeField] private で隠蔽して {Setter|セッター} を作らず、完全に読み取り専用として扱うこと。2つ目、現在スコアや現在{HP|エイチピー}のような実行時の可変状態は、必ず Domain の{Entity|エンティティ}か Repository 自身の通常フィールドに持つこと。3つ目、複数パラメータを渡すときは readonly struct にコピーして返すことよ！
+
+[画像: 06_code_snapshot_asset.png]
+[間: 0.4]
+四国めたん: 研修専用サンプルのコードで確認しましょう。まず 1.Domain 層に不変構造体 {ScoreConfigSnapshot|スコアコンフィグスナップショット} を定義するわ。Domain は ScriptableObject を一切知らず、この純粋{C#|シーシャープ}構造体だけを見るの。
+ずんだもん: 一方 5.InfraStructure 層の {TrainingScoreConfigAsset|トレーニングスコアコンフィグアセット} は、フィールドが全部 [SerializeField] private で読み取り専用！しかも {GetMultiplierByRank|ゲット・マルチプライヤーバイランク} の中で配列が空のときの対策や {Mathf.Clamp|マスエフ・クランプ} の防御ガードまで入っていて安全なのだ！
+
+[画像: 07_code_repository.png]
+[間: 0.4]
+四国めたん: そして {InMemoryTrainingScoreRepository|インメモリ・トレーニングスコアリポジトリ} は {GetScoreConfig|ゲット・スコアコンフィグ} で {Asset|アセット} の値を {ScoreConfigSnapshot|スコアコンフィグスナップショット} に変換して返し、実行中に変化する最新スコア {_savedTotalScore|セーブドトータルスコア} は {Asset|アセット} ではなく自分自身の通常フィールドに保持しているわ。これでランタイム汚染は絶対に起きないのよ。
+
+[画像: 08_swap_benefit.png]
+[間: 0.4]
+ずんだもん: もし将来、メモリ保存の {InMemoryTrainingScoreRepository|インメモリ・トレーニングスコアリポジトリ} をローカル{JSON|ジェイソン}保存の {JsonTrainingScoreRepository|ジェイソン・トレーニングスコアリポジトリ} に変えたくなったらどうなるのだ？
+四国めたん: {ITrainingScoreRepository|アイ・トレーニングスコアリポジトリ} の契約が変わらないから、修正が必要なのは 5.InfraStructure への新実装追加と、6.Composition での注入先切り替えの2層だけ！Domain も Application も Adaptor も View も1行も直さずに差し替えられるのよ。
+
+[画像: 09_exercise_guide.png]
+[間: 0.4]
+ずんだもん: それでは実践演習なのだ！
+四国めたん: 前提状態を確認してね。ブランチは自分の研修用ブランチ feature/training/<自分の名前> を継続使用、開くシーンは {Asset|アセット}s/Training/Scenes/TrainingSandbox.unity、そして {Asset|アセット}s/Training/{ScriptableObjects|スクリプタブルオブジェクツ}/{TrainingScoreConfigAsset|トレーニングスコアコンフィグアセット}.asset が {TrainingSampleInitializer|トレーニングサンプル・イニシャライザー} に割り当てられていることを確認してね。
+ずんだもん: 演習課題は、{TrainingScoreConfigAsset|トレーニングスコアコンフィグアセット} に「パーフェクト判定ボーナス倍率 {_perfectBonusMultiplier|パーフェクトボーナスマルチプライヤー}（初期値 1.5f）」を追加して、{ScriptableObject|スクリプタブルオブジェクト}を Application や Domain へ漏らさずに{Repository|リポジトリ}経由でスコア計算に反映させることなのだ！
+四国めたん: 手順は5つ。1つ目、{TrainingScoreConfigAsset|トレーニングスコアコンフィグアセット} に [SerializeField] private float {_perfectBonusMultiplier|パーフェクトボーナスマルチプライヤー} = 1.5f; と読み取り専用プロパティを追加、{Setter|セッター} は絶対作らないこと。2つ目、{ITrainingScoreRepository|アイ・トレーニングスコアリポジトリ} に {GetPerfectBonusMultiplier()|ゲット・パーフェクトボーナスマルチプライヤー} を追加。3つ目、{InMemoryTrainingScoreRepository|インメモリ・トレーニングスコアリポジトリ} で実装。4つ目、{AddScoreUseCase|アドスコアユースケース} で倍率同士を掛け合わせて Calculator に渡す。
+ずんだもん: 5つ目、{Inspector|インスペクター}で値を 1.5 から 2.0 に変えてプレイモードでスコアが2倍基準になること、そして停止後にアセットへ意図しないランタイム汚染が起きていないことを確認して、自分のブランチにコミットすれば完了なのだ！
+
+[画像: 10_summary_quiz.png]
+[間: 0.4]
+四国めたん: 演習後は、{PD|ピーディー}の{Notion|ノーション}正本にある第11章の確認クイズ全15問に挑戦してね。
+ずんだもん: 今日のまとめなのだ！ScriptableObject は 5.InfraStructure に閉じ込めて {VO|ブイオー} へ変換すること、[SerializeReference] と [SubclassSelector] で多態データを扱うこと、そして読み取り専用運用でランタイム汚染をゼロにすることなのだ！
+四国めたん: これで6レイヤーの基盤・縦断トレース・初期化・データ入口まで一通り揃ったわね。全17章の最終実践課題タワーディフェンスに向けて、次の第12章もどんどん進めていきましょう！
+ずんだもん: みんなお疲れさまなのだ！また次の動画で会うのだ！バイバイなのだ！
+
+[画像: credit.png]
+[間: 0.5]
+四国めたん: 本動画の音声は、{VOICEVOX|ボイスボックス}のずんだもんと四国めたんを使用しました。
+[間: 1.0]
