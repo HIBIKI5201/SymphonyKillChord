@@ -40,7 +40,6 @@
     "com.unity.render-pipelines.universal-config": "17.7.0",
     "com.unity.searcher": "4.9.5",
     "com.unity.shadergraph": "17.7.0",
-    "com.unity.springbone": "https://github.com/unity3d-jp/UnityChanSpringBone.git?path=/#release/1.2",
     "com.unity.test-framework": "1.9.0",
     "com.unity.test-framework.performance": "6.7.0",
     "com.unity.timeline": "6.7.0",
