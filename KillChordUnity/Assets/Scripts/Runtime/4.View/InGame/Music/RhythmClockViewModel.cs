@@ -4,16 +4,16 @@ using System;
 namespace KillChord.Runtime.View.InGame.Music
 {
     /// <summary>
-    ///     時計型のリズムUIのViewを毎フレーム更新するViewModelです。
+    ///     メトロノーム型のリズムUIのViewを毎フレーム更新するViewModelです。
     /// </summary>
     public sealed class RhythmClockViewModel : IDisposable
     {
         /// <summary>
         ///     ViewとPresenterを指定して生成し、Viewの更新を購読します。
         /// </summary>
-        /// <param name="view"> 時計型のリズムUIのViewです。 </param>
+        /// <param name="view"> メトロノーム型のリズムUIのViewです。 </param>
         /// <param name="presenter"> 時計型のリズムUIの表示内容を作るPresenterです。 </param>
-        public RhythmClockViewModel(RhythmClockView view, RhythmClockPresenter presenter)
+        public RhythmClockViewModel(RhythmMetronomeView view, RhythmClockPresenter presenter)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _presenter = presenter ?? throw new ArgumentNullException(nameof(presenter));
@@ -37,7 +37,7 @@ namespace KillChord.Runtime.View.InGame.Music
             }
         }
 
-        private readonly RhythmClockView _view;
+        private readonly RhythmMetronomeView _view;
         private readonly RhythmClockPresenter _presenter;
         private bool _isDisposed;
 
