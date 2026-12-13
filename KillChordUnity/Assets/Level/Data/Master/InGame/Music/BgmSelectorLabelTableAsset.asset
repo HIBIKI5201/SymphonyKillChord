@@ -25,8 +25,40 @@ MonoBehaviour:
   - _skillId:
       _id: skill_02
       _hashId: 634126943
-    _selectorLabel: SelectorLabel_S03
+    _selectorLabel: SelectorLabel_S00
   - _skillId:
       _id: skill_03
       _hashId: 1389048521
     _selectorLabel: SelectorLabel_S03
+  - _skillId:
+      _id: skill_04
+      _hashId: -860903574
+    _selectorLabel: SelectorLabel_S00
+  - _skillId:
+      _id: skill_05
+      _hashId: -1146578948
+    _selectorLabel: SelectorLabel_S00
+  - _skillId:
+      _id: skill_06
+      _hashId: 581027398
+    _selectorLabel: SelectorLabel_S03
+  - _skillId:
+      _id: skill_07
+      _hashId: 1437005520
+    _selectorLabel: SelectorLabel_S00
+  - _skillId:
+      _id: skill_08
+      _hashId: -988157119
+    _selectorLabel: SelectorLabel_S03
+  - _skillId:
+      _id: skill_09
+      _hashId: -1306600489
+    _selectorLabel: SelectorLabel_S01
+  - _skillId:
+      _id: skill_10
+      _hashId: -757509582
+    _selectorLabel: SelectorLabel_S01
+  - _skillId:
+      _id: skill_13
+      _hashId: 1271923592
+    _selectorLabel: SelectorLabel_S01

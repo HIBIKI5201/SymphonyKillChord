@@ -15,14 +15,14 @@ MonoBehaviour:
   _attackName: 対物ライフル
   _attackParameterSetData: {fileID: 11400000, guid: ef0831d36d26b8b4d9e5ec4bb719f18c, type: 2}
   _attackPipelineAsset: {fileID: 11400000, guid: d4c8e287e8c321e4b980ea8a618c2146, type: 2}
-  _justDamageMultiplier: 2
+  _justDamageMultiplier: 2.5
   _useBeatType: 1
   _beatType: 1
   _weaponDamageMultiplier: 2
-  _range: 37.5
+  _range: 45
   _halfAngleDegrees: 1
   _isMultiTarget: 1
   _hitCount: 1
   _hitInterval: 0.05
   _criticalDamageMultiplier: 1.5
-  _outOfRangeDamageMultiplier: 0.5
+  _outOfRangeDamageMultiplier: 0.85

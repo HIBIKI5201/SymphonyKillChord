@@ -650,6 +650,174 @@ MonoBehaviour:
     m_Localized: "Rifle"
     m_Metadata:
       m_Items: []
+  - m_Id: 1900000158
+    m_Localized: "Forte Shot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000159
+    m_Localized: "A basic single-target attack skill activated quickly with three 4-beat inputs."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000160
+    m_Localized: "Crescendo Pierce"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000161
+    m_Localized: "A longer command that guarantees a massive critical hit. Ideal as a boss-fight trump card."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000162
+    m_Localized: "Diminish Break"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000163
+    m_Localized: "Inflicts increased damage taken in an area. Great setup for high-damage skills."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000164
+    m_Localized: "Triplet Lance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000165
+    m_Localized: "High-power piercing shot mixing 3- and 6-beat inputs. Skewers enemies in a straight line."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000166
+    m_Localized: "Legato Aegis"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000167
+    m_Localized: "Generates a barrier as you attack. A reliable safety net in chaotic fights."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000168
+    m_Localized: "For {DurationSeconds}, gain {BarrierGainRate} of the damage you deal as overflow HP (barrier, max {BarrierCap})."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000169
+    m_Localized: "Fortissimo Burst"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000170
+    m_Localized: "Sacrifices HP for huge damage. Pairs well with barrier and healing skills."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000171
+    m_Localized: "Cantabile Drain"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000172
+    m_Localized: "Restores HP from damage dealt. Effective in long fights or recovering after self-damage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000173
+    m_Localized: "Decrescendo Siphon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000174
+    m_Localized: "Weakens enemy Attack while boosting yours. Shines in head-to-head fights against tough foes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000175
+    m_Localized: "Canon Infection"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000176
+    m_Localized: "A 6-input heavy skill that spreads Infection across nearby enemies for chain damage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000177
+    m_Localized: "Accelerando Critical"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000178
+    m_Localized: "Greatly boosts critical rate and damage while active. Synergizes with multi-hit and 8-beat attacks."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000179
+    m_Localized: "For {DurationSeconds}, increases critical rate by +{CriticalChanceBonus} against enemies in range\nand sets critical damage multiplier to {CriticalMultiplier}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000180
+    m_Localized: "Fermata Guard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000181
+    m_Localized: "Halves incoming damage for up to 3 hits. Activate before heavy boss attacks to stay safe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000182
+    m_Localized: "Staccato Barrage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000183
+    m_Localized: "An accessible 5-hit barrage with strong critical scaling. A reliable mainstay from early stages."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000184
+    m_Localized: "Just Timing & Damage Multiplier"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000185
+    m_Localized: "Attacking inside the Just zone greatly boosts damage. Lower-beat weapons (1, 2, 3) have higher Just multipliers for stronger single hits."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000186
+    m_Localized: "Range & Weapon Choice"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000187
+    m_Localized: "6- and 8-beat weapons deal high close-range DPS but drop off sharply beyond range. Switch to 1-, 3-, or 4-beat weapons for distant foes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000188
+    m_Localized: "Kill Chords & Just Bonus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000189
+    m_Localized: "Chain your equipped Kill Chord beat commands to trigger powerful skills. Higher Just accuracy during input strengthens the effect."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000190
+    m_Localized: "Dodging & Keeping the Rhythm"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000191
+    m_Localized: "You can dodge at any time without waiting for a beat. Taking hits breaks your rhythm and combo, so dodge as soon as you see an enemy telegraph."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000192
+    m_Localized: "Skill Cooldowns"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000193
+    m_Localized: "Kill Chords have a 1 to 2 measure cooldown after use. Weave normal attacks and other Kill Chords together to keep up the pressure."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000194
+    m_Localized: "Upgrades & Build Crafting"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000195
+    m_Localized: "Use points earned from clearing stages to upgrade your Kill Chords. Balance offense, defense, and recovery before facing tougher enemies."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000196
+    m_Localized: "Aim for the Just zone on the rhythm gauge to greatly boost attack damage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000197
+    m_Localized: "Use 6- and 8-beat weapons up close, and switch to 1-, 3-, or 4-beat weapons at long range."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000198
+    m_Localized: "Prioritize dodging when you see an enemy telegraph—dodging never breaks your rhythm input."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000199
+    m_Localized: "Watch Subject No. 14's telegraphs to dodge, then unleash high-power Kill Chords during openings."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

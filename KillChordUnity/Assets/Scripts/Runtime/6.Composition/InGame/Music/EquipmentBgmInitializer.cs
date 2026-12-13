@@ -280,7 +280,7 @@ namespace KillChord.Runtime.Composition.InGame.Music
             if (_skillDisplayNames.TryGetValue(skillId, out string displayName)
                 && !string.IsNullOrEmpty(displayName))
             {
-                return $"スキル{displayName}";
+                return displayName;
             }
 
             return $"id={skillId}";
