@@ -34,6 +34,10 @@ namespace KillChord.Runtime.Adaptor.InGame.Music
         public float BarPhase => RhythmClockTiming.GetBarPhase(
             _musicSyncState.AccurateBeat, MusicConstants.STANDARD_BEATS_PER_BAR);
 
+        /// <summary> 曲の先頭から数えて何小節目かです。0から数えます。 </summary>
+        public long BarIndex => RhythmClockTiming.GetBarIndex(
+            _musicSyncState.AccurateBeat, MusicConstants.STANDARD_BEATS_PER_BAR);
+
         /// <summary>
         ///     時計型のUIを出すかを切り替えます。
         /// </summary>
