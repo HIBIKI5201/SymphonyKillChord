@@ -1,0 +1,17 @@
+{
+  "title": "Symphony Kill Chord 新規メンバー研修 第2章 ピュアクラス ― MonoBehaviour を継承しないクラス",
+  "description": "第2章 ピュアクラスの利点・不変条件・sealed・薄い MonoBehaviour 設計について解説します。\n\nVOICEVOX:ずんだもん\nVOICEVOX:四国めたん",
+  "tags": [
+    "Unity",
+    "C#",
+    "研修"
+  ],
+  "privacy": "unlisted",
+  "notion_page_id": "4107c2c6-cc02-8169-b997-d4a02c02b33e",
+  "youtube": {
+    "video_id": "qpgWfPmKgbM",
+    "url": "https://youtu.be/qpgWfPmKgbM",
+    "privacy": "unlisted",
+    "uploaded_at": "2026-12-13"
+  }
+}

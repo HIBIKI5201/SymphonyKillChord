@@ -1,0 +1,17 @@
+{
+  "title": "Symphony Kill Chord 新規メンバー研修 第4章 設計で使う C# の道具①：抽象化・継承・DI",
+  "description": "第4章 interface(CG-036)・継承より合成・コンストラクタ注入(DI)・静的シングルトン禁止(CG-058)・Entity(CG-051)について解説します。\n\nVOICEVOX:ずんだもん\nVOICEVOX:四国めたん",
+  "tags": [
+    "Unity",
+    "C#",
+    "研修"
+  ],
+  "privacy": "unlisted",
+  "notion_page_id": "4207c2c6-cc02-81a6-a243-f67e06b4a13a",
+  "youtube": {
+    "video_id": "mWheNIxDE-M",
+    "url": "https://youtu.be/mWheNIxDE-M",
+    "privacy": "unlisted",
+    "uploaded_at": "2026-12-13"
+  }
+}
