@@ -24,7 +24,6 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         /// <param name="missionProgress"> 記録対象です。 </param>
         /// <param name="missionEventController"> ミッション行動を通知するControllerです。 </param>
         /// <param name="comboHudPresenter"> コンボHUDへ現在のコンボ数を反映するPresenterです。 </param>
-        /// <param name="isJustOnlyCombo"> Justのときだけコンボを増やし、Justを外すとコンボを終える場合はtrueです。 </param>
         /// <param name="attackActionClassifier">
         ///     1回の攻撃を、拍子の攻撃とJust攻撃の行動に分ける処理です。Composition から必ず渡します。
         /// </param>
@@ -32,10 +31,8 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
             MissionProgress missionProgress,
             MissionEventController missionEventController,
             ComboHudPresenter comboHudPresenter,
-            bool isJustOnlyCombo,
             IAttackActionClassifier attackActionClassifier)
         {
-            _isJustOnlyCombo = isJustOnlyCombo;
             _attackActionClassifier = attackActionClassifier
                 ?? throw new ArgumentNullException(nameof(attackActionClassifier));
             _missionProgress = missionProgress
@@ -159,7 +156,6 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         private TargetSystemController _targetSystemController;
         private IMusicSyncService _musicSyncService;
         private ComboHudPresenter _comboHudPresenter;
-        private readonly bool _isJustOnlyCombo;
         private readonly IAttackActionClassifier _attackActionClassifier;
         /// <summary> <see cref="HandleAttackExecuted"/>と一緒に通知する、保留中の攻撃の拍子です。 </summary>
         private BeatType? _pendingAttackBeatType;
@@ -246,8 +242,8 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
             bool isJust = _isPendingAttackJust;
             NotifyAttackActions();
 
-            // Justのときだけコンボを増やす案では、Justを外した攻撃でコンボを終える。
-            if (!hasHit || (_isJustOnlyCombo && !isJust))
+            // コンボはJustのときだけ増やし、外れた攻撃やJustを外した攻撃でコンボを終える。
+            if (!hasHit || !isJust)
             {
                 _missionProgress.ResetCombo();
                 _comboHudPresenter.Present(_missionProgress.ComboCount.Value);
