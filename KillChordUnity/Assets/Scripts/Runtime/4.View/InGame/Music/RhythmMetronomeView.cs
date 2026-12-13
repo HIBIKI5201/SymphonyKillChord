@@ -6,10 +6,11 @@ using UnityEngine.UI;
 namespace KillChord.Runtime.View.InGame.Music
 {
     /// <summary>
-    ///     音楽の小節に合わせて振り子が往復する、メトロノーム型のリズムUIのViewです。チュートリアルでリズムゲージの代わりに出します。
+    ///     音楽の拍に合わせて振り子が往復する、メトロノーム型のリズムUIのViewです。チュートリアルでリズムゲージの代わりに出します。
     ///     <para>
-    ///         1往復が1小節で、小節の頭で左端、半小節で右端に来ます。振り子は等速で動き、端では跳ね返る演出を出します。
-    ///         課題の拍子の目印を、小節の中の位置どおりに弧の上へ置き、往路では往路の目印、復路では復路の目印を強調します。
+    ///         課題の拍子の1拍ごとに、端から反対の端まで半往復します。拍の頭（ジャスト）で必ずどちらかの端に来るので、
+    ///         ジャストの目印と範囲は両端だけに置きます。位置は曲の先頭から数えた絶対位相で、Presenterが求めます。
+    ///         振り子は等速で動き、端では跳ね返る演出を出します。行き先の端の目印を強調し、離れていく端を薄くします。
     ///         スプライトを使わず、細長い四角を並べて作ります。
     ///     </para>
     /// </summary>
@@ -52,7 +53,7 @@ namespace KillChord.Runtime.View.InGame.Music
         /// <summary>
         ///     1フレーム分の表示内容を反映します。
         /// </summary>
-        /// <param name="dto"> リズムUIの表示内容です。小節の中の位置は小節の頭が0です。 </param>
+        /// <param name="dto"> リズムUIの表示内容です。振り子の位置は0が左端、1が右端です。 </param>
         public void Render(in RhythmClockDto dto)
         {
             if (_canvasGroup == null)
@@ -63,7 +64,7 @@ namespace KillChord.Runtime.View.InGame.Music
             _canvasGroup.alpha = dto.IsVisible ? 1f : 0f;
             if (!dto.IsVisible)
             {
-                _renderedHalf = -1;
+                _hasRenderedDirection = false;
                 return;
             }
 
@@ -74,15 +75,15 @@ namespace KillChord.Runtime.View.InGame.Music
                 LayoutMarks(dto.MarkCount, dto.WindowStartOffset, dto.WindowEndOffset);
             }
 
-            // 往路（小節の前半）か復路（後半）かが変わったら、端で跳ね返った演出を始める。
-            int half = dto.BarPhase < HALF_BAR ? OUTBOUND_HALF : RETURN_HALF;
-            if (_renderedHalf >= 0 && half != _renderedHalf)
+            // 振り子の向きが変わったら（拍の頭で端に着いたら）、跳ね返った演出を始める。
+            if (_hasRenderedDirection && dto.IsSwingReturning != _renderedReturning)
             {
                 _bounceRemaining = BOUNCE_SECONDS;
             }
 
-            _renderedHalf = half;
-            ApplyMarkEmphasis(half == RETURN_HALF);
+            _hasRenderedDirection = true;
+            _renderedReturning = dto.IsSwingReturning;
+            ApplyMarkEmphasis(dto.IsSwingReturning);
 
             Color beatColor = ResolveBeatColor(dto.MarkCount);
             Color windowColor = beatColor;
@@ -99,20 +100,19 @@ namespace KillChord.Runtime.View.InGame.Music
             float bounce = _bounceRemaining / BOUNCE_SECONDS;
             _armImage.color = dto.IsInWindow ? beatColor : Color.Lerp(ARM_COLOR, BOUNCE_COLOR, bounce);
             _armRect.sizeDelta = new Vector2(ARM_WIDTH * (1f + bounce * BOUNCE_WIDTH_SCALE), _armLength);
-            _armRect.localEulerAngles = new Vector3(0f, 0f, -PhaseToSwingDegrees(dto.BarPhase));
+            _armRect.localEulerAngles = new Vector3(0f, 0f, -ProgressToSwingDegrees(dto.SwingProgress));
         }
 
         private const float MIN_ARM_LENGTH = 60f;
         private const float ARM_LENGTH_SCALE = 1.6f;
         private const float PIVOT_DROP_RATIO = 0.5f;
         private const float MAX_SWING_DEGREES = 60f;
-        private const float HALF_BAR = 0.5f;
-        private const int OUTBOUND_HALF = 0;
-        private const int RETURN_HALF = 1;
         private const int ARC_SEGMENT_COUNT = 48;
         private const float ARC_THICKNESS = 4f;
-        private const int MAX_MARK_COUNT = 8;
-        private const int WINDOW_SEGMENTS_PER_MARK = 6;
+        private const int END_COUNT = 2;
+        private const int LEFT_END = 0;
+        private const int RIGHT_END = 1;
+        private const int WINDOW_SEGMENTS_PER_END = 6;
         private const float WINDOW_THICKNESS = 18f;
         private const float MARK_WIDTH = 6f;
         private const float MARK_LENGTH = 30f;
@@ -122,7 +122,6 @@ namespace KillChord.Runtime.View.InGame.Music
         private const float FADED_ALPHA = 0.15f;
         private const float BOUNCE_SECONDS = 0.12f;
         private const float BOUNCE_WIDTH_SCALE = 1.5f;
-        private const float EDGE_TOLERANCE = 0.001f;
         private static readonly Color ARC_COLOR = new Color(1f, 1f, 1f, 0.6f);
         private static readonly Color MARK_COLOR = Color.white;
         private static readonly Color ARM_COLOR = Color.white;
@@ -132,17 +131,16 @@ namespace KillChord.Runtime.View.InGame.Music
         private float _armLength;
         private Func<int, Color> _beatColorResolver;
         private Image[] _markImages = Array.Empty<Image>();
-        private float[] _markPhases = Array.Empty<float>();
         private Image[] _windowImages = Array.Empty<Image>();
         private RectTransform[] _windowRects = Array.Empty<RectTransform>();
-        private float[] _windowPhases = Array.Empty<float>();
         private float[] _windowEmphasis = Array.Empty<float>();
         private Image _armImage;
         private RectTransform _armRect;
         private int _renderedMarkCount;
         private float _renderedWindowStart;
         private float _renderedWindowEnd;
-        private int _renderedHalf = -1;
+        private bool _hasRenderedDirection;
+        private bool _renderedReturning;
         private float _bounceRemaining;
 
         /// <summary> 毎フレーム、表示の更新を通知します。 </summary>
@@ -167,11 +165,10 @@ namespace KillChord.Runtime.View.InGame.Music
                 PlaceOnArc(segment, degrees, _armLength, new Vector2(segmentLength, ARC_THICKNESS));
             }
 
-            // ジャスト範囲の枠は、目印ごとに短い弧を作っておき、使う分だけ出す。
-            int windowCount = MAX_MARK_COUNT * WINDOW_SEGMENTS_PER_MARK;
+            // ジャスト範囲の枠は、両端に短い弧を作っておく。
+            int windowCount = END_COUNT * WINDOW_SEGMENTS_PER_END;
             _windowImages = new Image[windowCount];
             _windowRects = new RectTransform[windowCount];
-            _windowPhases = new float[windowCount];
             _windowEmphasis = new float[windowCount];
             for (int i = 0; i < windowCount; i++)
             {
@@ -179,12 +176,12 @@ namespace KillChord.Runtime.View.InGame.Music
                 _windowRects[i].gameObject.SetActive(false);
             }
 
-            _markImages = new Image[MAX_MARK_COUNT];
-            _markPhases = new float[MAX_MARK_COUNT];
-            for (int i = 0; i < MAX_MARK_COUNT; i++)
+            _markImages = new Image[END_COUNT];
+            for (int i = 0; i < END_COUNT; i++)
             {
                 RectTransform mark = CreatePart($"Mark_{i}", out _markImages[i]);
                 _markImages[i].color = MARK_COLOR;
+                PlaceOnArc(mark, EndToSwingDegrees(i), _armLength, new Vector2(MARK_WIDTH, MARK_LENGTH));
                 mark.gameObject.SetActive(false);
             }
 
@@ -201,77 +198,69 @@ namespace KillChord.Runtime.View.InGame.Music
         }
 
         /// <summary>
-        ///     目印とジャスト範囲の枠を、拍子の数だけ小節を等分した位置に置き直します。
+        ///     両端の目印とジャスト範囲の枠を、拍子に合わせて出し直します。
+        ///     <para>
+        ///         1拍で弧の端から端まで動くので、小節単位のジャスト範囲は拍子の数を掛けると弧の上の長さになります。
+        ///         拍の頭の前後どちらの範囲も、端で折り返して同じ端の内側に重なるので、長い方の幅を端から内側へ描きます。
+        ///     </para>
         /// </summary>
-        /// <param name="markCount"> 目印の数です。0なら目印を出しません。 </param>
-        /// <param name="windowStartOffset"> 目印からジャスト範囲の始まりまでの差（小節単位）です。 </param>
-        /// <param name="windowEndOffset"> 目印からジャスト範囲の終わりまでの差（小節単位）です。 </param>
+        /// <param name="markCount"> 拍子（1小節の拍の数）です。0なら目印を出しません。 </param>
+        /// <param name="windowStartOffset"> 拍の頭からジャスト範囲の始まりまでの差（小節単位）です。 </param>
+        /// <param name="windowEndOffset"> 拍の頭からジャスト範囲の終わりまでの差（小節単位）です。 </param>
         private void LayoutMarks(int markCount, float windowStartOffset, float windowEndOffset)
         {
             _renderedMarkCount = markCount;
             _renderedWindowStart = windowStartOffset;
             _renderedWindowEnd = windowEndOffset;
-            int visibleMarkCount = Mathf.Clamp(markCount, 0, MAX_MARK_COUNT);
+            bool hasMarks = markCount > 0;
 
             for (int i = 0; i < _markImages.Length; i++)
             {
-                RectTransform markRect = _markImages[i].rectTransform;
-                bool isVisible = i < visibleMarkCount;
-                markRect.gameObject.SetActive(isVisible);
-                if (isVisible)
-                {
-                    _markPhases[i] = (float)i / visibleMarkCount;
-                    PlaceOnArc(markRect, PhaseToSwingDegrees(_markPhases[i]), _armLength,
-                        new Vector2(MARK_WIDTH, MARK_LENGTH));
-                }
+                _markImages[i].gameObject.SetActive(hasMarks);
             }
 
-            float windowLength = Mathf.Max(0f, windowEndOffset - windowStartOffset);
-            float pieceLength = windowLength / WINDOW_SEGMENTS_PER_MARK;
-            // 小節の長さ1が、往復で弧の端から端までの2回分にあたる。
-            float pieceArc = 2f * Mathf.PI * _armLength * (MAX_SWING_DEGREES * 2f * 2f / 360f) * pieceLength + 1f;
-            for (int mark = 0; mark < MAX_MARK_COUNT; mark++)
+            float windowSwing = Mathf.Clamp01(
+                Mathf.Max(Mathf.Abs(windowStartOffset), Mathf.Abs(windowEndOffset)) * markCount);
+            float windowDegrees = MAX_SWING_DEGREES * 2f * windowSwing;
+            bool hasWindow = hasMarks && windowDegrees > 0f;
+            float pieceDegrees = windowDegrees / WINDOW_SEGMENTS_PER_END;
+            float pieceArc = 2f * Mathf.PI * _armLength * (pieceDegrees / 360f) + 1f;
+            for (int end = 0; end < END_COUNT; end++)
             {
-                bool isVisible = mark < visibleMarkCount && windowLength > 0f;
-                for (int piece = 0; piece < WINDOW_SEGMENTS_PER_MARK; piece++)
+                // 端から内側へ向かう向き。左端なら右回り（正）、右端なら左回り（負）。
+                float inward = end == LEFT_END ? 1f : -1f;
+                for (int piece = 0; piece < WINDOW_SEGMENTS_PER_END; piece++)
                 {
-                    int index = mark * WINDOW_SEGMENTS_PER_MARK + piece;
-                    RectTransform windowRect = _windowRects[index];
-                    windowRect.gameObject.SetActive(isVisible);
-                    if (!isVisible)
+                    RectTransform windowRect = _windowRects[end * WINDOW_SEGMENTS_PER_END + piece];
+                    windowRect.gameObject.SetActive(hasWindow);
+                    if (!hasWindow)
                     {
                         continue;
                     }
 
-                    float phase = (float)mark / visibleMarkCount + windowStartOffset + pieceLength * (piece + 0.5f);
-                    _windowPhases[index] = Mathf.Repeat(phase, 1f);
-                    PlaceOnArc(windowRect, PhaseToSwingDegrees(_windowPhases[index]), _armLength,
-                        new Vector2(pieceArc, WINDOW_THICKNESS));
+                    float degrees = EndToSwingDegrees(end) + inward * pieceDegrees * (piece + 0.5f);
+                    PlaceOnArc(windowRect, degrees, _armLength, new Vector2(pieceArc, WINDOW_THICKNESS));
                 }
             }
         }
 
         /// <summary>
-        ///     往路では往路側の目印、復路では復路側の目印を強調し、反対側を薄くします。両端の目印はどちらでも強調します。
+        ///     振り子の行き先の端の目印と枠を強調し、離れていく端を薄くします。
         /// </summary>
-        /// <param name="isReturn"> 振り子が復路にいる場合はtrue。 </param>
-        private void ApplyMarkEmphasis(bool isReturn)
+        /// <param name="isReturning"> 振り子が右端から左端へ動いている場合はtrue。 </param>
+        private void ApplyMarkEmphasis(bool isReturning)
         {
+            int targetEnd = isReturning ? LEFT_END : RIGHT_END;
             for (int i = 0; i < _markImages.Length; i++)
             {
-                if (!_markImages[i].gameObject.activeSelf)
-                {
-                    continue;
-                }
-
                 Color color = MARK_COLOR;
-                color.a = IsOnCurrentPath(_markPhases[i], isReturn) ? 1f : FADED_ALPHA;
+                color.a = i == targetEnd ? 1f : FADED_ALPHA;
                 _markImages[i].color = color;
             }
 
-            for (int i = 0; i < _windowRects.Length; i++)
+            for (int i = 0; i < _windowEmphasis.Length; i++)
             {
-                _windowEmphasis[i] = IsOnCurrentPath(_windowPhases[i], isReturn) ? 1f : FADED_ALPHA;
+                _windowEmphasis[i] = i / WINDOW_SEGMENTS_PER_END == targetEnd ? 1f : FADED_ALPHA;
             }
         }
 
@@ -306,34 +295,23 @@ namespace KillChord.Runtime.View.InGame.Music
         }
 
         /// <summary>
-        ///     小節の中の位置から、振り子の角度を求めます。小節の頭で左端、半小節で右端に来て、等速で往復します。
+        ///     振り子の位置から角度を求めます。
         /// </summary>
-        /// <param name="barPhase"> 0以上1未満の小節の中の位置です。 </param>
+        /// <param name="swingProgress"> 0が左端、1が右端の位置です。 </param>
         /// <returns> 真上から右回りの角度（度）です。左端が負です。 </returns>
-        private static float PhaseToSwingDegrees(float barPhase)
+        private static float ProgressToSwingDegrees(float swingProgress)
         {
-            float phase = Mathf.Repeat(barPhase, 1f);
-            float progress = phase < HALF_BAR ? phase / HALF_BAR : (1f - phase) / HALF_BAR;
-            return Mathf.Lerp(-MAX_SWING_DEGREES, MAX_SWING_DEGREES, progress);
+            return Mathf.Lerp(-MAX_SWING_DEGREES, MAX_SWING_DEGREES, Mathf.Clamp01(swingProgress));
         }
 
         /// <summary>
-        ///     小節の中の位置が、今の向きの道筋の上にあるか判定します。両端（小節の頭と半小節）はどちらの向きにも含めます。
+        ///     端の角度を求めます。
         /// </summary>
-        /// <param name="barPhase"> 0以上1未満の小節の中の位置です。 </param>
-        /// <param name="isReturn"> 振り子が復路にいる場合はtrue。 </param>
-        /// <returns> 今の向きの道筋の上にある場合はtrue。 </returns>
-        private static bool IsOnCurrentPath(float barPhase, bool isReturn)
+        /// <param name="end"> 左端なら0、右端なら1です。 </param>
+        /// <returns> 真上から右回りの角度（度）です。 </returns>
+        private static float EndToSwingDegrees(int end)
         {
-            bool isEdge = barPhase < EDGE_TOLERANCE
-                || barPhase > 1f - EDGE_TOLERANCE
-                || Mathf.Abs(barPhase - HALF_BAR) < EDGE_TOLERANCE;
-            if (isEdge)
-            {
-                return true;
-            }
-
-            return isReturn ? barPhase > HALF_BAR : barPhase < HALF_BAR;
+            return end == LEFT_END ? -MAX_SWING_DEGREES : MAX_SWING_DEGREES;
         }
 
         /// <summary>
