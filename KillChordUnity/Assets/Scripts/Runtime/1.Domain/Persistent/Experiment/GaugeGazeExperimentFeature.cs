@@ -32,7 +32,10 @@ namespace KillChord.Runtime.Domain.Persistent.Experiment
         /// <summary> リズムゲージの波（ブロックの伸び縮み）を小さくする。 </summary>
         GaugeWaveReduction = 1 << 3,
 
-        /// <summary> 移動速度・回避のクールタイム・攻撃とスキルの硬直を、回避を中心にした値にする。 </summary>
+        /// <summary>
+        ///     旧版の保存値で使っていた、移動・回避・硬直を調整する案です。
+        ///     値をアセットに組み込んだため切り替えには使わず、保存値のビットを空けておくためにだけ残します。
+        /// </summary>
         MovementTuning = 1 << 4,
 
         /// <summary> リズムゲージの長さを1小節にし、伸びきったあと中央から消えてタイムアウトする。 </summary>
