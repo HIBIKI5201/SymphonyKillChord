@@ -5,8 +5,6 @@ using KillChord.Runtime.Composition.InGame.Sequence;
 using KillChord.Runtime.Domain.InGame.Mission.StepEntryAction;
 using KillChord.Runtime.Domain.InGame.Music;
 using KillChord.Runtime.Domain.InGame.Skill;
-using KillChord.Runtime.Domain.Persistent.Experiment;
-using KillChord.Runtime.InfraStructure.Persistent.Experiment;
 using KillChord.Runtime.View.InGame.Mission;
 using KillChord.Runtime.View.InGame.Music;
 using KillChord.Runtime.View.InGame.Skill;
@@ -27,7 +25,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
         /// <inheritdoc/>
         public override string ModuleName => nameof(SkillListUIInitializer);
 
-        /// <summary> スキルの一覧を並べる親のRectTransformです。試遊の案で、ゲージを動かす先の基準にします。 </summary>
+        /// <summary> スキルの一覧を並べる親のRectTransformです。ゲージを動かす先の基準にします。 </summary>
         public RectTransform RowRect => _rowRoot as RectTransform;
 
         /// <inheritdoc/>
@@ -49,9 +47,6 @@ namespace KillChord.Runtime.Composition.InGame.UI
 
             _viewSetting = _uiConfig.Create();
 
-            GaugeGazeExperimentSettings experimentSettings = new GaugeGazeExperimentSettingsStore().Load();
-            // 試遊の案：スキルの一覧をリズムゲージの上に置いて目立たせる。
-            _isEmphasisEnabled = experimentSettings.IsEnabled(GaugeGazeExperimentFeature.SkillGaugeEmphasis);
             Partitura.Register(this, LifetimeEnum.Scene);
             _isRegistered = true;
 
@@ -117,14 +112,13 @@ namespace KillChord.Runtime.Composition.InGame.UI
         private SkillListStepView _stepViewPrefab;
         [SerializeField, Tooltip("行を並べる親Transform。")]
         private Transform _rowRoot;
-        [SerializeField, Tooltip("試遊の案（スキルゲージをリズムゲージの上に置く）で、位置の基準にするリズムゲージ。")]
+        [SerializeField, Tooltip("スキルの一覧をリズムゲージの上に置くときに、位置の基準にするリズムゲージ。")]
         private RhythmGuideBarView _rhythmGuideView;
-        [SerializeField, Tooltip("試遊の案で、リズムゲージの上端とスキルの一覧の下端の間に空ける余白（キャンバスの単位）。ゲージ上の拍子アイコンと重ならない大きさにする。")]
+        [SerializeField, Tooltip("リズムゲージの上端とスキルの一覧の下端の間に空ける余白（キャンバスの単位）。ゲージ上の拍子アイコンと重ならない大きさにする。")]
         private float _emphasisGap = 90f;
 
         private SkillInputProgressViewSetting _viewSetting;
         private bool _isRegistered;
-        private bool _isEmphasisEnabled;
         /// <summary> 目標ステップで一覧を隠すViewModel。ミッションが無い場合はnull。 </summary>
         private HudElementVisibilityViewModel _visibilityViewModel;
 
@@ -147,12 +141,12 @@ namespace KillChord.Runtime.Composition.InGame.UI
         private bool _isPlacedAboveGauge;
 
         /// <summary>
-        ///     試遊の案が有効なら、最初の行を作るときに一覧をリズムゲージの上へ動かす。
+        ///     最初の行を作るときに、一覧をリズムゲージの上へ動かして目立たせる。
         ///     ゲージを画面の中央へ動かす案は後の初期化で動くため、行を作る時点の位置を基準にする。
         /// </summary>
         private void PlaceAboveGaugeIfNeeded()
         {
-            if (!_isEmphasisEnabled || _isPlacedAboveGauge)
+            if (_isPlacedAboveGauge)
             {
                 return;
             }

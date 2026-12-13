@@ -58,19 +58,15 @@ namespace KillChord.Runtime.Composition.InGame.UI
                 _viewRoot.position += _rhythmGuideView.MoveToScreenCenter();
             }
 
-            // 試遊の案：スキルゲージをリズムゲージの上に置き、アイコンを大きくして目立たせる。
-            _isEmphasisEnabled = experimentSettings.IsEnabled(GaugeGazeExperimentFeature.SkillGaugeEmphasis);
-            if (_isEmphasisEnabled)
+            // スキルゲージをリズムゲージの上に置き、アイコンを大きくして目立たせる。
+            // スキルの一覧を上へ動かす代わりにUI全体を下げ、ゲージをスキルの一覧があった高さに置く。
+            // スキルの一覧は、一覧の初期化が最初の行を作るときに、動かした後のゲージの上へ置く。
+            if (!isCenteredGauge && TryGetComponent(out SkillListUIInitializer skillListInitializer))
             {
-                // スキルの一覧を上へ動かす代わりにUI全体を下げ、ゲージをスキルの一覧があった高さに置く。
-                // スキルの一覧は、一覧の初期化が最初の行を作るときに、動かした後のゲージの上へ置く。
-                if (!isCenteredGauge && TryGetComponent(out SkillListUIInitializer skillListInitializer))
-                {
-                    _viewRoot.position += _rhythmGuideView.MoveToHeightOf(skillListInitializer.RowRect);
-                }
-
-                SkillGuideProgressLayout.MoveAboveGauge(_viewRoot, _rhythmGuideView.transform, _emphasisGap);
+                _viewRoot.position += _rhythmGuideView.MoveToHeightOf(skillListInitializer.RowRect);
             }
+
+            SkillGuideProgressLayout.MoveAboveGauge(_viewRoot, _rhythmGuideView.transform, _emphasisGap);
             Partitura.Register(this, LifetimeEnum.Scene);
             _isRegistered = true;
 
@@ -104,10 +100,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
         public ISkillInputProgressRowView CreateInputProgressRow(SkillDefinition definition, Sprite skillIcon)
         {
             SkillGuideProgressView view = Instantiate(_viewPrefab, _viewRoot);
-            if (_isEmphasisEnabled)
-            {
-                view.MultiplyIconScale(_emphasisIconScale);
-            }
+            view.MultiplyIconScale(_emphasisIconScale);
             view.SetTimeProvider(BattlePlayTimeProvider.Create());
             SkillBeatVisualSetting[] stepSettings = new SkillBeatVisualSetting[definition.SkillPattern.Signatures.Length];
             for (int i = 0; i < definition.SkillPattern.Signatures.Length; i++)
@@ -128,15 +121,14 @@ namespace KillChord.Runtime.Composition.InGame.UI
         private Transform _viewRoot;
         [SerializeField, Tooltip("アイコンのX座標をジャストタイミング位置に合わせるためのリズムガイドView。")]
         private RhythmGuideBarView _rhythmGuideView;
-        [SerializeField, Min(1f), Tooltip("試遊の案（スキルゲージを目立たせる）で、拍子アイコンに掛ける大きさの倍率。")]
+        [SerializeField, Min(1f), Tooltip("スキルゲージを目立たせるために、拍子アイコンに掛ける大きさの倍率。")]
         private float _emphasisIconScale = 1.5f;
-        [SerializeField, Tooltip("試遊の案（スキルゲージをリズムゲージの上に置く）で、ゲージとの間に足す余白。")]
+        [SerializeField, Tooltip("スキルゲージをリズムゲージの上に置くときに、ゲージとの間に足す余白。")]
         private float _emphasisGap = 8f;
 
         private SkillInputProgressViewSetting _inputProgressViewSetting;
         private readonly SkillGuideProgressController _guideProgressController = new();
         private bool _isRegistered;
-        private bool _isEmphasisEnabled;
         /// <summary> 目標ステップで入力の進み具合を隠すViewModel。ミッションが無い場合はnull。 </summary>
         private HudElementVisibilityViewModel _visibilityViewModel;
     }
