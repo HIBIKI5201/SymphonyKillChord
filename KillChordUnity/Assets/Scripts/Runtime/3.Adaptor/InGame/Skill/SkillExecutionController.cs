@@ -97,7 +97,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Skill
                     now,
                     _skillCooldownState.SkillReadyTimestamp,
                     justStepMask,
-                    justBonusEffectRate ?? SkillInputProgressUpdateDTO.NO_JUST_BONUS);
+                    justBonusEffectRate);
                 return new SkillExecutionResult(
                     SkillExecutionResultType.Executed,
                     _skillDefinition.AnimationKey,
