@@ -66,6 +66,8 @@ namespace DevelopProducts.RenderingExtension
             public float ThresholdMax = 0.6f;
             public float ThresholdMin = 0.4f;
 
+            // Unity 6.4 以降は互換モード用の Execute が URP から削除されたため、6.3 以前だけで定義する。
+#if !UNITY_6000_4_OR_NEWER
 #if BPS_URP_17
             [Obsolete(
                 "This rendering path is for compatibility mode only (when Render Graph is disabled). Use Render Graph API instead.",
@@ -144,6 +146,7 @@ namespace DevelopProducts.RenderingExtension
                 }
 
             }
+#endif
 
 #if BPS_URP_17
 
