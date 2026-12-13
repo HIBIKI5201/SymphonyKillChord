@@ -16,7 +16,7 @@ namespace DevelopProducts.Utility.Editor
             var action = ScriptableObject.CreateInstance<CreateFolderAction>();
 
             ProjectWindowUtil.StartNameEditingIfProjectWindowExists(
-                0,
+                EntityId.None,
                 action,
                 "NewProducts", // 初期名
                 null,
@@ -24,9 +24,9 @@ namespace DevelopProducts.Utility.Editor
             );
         }
 
-        private class CreateFolderAction : EndNameEditAction
+        private class CreateFolderAction : AssetCreationEndAction
         {
-            public override void Action(int instanceId, string pathName, string resourceFile)
+            public override void Action(EntityId entityId, string pathName, string resourceFile)
             {
                 string folderPath = pathName;
 

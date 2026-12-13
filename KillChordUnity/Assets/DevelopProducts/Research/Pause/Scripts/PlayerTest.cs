@@ -5,7 +5,7 @@ namespace DevelopProducts.Pause
     public class PlayerTest : MonoBehaviour, ITimeScalable
     {
         /// <summary>識別ID</summary>
-        public int InstanceId => this.GetInstanceID();
+        public EntityId InstanceId => this.GetEntityId();
 
         /// <summary>スケールタイプ</summary>
         public TimeScaleType TimeScaleType => TimeScaleType.Player;

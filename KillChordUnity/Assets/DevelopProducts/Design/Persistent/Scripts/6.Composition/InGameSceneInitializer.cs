@@ -11,7 +11,7 @@ namespace DevelopProducts.Persistent.View
     {
         private void Start()
         {
-            PersistentInputInstaller installer = FindFirstObjectByType<PersistentInputInstaller>();
+            PersistentInputInstaller installer = FindAnyObjectByType<PersistentInputInstaller>();
 
             if (installer == null)
             {

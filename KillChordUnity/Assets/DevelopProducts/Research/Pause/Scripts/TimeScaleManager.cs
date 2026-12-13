@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine.UIElements;
+using UnityEngine;
 
 namespace DevelopProducts.Pause
 {
@@ -76,7 +77,7 @@ namespace DevelopProducts.Pause
         ///     指定されたIDのオブジェクトをポーズさせる
         /// </summary>
         /// <returns></returns>
-        public PauseToken PauseById(int instanceId)
+        public PauseToken PauseById(EntityId instanceId)
         {
             var entry =  _timeScalableData.First(kvp => kvp.Key.InstanceId == instanceId);
 
@@ -88,7 +89,7 @@ namespace DevelopProducts.Pause
         /// <param name="instanceId"></param>
         /// <param name="scale"></param>
         /// <returns></returns>
-        public void SetScaleById(int instanceId, float scale)
+        public void SetScaleById(EntityId instanceId, float scale)
         {
             var obj = _timeScalableData.FirstOrDefault(kvp => kvp.Key.InstanceId == instanceId);
             if (obj.Value == null)

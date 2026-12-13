@@ -272,7 +272,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
                 skillHitLoopView.Initialize(_skillHitController);
 
                 // ゲームプレイ開始通知を受けないと更新が回らないため、Directorへ登録する。
-                InGamePlayDirector inGamePlayDirector = FindFirstObjectByType<InGamePlayDirector>();
+                InGamePlayDirector inGamePlayDirector = FindAnyObjectByType<InGamePlayDirector>();
                 if (inGamePlayDirector != null)
                 {
                     inGamePlayDirector.AddGamePlayControllable(skillHitLoopView);

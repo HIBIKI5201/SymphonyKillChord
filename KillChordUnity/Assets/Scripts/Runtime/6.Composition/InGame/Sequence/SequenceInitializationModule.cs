@@ -50,16 +50,16 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
         /// <returns> 成功した場合はtrue。 </returns>
         public override bool Build()
         {
-            _stageSequenceView = FindFirstObjectByType<StageSequenceView>();
-            _stageSequenceMessageView = FindFirstObjectByType<StageSequenceMessageView>();
-            _stageStartFadeView = FindFirstObjectByType<StageStartFadeView>();
-            _stageResultView = FindFirstObjectByType<StageResultView>();
-            _inGamePlayDirector = FindFirstObjectByType<InGamePlayDirector>();
-            _stageSequenceVoiceView = FindFirstObjectByType<StageSequenceVoiceView>();
-            _stageStartConstraintView = FindFirstObjectByType<StageStartConstraintView>();
-            _playerInputView = FindFirstObjectByType<PlayerInputView>();
-            _musicPlayer = FindFirstObjectByType<MusicPlayer>();
-            _ambienceSoundView = FindFirstObjectByType<AmbienceSoundView>();
+            _stageSequenceView = FindAnyObjectByType<StageSequenceView>();
+            _stageSequenceMessageView = FindAnyObjectByType<StageSequenceMessageView>();
+            _stageStartFadeView = FindAnyObjectByType<StageStartFadeView>();
+            _stageResultView = FindAnyObjectByType<StageResultView>();
+            _inGamePlayDirector = FindAnyObjectByType<InGamePlayDirector>();
+            _stageSequenceVoiceView = FindAnyObjectByType<StageSequenceVoiceView>();
+            _stageStartConstraintView = FindAnyObjectByType<StageStartConstraintView>();
+            _playerInputView = FindAnyObjectByType<PlayerInputView>();
+            _musicPlayer = FindAnyObjectByType<MusicPlayer>();
+            _ambienceSoundView = FindAnyObjectByType<AmbienceSoundView>();
 
             if (_stageSequenceView == null
                 || _stageSequenceMessageView == null

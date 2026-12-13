@@ -1,3 +1,4 @@
+using UnityEngine;
 namespace DevelopProducts.Pause
 {
     /// <summary>
@@ -5,7 +6,7 @@ namespace DevelopProducts.Pause
     /// </summary>
     public interface ITimeScalable
     {
-        public int InstanceId { get; }
+        public EntityId InstanceId { get; }
         public TimeScaleType TimeScaleType { get; }
         public void Inject(TimeScaleData data);
         public void Tick();

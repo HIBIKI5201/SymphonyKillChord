@@ -92,7 +92,7 @@ namespace KillChord.Runtime.InfraStructure.Addressables
                 return;
             }
 
-            int contextId = GetContextId(context);
+            EntityId contextId = GetContextId(context);
             List<HandleKey> targetKeys = null;
             foreach (HandleKey handleKey in _handleMap.Keys)
             {
@@ -219,9 +219,9 @@ namespace KillChord.Runtime.InfraStructure.Addressables
         /// </summary>
         /// <param name="context"> ロード元のコンテキストです。 </param>
         /// <returns> コンテキスト識別子です。 </returns>
-        private static int GetContextId(Object context)
+        private static EntityId GetContextId(Object context)
         {
-            return context == null ? 0 : context.GetInstanceID();
+            return context == null ? EntityId.None : context.GetEntityId();
         }
 
         /// <summary>
@@ -235,7 +235,7 @@ namespace KillChord.Runtime.InfraStructure.Addressables
             /// <param name="contextId"> コンテキスト識別子です。 </param>
             /// <param name="key"> Addressables キーです。 </param>
             /// <param name="assetType"> アセット型です。 </param>
-            public HandleKey(int contextId, string key, Type assetType)
+            public HandleKey(EntityId contextId, string key, Type assetType)
             {
                 ContextId = contextId;
                 Key = key;
@@ -243,7 +243,7 @@ namespace KillChord.Runtime.InfraStructure.Addressables
             }
 
             /// <summary> コンテキスト識別子です。 </summary>
-            public int ContextId { get; }
+            public EntityId ContextId { get; }
 
             /// <summary> Addressables キーです。 </summary>
             public string Key { get; }
