@@ -1,0 +1,71 @@
+[画像: 01_title.png]
+[間: 0.5]
+四国めたん: みなさんこんにちは！{SymphonyKillChord|シンフォニーキルコード} プログラマー研修、第9章「1つの機能を縦に追う」を始めます。案内役の四国めたんです。
+ずんだもん: ずんだもんなのだ！第8章で6レイヤーのルールは覚えたけど、実際のコードでどう繋がっているのか見てみたいのだ！
+[間: 0.4]
+四国めたん: 今回は研修専用サンプル「リズムスキル発動＆スコア加算」を使って、ボタン押下から画面更新まで全6レイヤーを縦に貫通する1本道のフローを完全トレースしていくわよ。なお、全17章の研修ドキュメントは{PD|ピーディー}の{Notion|ノーション}が唯一の正本で、リポジトリ側のマークダウンは同期キャッシュだから、全文コードも正本で合わせて確認してね。
+
+[画像: 02_sample_overview.png]
+[間: 0.4]
+四国めたん: 今回追うサンプルの配置先は Assets/Training/Scripts/Sample/、名前空間は {KillChord.Training.Sample.<Layer>|キルコード・トレーニング・サンプル・レイヤー}、実行シーンは Assets/Training/Scenes/TrainingSandbox.unity よ。
+ずんだもん: どんな機能なのだ？
+四国めたん: ユーザーがスキル発動ボタンを押すと、スキルランクに応じた倍率と現在のコンボ数をもとに加算スコアを計算し、累計スコアとコンボ数を更新・保存して、画面の{TextMeshPro|テキストメッシュプロ}に反映する機能よ。2.Application 層を含む全6レイヤーを一直線に貫通する構成になっているわ。
+
+[画像: 03_full_6layer_flow.png]
+[間: 0.4]
+四国めたん: まずは全体マップを見ましょう。裏方で 6.Composition の {TrainingSampleInitializer|トレーニングサンプル・イニシャライザー} が起動時に全6層の具象クラスを生成して{DI|ディーアイ}注入しておくの。
+ずんだもん: そしてボタンが押されると、4.View の TrainingScoreView → 3.Adaptor の {TrainingScoreController|トレーニングスコアコントローラー} → 2.Application の {AddScoreUseCase|アドスコアユースケース} に届くのだ！
+四国めたん: 司令塔の {AddScoreUseCase|アドスコアユースケース} が 1.Domain と 5.InfraStructure を統括して結果を返し、そのあと 3.Adaptor の {TrainingScorePresenter|トレーニングスコアプレゼンター} → 4.View の TrainingScoreViewModel → TrainingScoreView と戻ってきて画面が更新されるのよ。1層ずつ順番に見ていきましょう！
+
+[画像: 04_layer1_domain.png]
+[間: 0.4]
+四国めたん: まずは中心の 1.Domain 層。ここは{Unity|ユニティ}に一切依存しない純粋{C#|シーシャープ}で、3つのクラスから成っているわ。
+ずんだもん: 1つ目の {ScorePoint|スコアポイント} は readonly struct の値オブジェクトなのだ！コンストラクタで負の値が来たら例外を投げて「負のスコアは存在しない」不変条件を守ってるのだね。
+四国めたん: 2つ目は状態と遷移を持つ {TrainingScoreEntity|トレーニングスコアエンティティ}。3つ目が状態を持たない static クラスの {TrainingScoreCalculator|トレーニングスコアカリキュレーター} よ。同じ入力に対して常に同じ出力を返す参照透過な純粋関数だから、単体テストがめちゃくちゃ書きやすいの。
+
+[画像: 05_layer2_application.png]
+[間: 0.4]
+四国めたん: 次は 2.Application 層。まず 5.InfraStructure に対するデータ取得・保存の契約 {ITrainingScoreRepository|アイ・トレーニングスコアリポジトリ} と、実行結果の軽量構造体 {AddScoreResult|アドスコアリザルト} を定義しているわ。
+ずんだもん: そして中核が {AddScoreUseCase|アドスコアユースケース} なのだ！{Execute|エグゼキュート} メソッドを読むだけで、①入力検証、②契約経由で倍率取得、③Calculator で計算、④Entity 更新、⑤Repository へ保存、⑥結果返却、の6ステップが一目で分かるのだ！
+四国めたん: しかも {AddScoreUseCase|アドスコアユースケース} は ScriptableObject も TMP_Text も一切知らず、契約 {ITrainingScoreRepository|アイ・トレーニングスコアリポジトリ} と Domain だけを見ているのが美しいポイントよ。
+
+[画像: 06_layer3_adaptor.png]
+[間: 0.4]
+四国めたん: 続いて 3.Adaptor 層。ここは外界と内側の翻訳者よ。
+ずんだもん: あれっ？{TrainingScoreController|トレーニングスコアコントローラー} の中身、たった2行しかないのだ！サボってるのだ？
+四国めたん: それが規約{CG-041|シージー ゼロヨンイチ}の極意よ！{Controller|コントローラー}はビジネスロジックを1行も持たず、入力を受け取って {AddScoreUseCase|アドスコアユースケース}.{Execute|エグゼキュート} を呼び、結果を {TrainingScorePresenter|トレーニングスコアプレゼンター}.{Present|プレゼント} へ流す受付係に徹するの。
+ずんだもん: そして Presenter は結果を readonly ref struct の {TrainingScoreDto|トレーニングスコア・ディーティーオー} に詰めて、契約 {ITrainingScoreViewModel|アイ・トレーニングスコアビューモデル}.{Apply|アプライ} に in で渡すのだ！第7章で学んだゼロアロケーションと第8章の{DIP|ディーアイピー}がバッチリ活きてるのだ！
+
+[画像: 07_layer4_5_view_infra.png]
+[間: 0.4]
+四国めたん: 今度は 4.View 層と 5.InfraStructure 層を見てみましょう。4.View の TrainingScoreViewModel は契約 {ITrainingScoreViewModel|アイ・トレーニングスコアビューモデル} と IDisposable を実装して、内部に{R3|アールスリー}の ReactiveProperty<int> を持っているわ。
+ずんだもん: 外部には ReadOnlyReactiveProperty<int> で公開して、TrainingScoreView がそれを購読して{TextMeshPro|テキストメッシュプロ}を更新するのだ！もちろん OnDestroy で Unbind() と {_disposables|ディスポーザブルズ}.Dispose() も呼んでリーク防止も完璧なのだ！
+四国めたん: 一方、5.InfraStructure 層には倍率設定を持つ ScriptableObject の {TrainingScoreConfigAsset|トレーニングスコアコンフィグアセット} と、それを読み込んでメモリにスコアを保存する実装 {InMemoryTrainingScoreRepository|インメモリ・トレーニングスコアリポジトリ} を配置しているわ。
+
+[画像: 08_layer6_and_why_usecase.png]
+[間: 0.4]
+四国めたん: 最後に裏方の 6.Composition 層、{TrainingSampleInitializer|トレーニングサンプル・イニシャライザー} よ。起動時に全6層の具象クラスを順番に new してコンストラクタ注入し、シーン終了時の OnDestroy で Unbind と {_viewModel|ビューモデル}.Dispose() を呼んで後片付けするわ。
+ずんだもん: ねえめたん、正直 Controller から直接 Domain と Repository を呼んだ方がクラスが少なくて楽じゃないのだ？
+四国めたん: いい質問ね！{AddScoreUseCase|アドスコアユースケース} という 2.Application 層を挟むことで4つの圧倒的なメリットが生まれるの。1つ目、ゲームの1アクションの全手順が20行以内で1か所に集約されること。2つ目、{UI|ユーアイ}ボタン・デバッグコマンド・自動テストなど複数の入口から同じ手順をコピペなしで再利用できること。
+ずんだもん: 3つ目は、将来セーブ先を{JSON|ジェイソン}やクラウドに変えても Repository 実装を差し替えるだけで UseCase は無修正で動くこと！4つ目は、{Unity|ユニティ}を起動せずに{EditMode|エディットモード}単体テストでユースケース全体をミリ秒で検証できることなのだ！
+
+[画像: 09_exercise_guide.png]
+[間: 0.4]
+ずんだもん: 仕組みが全部繋がったのだ！さあ、実践演習なのだ！
+四国めたん: 前提状態を確認してね。ブランチは自分の研修用ブランチ feature/training/<自分の名前> をそのまま使い続け、シーン Assets/Training/Scenes/TrainingSandbox.unity を開いて、スキルボタンを3回押して 3 COMBO とスコア加算が動くことを確認してから始めてね。
+ずんだもん: 演習課題は「コンボリセット機能」を全6レイヤー貫通で追加実装することなのだ！リセットボタンを押したらスコアは維持したままコンボだけを0に戻すのだ！
+四国めたん: 手順は6層すべてに触れるわよ。1.Domain の {TrainingScoreEntity|トレーニングスコアエンティティ} に {ResetCombo()|リセットコンボ} を追加、2.Application に {ResetComboUseCase|リセットコンボユースケース} を新規作成、3.Adaptor の {TrainingScoreController|トレーニングスコアコントローラー} に {OnResetCombo()|オンリセットコンボ} を追加。
+ずんだもん: 4.View の TrainingScoreView にリセットボタンを紐付けて Unbind 解除も忘れずに実装！5.InfraStructure は設定取得や保存変更が不要だから既存のままにして「なぜ変更不要か」を1行メモ！そして 6.Composition の {TrainingSampleInitializer|トレーニングサンプル・イニシャライザー} で {ResetComboUseCase|リセットコンボユースケース} を生成して注入するのだ！
+四国めたん: TrainingScoreView に Domain の using が1行も含まれていないこと、エラーゼロでコンボだけが 0 COMBO に戻ることを確認したら、自分のブランチにコミットして完了よ。
+
+[画像: 10_summary_quiz.png]
+[間: 0.4]
+四国めたん: 演習が終わったら、{PD|ピーディー}の{Notion|ノーション}正本にある第9章の確認クイズ全15問に挑戦してね。
+ずんだもん: 今日のまとめなのだ！1つの機能は View → Controller → UseCase → Domain & InfraStructure → Presenter → ViewModel → View の1本道で繋がり、UseCase が司令塔、Composition が組み立て役を担うのだ！
+四国めたん: 次回{PRG-10|ピーアールジー イチゼロ}は第10章「{Composition|コンポジション}と初期化」よ。Awake や Start 任せにしない安全な初期化順制御と逆順破棄を深掘りするから、お楽しみに！
+ずんだもん: 次回も頑張るのだ！バイバイなのだ！
+
+[画像: credit.png]
+[間: 0.5]
+四国めたん: 本動画の音声は、{VOICEVOX|ボイスボックス}のずんだもんと四国めたんを使用しました。
+[間: 1.0]
