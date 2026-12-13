@@ -1,0 +1,17 @@
+{
+  "title": "Symphony Kill Chord 新規メンバー研修 第1章 MonoBehaviour を知る",
+  "description": "第1章 MonoBehaviour のライフサイクル・規約4点・OnDestroy の後片付けについて解説します。\n\nVOICEVOX:ずんだもん\nVOICEVOX:四国めたん",
+  "tags": [
+    "Unity",
+    "C#",
+    "研修"
+  ],
+  "privacy": "unlisted",
+  "notion_page_id": "4207c2c6-cc02-8114-b02f-ec744c0ca26d",
+  "youtube": {
+    "video_id": "BJBJakVQFxk",
+    "url": "https://youtu.be/BJBJakVQFxk",
+    "privacy": "unlisted",
+    "uploaded_at": "2026-12-13"
+  }
+}
