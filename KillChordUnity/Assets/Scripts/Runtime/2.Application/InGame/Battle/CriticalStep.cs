@@ -1,4 +1,5 @@
 using KillChord.Runtime.Domain.InGame.Battle;
+using KillChord.Runtime.Domain.InGame.Character;
 using System;
 
 namespace KillChord.Runtime.Application.InGame.Battle
@@ -17,11 +18,16 @@ namespace KillChord.Runtime.Application.InGame.Battle
         /// <returns></returns>
         public AttackStepContext Execute(in AttackStepContext context)
         {
-            // 会心率は攻撃者、会心ダメージ倍率は武器（攻撃定義）が持つ。
+            // 会心率は攻撃者（状態効果の補正を含む）、会心ダメージ倍率は武器（攻撃定義）が持つ。
             // 会心率の整数部は確定、小数部は確率でクリティカルの回数が決まる。
-            int criticalCount = context.Attacker == null
-                ? 0
-                : context.Attacker.CriticalChance.RollCriticalCount(UnityEngine.Random.value);
+            int criticalCount = 0;
+            if (context.Attacker != null)
+            {
+                CriticalChance criticalChance = context.Attacker.StatusEffectSystem
+                    .ApplyCriticalChanceModifiers(
+                        context.Attacker, context.Defender, context.Attacker.CriticalChance);
+                criticalCount = criticalChance.RollCriticalCount(UnityEngine.Random.value);
+            }
 
             // 確定クリティカルの場合は、最低1回クリティカルにする。
             if (context.IsCriticalForced)

@@ -141,6 +141,8 @@ namespace KillChord.Runtime.Adaptor.OutGame.Skill
                 SkillEffectParameterId.InfectionDamageRate => "{InfectionDamageRate}",
                 SkillEffectParameterId.HitDelaySeconds => "{HitDelaySeconds}",
                 SkillEffectParameterId.HitIntervalSeconds => "{HitIntervalSeconds}",
+                SkillEffectParameterId.BarrierCap => "{BarrierCap}",
+                SkillEffectParameterId.CriticalChanceBonus => "{CriticalChanceBonus}",
                 _ => throw new ArgumentOutOfRangeException(
                     nameof(id),
                     id,

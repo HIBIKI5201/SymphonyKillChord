@@ -25,5 +25,7 @@ namespace KillChord.Runtime.Domain.InGame.Skill
         InfectionDamageRate = 17,
         HitDelaySeconds = 18,
         HitIntervalSeconds = 19,
+        BarrierCap = 20,
+        CriticalChanceBonus = 21,
     }
 }

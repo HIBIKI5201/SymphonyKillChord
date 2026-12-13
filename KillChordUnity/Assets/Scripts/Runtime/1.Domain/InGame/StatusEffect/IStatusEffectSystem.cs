@@ -1,4 +1,5 @@
 using KillChord.Runtime.Domain.InGame.Battle;
+using KillChord.Runtime.Domain.InGame.Character;
 
 namespace KillChord.Runtime.Domain.InGame.StatusEffect
 {
@@ -57,6 +58,16 @@ namespace KillChord.Runtime.Domain.InGame.StatusEffect
         /// <returns> 修正後のクリティカルダメージ倍率です。 </returns>
         float ApplyCriticalDamageMultiplierModifiers(
             IAttacker attacker, IDefender defender, float criticalDamageMultiplier);
+
+        /// <summary>
+        ///     クリティカル率補正を適用します。
+        /// </summary>
+        /// <param name="attacker"> 攻撃者です。 </param>
+        /// <param name="defender"> 防御者です。 </param>
+        /// <param name="criticalChance"> 現在のクリティカル率です。 </param>
+        /// <returns> 修正後のクリティカル率です。 </returns>
+        CriticalChance ApplyCriticalChanceModifiers(
+            IAttacker attacker, IDefender defender, CriticalChance criticalChance);
 
         /// <summary>
         ///     攻撃力補正を適用します。
