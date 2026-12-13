@@ -454,7 +454,7 @@ namespace KillChord.Runtime.Composition.InGame.Mission
         {
 #if UNITY_ANDROID || UNITY_IOS
             // スマホ用UIが無効な環境では、従来どおりポップアップのみを表示する。
-            MobileInput mobileInput = FindFirstObjectByType<MobileInput>();
+            MobileInput mobileInput = FindAnyObjectByType<MobileInput>();
             if (mobileInput != null
                 && mobileInput.gameObject.activeInHierarchy)
             {
@@ -601,7 +601,7 @@ namespace KillChord.Runtime.Composition.InGame.Mission
                 return true;
             }
             // 会話に必要なビュー・ボイス・ポーズの参照を確認する。
-            InGamePlayDirector playDirector = FindFirstObjectByType<InGamePlayDirector>();
+            InGamePlayDirector playDirector = FindAnyObjectByType<InGamePlayDirector>();
             if (_missionDialogueView == null || _missionVoiceSource == null || playDirector == null
                 || !Partitura.TryGet(out SequenceModuleContainer sequenceContainer)
                 || sequenceContainer.BattlePauseController == null)

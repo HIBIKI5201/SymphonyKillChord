@@ -28,10 +28,10 @@ Snapshots include scene/frame/time, HP, rhythm history, targets, mission progres
 
 ## UI operations
 
-Get `sections.ui.value.buttons` from a fresh snapshot, then:
+Get `sections.ui.value.buttons` from a fresh snapshot and pass its `entityId` (a decimal string) as `--id`:
 
 ```powershell
-node .agents/skills/skc-ai-debug-attack-queue/scripts/ai-debug-qa.mjs button --id 1234 --path "<exact path from snapshot>"
+node .agents/skills/skc-ai-debug-attack-queue/scripts/ai-debug-qa.mjs button --id 4294967298 --path "<exact path from snapshot>"
 ```
 
 This dispatches Button.onClick. Poll a new snapshot to verify completion. It does not prove pointer hit testing, keyboard navigation, visibility or hardware input. Use screenshots and real input for those checks. Destructive UI operations such as save reset require authorization for that scenario.

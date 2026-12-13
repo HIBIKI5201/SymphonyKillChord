@@ -45,18 +45,18 @@ namespace DevelopProducts.Pause
         #endregion
 
         #region ID
-        public void PauseById(int instanceId)
+        public void PauseById(EntityId instanceId)
         {
             if (_idTokens.ContainsKey(instanceId))
                 return;
 
             _idTokens[instanceId] = TimeScaleSystem.TimeScaleManager.PauseById(instanceId);
         }
-        public void ModifyScaleById(int instanceId, float scale)
+        public void ModifyScaleById(EntityId instanceId, float scale)
         {
             TimeScaleSystem.TimeScaleManager.SetScaleById(instanceId: instanceId, scale: scale);
         }
-        public void ResumeScaleById(int instanceId)
+        public void ResumeScaleById(EntityId instanceId)
         {
             if (_idTokens.TryGetValue(instanceId, out var pauseToken))
             {
@@ -76,6 +76,6 @@ namespace DevelopProducts.Pause
         }
         private PauseToken _pauseAllToken = null;
         private readonly Dictionary<TimeScaleType, PauseToken> _typeTokens = new();
-        private readonly Dictionary<int, PauseToken> _idTokens = new();
+        private readonly Dictionary<EntityId, PauseToken> _idTokens = new();
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -23,16 +24,16 @@ namespace KillChord.Editor.AIDebugPlay
             int buttonCount = 0;
             int textCount = 0;
             // シーン上のボタンを列挙する。上限を超えた分は数だけ数える。
-            foreach (var button in UnityEngine.Object.FindObjectsByType<Button>(FindObjectsSortMode.InstanceID))
+            foreach (var button in UnityEngine.Object.FindObjectsByType<Button>())
             {
                 if (!IsSceneComponent(button)) { continue; }
                 buttonCount++;
                 if (buttons.Count >= MAX_ELEMENTS) { continue; }
-                buttons.Add(Object(("instanceId", button.GetInstanceID()), ("path", Path(button.transform)),
+                buttons.Add(Object(("entityId", EntityId.ToULong(button.GetEntityId()).ToString(CultureInfo.InvariantCulture)), ("path", Path(button.transform)),
                     ("interactable", button.IsInteractable()), ("active", button.isActiveAndEnabled)));
             }
             // TextMeshPro と uGUI のテキストを列挙する。
-            foreach (var label in UnityEngine.Object.FindObjectsByType<TMP_Text>(FindObjectsSortMode.InstanceID))
+            foreach (var label in UnityEngine.Object.FindObjectsByType<TMP_Text>())
             {
                 if (!IsSceneComponent(label) || !label.isActiveAndEnabled) { continue; }
                 textCount++;
@@ -41,7 +42,7 @@ namespace KillChord.Editor.AIDebugPlay
                     texts.Add(Object(("path", Path(label.transform)), ("text", Truncate(label.text))));
                 }
             }
-            foreach (var label in UnityEngine.Object.FindObjectsByType<Text>(FindObjectsSortMode.InstanceID))
+            foreach (var label in UnityEngine.Object.FindObjectsByType<Text>())
             {
                 if (!IsSceneComponent(label) || !label.isActiveAndEnabled) { continue; }
                 textCount++;
@@ -58,13 +59,17 @@ namespace KillChord.Editor.AIDebugPlay
         /// <summary>
         ///     取得済みIDと階層パスが一致するボタンのイベントを一度呼ぶ。
         /// </summary>
-        internal static object InvokeButton(int instanceId, string expectedPath)
+        internal static object InvokeButton(string entityId, string expectedPath)
         {
             if (!EditorApplication.isPlaying || EditorApplication.isPaused)
             {
                 throw new InvalidOperationException("An unpaused PlayMode session is required");
             }
-            var button = EditorUtility.InstanceIDToObject(instanceId) as Button;
+            if (!ulong.TryParse(entityId, NumberStyles.None, CultureInfo.InvariantCulture, out ulong rawEntityId))
+            {
+                throw new ArgumentException("entityId must be the decimal value from a snapshot", nameof(entityId));
+            }
+            var button = EditorUtility.EntityIdToObject(EntityId.FromULong(rawEntityId)) as Button;
             if (button == null || !IsSceneComponent(button) || !button.isActiveAndEnabled
                 || !button.IsInteractable() || Path(button.transform) != expectedPath)
             {

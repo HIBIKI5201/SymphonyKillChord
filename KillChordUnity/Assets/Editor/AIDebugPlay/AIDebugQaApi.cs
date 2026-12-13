@@ -47,9 +47,9 @@ namespace KillChord.Editor.AIDebugPlay
         /// <summary>
         ///     UI操作を発行する。操作完了やQA合格は後続の観測で判定する。
         /// </summary>
-        public static string InvokeButton(int instanceId, string expectedPath)
+        public static string InvokeButton(string entityId, string expectedPath)
         {
-            try { return Serialize(Object(("success", true), ("result", AIDebugUi.InvokeButton(instanceId, expectedPath)))); }
+            try { return Serialize(Object(("success", true), ("result", AIDebugUi.InvokeButton(entityId, expectedPath)))); }
             catch (Exception exception) { return Serialize(Object(("success", false), ("message", exception.Message))); }
         }
 

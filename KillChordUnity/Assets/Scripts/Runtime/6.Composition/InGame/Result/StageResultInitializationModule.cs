@@ -32,7 +32,7 @@ namespace KillChord.Runtime.Composition.InGame.Result
         /// <returns> 成功した場合はtrue。 </returns>
         public override bool Build()
         {
-            StageResultView view = FindFirstObjectByType<StageResultView>();
+            StageResultView view = FindAnyObjectByType<StageResultView>();
             if (view == null)
             {
                 Debug.LogError($"[{nameof(StageResultInitializationModule)}] {nameof(StageResultView)} が見つかりません。", this);

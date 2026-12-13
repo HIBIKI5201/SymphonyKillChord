@@ -101,12 +101,12 @@ namespace KillChord.Runtime.View.InGame.Music
 
         /// <summary>
         ///     試遊の確認用に、小節が変わるたびに、ゲーム側の再生時間と実際に鳴らしたサンプル数から求めた時間の差をログに出す。
-        ///     エディタとDevelopment Buildだけで出す。
+        ///     エディタと、チェックを有効にしたビルド（UNITY_ENABLE_CHECKS）だけで出す。
         /// </summary>
         /// <param name="playbackTime"> ゲーム側の再生時間（秒）です。 </param>
         private void LogDriftPerBar(double playbackTime)
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_ENABLE_CHECKS
             double barLength = _musicSyncState.BeatLength * MusicConstants.STANDARD_BEATS_PER_BAR;
             if (barLength <= 0d)
             {
