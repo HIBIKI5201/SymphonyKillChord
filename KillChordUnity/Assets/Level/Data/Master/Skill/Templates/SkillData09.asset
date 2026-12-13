@@ -15,11 +15,11 @@ MonoBehaviour:
   _id:
     _id: skill_09
     _hashId: -1306600489
-  _displayName: キルコード9
+  _displayName: "アッチェレランド・クリティカル"
   _pattern: 02000000040000000800000008000000
   _icon: {fileID: 21300000, guid: d2cd04803627d144e8195b13da46bbb9, type: 3}
-  _skillDetail: "{DurationSeconds}\u9593\u3001\u30AF\u30EA\u30C6\u30A3\u30AB\u30EB\u5224\u5B9A\u304C\u6210\u529F\u3057\u305F\u6575\u306B\u5BFE\u3057\u3066\n\u30AF\u30EA\u30C6\u30A3\u30AB\u30EB\u30C0\u30E1\u30FC\u30B8\u306E\u500D\u7387\u304C{CriticalMultiplier}"
-  _tips:
+  _skillDetail: "{DurationSeconds}間、範囲内の敵に対するクリティカル率が+{CriticalChanceBonus}上昇し、\nクリティカルダメージの倍率が{CriticalMultiplier}になる。"
+  _tips: "効果中はクリティカル火力が大幅上昇。連撃系や8拍子と好相性。"
   _effectDisplayMode: 0
   _effectParameters:
   - _id: 4
@@ -28,6 +28,9 @@ MonoBehaviour:
   - _id: 6
     _value: 10
     _displayFormat: 5
+  - _id: 21
+    _value: 0.3
+    _displayFormat: 2
   _effectParameterGrowths:
   - _id: 4
     _steps:
@@ -54,7 +57,7 @@ MonoBehaviour:
   _levelUpCosts: 0100000001000000020000000200000003000000
   _skillType: 02000000
   _level: 0
-  _cooldownNumerator: 1
+  _cooldownNumerator: 2
   _cooldownDenomimator: 1
   _skillEffectType: 9
   _skillTargetingType: 1

@@ -10,19 +10,20 @@ using UnityEngine;
 namespace KillChord.Runtime.Application.InGame.Buff
 {
     /// <summary>
-    ///     クリティカルダメージ倍率を一定値に変更するフィールドバフです。
+    ///     クリティカルダメージ倍率とクリティカル率を変更するフィールドバフです。
     /// </summary>
-    public class CriticalDamageFieldBuff : StatusEffectBase, ICriticalDamageMultiplierModifier
+    public class CriticalDamageFieldBuff : StatusEffectBase, ICriticalDamageMultiplierModifier, ICriticalChanceModifier
     {
         /// <summary>
-        ///     範囲判定・効果範囲・会心ダメージ倍率・持続時間・再付与時の扱いを指定して生成する。
+        ///     範囲判定・効果範囲・会心ダメージ倍率・持続時間・再付与時の扱い・クリティカル率加算値を指定して生成する。
         /// </summary>
         public CriticalDamageFieldBuff(
             IPlayerTargetRangeQuery rangeQuery,
             float range,
             float criticalDamageMultiplier,
             float durationSeconds,
-            StatusEffectReapplyPolicy reapplyPolicy)
+            StatusEffectReapplyPolicy reapplyPolicy,
+            float criticalChanceBonus = 0f)
             : base(EFFECT_ID,
                   StatusEffectCategory.Buff,
                   StatusEffectDuration.FromSeconds(durationSeconds),
@@ -44,8 +45,16 @@ namespace KillChord.Runtime.Application.InGame.Buff
                     "クリティカルダメージ倍率は正の有限の値でなければなりません。");
             }
 
+            if (!float.IsFinite(criticalChanceBonus) ||
+                criticalChanceBonus < 0f)
+            {
+                throw new ArgumentOutOfRangeException(nameof(criticalChanceBonus),
+                    "クリティカル率加算値は0以上の有限の値でなければなりません。");
+            }
+
             _range = range;
             _criticalDamageMultiplier = criticalDamageMultiplier;
+            _criticalChanceBonus = criticalChanceBonus;
         }
 
         /// <summary>
@@ -70,11 +79,30 @@ namespace KillChord.Runtime.Application.InGame.Buff
             return _criticalDamageMultiplier;
         }
 
+        /// <summary>
+        ///     防御者が効果範囲内にいる場合、クリティカル率を加算する。
+        /// </summary>
+        public CriticalChance ModifyCriticalChance(IAttacker attacker, IDefender defender, CriticalChance criticalChance)
+        {
+            if (_criticalChanceBonus <= 0f || defender is not CharacterEntity target)
+            {
+                return criticalChance;
+            }
+
+            if (!_rangeQuery.IsWithinRange(target, _range))
+            {
+                return criticalChance;
+            }
+
+            return new CriticalChance(criticalChance.Value + _criticalChanceBonus);
+        }
+
         private static readonly StatusEffectId EFFECT_ID =
             new StatusEffectId("Skill09.CriticalDamageFieldBuff");
 
         private readonly IPlayerTargetRangeQuery _rangeQuery;
         private readonly float _range;
         private readonly float _criticalDamageMultiplier;
+        private readonly float _criticalChanceBonus;
     }
 }

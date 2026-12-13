@@ -34,6 +34,12 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
                 (float)context.EffectSpec.GetRequiredValue(
                     SkillEffectParameterId.DurationSeconds);
 
+            float criticalChanceBonus = context.EffectSpec.TryGetParameter(
+                SkillEffectParameterId.CriticalChanceBonus,
+                out SkillEffectParameter criticalChanceBonusParameter)
+                ? (float)criticalChanceBonusParameter.Value
+                : 0f;
+
             // SMGの攻撃定義を取得して、範囲を取得する
             AttackDefinition smgAtkDef =
                 context.PlayerEntity.CombatSpec
@@ -46,7 +52,8 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
                     fieldRange,
                     criticalDamageMultiplier,
                     durationSeconds,
-                    context.EffectSpec.ReapplyPolicy));
+                    context.EffectSpec.ReapplyPolicy,
+                    criticalChanceBonus));
         }
 
         private readonly IPlayerTargetRangeQuery _rangeQuery;

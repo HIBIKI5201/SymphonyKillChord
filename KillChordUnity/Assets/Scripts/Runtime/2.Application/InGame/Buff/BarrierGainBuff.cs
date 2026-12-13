@@ -15,12 +15,13 @@ namespace KillChord.Runtime.Application.InGame.Buff
     public class BarrierGainBuff : StatusEffectBase, IDamageDealtHandler, IStatusEffectExpiredHandler
     {
         /// <summary>
-        ///     所有者・バリア獲得率・持続時間・再付与時の扱いを指定して生成する。
+        ///     所有者・バリア獲得率・持続時間・再付与時の扱い・バリア上限を指定して生成する。
         /// </summary>
         public BarrierGainBuff(CharacterEntity owner,
             float barrierGainRate,
             float durationSeconds,
-            StatusEffectReapplyPolicy reapplyPolicy)
+            StatusEffectReapplyPolicy reapplyPolicy,
+            float barrierCap = float.PositiveInfinity)
             : base(
                 EFFECT_ID,
                 StatusEffectCategory.Buff,
@@ -35,7 +36,16 @@ namespace KillChord.Runtime.Application.InGame.Buff
                     nameof(barrierGainRate),
                     "バリア獲得率は0以上の有限の数でなければなりません。");
             }
+
+            if (!float.IsPositiveInfinity(barrierCap) && (!float.IsFinite(barrierCap) || barrierCap < 0f))
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(barrierCap),
+                    "バリア上限は0以上の有限の数、または正の無限大でなければなりません。");
+            }
+
             _barrierGainRate = barrierGainRate;
+            _barrierCap = barrierCap;
         }
 
         /// <summary>
@@ -57,6 +67,12 @@ namespace KillChord.Runtime.Application.InGame.Buff
             }
 
             float barrierAmount = appliedDamage * _barrierGainRate;
+            if (float.IsFinite(_barrierCap))
+            {
+                // 既存のバリア値が上限を超えないよう追加量を丸める。
+                float remainingCap = Math.Max(0f, _barrierCap - _owner.CurrentBarrier);
+                barrierAmount = Math.Min(barrierAmount, remainingCap);
+            }
 
             if (barrierAmount <= 0f)
             {
@@ -90,5 +106,6 @@ namespace KillChord.Runtime.Application.InGame.Buff
 
         private readonly CharacterEntity _owner;
         private readonly float _barrierGainRate;
+        private readonly float _barrierCap;
     }
 }

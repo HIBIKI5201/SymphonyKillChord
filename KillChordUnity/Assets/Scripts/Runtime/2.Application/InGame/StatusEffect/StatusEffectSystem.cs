@@ -1,4 +1,5 @@
 using KillChord.Runtime.Domain.InGame.Battle;
+using KillChord.Runtime.Domain.InGame.Character;
 using KillChord.Runtime.Domain.InGame.StatusEffect;
 using KillChord.Runtime.Utility.Diagnostics;
 using System;
@@ -303,6 +304,27 @@ namespace KillChord.Runtime.Application.InGame.StatusEffect
             }
 
             return modifiedMultiplier;
+        }
+
+        /// <inheritdoc />
+        public CriticalChance ApplyCriticalChanceModifiers(
+            IAttacker attacker, IDefender defender, CriticalChance criticalChance)
+        {
+            float currentTime = _timeProvider();
+
+            RemoveExpiredEffects(currentTime);
+
+            CriticalChance modifiedChance = criticalChance;
+
+            for (int i = 0; i < _statusEffects.Count; i++)
+            {
+                if (_statusEffects[i].Effect is ICriticalChanceModifier modifier)
+                {
+                    modifiedChance = modifier.ModifyCriticalChance(attacker, defender, modifiedChance);
+                }
+            }
+
+            return modifiedChance;
         }
 
         /// <inheritdoc />

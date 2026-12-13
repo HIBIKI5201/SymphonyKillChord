@@ -15,19 +15,22 @@ MonoBehaviour:
   _id:
     _id: skill_04
     _hashId: -860903574
-  _displayName: キルコード4
+  _displayName: "レガート・イージス"
   _pattern: 020000000400000004000000
   _icon: {fileID: 21300000, guid: 84dbe340ca37c2e478b3609e71f533df, type: 3}
-  _skillDetail: "{DurationSeconds}\u9593\u3001\u653B\u6483\u3067\u4E0E\u3048\u305F\u30C0\u30E1\u30FC\u30B8\u306E{BarrierGainRate}\u306E\u904E\u5270HP\uFF08\u30D0\u30EA\u30A2\uFF09\u3092\u7372\u5F97\u3059\u308B\u3002"
-  _tips: 
+  _skillDetail: "{DurationSeconds}間、攻撃で与えたダメージの{BarrierGainRate}の過剰HP（バリア／上限{BarrierCap}）を獲得する。"
+  _tips: "攻めながらバリアを張れる攻防一体スキル。乱戦時の保険に。"
   _effectDisplayMode: 0
   _effectParameters:
   - _id: 11
-    _value: 0.03
+    _value: 0.05
     _displayFormat: 2
   - _id: 6
-    _value: 5
+    _value: 6
     _displayFormat: 5
+  - _id: 20
+    _value: 50
+    _displayFormat: 0
   _effectParameterGrowths:
   - _id: 11
     _steps:
@@ -54,8 +57,8 @@ MonoBehaviour:
   _levelUpCosts: 0100000001000000020000000200000003000000
   _skillType: 01000000
   _level: 0
-  _cooldownNumerator: 1
-  _cooldownDenomimator: 1
+  _cooldownNumerator: 3
+  _cooldownDenomimator: 2
   _skillEffectType: 4
   _skillTargetingType: 1
   _statusEffectReapplyPolicy: 1

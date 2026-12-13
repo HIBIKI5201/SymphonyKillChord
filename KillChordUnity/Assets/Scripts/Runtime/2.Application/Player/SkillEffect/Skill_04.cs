@@ -22,16 +22,24 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
             float durationSeconds = (float)context.EffectSpec.GetRequiredValue(
                 SkillEffectParameterId.DurationSeconds);
 
+            float barrierCap = context.EffectSpec.TryGetParameter(
+                SkillEffectParameterId.BarrierCap,
+                out SkillEffectParameter barrierCapParameter)
+                ? (float)barrierCapParameter.Value
+                : float.PositiveInfinity;
+
             context.PlayerEntity.StatusEffectSystem.Add(
                 new BarrierGainBuff(
                     context.PlayerEntity,
                     barrierGainRate,
                     durationSeconds,
-                    context.EffectSpec.ReapplyPolicy));
+                    context.EffectSpec.ReapplyPolicy,
+                    barrierCap));
 
             DevLog.Log($"[Skill_04] 発動 " +
                 $"BarrierGainRate: {barrierGainRate}" +
-                $", DurationSeconds: {durationSeconds}");
+                $", DurationSeconds: {durationSeconds}" +
+                $", BarrierCap: {barrierCap}");
         }
     }
 }

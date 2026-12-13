@@ -18,11 +18,11 @@ MonoBehaviour:
   _justDamageMultiplier: 2
   _useBeatType: 1
   _beatType: 4
-  _weaponDamageMultiplier: 0.8
-  _range: 30
+  _weaponDamageMultiplier: 1
+  _range: 28
   _halfAngleDegrees: 1
   _isMultiTarget: 0
   _hitCount: 1
   _hitInterval: 0.05
   _criticalDamageMultiplier: 1.5
-  _outOfRangeDamageMultiplier: 0.5
+  _outOfRangeDamageMultiplier: 0.6

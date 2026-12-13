@@ -650,6 +650,174 @@ MonoBehaviour:
     m_Localized: "ライフル"
     m_Metadata:
       m_Items: []
+  - m_Id: 1900000158
+    m_Localized: "フォルテ・ショット"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000159
+    m_Localized: "4拍子3回の短い入力で素早く撃てる基本の単体火力スキル。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000160
+    m_Localized: "クレッシェンド・ピアス"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000161
+    m_Localized: "長めの入力で確定クリティカルの極大ダメージ。ボス戦の切り札に。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000162
+    m_Localized: "デミニッシュ・ブレイク"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000163
+    m_Localized: "範囲に被ダメージ増加を付与。高火力スキルの起点に有効。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000164
+    m_Localized: "トリプレット・ランス"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000165
+    m_Localized: "3・6拍子混在の貫通高火力。一直線上の敵をまとめて射抜ける。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000166
+    m_Localized: "レガート・イージス"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000167
+    m_Localized: "攻めながらバリアを張れる攻防一体スキル。乱戦時の保険に。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000168
+    m_Localized: "{DurationSeconds}間、攻撃で与えたダメージの{BarrierGainRate}の過剰HP（バリア／上限{BarrierCap}）を獲得する。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000169
+    m_Localized: "フォルティッシモ・バースト"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000170
+    m_Localized: "体力を代償に大ダメージ。バリアや回復スキルと相性が良い。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000171
+    m_Localized: "カンタービレ・ドレイン"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000172
+    m_Localized: "与ダメージでHP回復。長期戦や自傷スキル後の立て直しに有効。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000173
+    m_Localized: "デクレッシェンド・サイフォン"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000174
+    m_Localized: "敵の攻撃力を下げつつ自身を強化。強敵との殴り合いで真価を発揮。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000175
+    m_Localized: "カノン・インフェクション"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000176
+    m_Localized: "6入力の大技。複数の敵を巻き込んで連鎖ダメージを狙える。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000177
+    m_Localized: "アッチェレランド・クリティカル"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000178
+    m_Localized: "効果中はクリティカル火力が大幅上昇。連撃系や8拍子と好相性。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000179
+    m_Localized: "{DurationSeconds}間、範囲内の敵に対するクリティカル率が+{CriticalChanceBonus}上昇し、\nクリティカルダメージの倍率が{CriticalMultiplier}になる。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000180
+    m_Localized: "フェルマータ・ガード"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000181
+    m_Localized: "被ダメージを3回まで半減。ボスの大技前に張ると安全に戦える。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000182
+    m_Localized: "スタッカート・バラージ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000183
+    m_Localized: "扱いやすい5連撃。クリティカル時の伸びが高く序盤から主力になる。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000184
+    m_Localized: "Just判定とダメージ倍率"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000185
+    m_Localized: "リズムゲージのJust帯に合わせて攻撃するとダメージが大幅アップ。1・2・3拍子の武器ほどJust倍率が高く、一撃の威力に優れる。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000186
+    m_Localized: "距離と武器の使い分け"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000187
+    m_Localized: "6・8拍子は近距離で高DPSを発揮するが射程外では威力が大きく下がる。遠距離の敵には1・3・4拍子を使い分けよう。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000188
+    m_Localized: "キルコードとJustボーナス"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000189
+    m_Localized: "装備したキルコードの拍子コマンドを繋げると強力な技が発動。コマンド入力中のJust率が高いほど効果も上昇する。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000190
+    m_Localized: "回避とリズムの維持"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000191
+    m_Localized: "回避は拍を待たずにいつでも出せる。敵の攻撃を受けるとリズムとコンボが途切れるため、予兆を見たら素早く回避しよう。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000192
+    m_Localized: "スキルのクールダウン"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000193
+    m_Localized: "キルコードには発動後のクールダウン（1〜2小節）がある。通常攻撃や別系統のキルコードを織り交ぜて攻め続けよう。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000194
+    m_Localized: "改造とビルド構築"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000195
+    m_Localized: "ステージクリアで得たポイントでキルコードを改造できる。攻撃・防御・回復のバランスを整えて強敵に挑もう。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000196
+    m_Localized: "リズムゲージのJust帯を狙うと攻撃の威力が大きく上がる"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000197
+    m_Localized: "近距離は6・8拍子、遠距離は1・3・4拍子と距離に合わせて使い分けよう"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000198
+    m_Localized: "敵の予兆が見えたら回避を優先しよう。回避はリズムを崩さず使える"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000199
+    m_Localized: "被検体14号の攻撃は予兆を見て回避し、隙に高火力のキルコードを叩き込もう"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
