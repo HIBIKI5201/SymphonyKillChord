@@ -580,11 +580,10 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.springbone": {
-      "version": "https://github.com/unity3d-jp/UnityChanSpringBone.git?path=/#release/1.2",
+      "version": "file:com.unity.springbone",
       "depth": 0,
-      "source": "git",
-      "dependencies": {},
-      "hash": "8e3a10554637d02422250892513596c23bfb68f3"
+      "source": "embedded",
+      "dependencies": {}
     },
     "com.unity.test-framework": {
       "version": "1.9.0",
@@ -644,7 +643,7 @@
       "url": "https://packages.unity.com"
     },
     "symphonyframework": {
-      "version": "https://github.com/HIBIKI5201/SymphonyFramework.git#05bee1fd35991695a7c0397144f7fd7231811e3e",
+      "version": "https://github.com/HIBIKI5201/SymphonyFramework.git#f559e812e5cc84795961e7f98de5ef62934cc14d",
       "depth": 0,
       "source": "git",
       "dependencies": {
@@ -657,7 +656,7 @@
         "com.unity.nuget.newtonsoft-json": "3.2.2",
         "com.unity.test-framework": "1.6.0"
       },
-      "hash": "05bee1fd35991695a7c0397144f7fd7231811e3e"
+      "hash": "f559e812e5cc84795961e7f98de5ef62934cc14d"
     },
     "taremin.copy-components-by-regex": {
       "version": "https://github.com/Taremin/CopyComponentsByRegex.git",
