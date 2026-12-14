@@ -96,6 +96,21 @@ namespace KillChord.Runtime.Application.InGame.Music
         }
 
         /// <summary>
+        ///     曲のビート同期情報からBPMが分かったときに、リズムの定義を置き換える。
+        /// </summary>
+        /// <param name="rhythmDefinition"> 新しいリズムの定義。 </param>
+        public void SetRhythmDefinition(RhythmDefinition rhythmDefinition)
+        {
+            // 既定値（BPMが0）の定義では拍の長さが求まらないため、置き換えない。
+            if (rhythmDefinition.Bpm <= 0d)
+            {
+                return;
+            }
+
+            _rhythmDefinition = rhythmDefinition;
+        }
+
+        /// <summary>
         ///     再生終了・巻き戻し時に履歴、予約とゲージ基準を通知なしで破棄する。
         /// </summary>
         public void ResetPlayback()
@@ -245,7 +260,7 @@ namespace KillChord.Runtime.Application.InGame.Music
         private const int BUFFER_SIZE = 64;
         private const double PLAYBACK_REWIND_TOLERANCE_SECONDS = 0.01d;
         private readonly RhythmInputBuffer _rhythmInputBuffer;
-        private readonly RhythmDefinition _rhythmDefinition;
+        private RhythmDefinition _rhythmDefinition;
         private readonly RhythmJudgmentDefinition _rhythmJudgmentDefinition;
         private readonly PriorityQueue<ScheduledAction, double> _scheduledActions = new();
         private double _currentPlayTime;

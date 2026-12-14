@@ -152,7 +152,7 @@ namespace KillChord.Runtime.Composition.InGame.Music
         [SerializeField] private MusicSyncView _musicSyncView;
         [Tooltip("テスト用のキュー名。")]
         [SerializeField] private string _testCue;
-        [Tooltip("テスト用のBPM。")]
+        [Tooltip("BGMのキューからビート同期情報を取れないときに使う予備のBPM。取れるときは Atom Craft のキューのBPMを使う。")]
         [SerializeField] private double _testBpm;
         [Tooltip("音源先頭から最初の小節頭までのオフセット秒数。負数で判定を前倒しできます。")]
         [SerializeField] private double _testBeatOffsetSeconds;
