@@ -116,7 +116,8 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         ///     有効化処理。
         /// </summary>
         /// <param name="enemyBattleState"> 砲弾の発射元となる敵の戦闘状態。 </param>
-        public void Activate(EnemyBattleState enemyBattleState)
+        /// <param name="shotIndex"> 発射元が指定した着弾タイミングの番号。範囲外の場合は既定タイミング。 </param>
+        public void Activate(EnemyBattleState enemyBattleState, int shotIndex)
         {
             ReleaseIndicatorOwner();
             gameObject.SetActive(true);
@@ -133,7 +134,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             _indicatorOwnerGeneration = enemyBattleState.BeginShellIndicator();
             // 発射元が死亡したら、着弾前でも砲弾を消す。
             enemyBattleState.OnShellsCanceled += Deactivate;
-            _controller.Activate(enemyBattleState);
+            _controller.Activate(enemyBattleState, shotIndex);
         }
 
         /// <summary>

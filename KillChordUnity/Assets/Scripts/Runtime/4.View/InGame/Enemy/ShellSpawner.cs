@@ -25,15 +25,16 @@ namespace KillChord.Runtime.View.InGame.Enemy
         /// <summary>
         ///     砲弾を生成する。
         /// </summary>
-        /// <param name="enemyBattleState"></param>
-        public void SpawnShell(EnemyBattleState enemyBattleState)
+        /// <param name="enemyBattleState"> 砲弾を撃つ敵の戦闘状態。 </param>
+        /// <param name="shotIndex"> この砲弾が使う着弾タイミングの番号。範囲外の場合は既定タイミング。 </param>
+        public void SpawnShell(EnemyBattleState enemyBattleState, int shotIndex)
         {
             if (_shellPool == null)
             {
                 throw new InvalidOperationException("砲弾Object PoolがNULLです。");
             }
             IShellLifeCycle shell = _shellPool.GetShell();
-            shell.Activate(enemyBattleState);
+            shell.Activate(enemyBattleState, shotIndex);
         }
 
         private IShellPool _shellPool;

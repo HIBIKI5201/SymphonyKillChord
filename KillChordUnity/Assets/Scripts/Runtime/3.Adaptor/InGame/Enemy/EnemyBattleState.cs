@@ -1,6 +1,8 @@
 using KillChord.Runtime.Domain.InGame.Battle;
 using KillChord.Runtime.Domain.InGame.Character;
+using KillChord.Runtime.Domain.InGame.Music;
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace KillChord.Runtime.Adaptor.InGame.Enemy
@@ -16,12 +18,17 @@ namespace KillChord.Runtime.Adaptor.InGame.Enemy
         /// <param name="useDiscoverySystem">
         ///     発見システムを使う場合はtrue。falseの場合は常に発見済みとして扱う。
         /// </param>
+        /// <param name="shellDetonateSpecs">
+        ///     1回の攻撃で撃つ砲弾ごとの着弾タイミング。nullまたは空の場合は砲弾側の既定タイミングで1発撃つ。
+        /// </param>
         public EnemyBattleState(CharacterEntity attacker,
             CharacterEntity target,
             AttackDefinition currentAttack,
-            bool useDiscoverySystem = false)
+            bool useDiscoverySystem = false,
+            IReadOnlyList<MusicSyncSpec> shellDetonateSpecs = null)
         {
             _useDiscoverySystem = useDiscoverySystem;
+            ShellDetonateSpecs = shellDetonateSpecs ?? Array.Empty<MusicSyncSpec>();
             Attacker = attacker;
             Target = target;
             CurrentAttack = currentAttack;
@@ -37,6 +44,10 @@ namespace KillChord.Runtime.Adaptor.InGame.Enemy
         public CharacterEntity Target { get; }
         /// <summary> 攻撃情報 </summary>
         public AttackDefinition CurrentAttack { get; }
+        /// <summary>
+        ///     1回の攻撃で撃つ砲弾ごとの着弾タイミング。空の場合は砲弾側の既定タイミングで1発撃つ。
+        /// </summary>
+        public IReadOnlyList<MusicSyncSpec> ShellDetonateSpecs { get; }
 
         /// <summary> 攻撃目標が攻撃可能な範囲に居るか </summary>
         public bool IsInAttackRange { get; private set; }

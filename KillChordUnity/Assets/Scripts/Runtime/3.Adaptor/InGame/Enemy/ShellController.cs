@@ -27,8 +27,12 @@ namespace KillChord.Runtime.Adaptor.InGame.Enemy
         /// <summary>
         ///     有効化処理。
         /// </summary>
-        /// <param name="enemyBattleState"></param>
-        public void Activate(EnemyBattleState enemyBattleState)
+        /// <param name="enemyBattleState"> 砲弾を撃つ敵の戦闘状態。 </param>
+        /// <param name="shotIndex">
+        ///     EnemyBattleState.ShellDetonateSpecs のうち、この砲弾が使う着弾タイミングの番号。
+        ///     範囲外の場合は砲弾の既定タイミングを使う。
+        /// </param>
+        public void Activate(EnemyBattleState enemyBattleState, int shotIndex)
         {
             _attacker = enemyBattleState.Attacker;
             _defender = enemyBattleState.Target;
@@ -36,7 +40,14 @@ namespace KillChord.Runtime.Adaptor.InGame.Enemy
             _reservationUsecase.OnReservedTimingReached += HandleReservedTimingReached;
             _reservationUsecase.OnAreaWarning += HandleAreaWarning;
             _reservationUsecase.OnAreaWarningSecond += HandleAreaWarningSecond;
-            _reservationUsecase.ReserveDetonate();
+            if (shotIndex >= 0 && shotIndex < enemyBattleState.ShellDetonateSpecs.Count)
+            {
+                _reservationUsecase.ReserveDetonate(enemyBattleState.ShellDetonateSpecs[shotIndex]);
+            }
+            else
+            {
+                _reservationUsecase.ReserveDetonate();
+            }
         }
 
         /// <summary>
