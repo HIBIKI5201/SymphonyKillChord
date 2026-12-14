@@ -218,6 +218,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             _raycastView.Initialize(
                 target,
                 spec.AttackRangeMax.Value,
+                _loadedMoveData.AttackHitRadius,
                 GetAttackApproach);
 
             if (enemyType == EnemyType.Infantry)

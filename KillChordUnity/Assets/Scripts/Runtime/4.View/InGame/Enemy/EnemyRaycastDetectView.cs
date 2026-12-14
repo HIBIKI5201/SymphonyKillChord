@@ -18,6 +18,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
         /// </summary>
         /// <param name="targetTransform"> レイキャスト対象です。 </param>
         /// <param name="attackRange"> 攻撃の射程です。 </param>
+        /// <param name="attackHitRadius"> 攻撃判定の半径(m)です。0なら太さのないレイで判定します。 </param>
         /// <param name="justOffsetProvider">
         /// 攻撃タイミングとなるターゲット拍への接近進捗(0〜1)を返す供給元です。
         /// nullの場合は警告デカールへ拍情報を渡しません。
@@ -25,11 +26,13 @@ namespace KillChord.Runtime.View.InGame.Enemy
         public void Initialize(
             Transform targetTransform,
             float attackRange,
+            float attackHitRadius,
             Func<float> justOffsetProvider = null)
         {
             _hitResults = new RaycastHit[_resultArraySize];
             _targetTransform = targetTransform;
             _attackRange = attackRange;
+            _attackHitRadius = Mathf.Max(0f, attackHitRadius);
             _justOffsetProvider = justOffsetProvider;
 
             if (targetTransform == null)
@@ -129,6 +132,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
         private Collider _targetCollider;
         private Transform _targetTransform;
         private float _attackRange;
+        private float _attackHitRadius;
         private WarningDisplayState _warningDisplayState;
         private Vector3 _lockedRayDirection;
         private Color _currentLineColor;
@@ -170,7 +174,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
         }
 
         /// <summary>
-        /// 指定位置から指定距離までレイを飛ばし、記録されたヒット数を返します。
+        /// 指定位置から指定距離までレイ（半径があれば球）を飛ばし、記録されたヒット数を返します。
         /// </summary>
         private int CastAndGetHitCount(Vector3 sourcePosition, float maxDistance)
         {
@@ -180,7 +184,10 @@ namespace KillChord.Runtime.View.InGame.Enemy
                 return 0;
             }
 
-            return Physics.RaycastNonAlloc(ray, _hitResults, maxDistance, _hitLayers);
+            // 半径があれば太さのある球で判定し、照準が少しずれても当たるようにする。
+            return _attackHitRadius > 0f
+                ? Physics.SphereCastNonAlloc(ray, _attackHitRadius, _hitResults, maxDistance, _hitLayers)
+                : Physics.RaycastNonAlloc(ray, _hitResults, maxDistance, _hitLayers);
         }
 
         /// <summary>
