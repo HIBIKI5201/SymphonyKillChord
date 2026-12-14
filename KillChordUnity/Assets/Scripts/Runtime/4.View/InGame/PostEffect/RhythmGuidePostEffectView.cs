@@ -54,10 +54,11 @@ namespace KillChord.Runtime.View.InGame.PostEffect
         [SerializeField] private Material _material;
 
         private float _defaultAlpha;
+        private Color _defaultColor;
         private MotionHandle _handle;
 
         /// <summary>
-        ///     Materialの初期濃度を控えておく。
+        ///     Materialの初期濃度と色を控えておく。
         /// </summary>
         private void Awake()
         {
@@ -68,16 +69,24 @@ namespace KillChord.Runtime.View.InGame.PostEffect
             }
 
             _defaultAlpha = _material.GetFloat(ALPHA);
+            _defaultColor = _material.GetColor(COLOR);
         }
 
         /// <summary>
-        ///     破棄時にアニメーションを停止し、Materialを初期濃度へ戻す。
+        ///     破棄時にアニメーションを停止し、Materialを初期の濃度と色へ戻す。
         /// </summary>
         private void OnDestroy()
         {
+            if (_material == null)
+            {
+                return;
+            }
+
             // Materialはアセットとして共有されるため、実行中の変更を必ず巻き戻す。
+            // 色も戻さないと、Playのたびに最後の演出色がアセットへ残り差分になる。
             _handle.TryCancel();
             _material.SetFloat(ALPHA, _defaultAlpha);
+            _material.SetColor(COLOR, _defaultColor);
         }
     }
 }
