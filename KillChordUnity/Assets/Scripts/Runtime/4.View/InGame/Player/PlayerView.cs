@@ -90,6 +90,9 @@ namespace KillChord.Runtime.View.InGame.Player
         [SerializeField, Tooltip("回避SE用Source。")]
         private SoundEffectSource _dodgeSoundSource;
 
+        [SerializeField, Tooltip("ジャスト回避（回避中に敵の攻撃が当たった）時のSE用Source。未設定なら鳴らさない。")]
+        private SoundEffectSource _justDodgeSoundSource;
+
         [SerializeField, Tooltip("Critical SE用Source。")]
         private SoundEffectSource _criticalSoundSource;
 
@@ -431,10 +434,11 @@ namespace KillChord.Runtime.View.InGame.Player
         }
 
         /// <summary>
-        ///    回避成功時の仮エフェクトを再生します。
+        ///    ジャスト回避（回避中に敵の攻撃が当たった）時のSEと仮エフェクトを再生します。
         /// </summary>
         public void PlayDodgeSuccessFeedback()
         {
+            PlaySound(_justDodgeSoundSource, null);
             if (_dodgeEffect == null)
             {
                 return;

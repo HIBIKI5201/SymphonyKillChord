@@ -138,6 +138,38 @@ namespace KillChord.Tests.EditMode.Music
         }
 
         /// <summary>
+        ///     ジャスト回避で猶予を戻すと、入力履歴を残したままタイムアウトが先へ延びることを確認します。
+        /// </summary>
+        [Test]
+        public void ExtendRhythmTimeout_KeepsHistoryAndDelaysTimeout()
+        {
+            _service.Update(0d);
+            _service.RegisterBattleActionHistory(BattleActionType.Attack, BeatType.Four);
+            _service.Update(RhythmTestData.BAR_SECONDS * 1.5d);
+
+            _service.ExtendRhythmTimeout();
+            _service.Update(RhythmTestData.BAR_SECONDS * 2.5d);
+
+            Assert.That(_timedOutCount, Is.EqualTo(0));
+            Assert.That(_service.GetHistoryLength(), Is.EqualTo(1));
+            Assert.That(_service.GetBarProgressUnclamped(), Is.EqualTo(1.5f).Within(TOLERANCE));
+        }
+
+        /// <summary>
+        ///     入力が無いときは、猶予を戻しても何も変えないことを確認します。
+        /// </summary>
+        [Test]
+        public void ExtendRhythmTimeout_WithoutHistory_DoesNothing()
+        {
+            _service.Update(RhythmTestData.BAR_SECONDS * 1.5d);
+
+            _service.ExtendRhythmTimeout();
+
+            Assert.That(_service.GetHistoryLength(), Is.EqualTo(0));
+            Assert.That(_timedOutCount, Is.EqualTo(0));
+        }
+
+        /// <summary>
         ///     再生位置が巻き戻ったら、通知せずに履歴を破棄することを確認します。
         /// </summary>
         [Test]

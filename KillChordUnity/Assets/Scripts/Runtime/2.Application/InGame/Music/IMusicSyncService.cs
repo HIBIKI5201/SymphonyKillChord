@@ -34,6 +34,11 @@ namespace KillChord.Runtime.Application.InGame.Music
         void SetRhythmDefinition(RhythmDefinition rhythmDefinition);
 
         /// <summary>
+        ///     ジャスト回避の報酬として、入力履歴を残したままリズムタイムアウトまでの猶予を戻す。
+        /// </summary>
+        void ExtendRhythmTimeout();
+
+        /// <summary>
         ///     履歴の長さを取得する。
         /// </summary>
         /// <returns> 履歴の数。 </returns>
