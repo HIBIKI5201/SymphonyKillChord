@@ -13,5 +13,6 @@ MonoBehaviour:
   m_Name: InfantryEnemyMoveData
   m_EditorClassIdentifier: KillChord.Structure::KillChord.Runtime.InfraStructure.EnemyMoveData
   _moveSpeed: 3
-  _attackRangeMin: 4
+  _attackRangeMin: 2.5
   _attackRangeMax: 12
+  _attackHitRadius: 0.3

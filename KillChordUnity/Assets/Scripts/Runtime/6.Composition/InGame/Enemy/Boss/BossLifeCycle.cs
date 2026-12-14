@@ -231,7 +231,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
                 ? sceneDependencyContainer.MainCamera
                 : null;
             _healthView.Initialize(healthHudPresenter, damageNumberPoolView, mainCamera);
-            _raycastView.Initialize(target, spec.AttackRangeMax.Value);
+            _raycastView.Initialize(target, spec.AttackRangeMax.Value, _loadedMoveData.AttackHitRadius);
             _tripleShotRaycastView.Initialize(target, spec.AttackRangeMax.Value);
             _attackPositionSearchView.Initialize();
             if (_shellSpawner != null && shellPool != null)
