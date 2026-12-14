@@ -33,6 +33,21 @@ Read `KillChordUnity/Assets/Editor/Scripts/AutoBuilder/AutoBuilder.cs`, `AutoBui
 - Switch the active profile from the main toolbar dropdown next to the Play button (`KillChord.Editor.Build.BuildProfileToolbar`). The menu groups profiles by `_` as `Variant/Mode/Platform` and asks for confirmation when the platform changes.
 - `GameDataVariantEditorState` (EditorPrefs) is now only the Planner Master Data Window's view selection; it does not affect builds.
 
+## Running a build in the open Editor (Unity CLI)
+
+`AutoBuilderCliCommands` exposes AutoBuilder to `unity command` while the Editor is open (no batch mode, no window):
+
+```
+unity command skc_list_build_profiles --format json --project-path KillChordUnity -- --gameDataVariant release --buildMode Master
+unity command skc_build --project-path KillChordUnity -- --gameDataVariant release --buildMode Master --selectedProfiles Windows,Android
+```
+
+- Both take the same `gameDataVariant` / `buildMode` / `selectedProfiles` as `RunFromCli` and share its profile resolution (`AutoBuilder.TryResolveProfiles`). `skc_list_build_profiles` returns one JSON line per profile with its output path.
+- `skc_build` refuses while a build is running or Play Mode is on, then starts `AutoBuildExecuter.Run(..., isBatchMode: false)` on the next frame and returns at once. The build switches profiles across domain reloads, so the call cannot wait for it.
+- To follow it, check `unity command skc_preflight_status --format json` (`isAutoBuildRunning`) every few minutes rather than in a tight loop, and read new log lines with `unity command console get -- --since <cursor> --since-session <session>` using the `cursor`/`session` of the previous reply. `unity command job wait` waits on a condition inside the Editor, but a domain reload interrupts it, so use it for short waits such as compilation.
+- Modal dialogs stop the build (an App Bundle over 150 MB, packages with errors). Commands then fail with `EDITOR_BLOCKED_BY_DIALOG`; ask the user to close the dialog.
+- The output goes to `UNITY_BUILD_OUTPUT_DIR` or `<repository root>/Build`, as with `RunFromCli`, and each profile is zipped (`<Profile>.zip`) when it finishes.
+
 ## Running a build from the command line (reproducing CI locally)
 
 CI invokes:
