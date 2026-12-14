@@ -69,6 +69,12 @@ namespace KillChord.Runtime.Composition.InGame.Player
         private const int DEFAULT_ATTACK_OBSTACLE_LAYERS = 1 << 6;
         /// <summary> 攻撃の遮蔽判定でレイを通す高さの既定値（メートル）。腰の高さに合わせています。 </summary>
         private const float DEFAULT_ATTACK_OCCLUSION_RAY_HEIGHT = 1f;
+        /// <summary> ジャスト回避のスローモーションの長さ（秒）。ジャスト攻撃より短く鋭くする（統合レビュー 4.2）。 </summary>
+        private const float JUST_DODGE_SLOW_DURATION_SECONDS = 0.13f;
+        /// <summary> ジャスト回避のスローモーション中のアニメーション再生倍率。 </summary>
+        private const float JUST_DODGE_SLOW_PLAYBACK_SCALE = 0.4f;
+        /// <summary> ジャスト回避のスローの後、遅れを取り戻すのにかける時間（秒）。 </summary>
+        private const float JUST_DODGE_CATCH_UP_DURATION_SECONDS = 0.25f;
 
         [SerializeField, Tooltip("プレイヤー移動設定です。")]
         private PlayerMoveSpecAsset _playerConfig;
@@ -84,6 +90,12 @@ namespace KillChord.Runtime.Composition.InGame.Player
 
         [SerializeField, Tooltip("ジャスト成立時に、プレイヤーと敵のアニメーションにかけるスローモーションの設定です。")]
         private JustSlowMotionSettings _justSlowMotionSettings = new JustSlowMotionSettings();
+
+        [SerializeField, Tooltip("ジャスト回避（回避中に敵の攻撃が当たった）時に、プレイヤーと敵のアニメーションにかける短いスローモーションの設定です。")]
+        private JustSlowMotionSettings _justDodgeSlowMotionSettings = new JustSlowMotionSettings(
+            JUST_DODGE_SLOW_DURATION_SECONDS,
+            JUST_DODGE_SLOW_PLAYBACK_SCALE,
+            JUST_DODGE_CATCH_UP_DURATION_SECONDS);
 
         [SerializeField, Tooltip("モバイルスティックフリック入力です。")]
         private MobileStickFlickInput _mobileStickFlickInput;
@@ -224,7 +236,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
                 spawnPointTransform.position,
                 spawnPointTransform.rotation);
             _playerAttackSignal = new PlayerAttackSignal();
-            _justSlowMotionViewModel = new JustSlowMotionViewModel(_justSlowMotionSettings);
+            _justSlowMotionViewModel = new JustSlowMotionViewModel(_justSlowMotionSettings, _justDodgeSlowMotionSettings);
             _moduleContainer = new PlayerModuleContainer(
                 _player,
                 _playerEntity,
@@ -461,7 +473,9 @@ namespace KillChord.Runtime.Composition.InGame.Player
         /// <param name="damage"> 回避したダメージです。 </param>
         private void HandleDamageAvoided(Damage damage)
         {
+            // 回避中に敵の攻撃が当たった＝ジャスト回避として、演出と短いスローを出す。
             _player?.PlayDodgeSuccessFeedback();
+            _justSlowMotionViewModel?.PlayJustDodgeSlowMotion();
         }
 
         /// <summary>
