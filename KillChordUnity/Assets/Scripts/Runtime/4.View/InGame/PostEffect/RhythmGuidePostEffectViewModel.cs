@@ -55,6 +55,23 @@ namespace KillChord.Runtime.View.InGame.PostEffect
             _postEffectView.PlayOneShot(_effectConfig.VignetteEase, duration, intensity);
         }
 
+        /// <summary>
+        ///     ジャスト回避の全画面Vignetteを、設定したシアン系の色・強さ・時間で再生する。
+        /// </summary>
+        public void PlayJustDodge()
+        {
+            if (!_effectConfig.IsJustDodgeVignetteEnabled || _postEffectView == null)
+            {
+                return;
+            }
+
+            _postEffectView.SetColor(_effectConfig.JustDodgeVignetteColor);
+            _postEffectView.PlayOneShot(
+                _effectConfig.VignetteEase,
+                _effectConfig.JustDodgeVignetteDuration,
+                _effectConfig.JustDodgeVignetteIntensity);
+        }
+
         private readonly RhythmGuidePostEffectView _postEffectView;
         private readonly RhythmGuideBarEffectConfig _effectConfig;
     }

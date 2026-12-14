@@ -176,8 +176,8 @@ namespace KillChord.Runtime.Composition.InGame.UI
                 return false;
             }
 
-            IPlayerAttackSignal playerAttackSignal =
-                ServiceLookup.GetOrNull<PlayerModuleContainer>()?.PlayerAttackSignal;
+            PlayerModuleContainer playerModuleContainer = ServiceLookup.GetOrNull<PlayerModuleContainer>();
+            IPlayerAttackSignal playerAttackSignal = playerModuleContainer?.PlayerAttackSignal;
 
             if (playerAttackSignal == null)
             {
@@ -186,11 +186,19 @@ namespace KillChord.Runtime.Composition.InGame.UI
             }
 
             // 攻撃PresenterからSignalへ渡された判定を購読し、演出設定に基づいて表示する。
+            RhythmGuidePostEffectViewModel postEffectViewModel =
+                new RhythmGuidePostEffectViewModel(_rhythmGuidePostEffectView, _effectConfig);
             _postEffectPresenter?.Dispose();
             _postEffectPresenter = new RhythmGuidePostEffectPresenter(
                 playerAttackSignal,
                 _rhythmGuideView,
-                new RhythmGuidePostEffectViewModel(_rhythmGuidePostEffectView, _effectConfig));
+                postEffectViewModel);
+
+            // ジャスト回避の蒼白〜シアンのエッジ発光。ジャスト攻撃の金と対にする。
+            _justDodgePostEffectPresenter?.Dispose();
+            _justDodgePostEffectPresenter = playerModuleContainer.PlayerEntity != null
+                ? new RhythmGuideJustDodgePostEffectPresenter(playerModuleContainer.PlayerEntity, postEffectViewModel)
+                : null;
 
             _targetFeedbackPresenter?.Dispose();
             _targetFeedbackPresenter = new RhythmGuideTargetFeedbackPresenter(
@@ -265,6 +273,8 @@ namespace KillChord.Runtime.Composition.InGame.UI
             _rhythmGuideViewModel = null;
             _postEffectPresenter?.Dispose();
             _postEffectPresenter = null;
+            _justDodgePostEffectPresenter?.Dispose();
+            _justDodgePostEffectPresenter = null;
             _targetFeedbackPresenter?.Dispose();
             _targetFeedbackPresenter = null;
             _justHitFeedbackPresenter?.Dispose();
@@ -303,6 +313,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
         private bool _isRegisteredToPlayDirector;
         private RhythmGuideViewModel _rhythmGuideViewModel;
         private RhythmGuidePostEffectPresenter _postEffectPresenter;
+        private RhythmGuideJustDodgePostEffectPresenter _justDodgePostEffectPresenter;
         private RhythmGuideTargetFeedbackPresenter _targetFeedbackPresenter;
         private RhythmGuideJustHitFeedbackPresenter _justHitFeedbackPresenter;
         private GamepadHapticsPresenter _gamepadHapticsPresenter;
