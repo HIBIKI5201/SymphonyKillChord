@@ -54,22 +54,32 @@ namespace KillChord.Runtime.Application.InGame.Enemy
             HasDetonateReservation = false;
         }
         /// <summary>
-        ///     爆発タイミングを予約する。
+        ///     砲弾の既定タイミングで爆発を予約する。
         /// </summary>
         public void ReserveDetonate()
+        {
+            ReserveDetonate(_entity.MusicSpec);
+        }
+
+        /// <summary>
+        ///     指定したタイミングで爆発を予約する。
+        ///     敵ごとに着弾の拍を変える（砲兵のカウントダウン、マークド敵の2連射など）ときに使う。
+        /// </summary>
+        /// <param name="musicSpec"> 爆発のタイミング。 </param>
+        public void ReserveDetonate(in MusicSyncSpec musicSpec)
         {
             // 既存の予約をキャンセルしてから新しい予約を設定する。
             CancellationToken token = _cancellationSource.Renew();
 
             // 爆発の絶対時刻を保持し、演出側が残り時間から進捗を算出できるようにする。
             DetonateExecutionTime = _musicActionScheduler.Schedule(
-                _entity.MusicSpec,
+                musicSpec,
                 HandleReservedTimingReached,
                 token);
             HasDetonateReservation = true;
 
-            ScheduleAreaWarning(_entity.MusicSpec, token);
-            ScheduleAreaWarningSecond(_entity.MusicSpec, token);
+            ScheduleAreaWarning(musicSpec, token);
+            ScheduleAreaWarningSecond(musicSpec, token);
         }
 
         /// <summary>

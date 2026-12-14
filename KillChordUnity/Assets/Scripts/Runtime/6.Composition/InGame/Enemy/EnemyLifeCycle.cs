@@ -13,6 +13,7 @@ using KillChord.Runtime.Domain.InGame.Battle;
 using KillChord.Runtime.Domain.InGame.Character;
 using KillChord.Runtime.Domain.InGame.Enemy;
 using KillChord.Runtime.Domain.InGame.Mission;
+using KillChord.Runtime.Domain.InGame.Music;
 using KillChord.Runtime.InfraStructure.InGame.Character;
 using KillChord.Runtime.InfraStructure.InGame.Enemy;
 using KillChord.Runtime.InfraStructure.InGame.Mission;
@@ -29,6 +30,7 @@ using KillChord.Runtime.View.Persistent.Music;
 using KillChord.Runtime.Composition.Bootstrap;
 using SymphonyFramework.PartituraModule;
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Unity.Behavior;
@@ -62,6 +64,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             _loadedPostAttackBehaviorData = definition.PostAttackBehaviorSpec;
             _loadedEncounterMusicData = definition.EncounterMusicSpec;
             _loadedBattleMusicData = definition.BattleMusicSpec;
+            _shellDetonateSpecs = CreateShellDetonateSpecs(definition.ShellDetonateMusicSpecs);
             _loadedMissionKeyAsset = definition.MissionKey;
             _attackIndex = definition.AttackIndex;
 
@@ -166,7 +169,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             _attackReservationUsecase = attackReservationUsecase;
 
 
-            EnemyBattleState battleState = new EnemyBattleState(_enemyEntity, targetEntity, attackDefinition, _useDiscoverySystem);
+            EnemyBattleState battleState = new EnemyBattleState(_enemyEntity, targetEntity, attackDefinition, _useDiscoverySystem, _shellDetonateSpecs);
             _battleState = battleState;
 
             // AttackController生成用コンテキスト
@@ -517,6 +520,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         private EnemyPostAttackBehaviorSpecAsset _loadedPostAttackBehaviorData;
         private EnemyMusicSpecAsset _loadedEncounterMusicData;
         private EnemyMusicSpecAsset _loadedBattleMusicData;
+        private MusicSyncSpec[] _shellDetonateSpecs = Array.Empty<MusicSyncSpec>();
         private EnemyMissionKeyAsset _loadedMissionKeyAsset;
 
         /// <summary>
@@ -832,6 +836,25 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             _loadedEncounterMusicData = null;
             _loadedBattleMusicData = null;
             _loadedMissionKeyAsset = null;
+        }
+
+        /// <summary>
+        ///     敵定義の砲弾着弾タイミングを音楽同期スペックへ変換する。未設定の要素は無視する。
+        /// </summary>
+        /// <param name="assets"> 敵定義に設定された着弾タイミング。 </param>
+        /// <returns> 砲弾ごとの着弾タイミング。 </returns>
+        private static MusicSyncSpec[] CreateShellDetonateSpecs(IReadOnlyList<EnemyMusicSpecAsset> assets)
+        {
+            List<MusicSyncSpec> specs = new List<MusicSyncSpec>(assets.Count);
+            for (int i = 0; i < assets.Count; i++)
+            {
+                if (assets[i] != null)
+                {
+                    specs.Add(ShellFactory.CreateMusicSpec(assets[i]));
+                }
+            }
+
+            return specs.ToArray();
         }
     }
 }
