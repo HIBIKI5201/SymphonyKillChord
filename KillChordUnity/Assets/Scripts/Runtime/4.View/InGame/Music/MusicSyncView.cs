@@ -24,7 +24,7 @@ namespace KillChord.Runtime.View.InGame.Music
         /// <param name="musicPlayer"> 音楽プレイヤー。 </param>
         /// <param name="musicSyncState"> 音楽同期状態。 </param>
         /// <param name="musicSyncController"> 音楽同期コントローラー。 </param>
-        /// <param name="testBpm"> テスト用BPM。 </param>
+        /// <param name="testBpm"> BGMのキューからビート同期情報を取れないときに使う予備のBPM。 </param>
         /// <param name="beatOffsetSeconds"> 音源先頭から最初の小節頭までの秒数。 </param>
         public void Bind(
             MusicPlayer musicPlayer,
@@ -95,7 +95,7 @@ namespace KillChord.Runtime.View.InGame.Music
                 return;
             }
 
-            double playbackTime = _musicPlayer.Time;
+            double playbackTime = ReadPlaybackTime();
             if (playbackTime < 0d)
             {
                 _musicSyncController.ResetPlayback();
@@ -104,6 +104,30 @@ namespace KillChord.Runtime.View.InGame.Music
 
             _musicSyncController.Tick(playbackTime, Time.unscaledDeltaTime);
             LogDriftPerBar(playbackTime);
+        }
+
+        /// <summary>
+        ///     音楽の再生位置を秒で求める。
+        ///     BGMのキューにビート同期情報があれば、その小節・拍・拍の進捗とBPMを正とし（#2369）、
+        ///     取れないときは再生開始からの経過時間と予備のBPMを使う。
+        /// </summary>
+        /// <returns> 音楽の再生位置（秒）。 </returns>
+        private double ReadPlaybackTime()
+        {
+            double elapsedPlayTime = _musicPlayer.Time;
+            if (!_musicPlayer.TryGetBeatSyncInfo(out CriAtomExBeatSync.Info beatSync))
+            {
+                return _musicSyncController.ResolvePlayTime(elapsedPlayTime);
+            }
+
+            return _musicSyncController.ResolvePlayTime(
+                elapsedPlayTime,
+                (int)beatSync.barCount,
+                (int)beatSync.beatCount,
+                beatSync.beatProgress,
+                (int)beatSync.numBeats,
+                beatSync.bpm,
+                Time.unscaledDeltaTime);
         }
 
         /// <summary>
@@ -169,7 +193,8 @@ namespace KillChord.Runtime.View.InGame.Music
             _beatSyncProgressChangeCount = 0;
             _driftLogFrameCount = 0;
             _musicSyncController.ResetPlayback();
-            _musicSyncState.SetRhythm(_testBpm, _beatOffsetSeconds);
+            _musicSyncController.ResetBeatClock();
+            _musicSyncController.SetRhythm(_testBpm, _beatOffsetSeconds);
         }
     }
 }

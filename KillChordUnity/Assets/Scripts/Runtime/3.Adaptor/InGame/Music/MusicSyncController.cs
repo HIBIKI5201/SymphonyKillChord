@@ -110,6 +110,83 @@ namespace KillChord.Runtime.Adaptor.InGame.Music
         }
 
         /// <summary>
+        ///     ビート同期情報が取れないフレームの再生位置を求める。
+        ///     一度でもビート同期情報で位置を求めていれば、時間の基準を混ぜないよう、その位置を使い続ける。
+        /// </summary>
+        /// <param name="elapsedPlayTime"> 再生開始からの経過時間（秒）。 </param>
+        /// <returns> 音楽の再生位置（秒）。 </returns>
+        public double ResolvePlayTime(double elapsedPlayTime)
+        {
+            return _beatClock.HasPosition ? ToBeatClockPlayTime() : elapsedPlayTime;
+        }
+
+        /// <summary>
+        ///     CRI のビート同期情報から音楽の再生位置を求める（#2369）。
+        ///     曲のBPMを正とし、BPMが変わったときは同期状態と判定へ反映する。
+        ///     情報が不正なときは、再生開始からの経過時間を使う。
+        /// </summary>
+        /// <param name="elapsedPlayTime"> 再生開始からの経過時間（秒）。 </param>
+        /// <param name="barCount"> CRI の小節数。 </param>
+        /// <param name="beatCount"> 小節内の拍数。 </param>
+        /// <param name="beatProgress"> 拍の進捗（0〜1）。 </param>
+        /// <param name="numBeats"> 1小節の拍数。 </param>
+        /// <param name="bpm"> 曲のBPM。 </param>
+        /// <param name="unscaledDeltaSeconds"> 前フレームからの実時間の経過秒数。 </param>
+        /// <returns> 音楽の再生位置（秒）。 </returns>
+        public double ResolvePlayTime(
+            double elapsedPlayTime,
+            int barCount,
+            int beatCount,
+            float beatProgress,
+            int numBeats,
+            double bpm,
+            double unscaledDeltaSeconds)
+        {
+            if (!_beatClock.Update(barCount, beatCount, beatProgress, numBeats, bpm, unscaledDeltaSeconds))
+            {
+                return ResolvePlayTime(elapsedPlayTime);
+            }
+
+            if (Math.Abs(_musicSyncState.Bpm - bpm) > BPM_CHANGE_TOLERANCE)
+            {
+                SetRhythm(bpm, _musicSyncState.BeatOffsetSeconds);
+            }
+
+            return ToBeatClockPlayTime();
+        }
+
+        /// <summary>
+        ///     曲の切り替えに合わせて、ビート同期情報から求めた位置を破棄する。
+        /// </summary>
+        public void ResetBeatClock()
+        {
+            _beatClock.Reset();
+        }
+
+        /// <summary>
+        ///     曲のBPMと小節頭のオフセットを、同期状態と判定の両方へ反映する。
+        /// </summary>
+        /// <param name="bpm"> 曲のBPM。 </param>
+        /// <param name="beatOffsetSeconds"> 音源先頭から最初の小節頭までの秒数。 </param>
+        public void SetRhythm(double bpm, double beatOffsetSeconds)
+        {
+            if (_isDisposed)
+            {
+                return;
+            }
+
+            // 同期状態は不正なBPMを受けると拍を0に戻すため、そのまま渡す。
+            _musicSyncState.SetRhythm(bpm, beatOffsetSeconds);
+            if (bpm <= 0d || double.IsNaN(bpm) || double.IsInfinity(bpm)
+                || double.IsNaN(beatOffsetSeconds) || double.IsInfinity(beatOffsetSeconds))
+            {
+                return;
+            }
+
+            _musicSyncService.SetRhythmDefinition(new RhythmDefinition(bpm, beatOffsetSeconds));
+        }
+
+        /// <summary>
         ///     音源の停止・切り替えに合わせて入力とゲージ基準を破棄する。
         /// </summary>
         public void ResetPlayback()
@@ -141,10 +218,15 @@ namespace KillChord.Runtime.Adaptor.InGame.Music
         /// <summary> 同期の停止を打ち切るまでの時間へ加える余裕（秒）。 </summary>
         private const double HOLD_TIMEOUT_MARGIN_SECONDS = 1d;
 
+        /// <summary> ビート同期情報のBPMがこの値より変わったときだけ、BPMを置き換える。 </summary>
+        private const double BPM_CHANGE_TOLERANCE = 0.001d;
+
         private readonly MusicSyncState _musicSyncState;
         private readonly IMusicSyncService _musicSyncService;
         private readonly IEnvironmentSettingsViewModel _environmentSettingsViewModel;
         private readonly MusicPlaybackHold _hold = new();
+        /// <summary> CRI のビート同期情報から曲の頭からの通しの拍数を求める時計。 </summary>
+        private readonly MusicBeatClock _beatClock = new();
         private readonly ReactiveProperty<bool> _isResumeHolding = new(false);
         private readonly ReactiveProperty<int> _resumeRemainingBeatCount = new(0);
         private double _lastAdjustedPlayTime;
@@ -160,6 +242,15 @@ namespace KillChord.Runtime.Adaptor.InGame.Music
         {
             double rhythmOffsetSeconds = _environmentSettingsViewModel?.RhythmOffsetSeconds.CurrentValue ?? 0d;
             return playTime - _hold.ShiftSeconds + rhythmOffsetSeconds;
+        }
+
+        /// <summary>
+        ///     ビート同期情報から求めた通しの拍数を、再生位置（秒）へ換算する。
+        /// </summary>
+        /// <returns> 音楽の再生位置（秒）。 </returns>
+        private double ToBeatClockPlayTime()
+        {
+            return _musicSyncState.BeatOffsetSeconds + _beatClock.TotalBeats * _musicSyncState.BeatLength;
         }
 
         /// <summary>
