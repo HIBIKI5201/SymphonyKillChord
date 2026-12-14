@@ -119,6 +119,23 @@ namespace KillChord.Runtime.View.Persistent.Music
         }
 
         /// <summary>
+        ///     今のBGMのビート同期情報（Atom Craft のキューに設定した小節・拍・拍の進捗・BPM）を取得する。
+        ///     キューにビート同期情報がない場合や、キューリンクなどで間接的に再生している場合は取得できない。
+        /// </summary>
+        /// <param name="info"> ビート同期情報です。 </param>
+        /// <returns> 取得できた場合はtrue。 </returns>
+        public bool TryGetBeatSyncInfo(out CriAtomExBeatSync.Info info)
+        {
+            info = default;
+            if (_cri == null || !_isPlaying)
+            {
+                return false;
+            }
+
+            return _playback.GetBeatSyncInfo(out info);
+        }
+
+        /// <summary>
         ///     BGM再生、及び再生時間を一時停止する。
         /// </summary>
         public void PauseBGM()
