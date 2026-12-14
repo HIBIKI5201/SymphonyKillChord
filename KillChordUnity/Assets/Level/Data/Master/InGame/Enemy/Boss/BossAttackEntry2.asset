@@ -15,3 +15,7 @@ MonoBehaviour:
   _kind: 1
   _attackIndex: 0
   _musicData: {fileID: 11400000, guid: 2d1972e01a7a86243aac0caff66ff428, type: 2}
+  _shellDetonateMusicSpecs:
+  - {fileID: 11400000, guid: b817e63ef2bd4bfc851b47d6fdf5c72a, type: 2}
+  - {fileID: 11400000, guid: e743aa5ef9fb48bf8044a68df5f128b1, type: 2}
+  - {fileID: 11400000, guid: 14f215139848466bb478f7130301f07f, type: 2}

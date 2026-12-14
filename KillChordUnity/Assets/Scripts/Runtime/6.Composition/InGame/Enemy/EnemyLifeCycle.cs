@@ -30,7 +30,6 @@ using KillChord.Runtime.View.Persistent.Music;
 using KillChord.Runtime.Composition.Bootstrap;
 using SymphonyFramework.PartituraModule;
 using System;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Unity.Behavior;
@@ -64,7 +63,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             _loadedPostAttackBehaviorData = definition.PostAttackBehaviorSpec;
             _loadedEncounterMusicData = definition.EncounterMusicSpec;
             _loadedBattleMusicData = definition.BattleMusicSpec;
-            _shellDetonateSpecs = CreateShellDetonateSpecs(definition.ShellDetonateMusicSpecs);
+            _shellDetonateSpecs = ShellFactory.CreateMusicSpecs(definition.ShellDetonateMusicSpecs);
             _loadedMissionKeyAsset = definition.MissionKey;
             _attackIndex = definition.AttackIndex;
 
@@ -836,25 +835,6 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             _loadedEncounterMusicData = null;
             _loadedBattleMusicData = null;
             _loadedMissionKeyAsset = null;
-        }
-
-        /// <summary>
-        ///     敵定義の砲弾着弾タイミングを音楽同期スペックへ変換する。未設定の要素は無視する。
-        /// </summary>
-        /// <param name="assets"> 敵定義に設定された着弾タイミング。 </param>
-        /// <returns> 砲弾ごとの着弾タイミング。 </returns>
-        private static MusicSyncSpec[] CreateShellDetonateSpecs(IReadOnlyList<EnemyMusicSpecAsset> assets)
-        {
-            List<MusicSyncSpec> specs = new List<MusicSyncSpec>(assets.Count);
-            for (int i = 0; i < assets.Count; i++)
-            {
-                if (assets[i] != null)
-                {
-                    specs.Add(ShellFactory.CreateMusicSpec(assets[i]));
-                }
-            }
-
-            return specs.ToArray();
         }
     }
 }
