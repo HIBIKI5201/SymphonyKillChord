@@ -101,6 +101,25 @@ namespace KillChord.Runtime.View.Persistent.Music
         }
 
         /// <summary>
+        ///     BGMへ一時的にローパスフィルターをかける。指定時間が過ぎると自動で解除する。
+        ///     ジャスト回避の瞬間に集中感を出すために使う。
+        /// </summary>
+        /// <param name="durationSeconds"> フィルターをかける時間（実時間・秒）。 </param>
+        /// <param name="normalizedCutoff">
+        ///     カットオフ周波数。対数軸上の24Hz〜24000Hzを0〜1に正規化した値（1でフィルターなし）。
+        /// </param>
+        public void PlayLowPassPulse(float durationSeconds, float normalizedCutoff)
+        {
+            if (_cri == null || _cri.player == null || durationSeconds <= 0f)
+            {
+                return;
+            }
+
+            _lowPassRemainingSeconds = durationSeconds;
+            ApplyLowPass(Mathf.Clamp01(normalizedCutoff));
+        }
+
+        /// <summary>
         ///     今のBGMで実際に鳴らしたサンプル数を取得する。再生時間とのずれを調べるログで使う。
         /// </summary>
         /// <param name="numSamples"> 鳴らしたサンプル数です。 </param>
@@ -161,6 +180,49 @@ namespace KillChord.Runtime.View.Persistent.Music
         private float _volumeRatio = 1f;
         private float _presentationVolumeRatio = 1f;
         private bool _baseVolumeCaptured;
+        private float _lowPassRemainingSeconds;
+
+        /// <summary> フィルターなしを表すカットオフの正規化値。 </summary>
+        private const float NO_FILTER_CUTOFF = 1f;
+        /// <summary> 帯域の下側をカットしないことを表す正規化値。 </summary>
+        private const float NO_HIGH_PASS_CUTOFF = 0f;
+
+        /// <summary>
+        ///     ローパスの残り時間を進め、時間が来たらフィルターを解除する。
+        ///     スロー演出の影響を受けないよう実時間で数える。
+        /// </summary>
+        private void Update()
+        {
+            if (_lowPassRemainingSeconds <= 0f)
+            {
+                return;
+            }
+
+            _lowPassRemainingSeconds -= UnityEngine.Time.unscaledDeltaTime;
+            if (_lowPassRemainingSeconds <= 0f)
+            {
+                _lowPassRemainingSeconds = 0f;
+                ApplyLowPass(NO_FILTER_CUTOFF);
+            }
+        }
+
+        /// <summary>
+        ///     BGMのバンドパスフィルターの上側を指定値にし、再生中の音へ反映する。
+        /// </summary>
+        /// <param name="normalizedCutoff"> 上側のカットオフ（0〜1）。 </param>
+        private void ApplyLowPass(float normalizedCutoff)
+        {
+            if (_cri == null || _cri.player == null)
+            {
+                return;
+            }
+
+            _cri.player.SetBandpassFilterParameters(NO_HIGH_PASS_CUTOFF, normalizedCutoff);
+            if (_isPlaying)
+            {
+                _cri.player.Update(_playback);
+            }
+        }
 
         /// <summary>
         ///     最新の音量設定に演出用倍率を掛けてBGMへ反映します。
