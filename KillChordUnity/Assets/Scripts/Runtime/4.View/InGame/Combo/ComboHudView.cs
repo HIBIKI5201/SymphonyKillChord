@@ -19,8 +19,7 @@ namespace KillChord.Runtime.View.InGame.Combo
         /// </summary>
         /// <param name="viewModel"> 購読するコンボHUDのViewModelです。 </param>
         /// <param name="comboVisibleCount"> コンボ表示を開始する最小コンボ数です。 </param>
-        /// <param name="isTierEffectEnabled"> コンボ数の段階に合わせて色と演出を変える場合はtrueです。 </param>
-        public void Initialize(ComboHudViewModel viewModel, int comboVisibleCount, bool isTierEffectEnabled = false)
+        public void Initialize(ComboHudViewModel viewModel, int comboVisibleCount)
         {
             // 表示に必要な参照を確認する。
             if (_comboText == null)
@@ -55,9 +54,9 @@ namespace KillChord.Runtime.View.InGame.Combo
                           return;
                       }
 
-                      // コンボ数を表示し、文字を揺らす演出を再生する。
+                      // コンボ数を表示し、段階が上がったときは弾ませ、それ以外は文字を揺らす演出を再生する。
                       _comboText.SetText("{0}", comboCount);
-                      if (isTierEffectEnabled && TryPlayTierEffect(comboCount))
+                      if (TryPlayTierEffect(comboCount))
                       {
                           return;
                       }
@@ -80,7 +79,7 @@ namespace KillChord.Runtime.View.InGame.Combo
         [SerializeField, Tooltip("コンボ数を表示するテキストです。")]
         private TextMeshProUGUI _comboText;
 
-        [SerializeField, Tooltip("コンボの段階が上がるコンボ数（小さい順）。Justのときだけ増えるコンボの試遊で使う。")]
+        [SerializeField, Tooltip("コンボの段階が上がるコンボ数（小さい順）。")]
         private int[] _tierThresholds = { 10, 25, 50 };
 
         [SerializeField, Tooltip("段階ごとの文字の色。先頭が段階に届く前の色で、以降は段階の順。")]

@@ -12,10 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73c9723a1d2067f4095bc0cbae8de3d9, type: 3}
   m_Name: PlayerConfig
   m_EditorClassIdentifier: KillChord.Structure::KillChord.Structure.PlayerConfig
-  _moveSpeed: 10
+  _moveSpeed: 7
   _attackRotationSpeed: 10
   _dodgeSpeed: 20
   _dodgeDuration: 0.2
-  _dodgeCooldown: 0.3
+  _dodgeCooldownBeats: 1
   _attackCooldown: 0.2
   _attackRecoveryBeats: 0.25
+  _moveRecoveryBeats: 0.5

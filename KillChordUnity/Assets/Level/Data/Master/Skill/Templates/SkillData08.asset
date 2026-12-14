@@ -64,3 +64,4 @@ MonoBehaviour:
   _statusEffectReapplyPolicy: 3
   _skillNormalAttackDamagePolicy: 0
   _animationKey: 
+  _recoveryBeats: 0.25

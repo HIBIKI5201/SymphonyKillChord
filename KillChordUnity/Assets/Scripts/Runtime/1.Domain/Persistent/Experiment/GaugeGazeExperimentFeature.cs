@@ -11,19 +11,31 @@ namespace KillChord.Runtime.Domain.Persistent.Experiment
     {
         None = 0,
 
-        /// <summary> スキル入力のJustの割合でスキルの効果を強くし、キルコードのJust倍率をなくす。 </summary>
+        /// <summary>
+        ///     旧版の保存値で使っていた、スキル入力のJustボーナスの案です。
+        ///     本番に組み込んだため切り替えには使わず、保存値のビットを空けておくためにだけ残します。
+        /// </summary>
         SkillJustBonus = 1 << 0,
 
-        /// <summary> Justのときだけコンボを増やし、Justを外すとコンボを終える。 </summary>
+        /// <summary>
+        ///     旧版の保存値で使っていた、Justのときだけコンボを増やす案です。
+        ///     本番に組み込んだため切り替えには使わず、保存値のビットを空けておくためにだけ残します。
+        /// </summary>
         JustOnlyCombo = 1 << 1,
 
-        /// <summary> スキルゲージをリズムゲージの上に置き、リズムゲージより目立たせる。 </summary>
+        /// <summary>
+        ///     旧版の保存値で使っていた、スキルゲージをリズムゲージの上に置く案です。
+        ///     本番に組み込んだため切り替えには使わず、保存値のビットを空けておくためにだけ残します。
+        /// </summary>
         SkillGaugeEmphasis = 1 << 2,
 
         /// <summary> リズムゲージの波（ブロックの伸び縮み）を小さくする。 </summary>
         GaugeWaveReduction = 1 << 3,
 
-        /// <summary> 移動速度・回避のクールタイム・攻撃とスキルの硬直を、回避を中心にした値にする。 </summary>
+        /// <summary>
+        ///     旧版の保存値で使っていた、移動・回避・硬直を調整する案です。
+        ///     値をアセットに組み込んだため切り替えには使わず、保存値のビットを空けておくためにだけ残します。
+        /// </summary>
         MovementTuning = 1 << 4,
 
         /// <summary> リズムゲージの長さを1小節にし、伸びきったあと中央から消えてタイムアウトする。 </summary>
