@@ -3,17 +3,17 @@
  *  Project          : SymphonyKillChord
  *  Tool Ver.        : Ver.3.56.01
  *  ACB  Ver.        : Ver.1.46.0
- *  File Path        : C:/Users/takut/AppData/Local/Temp/claude/s/345531057971/scratchpad/cri_out/Public
+ *  File Path        : C:/Users/takut/AppData/Local/Temp/claude/s/996081696803/scratchpad/criout/Public
  *  File Name        : CueSheet_0.h
- *  File Size        : 18264064 bytes
- *  Date Time        : 2026/12/15 03:34:14
+ *  File Size        : 18264384 bytes
+ *  Date Time        : 2026/12/15 04:48:39
  *  Target           : Public
- *  Cues             : 126
+ *  Cues             : 127
  *  CueSheet Comment : 
- *  Stream Awb Path  : C:/Users/takut/AppData/Local/Temp/claude/s/345531057971/scratchpad/cri_out/Public/CueSheet_0.awb
+ *  Stream Awb Path  : C:/Users/takut/AppData/Local/Temp/claude/s/996081696803/scratchpad/criout/Public/CueSheet_0.awb
  *===========================================================================*/
 
-#define CRI_CUESHEET_0_CUENUM (126)
+#define CRI_CUESHEET_0_CUENUM (127)
 
 /* AISAC Control List (AISAC Control ID) */
 
@@ -40,6 +40,7 @@
 #define CRI_CUESHEET_0_SE_HIT_NORMAL        (22) /*  */
 #define CRI_CUESHEET_0_SE_HIT_CRITICAL      (33) /*  */
 #define CRI_CUESHEET_0_SE_JUST              (130) /*  */
+#define CRI_CUESHEET_0_SE_JUSTDODGE         (131) /*  */
 #define CRI_CUESHEET_0_SE_ENEMY_FOOTSTEPS   (83) /*  */
 #define CRI_CUESHEET_0_SE_ENEMY_INFANTRY_ATTACK (84) /*  */
 #define CRI_CUESHEET_0_SE_ENEMY_ARTILLERY_ATTACK (85) /*  */
