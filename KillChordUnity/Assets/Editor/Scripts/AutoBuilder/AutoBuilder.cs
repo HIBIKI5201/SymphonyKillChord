@@ -130,44 +130,74 @@ namespace KillChord.Editor.AutoBuilder
                 $"[{nameof(AutoBuilder)}] Starting multiple builds process via BuildProfile. " +
                 $"Variant: {gameDataVariant ?? "(none)"}, BuildMode: {buildMode ?? "All"}");
 
+            if (!TryResolveProfiles(gameDataVariant, buildMode, selectedProfiles, out BuildProfile[] profiles))
+            {
+                AutoBuildExecuter.ExitIfBatchMode(isBatchMode, exitCode: 1);
+                return;
+            }
+
+            // 実行プロセスをAutoBuildExecuterへ委譲する。
+            AutoBuildExecuter.Run(ResolveBaseOutputDirectory(), profiles, isBatchMode);
+        }
+
+        /// <summary>
+        ///     種別・モード・プロファイル名の指定から、ビルドするプロファイルを決めます。
+        ///     決められない理由はコンソールへエラーとして出します。
+        /// </summary>
+        /// <param name="gameDataVariant"> release、demo、exhibition、steamdemo のいずれかです。 </param>
+        /// <param name="buildMode"> Development または Master です。空なら両方を対象にします。 </param>
+        /// <param name="selectedProfiles"> カンマ区切りのプロファイル名です。空なら絞り込みません。 </param>
+        /// <param name="profiles"> ビルドするプロファイルです。 </param>
+        /// <returns> 1 つ以上のプロファイルを決められた場合は true です。 </returns>
+        internal static bool TryResolveProfiles(
+            string gameDataVariant,
+            string buildMode,
+            string selectedProfiles,
+            out BuildProfile[] profiles)
+        {
+            profiles = Array.Empty<BuildProfile>();
             AutoBuilderSettings settings = AutoBuilderSettings.instance;
             if (settings == null)
             {
                 Debug.LogError($"[{nameof(AutoBuilder)}] AutoBuilderSettings not found.");
-                AutoBuildExecuter.ExitIfBatchMode(isBatchMode, exitCode: 1);
-                return;
+                return false;
             }
 
             if (!TryParseVariant(gameDataVariant, out AutoBuildVariant variant)
                 || !TryResolveModes(buildMode, out AutoBuildMode[] modes))
             {
-                AutoBuildExecuter.ExitIfBatchMode(isBatchMode, exitCode: 1);
-                return;
+                return false;
             }
 
-            BuildProfile[] profiles = CollectProfiles(settings, variant, modes);
-            if (profiles.Length == 0)
+            BuildProfile[] collected = CollectProfiles(settings, variant, modes);
+            if (collected.Length == 0)
             {
                 Debug.LogError(
                     $"[{nameof(AutoBuilder)}] No build profiles found for variant '{variant}' / buildMode '{buildMode ?? "All"}'");
-                AutoBuildExecuter.ExitIfBatchMode(isBatchMode, exitCode: 1);
-                return;
+                return false;
             }
 
-            if (!ValidateProfileVariants(profiles, variant))
+            if (!ValidateProfileVariants(collected, variant))
             {
-                AutoBuildExecuter.ExitIfBatchMode(isBatchMode, exitCode: 1);
-                return;
+                return false;
             }
 
-            profiles = FilterProfiles(profiles, selectedProfiles, variant, buildMode);
+            profiles = FilterProfiles(collected, selectedProfiles, variant, buildMode);
             if (profiles.Length == 0)
             {
                 Debug.LogError($"[{nameof(AutoBuilder)}] selectedProfiles matched no profiles: {selectedProfiles}");
-                AutoBuildExecuter.ExitIfBatchMode(isBatchMode, exitCode: 1);
-                return;
+                return false;
             }
 
+            return true;
+        }
+
+        /// <summary>
+        ///     ビルドの出力先のルートを返します。環境変数 UNITY_BUILD_OUTPUT_DIR があればそれを使い、無ければリポジトリ直下の Build です。
+        /// </summary>
+        /// <returns> 絶対パスの出力先です。プロファイルごとにこの下へフォルダが作られます。 </returns>
+        internal static string ResolveBaseOutputDirectory()
+        {
             // 環境変数 UNITY_BUILD_OUTPUT_DIR が指定されていれば優先して使用する
             string envDir = Environment.GetEnvironmentVariable("UNITY_BUILD_OUTPUT_DIR");
             string baseOutputDir;
@@ -187,8 +217,7 @@ namespace KillChord.Editor.AutoBuilder
                 baseOutputDir = RepositoryPaths.FromRepositoryRoot(baseOutputDir);
             }
 
-            // 実行プロセスをAutoBuildExecuterへ委譲する。
-            AutoBuildExecuter.Run(baseOutputDir, profiles, isBatchMode);
+            return baseOutputDir;
         }
 
         /// <summary>
