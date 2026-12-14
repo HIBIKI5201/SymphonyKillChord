@@ -16,6 +16,7 @@ MonoBehaviour:
     _id: enemy_boss
     _hashId: -2066056925
   _enemyType: 2
+  _tags: 4
   _viewPrefab: {fileID: 0}
   _characterDefinition: {fileID: 0}
   _moveSpec: {fileID: 0}
