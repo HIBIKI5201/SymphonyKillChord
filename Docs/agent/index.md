@@ -43,6 +43,7 @@
 | `reports/2026-12-02_lead-ops-and-memory-audit.md` | Ruleset・二段階 PR 照合、個人メモリ 29 件の仕分け、一時出力区分・QA 証跡・P12 整理の監査レポート |
 | `reports/2026-12-02_build-layout-and-asset-budget.md` | Addressables `buildlayout.json` と `StreamingAssets` の実測解析・AAB 200 MiB 予算比較と削減方針 |
 | `reports/2026-12-14_unity67-baseline.md` | Unity 6.7 移行前（6.3 時点）の rg 一括調査とベースラインテスト結果（移行計画書 01 の Step 1） |
+| `reports/2026-12-14_unity67-auditor.md` | Unity 6.7 移行後の Project Auditor 結果（Critical・Error 0 件）と CoreCLR 移行メモ（移行計画書 03 の Step 2） |
 | `handoffs/2026-12-02_rc-release-and-exhibition-procedure.md` | RC タグ固定（`vX.Y.Z-rc.N`）・展示用コピー・署名済み Android ビルド確認手順 |
 | `handoffs/2026-12-02_device-performance-baseline-protocol.md` | 実機性能基準計測（`#2100`）の端末確定・5 シナリオ計測プロトコルと記録テンプレート |
 
