@@ -12,4 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 985141676b9f4b6bb94fbdd6d82f06d1, type: 3}
   m_Name: StageEffectCatalogAsset
   m_EditorClassIdentifier: KillChord.Structure::KillChord.Runtime.InfraStructure.InGame.Stage.StageEffectCatalogAsset
-  _entries: []
+  _entries:
+  - Id:
+      _id: stage02_avenue_explosion
+      _hashId: 452535141
+    Description: "ステージ2（大通り）Wave開始時の遠景砲撃爆発演出"
