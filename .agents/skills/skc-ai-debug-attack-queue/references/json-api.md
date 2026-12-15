@@ -1,6 +1,24 @@
 # Editor QA JSON API v1
 
-窓口は KillChord.Editor.AIDebugPlay.AIDebugQaApi。Unity CLI の `unity command script eval` で呼ぶ（`--result-only`、型は `KillChord.Editor.AIDebugPlay.` から書く）。専用HTTPサーバー、RuntimeのAPI、ビルドへの組み込みは追加しない。
+Unity CLI の専用コマンド `unity command skc_qa <name>`（KillChord.Editor.AIDebugPlay.AIDebugQaCliCommands）で呼ぶ。引数は `--` の後に書く。
+
+| コマンド | 引数 | 呼び出し先 |
+|---|---|---|
+| snapshot | --include-ui | AIDebugQaApi.GetSnapshotJson |
+| button | --id、--path | AIDebugQaApi.InvokeButton |
+| attack_enqueue | --queue、--prime、--run-id、--deadline-seconds | AIDebugAttackQueue.Enqueue |
+| attack_status | --include-diagnostics | AIDebugAttackQueue.GetStatusJson |
+| attack_cancel | --run-id、--force-release | AIDebugAttackQueue.Cancel |
+| monitor_start | --run-id、--duration-seconds | AIDebugQaMonitor.Start |
+| monitor_status | なし | AIDebugQaMonitor.GetStatusJson |
+| monitor_stop | --run-id | AIDebugQaMonitor.Stop |
+| player_invincible、enemy_invincible | --enabled | AIDebugStateOverrides.SetPlayerInvincible、SetEnemyInvincible |
+| player_health、player_barrier、player_attack_multiplier | --value | AIDebugStateOverrides.SetPlayerHealth、SetPlayerBarrier、SetPlayerAttackMultiplier |
+| state_clear | なし | AIDebugStateOverrides.Clear |
+
+どのコマンドも `--expected-assets-path` を受け取り、Editorが別のプロジェクトを開いていれば拒否する（付属のスクリプトは必ず渡す）。要求を拒否したときも終了コードは0なので、成否は応答JSONの `success` で判断する。`--format json` では応答JSON全体が1つの文字列として返る。
+
+専用HTTPサーバー、RuntimeのAPI、ビルドへの組み込みは追加しない。
 
 ## スナップショット
 
@@ -19,6 +37,7 @@ GetSnapshotJson(bool includeUi = true) は同一のEditor呼び出し内で値�
 | sequence | isBattlePaused | Editor一時停止とは別 |
 | save | 装備IDの順序、研究ポイント、解放ID、クリアステージと評価ID、チュートリアル段階、音量 | 読み込み済みキャッシュのコピー。ディスク保存・暗号化・強制終了復旧は未検証。個別スキルレベルはこの公開データに存在しない |
 | ui | ボタンID・階層パス・操作可否、TMP/uGUIテキスト | 各一覧最大256件、各テキスト2048文字。遮蔽・Canvas alpha・画面外・クリック位置は判定しない |
+| debugStates | プレイヤー・敵の無敵、プレイヤーの与ダメージ倍率、このPlayで状態付与を使ったか | usedInThisPlayがtrueなら、HP・ダメージ・勝敗は補助付きの結果 |
 | observedCombat | runId、記録中か、イベント列と件数 | monitor開始以後のみ。停止後は最後の観測履歴を返す |
 
 observedCombat.value.recentEvents:
@@ -41,6 +60,12 @@ AIDebugQaMonitor.Start(runId, durationSeconds)、GetStatusJson()、Stop(runId)�
 メモリはProfiler.GetTotalAllocatedMemoryLong()。Editor全体のUnity割当であり、OSプロセスメモリでも製品ビルドの使用量でもない。JSON取得自体の負荷も含む。製品の60/30 FPS基準をこの値だけで合格にしない。
 
 警告/エラーは累計と直近32件（メッセージ・スタック各2048文字）を保存する。Assembly Reload・PlayMode終了はInterrupted。リロード後はSessionStateの直前結果を返し、自動再開しない。
+
+## 状態付与
+
+プレイヤーの無敵は、回避の終了で外れないようEditorの更新ごとに付け直す。敵の無敵は既存のEnemyInvincibilityRegistryを使い、後から出現する敵にも付く。ミッションの手順が敵の無敵を切り替えるステージでは、その指示で上書きされる。HPの変更は回復とHP消費として行うので、被ダメージには数えない。死亡と蘇生はできない。
+
+プレイヤーの無敵と倍率は付与したプレイヤーだけに効き、ステージの読み直しとPlay終了で消える。応答は付与後のdebugStatesとplayerを含む。
 
 ## 操作と結果
 

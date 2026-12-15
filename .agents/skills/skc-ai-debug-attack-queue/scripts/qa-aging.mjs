@@ -4,7 +4,6 @@ import { appendFile, mkdir, open, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { promisify } from 'node:util';
-import { csharpString } from './qa-transport.mjs';
 
 const execFileAsync = promisify(execFile);
 
@@ -54,22 +53,22 @@ export async function runAging(call, { seconds, repeat, queue, qa, signal }, roo
   try {
     await writeFile(join(directory, 'request.json'), JSON.stringify(summary, null, 2), 'utf8');
     if (signal.aborted) { throw new Error('Cancelled before observation'); }
-    snapshot = await call('AIDebugQaApi.GetSnapshotJson()');
+    snapshot = await call('snapshot');
     await record({ snapshot });
     if (!summary.scene) {
       const resolvedScene = snapshot?.sections?.scene?.available ? (snapshot.sections.scene.value?.name ?? snapshot.sections.scene.value?.sceneName ?? null) : (snapshot?.sceneName ?? null);
       if (resolvedScene) { summary.scene = resolvedScene; }
     }
     if (!snapshot.isPlaying || snapshot.isEditorPaused) { throw new Error('An unpaused PlayMode session is required'); }
-    const activeQueue = await call('AIDebugAttackQueue.GetStatusJson()');
+    const activeQueue = await call('attack_status');
     if (activeQueue.state === 'Waiting') { throw new Error('An attack queue is already running'); }
     // 開始応答が失われても、finallyで自分のIDだけを停止する。
     monitorOwned = true;
-    monitor = await call(`AIDebugQaMonitor.Start(${csharpString(runId)}, ${seconds}d)`);
+    monitor = await call('monitor_start', { 'run-id': runId, 'duration-seconds': seconds });
     observationStart = performance.now();
     while (!signal.aborted && performance.now() - observationStart < seconds * 1000) {
-      monitor = await call('AIDebugQaMonitor.GetStatusJson()');
-      snapshot = await call('AIDebugQaApi.GetSnapshotJson(false)');
+      monitor = await call('monitor_status');
+      snapshot = await call('snapshot', { 'include-ui': false });
       await record({ monitor, snapshot });
       if (monitor.runId !== runId) { throw new Error('Monitor session changed'); }
       if (monitor.errors > 0) { throw new Error('Unity reported an error; see observations.jsonl'); }
@@ -80,7 +79,7 @@ export async function runAging(call, { seconds, repeat, queue, qa, signal }, roo
           summary.state = 'ScenarioEnded'; break;
         }
         if (attackId) {
-          const attack = await call('AIDebugAttackQueue.GetStatusJson()');
+          const attack = await call('attack_status');
           await record({ attack });
           if (attack.runId !== attackId) { throw new Error('Attack queue session changed'); }
           if (attack.state === 'Completed') { summary.completedQueues++; attackId = undefined; }
@@ -91,7 +90,7 @@ export async function runAging(call, { seconds, repeat, queue, qa, signal }, roo
           if (signal.aborted) { break; }
           attackId = randomUUID();
           const remaining = Math.max(1, Math.min(120, seconds - (performance.now() - observationStart) / 1000));
-          const attack = await call(`AIDebugAttackQueue.Enqueue(${csharpString(queue)}, true, ${csharpString(attackId)}, ${remaining.toFixed(3)}d)`);
+          const attack = await call('attack_enqueue', { queue, prime: true, 'run-id': attackId, 'deadline-seconds': remaining.toFixed(3) });
           await record({ attack });
         }
       }
@@ -108,16 +107,16 @@ export async function runAging(call, { seconds, repeat, queue, qa, signal }, roo
     try { await record({ failure: error.response ?? error.message }); }
     catch (writeError) { summary.cleanupErrors.push(writeError.message); }
   } finally {
-    for (const expression of [
-      attackId && `AIDebugAttackQueue.Cancel(${csharpString(attackId)})`,
-      monitorOwned && `AIDebugQaMonitor.Stop(${csharpString(runId)})`,
+    for (const [name, id] of [
+      attackId && ['attack_cancel', attackId],
+      monitorOwned && ['monitor_stop', runId],
     ].filter(Boolean)) {
       try {
-        const response = await call(expression);
-        if (expression.startsWith('AIDebugQaMonitor.')) { monitor = response; }
+        const response = await call(name, { 'run-id': id });
+        if (name === 'monitor_stop') { monitor = response; }
         await record({ cleanup: response });
         if (response.cleanupPending) {
-          const release = await call('AIDebugAttackQueue.GetStatusJson()');
+          const release = await call('attack_status');
           await record({ cleanup: release });
           if (release.runId !== attackId || release.cleanupPending) {
             throw new Error('Attack release not confirmed; resume gameplay or run cancel --force-release, then inspect queue status');
@@ -127,7 +126,7 @@ export async function runAging(call, { seconds, repeat, queue, qa, signal }, roo
       catch (error) { summary.cleanupErrors.push(error.message); }
     }
     if (monitorOwned) {
-      try { snapshot = await call('AIDebugQaApi.GetSnapshotJson()'); await record({ finalSnapshot: snapshot }); }
+      try { snapshot = await call('snapshot'); await record({ finalSnapshot: snapshot }); }
       catch (error) { summary.cleanupErrors.push(error.message); }
     }
     if (monitor?.errors > 0) { summary.state = 'Failed'; summary.error ??= 'Unity reported an error'; }

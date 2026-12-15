@@ -9,7 +9,7 @@ Use the bundled script to register an entire attack sequence in one call. Timing
 
 This implementation is shared across agents. Read `references/qa-coverage.md` before selecting a QA case and `references/json-api.md` for response semantics.
 
-Run from the same project checkout opened in Unity. Every request checks `Application.dataPath`. Calls go through the Unity CLI (`unity command script eval`, needs the project's `com.unity.pipeline`); these scripts never install it or launch Unity. Open the Editor with `unity open <project>` and wait with `unity status --until-ready` first. If `unity` is not on PATH, set `UNITY_CLI_EXECUTABLE` to its executable.
+Run from the same project checkout opened in Unity. Every request checks `Application.dataPath`. Calls go through the project's own Unity CLI commands (`unity command skc_qa <name>`, defined in `AIDebugQaCliCommands.cs`; they need the project's `com.unity.pipeline`); these scripts never install it or launch Unity. Open the Editor with `unity open <project>` and wait with `unity status --until-ready` first. If `unity` is not on PATH, set `UNITY_CLI_EXECUTABLE` to its executable.
 
 ## JSON state and bounded observations
 
@@ -25,6 +25,19 @@ Snapshots include scene/frame/time, HP, rhythm history, targets, mission progres
 `run` writes request.json, observations.jsonl and summary.json under `.ai-debug-qa/runs/<runId>/`. Every attack queue is primed. It stops on duration, repeat limit, mission end, Unity error, interruption or Ctrl+C. Without --queue it only observes; ordinary gameplay/input must be provided separately. The --qa value labels evidence; it is not an executable assertion. qaVerdict remains Unverified. Inspect the evidence and fill the original QA sheet separately.
 
 `monitor-start --run-id <UUID> --seconds 900`, `monitor-status`, and `monitor-stop --run-id <UUID>` expose observation without the JS loop. Export evidence before starting another monitor, which resets bounded history. The monitor and attack queue each enforce deadlines even if JS disconnects.
+
+## Debug states
+
+Keep a session alive or set up a boundary case without playing toward it. Needs PlayMode with a living player:
+
+```powershell
+node .agents/skills/skc-ai-debug-attack-queue/scripts/ai-debug-qa.mjs state --player-invincible on --player-attack-multiplier 3
+node .agents/skills/skc-ai-debug-attack-queue/scripts/ai-debug-qa.mjs state --enemy-invincible on
+node .agents/skills/skc-ai-debug-attack-queue/scripts/ai-debug-qa.mjs state --player-health 10 --player-barrier 20
+node .agents/skills/skc-ai-debug-attack-queue/scripts/ai-debug-qa.mjs state --clear
+```
+
+Options are applied in order as separate calls, so a rejected one leaves the earlier ones applied. `--clear` removes invincibility and the multiplier, not HP or barrier changes. Player states belong to the current player: apply them again after a stage reload. Every snapshot reports them in `sections.debugStates`. `usedInThisPlay: true` means the play was assisted; never use its damage, survival or clear results as a QA pass.
 
 ## UI operations
 
