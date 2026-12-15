@@ -15,7 +15,7 @@
 - 依頼で指定された出力先・Git操作・Unity操作・外部送信の制限は、それぞれ独立した条件として守る。作業を委任するときも、そのまま渡す。
 
 # Unity検証の前に
-- Unityの操作はUnity CLI（`unity`）で行う。起動は `unity open` →`unity status --until-ready`、コンパイル確認は `unity recompile`（`--project-path KillChordUnity`）。
+- Unity操作はCLI（`--project-path KillChordUnity`）。起動`unity open`→`unity status --until-ready`、コンパイル`unity recompile`。ダイアログは`skc-unity-dialogs`。
 - recompile・テスト・Playの開始の前に `node KillChordConductor/Tools/harness/unity-preflight.mjs` を実行する（hook対応環境は自動）。未保存のScene・Prefab、またはPlay中を検知したら止まり、保存・破棄・停止をユーザーに確認する。自分が始めたPlayは止めてよい。
 
 # ブランチ・PR
