@@ -207,7 +207,7 @@ MonoBehaviour:
   _muzzleOffsetLocal: {x: 0, y: 0, z: 0}
   _fireIntervalSeconds: 0.2
   _spreadAngleDegrees: 5
-  _burstCount: 5
+  _burstCount: 30
 --- !u!4 &948383140
 Transform:
   m_ObjectHideFlags: 0
