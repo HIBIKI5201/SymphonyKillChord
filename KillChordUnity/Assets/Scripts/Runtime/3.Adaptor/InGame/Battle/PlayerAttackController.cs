@@ -113,6 +113,15 @@ namespace KillChord.Runtime.Adaptor.InGame.Battle
         public float CurrentRecoveryBeats { get; private set; }
 
         /// <summary>
+        ///     攻撃の拍子とジャスト成否を決め直す判定を差し込む。
+        /// </summary>
+        /// <param name="rhythmJudge"> 差し込む判定。nullなら直前の入力からの間隔の判定をそのまま使う。 </param>
+        public void SetRhythmJudge(IAttackRhythmJudge rhythmJudge)
+        {
+            _rhythmJudge = rhythmJudge;
+        }
+
+        /// <summary>
         ///     攻撃を実行する。
         /// </summary>
         /// <param name="resultBeatType"></param>
@@ -130,6 +139,10 @@ namespace KillChord.Runtime.Adaptor.InGame.Battle
             float now = _skillController.GetCurrentTime();
             float musicTime = (float)_musicSyncState.PlayTime;
             BeatType beatType = _musicSyncService.GetCurrentBeatType(out bool isJustHit);
+            if (_rhythmJudge != null)
+            {
+                beatType = _rhythmJudge.Judge(beatType, isJustHit, out isJustHit);
+            }
 
             bool hasTarget = TryUpdateCurrentTarget();
 
@@ -494,6 +507,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Battle
         private readonly PendingAttackEffectService _pendingAttackEffectService;
         private readonly IAttackOcclusionViewModel _attackOcclusion;
         private readonly AttackRecoveryBeats _attackRecoveryBeats;
+        private IAttackRhythmJudge _rhythmJudge;
         /// <summary> 攻撃硬直に対する移動硬直の倍率です。1なら攻撃硬直と同じ長さです。 </summary>
         private readonly float _moveRecoveryRate;
         /// <summary> 移動硬直の残り秒数です。 </summary>
