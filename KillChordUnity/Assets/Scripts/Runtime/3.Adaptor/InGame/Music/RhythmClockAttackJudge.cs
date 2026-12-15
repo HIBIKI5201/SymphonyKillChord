@@ -40,9 +40,16 @@ namespace KillChord.Runtime.Adaptor.InGame.Music
                 return beatType;
             }
 
-            // 振り子が範囲の外なら、間隔ではジャストでも外れとして扱う。攻撃の種類は間隔の拍子のままにする。
-            isJudgedJustHit = _clockState.IsOnMark(targetBeatCount.Value);
-            return isJudgedJustHit ? (BeatType)targetBeatCount.Value : beatType;
+            // 振り子が成功範囲の外なら、間隔ではジャストでも外れとして扱う。攻撃の種類は間隔の拍子のままにする。
+            if (!_clockState.IsOnMark(targetBeatCount.Value))
+            {
+                isJudgedJustHit = false;
+                return beatType;
+            }
+
+            // 成功範囲の中では課題の拍子の攻撃にし、さらに狭いジャスト範囲に入ったときだけジャストにする。
+            isJudgedJustHit = _clockState.IsJust(targetBeatCount.Value);
+            return (BeatType)targetBeatCount.Value;
         }
 
         private readonly RhythmClockState _clockState;
