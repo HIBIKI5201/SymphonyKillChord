@@ -7,7 +7,7 @@ using KillChord.Runtime.Domain.InGame.Mission.StepEntryAction;
 using KillChord.Runtime.Domain.InGame.Music;
 using KillChord.Runtime.Domain.InGame.Skill;
 using KillChord.Runtime.Domain.Persistent.Experiment;
-using KillChord.Runtime.InfraStructure.Persistent.Experiment;
+using KillChord.Runtime.Composition.Persistent.Experiment;
 using KillChord.Runtime.View.InGame.Mission;
 using KillChord.Runtime.View.InGame.Music;
 using KillChord.Runtime.View.InGame.Skill;
@@ -49,7 +49,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
 
             _inputProgressViewSetting = _skillInputProgressUIConfig.Create();
 
-            GaugeGazeExperimentSettings experimentSettings = new GaugeGazeExperimentSettingsStore().Load();
+            GaugeGazeExperimentSettings experimentSettings = GaugeGazeExperimentSettingsLoader.Load();
 
             // 試遊の案：リズムゲージを画面の中央に置く。スキル入力の表示はゲージと同じだけ動かして、並びを保つ。
             bool isCenteredGauge = experimentSettings.IsEnabled(GaugeGazeExperimentFeature.CenteredGauge);
