@@ -25,16 +25,6 @@ namespace KillChord.Runtime.Domain.InGame.Mission.ClearCondition
             _requiredDistance = requiredDistance;
         }
 
-        /// <summary>
-        ///     ステップを始めてから移動した距離を取得します。必要な距離を超えた分は含めません。
-        /// </summary>
-        /// <param name="progress"> ミッションの進行状況。 </param>
-        /// <returns> 移動した距離（m）。0以上、必要な距離以下です。 </returns>
-        public float GetCurrentDistance(MissionProgress progress)
-        {
-            return Math.Clamp(progress.MovedDistance.Value - _baselineDistance, 0f, _requiredDistance);
-        }
-
         /// <summary> クリアに必要な移動距離（m）です。 </summary>
         public float RequiredDistance => _requiredDistance;
 
