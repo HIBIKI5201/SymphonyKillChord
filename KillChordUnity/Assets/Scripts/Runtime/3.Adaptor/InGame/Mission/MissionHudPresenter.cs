@@ -16,7 +16,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         /// </summary>
         /// <param name="missionRuntimeService">ミッションランタイムサービス。</param>
         /// <param name="missionHudViewModel">ミッションHUDビューモデル。</param>
-        /// <param name="textProvider">進捗回数の書式の取得元。nullなら日本語で表示する。</param>
+        /// <param name="textProvider">進捗の書式の取得元。nullなら日本語で表示する。</param>
         public MissionHudPresenter(
             MissionRuntimeService missionRuntimeService,
             IMissionHudViewModel missionHudViewModel,
@@ -63,7 +63,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         private readonly MissionRuntimeService _missionRuntimeService;
         /// <summary> ミッションHUDビューモデル。 </summary>
         private readonly IMissionHudViewModel _missionHudViewModel;
-        /// <summary> 進捗回数の書式の取得元。 </summary>
+        /// <summary> 進捗の書式の取得元。 </summary>
         private readonly IUiTextProvider _textProvider;
 
         /// <summary>
@@ -105,6 +105,21 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
                     step.GuideMessageText,
                     currentCount,
                     progressReporter.RequiredCount);
+            }
+
+            MovedDistanceClearCondition distanceCondition =
+                ClearConditionChain.Find<MovedDistanceClearCondition>(step.Condition);
+            if (distanceCondition != null)
+            {
+                // 達成前に必要な距離へ届いて見えないよう、移動した距離は1m単位で切り捨てる。
+                float currentDistance = distanceCondition.GetCurrentDistance(_missionRuntimeService.MissionProgress);
+                return UiText.Format(
+                    _textProvider,
+                    PROGRESS_DISTANCE_FORMAT_KEY,
+                    PROGRESS_DISTANCE_FORMAT_FALLBACK,
+                    step.GuideMessageText,
+                    (int)MathF.Floor(currentDistance),
+                    distanceCondition.RequiredDistance);
             }
 
             return step.GuideMessageText;
