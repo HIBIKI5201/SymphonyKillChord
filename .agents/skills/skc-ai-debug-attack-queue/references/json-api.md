@@ -1,6 +1,21 @@
 # Editor QA JSON API v1
 
-窓口は KillChord.Editor.AIDebugPlay.AIDebugQaApi。Unity CLI の `unity command script eval` で呼ぶ（`--result-only`、型は `KillChord.Editor.AIDebugPlay.` から書く）。専用HTTPサーバー、RuntimeのAPI、ビルドへの組み込みは追加しない。
+Unity CLI の専用コマンド `unity command skc_qa <name>`（KillChord.Editor.AIDebugPlay.AIDebugQaCliCommands）で呼ぶ。引数は `--` の後に書く。
+
+| コマンド | 引数 | 呼び出し先 |
+|---|---|---|
+| snapshot | --include-ui | AIDebugQaApi.GetSnapshotJson |
+| button | --id、--path | AIDebugQaApi.InvokeButton |
+| attack_enqueue | --queue、--prime、--run-id、--deadline-seconds | AIDebugAttackQueue.Enqueue |
+| attack_status | --include-diagnostics | AIDebugAttackQueue.GetStatusJson |
+| attack_cancel | --run-id、--force-release | AIDebugAttackQueue.Cancel |
+| monitor_start | --run-id、--duration-seconds | AIDebugQaMonitor.Start |
+| monitor_status | なし | AIDebugQaMonitor.GetStatusJson |
+| monitor_stop | --run-id | AIDebugQaMonitor.Stop |
+
+どのコマンドも `--expected-assets-path` を受け取り、Editorが別のプロジェクトを開いていれば拒否する（付属のスクリプトは必ず渡す）。要求を拒否したときも終了コードは0なので、成否は応答JSONの `success` で判断する。`--format json` では応答JSON全体が1つの文字列として返る。
+
+専用HTTPサーバー、RuntimeのAPI、ビルドへの組み込みは追加しない。
 
 ## スナップショット
 

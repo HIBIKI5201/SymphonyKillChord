@@ -24,25 +24,24 @@ test('runAging writes provenance fields into summary.json', async () => {
   const tempRoot = mkdtempSync(join(tmpdir(), 'skc-qa-aging-'));
   try {
     let stopCalled = false;
-    const fakeCall = async (expr) => {
-      if (expr.startsWith('AIDebugQaApi.GetSnapshotJson')) {
+    const fakeCall = async (name, options) => {
+      if (name === 'snapshot') {
         return { isPlaying: true, isEditorPaused: false, sections: { scene: { available: true, value: { name: 'Stage_01' } }, mission: { available: false } } };
       }
-      if (expr === 'AIDebugAttackQueue.GetStatusJson()') {
+      if (name === 'attack_status') {
         return { state: 'Idle' };
       }
-      if (expr.startsWith('AIDebugQaMonitor.Start')) {
-        const runId = expr.match(/"([^"]+)"/)[1];
-        return { runId, state: 'Completed', errors: 0 };
+      if (name === 'monitor_start') {
+        return { runId: options['run-id'], state: 'Completed', errors: 0 };
       }
-      if (expr === 'AIDebugQaMonitor.GetStatusJson()') {
+      if (name === 'monitor_status') {
         return { runId: 'mismatch-not-reached', state: 'Completed', errors: 0 };
       }
-      if (expr.startsWith('AIDebugQaMonitor.Stop')) {
+      if (name === 'monitor_stop') {
         stopCalled = true;
         return { state: 'Stopped', errors: 0 };
       }
-      throw new Error(`Unexpected call: ${expr}`);
+      throw new Error(`Unexpected call: ${name}`);
     };
 
     const controller = new AbortController();

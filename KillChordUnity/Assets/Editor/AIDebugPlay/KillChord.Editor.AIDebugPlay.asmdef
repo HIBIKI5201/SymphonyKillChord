@@ -11,7 +11,8 @@
         "SymphonyFramework",
         "Unity.TextMeshPro",
         "UnityEngine.UI",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Unity.Pipeline.Attributes"
     ],
     "includePlatforms": [
         "Editor"
