@@ -62,6 +62,26 @@ namespace KillChord.Tests.EditMode.Mission
             Assert.Throws<ArgumentOutOfRangeException>(() => progress.RecordMovedDistance(-SHORT_DISTANCE));
         }
 
+        /// <summary>
+        ///     ステップを始めてから移動した距離を、必要な距離までの範囲で返すことを確認します。
+        /// </summary>
+        [Test]
+        public void GetStepDistance_CountsFromStepBeginAndClampsToRequired()
+        {
+            MissionProgress progress = new();
+            progress.RecordMovedDistance(REQUIRED_DISTANCE);
+            MovedDistanceClearCondition condition = new(REQUIRED_DISTANCE);
+            condition.BeginStep(progress);
+
+            Assert.That(condition.GetStepDistance(progress), Is.EqualTo(0f));
+
+            progress.RecordMovedDistance(SHORT_DISTANCE);
+            Assert.That(condition.GetStepDistance(progress), Is.EqualTo(SHORT_DISTANCE).Within(1e-5f));
+
+            progress.RecordMovedDistance(REQUIRED_DISTANCE * 2f);
+            Assert.That(condition.GetStepDistance(progress), Is.EqualTo(REQUIRED_DISTANCE));
+        }
+
         private const float REQUIRED_DISTANCE = 5f;
         private const float SHORT_DISTANCE = 0.5f;
     }

@@ -671,6 +671,10 @@ MonoBehaviour:
     m_Key: ui.mission.progress_count_format
     m_Metadata:
       m_Items: []
+  - m_Id: 2096000009
+    m_Key: ui.mission.progress_distance_format
+    m_Metadata:
+      m_Items: []
   - m_Id: 2096100001
     m_Key: ui.screen_guide.skill_tree.points
     m_Metadata:
