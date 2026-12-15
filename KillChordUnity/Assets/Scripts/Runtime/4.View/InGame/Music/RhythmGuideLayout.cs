@@ -74,6 +74,18 @@ namespace KillChord.Runtime.View.InGame.Music
         }
 
         /// <summary>
+        ///     末端まで伸びたあと、タイムアウトまでに中心から消えた割合を取得する。
+        /// </summary>
+        /// <param name="barProgress"> 前回の入力からの経過（小節単位）。 </param>
+        /// <param name="timeoutBarCount"> タイムアウトまでの小節数。 </param>
+        /// <returns> 消えた割合。伸びきるまでは0、タイムアウトで1。 </returns>
+        public float GetVanishRatio(float barProgress, float timeoutBarCount)
+        {
+            float vanishLength = timeoutBarCount - LengthInBars;
+            return vanishLength > 0f ? Mathf.Clamp01((barProgress - LengthInBars) / vanishLength) : 0f;
+        }
+
+        /// <summary>
         ///     小節進捗を中心からの描画距離へ変換する。
         /// </summary>
         public float GetPosition(float barProgress)
