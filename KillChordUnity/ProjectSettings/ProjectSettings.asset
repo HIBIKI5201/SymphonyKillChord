@@ -945,7 +945,7 @@ PlayerSettings:
     PS5: 
     QNX: 
     ReservedCFE: UNITY_POST_PROCESSING_STACK_V2
-    Standalone: MAGICACLOTH2;SENTIS_ANALYTICS_ENABLED;STEAMWORKS_NET
+    Standalone: MAGICACLOTH2;STEAMWORKS_NET
     VisionOS: 
     WebGL: 
     XboxOne: 
