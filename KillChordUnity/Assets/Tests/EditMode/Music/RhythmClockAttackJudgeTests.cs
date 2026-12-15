@@ -60,7 +60,46 @@ namespace KillChord.Tests.EditMode.Music
         }
 
         /// <summary>
-        ///     どの拍子でも、ジャスト範囲が振り子の弧の上で同じ広さになることを確認します。
+        ///     拍の頭の前後で、ジャスト・成功・外れの3段階に分かれることを、拍子ごとに確認します。
+        ///     ジャストの幅はどの拍子も同じで、8拍子は成功範囲とジャスト範囲が同じ幅です。
+        /// </summary>
+        [TestCase(1, 0.06d, true, true)]
+        [TestCase(1, -0.06d, true, true)]
+        [TestCase(1, 0.07d, true, false)]
+        [TestCase(1, -0.49d, true, false)]
+        [TestCase(1, 0.51d, false, false)]
+        [TestCase(2, 0.06d, true, true)]
+        [TestCase(2, 0.07d, true, false)]
+        [TestCase(2, -0.24d, true, false)]
+        [TestCase(2, 0.26d, false, false)]
+        [TestCase(4, 0.06d, true, true)]
+        [TestCase(4, 0.07d, true, false)]
+        [TestCase(4, -0.12d, true, false)]
+        [TestCase(4, 0.13d, false, false)]
+        [TestCase(8, 0.06d, true, true)]
+        [TestCase(8, -0.06d, true, true)]
+        [TestCase(8, 0.07d, false, false)]
+        public void Judge_SplitsSuccessAndJust(
+            int targetBeatCount, double beatOffset, bool isSuccess, bool isJust)
+        {
+            RhythmClockState clockState = CreateClockState(BEATS_PER_BAR + beatOffset, true);
+            RhythmClockAttackJudge judge = new(clockState, () => targetBeatCount);
+            RhythmClockAttackActionClassifier classifier = new(clockState, new IntervalAttackActionClassifier());
+            List<MissionActionKind> actions = new();
+
+            // 間隔の判定は課題と同じ拍子のジャストにし、振り子の位置だけで結果が決まることを確かめる。
+            BeatType beatType = judge.Judge((BeatType)targetBeatCount, true, out bool isJustHit);
+            classifier.Classify(beatType, isJustHit, actions);
+
+            Assert.That(isJustHit, Is.EqualTo(isJust));
+            Assert.That(
+                actions.Contains(MissionAttackActionKinds.FromBeatType((BeatType)targetBeatCount)),
+                Is.EqualTo(isSuccess));
+            Assert.That(actions.Contains(MissionActionKind.JustAttack), Is.EqualTo(isJust));
+        }
+
+        /// <summary>
+        ///     どの拍子でも、成功範囲が振り子の弧の上で同じ広さになることを確認します。
         /// </summary>
         [TestCase(1)]
         [TestCase(2)]
@@ -76,18 +115,19 @@ namespace KillChord.Tests.EditMode.Music
         }
 
         /// <summary>
-        ///     ジャストの攻撃は拍子とJust攻撃の行動になり、外した攻撃は数えないことを確認します。
+        ///     成功範囲の攻撃は拍子の行動になり、ジャストのときだけJust攻撃が1つ加わることを確認します。
         /// </summary>
         [Test]
-        public void Classify_InClockMode_CountsOnlyJustHit()
+        public void Classify_InClockMode_AddsJustAttackOnlyWhenJust()
         {
             RhythmClockAttackActionClassifier classifier = new(
                 CreateClockState(0d, true), new IntervalAttackActionClassifier());
             List<MissionActionKind> actions = new();
 
             classifier.Classify(BeatType.Four, false, actions);
-            Assert.That(actions, Is.Empty);
+            Assert.That(actions, Is.EqualTo(new[] { MissionActionKind.AttackFourBeat }));
 
+            actions.Clear();
             classifier.Classify(BeatType.Four, true, actions);
             Assert.That(actions, Is.EqualTo(new[]
             {
@@ -96,6 +136,7 @@ namespace KillChord.Tests.EditMode.Music
         }
 
         private const float JUST_HALF_WIDTH = 0.015625f;
+        private const double BEATS_PER_BAR = 4d;
         private const double BPM = 120d;
         private const double BEAT_SECONDS = 0.5d;
 
