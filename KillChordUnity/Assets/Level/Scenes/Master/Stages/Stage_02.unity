@@ -6,7 +6,7 @@ OcclusionCullingSettings:
   serializedVersion: 2
   m_OcclusionBakeSettings:
     smallestOccluder: 5
-    smallestHole: 0.1
+    smallestHole: 0.25
     backfaceThreshold: 100
   m_SceneGUID: a127c78e8f5b60c4f8a5dafac428396a
   m_OcclusionCullingData: {fileID: 36300000, guid: 1917e031c2e873c44977f6627cd225d1, type: 2}
@@ -155,39 +155,6 @@ Transform:
   - {fileID: 100030}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &100004
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 100005}
-  - component: {fileID: 100002}
-  - component: {fileID: 100003}
-  m_Layer: 0
-  m_Name: Directional Light
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
-  m_IsActive: 1
---- !u!4 &100005
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100004}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0.408218, y: -0.23457, z: 0.109382, w: 0.875426}
-  m_LocalPosition: {x: -14.31, y: 12, z: -5.67}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 100001}
-  m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
 --- !u!108 &100002
 Light:
   m_ObjectHideFlags: 0
@@ -282,6 +249,59 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &100004
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 100005}
+  - component: {fileID: 100002}
+  - component: {fileID: 100003}
+  m_Layer: 0
+  m_Name: Directional Light
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 2147483647
+  m_IsActive: 1
+--- !u!4 &100005
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100004}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.408218, y: -0.23457, z: 0.109382, w: 0.875426}
+  m_LocalPosition: {x: -14.31, y: 12, z: -5.67}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 100001}
+  m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
+--- !u!114 &100006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100007}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 0
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: 25c163097ed45204bbebcdf061a96c1b, type: 2}
+  m_SceneObjectReference:
+    m_OverrideState: 0
+    m_Value: {fileID: 0}
 --- !u!1 &100007
 GameObject:
   m_ObjectHideFlags: 0
@@ -312,59 +332,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 100001}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &100006
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100007}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
-  m_IsGlobal: 1
-  priority: 0
-  blendDistance: 0
-  weight: 1
-  sharedProfile: {fileID: 11400000, guid: 25c163097ed45204bbebcdf061a96c1b, type: 2}
-  m_SceneObjectReference:
-    m_OverrideState: 0
-    m_Value: {fileID: 0}
---- !u!1 &100010
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 100011}
-  - component: {fileID: 100009}
-  m_Layer: 0
-  m_Name: Map
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
-  m_IsActive: 1
---- !u!4 &100011
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100010}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 100013}
   m_Father: {fileID: 100001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &100009
@@ -399,6 +366,39 @@ MonoBehaviour:
   m_MinRegionArea: 2
   m_NavMeshData: {fileID: 23800000, guid: cdcefef029969144f9468e95c8a56a8b, type: 2}
   m_BuildHeightMesh: 0
+--- !u!1 &100010
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 100011}
+  - component: {fileID: 100009}
+  m_Layer: 0
+  m_Name: Map
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 2147483647
+  m_IsActive: 1
+--- !u!4 &100011
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100010}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 100013}
+  m_Father: {fileID: 100001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &100012
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -506,10 +506,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 100015}
     m_Modifications:
-    - target: {fileID: 1313293709720971220, guid: bc270f954eb53d14fb2c98d9346e0f16, type: 3}
-      propertyPath: m_Name
-      value: FireBig_WestNorth
-      objectReference: {fileID: 0}
     - target: {fileID: 968101534114701069, guid: bc270f954eb53d14fb2c98d9346e0f16, type: 3}
       propertyPath: m_LocalPosition.x
       value: -21
@@ -550,6 +546,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1313293709720971220, guid: bc270f954eb53d14fb2c98d9346e0f16, type: 3}
+      propertyPath: m_Name
+      value: FireBig_WestNorth
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -568,10 +568,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 100015}
     m_Modifications:
-    - target: {fileID: 1313293709720971220, guid: bc270f954eb53d14fb2c98d9346e0f16, type: 3}
-      propertyPath: m_Name
-      value: FireBig_EastNorth
-      objectReference: {fileID: 0}
     - target: {fileID: 968101534114701069, guid: bc270f954eb53d14fb2c98d9346e0f16, type: 3}
       propertyPath: m_LocalPosition.x
       value: 21
@@ -612,6 +608,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1313293709720971220, guid: bc270f954eb53d14fb2c98d9346e0f16, type: 3}
+      propertyPath: m_Name
+      value: FireBig_EastNorth
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -630,10 +630,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 100015}
     m_Modifications:
-    - target: {fileID: 1313293709720971220, guid: bc270f954eb53d14fb2c98d9346e0f16, type: 3}
-      propertyPath: m_Name
-      value: FireBig_NorthFar
-      objectReference: {fileID: 0}
     - target: {fileID: 968101534114701069, guid: bc270f954eb53d14fb2c98d9346e0f16, type: 3}
       propertyPath: m_LocalPosition.x
       value: -10
@@ -674,6 +670,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1313293709720971220, guid: bc270f954eb53d14fb2c98d9346e0f16, type: 3}
+      propertyPath: m_Name
+      value: FireBig_NorthFar
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -692,10 +692,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 100015}
     m_Modifications:
-    - target: {fileID: 8192633866410890449, guid: c775d27265943d04692a26f605f9159c, type: 3}
-      propertyPath: m_Name
-      value: FireMed_WestSouth
-      objectReference: {fileID: 0}
     - target: {fileID: 4146406688352413801, guid: c775d27265943d04692a26f605f9159c, type: 3}
       propertyPath: m_LocalPosition.x
       value: -20
@@ -736,6 +732,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8192633866410890449, guid: c775d27265943d04692a26f605f9159c, type: 3}
+      propertyPath: m_Name
+      value: FireMed_WestSouth
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -754,10 +754,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 100015}
     m_Modifications:
-    - target: {fileID: 8192633866410890449, guid: c775d27265943d04692a26f605f9159c, type: 3}
-      propertyPath: m_Name
-      value: FireMed_EastMid
-      objectReference: {fileID: 0}
     - target: {fileID: 4146406688352413801, guid: c775d27265943d04692a26f605f9159c, type: 3}
       propertyPath: m_LocalPosition.x
       value: 21
@@ -798,6 +794,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8192633866410890449, guid: c775d27265943d04692a26f605f9159c, type: 3}
+      propertyPath: m_Name
+      value: FireMed_EastMid
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -816,10 +816,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 100015}
     m_Modifications:
-    - target: {fileID: 8192633866410890449, guid: c775d27265943d04692a26f605f9159c, type: 3}
-      propertyPath: m_Name
-      value: FireMed_NorthRight
-      objectReference: {fileID: 0}
     - target: {fileID: 4146406688352413801, guid: c775d27265943d04692a26f605f9159c, type: 3}
       propertyPath: m_LocalPosition.x
       value: 11
@@ -860,6 +856,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8192633866410890449, guid: c775d27265943d04692a26f605f9159c, type: 3}
+      propertyPath: m_Name
+      value: FireMed_NorthRight
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -870,6 +870,38 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4146406688352413801, guid: c775d27265943d04692a26f605f9159c, type: 3}
   m_PrefabInstance: {fileID: 100026}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &100028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100029}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2aef1ba56d41479cba559dd3e80fe2bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.InGame.Stage.StageEffectView
+  _bindings:
+  - _effectId:
+      _id: stage02_avenue_explosion
+      _hashId: 452535141
+    _kind: 0
+    _cueName: 
+    _effects:
+    - rid: 1001
+    - rid: 1002
+  references:
+    version: 2
+    RefIds:
+    - rid: 1001
+      type: {class: ParticleSystemOneShotVisualEffect, ns: KillChord.Runtime.View.InGame.Character, asm: KillChord.View}
+      data:
+        _particleSystem: {fileID: 100033}
+    - rid: 1002
+      type: {class: ParticleSystemOneShotVisualEffect, ns: KillChord.Runtime.View.InGame.Character, asm: KillChord.View}
+      data:
+        _particleSystem: {fileID: 100036}
 --- !u!1 &100029
 GameObject:
   m_ObjectHideFlags: 0
@@ -1046,38 +1078,18 @@ ParticleSystem:
   m_CorrespondingSourceObject: {fileID: 8372852439294338172, guid: fbe86301c8e47c346aa144a1d654f696, type: 3}
   m_PrefabInstance: {fileID: 100034}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &100028
+--- !u!114 &100037
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100029}
+  m_GameObject: {fileID: 100038}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2aef1ba56d41479cba559dd3e80fe2bf, type: 3}
+  m_Script: {fileID: 11500000, guid: 1ad5d4c185bc4d8a957e2f2a35ce89ee, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.InGame.Stage.StageEffectView
-  _bindings:
-  - _effectId:
-      _id: stage02_avenue_explosion
-      _hashId: 452535141
-    _kind: 0
-    _cueName: 
-    _effects:
-    - rid: 1001
-    - rid: 1002
-  references:
-    version: 2
-    RefIds:
-    - rid: 1001
-      type: {class: ParticleSystemOneShotVisualEffect, ns: KillChord.Runtime.View.InGame.Character, asm: KillChord.View}
-      data:
-        _particleSystem: {fileID: 100033}
-    - rid: 1002
-      type: {class: ParticleSystemOneShotVisualEffect, ns: KillChord.Runtime.View.InGame.Character, asm: KillChord.View}
-      data:
-        _particleSystem: {fileID: 100036}
+  m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.InGame.Player.PlayerSpawnPoint
 --- !u!1 &100038
 GameObject:
   m_ObjectHideFlags: 0
@@ -1110,18 +1122,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &100037
+--- !u!114 &100040
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100038}
+  m_GameObject: {fileID: 100041}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1ad5d4c185bc4d8a957e2f2a35ce89ee, type: 3}
+  m_Script: {fileID: 11500000, guid: 63a9c4d487a1d254e8f4a63ec3fe914d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.InGame.Player.PlayerSpawnPoint
+  m_EditorClassIdentifier: KillChord.Composition::KillChord.Runtime.Composition.InGame.Player.StageSceneObjects
+  _playerSpawnPoint: {fileID: 100037}
 --- !u!1 &100041
 GameObject:
   m_ObjectHideFlags: 0
@@ -1154,19 +1167,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &100040
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100041}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63a9c4d487a1d254e8f4a63ec3fe914d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: KillChord.Composition::KillChord.Runtime.Composition.InGame.Player.StageSceneObjects
-  _playerSpawnPoint: {fileID: 100037}
 --- !u!1 &100043
 GameObject:
   m_ObjectHideFlags: 0
@@ -1218,6 +1218,38 @@ PrefabInstance:
       propertyPath: m_Name
       value: Stage02_NorthWest
       objectReference: {fileID: 0}
+    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: _spawnPointId._id
+      value: Stage02_NorthWest
+      objectReference: {fileID: 0}
+    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: _spawnPointId._hashId
+      value: -1814647368
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7612418322761358626, guid: f484c0b1894db684abed136f74b65796, type: 3}
       propertyPath: m_LocalPosition.x
       value: -6
@@ -1258,38 +1290,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: _spawnPointId._id
-      value: Stage02_NorthWest
-      objectReference: {fileID: 0}
-    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: _spawnPointId._hashId
-      value: -1814647368
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 3.5
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1305,6 +1305,12 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
   m_PrefabInstance: {fileID: 100045}
   m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6897ca7de99ac241b3944dad2133f10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.SpawnPoint
 --- !u!1001 &100048
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1316,6 +1322,38 @@ PrefabInstance:
     - target: {fileID: 2327003106659290980, guid: f484c0b1894db684abed136f74b65796, type: 3}
       propertyPath: m_Name
       value: Stage02_NorthEast
+      objectReference: {fileID: 0}
+    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: _spawnPointId._id
+      value: Stage02_NorthEast
+      objectReference: {fileID: 0}
+    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: _spawnPointId._hashId
+      value: 1859099248
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7612418322761358626, guid: f484c0b1894db684abed136f74b65796, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1357,38 +1395,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: _spawnPointId._id
-      value: Stage02_NorthEast
-      objectReference: {fileID: 0}
-    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: _spawnPointId._hashId
-      value: 1859099248
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 3.5
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1404,6 +1410,12 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
   m_PrefabInstance: {fileID: 100048}
   m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6897ca7de99ac241b3944dad2133f10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.SpawnPoint
 --- !u!1001 &100051
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1415,6 +1427,38 @@ PrefabInstance:
     - target: {fileID: 2327003106659290980, guid: f484c0b1894db684abed136f74b65796, type: 3}
       propertyPath: m_Name
       value: Stage02_WestNorth
+      objectReference: {fileID: 0}
+    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: _spawnPointId._id
+      value: Stage02_WestNorth
+      objectReference: {fileID: 0}
+    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: _spawnPointId._hashId
+      value: -1657455751
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7612418322761358626, guid: f484c0b1894db684abed136f74b65796, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1456,38 +1500,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: _spawnPointId._id
-      value: Stage02_WestNorth
-      objectReference: {fileID: 0}
-    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: _spawnPointId._hashId
-      value: -1657455751
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 3.5
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1503,6 +1515,12 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
   m_PrefabInstance: {fileID: 100051}
   m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6897ca7de99ac241b3944dad2133f10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.SpawnPoint
 --- !u!1001 &100054
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1514,6 +1532,38 @@ PrefabInstance:
     - target: {fileID: 2327003106659290980, guid: f484c0b1894db684abed136f74b65796, type: 3}
       propertyPath: m_Name
       value: Stage02_EastNorth
+      objectReference: {fileID: 0}
+    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: _spawnPointId._id
+      value: Stage02_EastNorth
+      objectReference: {fileID: 0}
+    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: _spawnPointId._hashId
+      value: -1689690252
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7612418322761358626, guid: f484c0b1894db684abed136f74b65796, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1555,38 +1605,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: _spawnPointId._id
-      value: Stage02_EastNorth
-      objectReference: {fileID: 0}
-    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: _spawnPointId._hashId
-      value: -1689690252
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 3.5
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1602,6 +1620,12 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
   m_PrefabInstance: {fileID: 100054}
   m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6897ca7de99ac241b3944dad2133f10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.SpawnPoint
 --- !u!1001 &100057
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1613,6 +1637,38 @@ PrefabInstance:
     - target: {fileID: 2327003106659290980, guid: f484c0b1894db684abed136f74b65796, type: 3}
       propertyPath: m_Name
       value: Stage02_WestMid
+      objectReference: {fileID: 0}
+    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: _spawnPointId._id
+      value: Stage02_WestMid
+      objectReference: {fileID: 0}
+    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: _spawnPointId._hashId
+      value: 835724443
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7612418322761358626, guid: f484c0b1894db684abed136f74b65796, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1654,38 +1710,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: _spawnPointId._id
-      value: Stage02_WestMid
-      objectReference: {fileID: 0}
-    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: _spawnPointId._hashId
-      value: 835724443
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 3.5
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1701,6 +1725,12 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
   m_PrefabInstance: {fileID: 100057}
   m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6897ca7de99ac241b3944dad2133f10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.SpawnPoint
 --- !u!1001 &100060
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1712,6 +1742,38 @@ PrefabInstance:
     - target: {fileID: 2327003106659290980, guid: f484c0b1894db684abed136f74b65796, type: 3}
       propertyPath: m_Name
       value: Stage02_EastMid
+      objectReference: {fileID: 0}
+    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: _spawnPointId._id
+      value: Stage02_EastMid
+      objectReference: {fileID: 0}
+    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: _spawnPointId._hashId
+      value: 1510009706
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7612418322761358626, guid: f484c0b1894db684abed136f74b65796, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1753,38 +1815,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: _spawnPointId._id
-      value: Stage02_EastMid
-      objectReference: {fileID: 0}
-    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: _spawnPointId._hashId
-      value: 1510009706
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 3.5
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1800,6 +1830,12 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
   m_PrefabInstance: {fileID: 100060}
   m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6897ca7de99ac241b3944dad2133f10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.SpawnPoint
 --- !u!1001 &100063
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1811,6 +1847,38 @@ PrefabInstance:
     - target: {fileID: 2327003106659290980, guid: f484c0b1894db684abed136f74b65796, type: 3}
       propertyPath: m_Name
       value: Stage02_SouthWest
+      objectReference: {fileID: 0}
+    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: _spawnPointId._id
+      value: Stage02_SouthWest
+      objectReference: {fileID: 0}
+    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: _spawnPointId._hashId
+      value: 201209360
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7612418322761358626, guid: f484c0b1894db684abed136f74b65796, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1852,38 +1920,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: _spawnPointId._id
-      value: Stage02_SouthWest
-      objectReference: {fileID: 0}
-    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: _spawnPointId._hashId
-      value: 201209360
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 3.5
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1899,6 +1935,12 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
   m_PrefabInstance: {fileID: 100063}
   m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6897ca7de99ac241b3944dad2133f10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.SpawnPoint
 --- !u!1001 &100066
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1910,6 +1952,38 @@ PrefabInstance:
     - target: {fileID: 2327003106659290980, guid: f484c0b1894db684abed136f74b65796, type: 3}
       propertyPath: m_Name
       value: Stage02_SouthEast
+      objectReference: {fileID: 0}
+    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: _spawnPointId._id
+      value: Stage02_SouthEast
+      objectReference: {fileID: 0}
+    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: _spawnPointId._hashId
+      value: -152632872
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7612418322761358626, guid: f484c0b1894db684abed136f74b65796, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1951,38 +2025,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: _spawnPointId._id
-      value: Stage02_SouthEast
-      objectReference: {fileID: 0}
-    - target: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: _spawnPointId._hashId
-      value: -152632872
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7133704335403006866, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6299681456050521916, guid: f484c0b1894db684abed136f74b65796, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 3.5
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1998,6 +2040,34 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2344262363437520424, guid: f484c0b1894db684abed136f74b65796, type: 3}
   m_PrefabInstance: {fileID: 100066}
   m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6897ca7de99ac241b3944dad2133f10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.SpawnPoint
+--- !u!114 &100069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100070}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7dd1b61783d62564486e5f451f9e0d37, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KillChord.Develop::KillChord.Develop.SpawnPointsPairDrawer
+  _spawnPointsParent: {fileID: 100044}
+  _spawnPositionPairs:
+  - {fileID: 100047}
+  - {fileID: 100050}
+  - {fileID: 100053}
+  - {fileID: 100056}
+  - {fileID: 100059}
+  - {fileID: 100062}
+  - {fileID: 100065}
+  - {fileID: 100068}
 --- !u!1 &100070
 GameObject:
   m_ObjectHideFlags: 0
@@ -2030,25 +2100,12 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &100069
-MonoBehaviour:
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100070}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7dd1b61783d62564486e5f451f9e0d37, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: KillChord.Develop::KillChord.Develop.SpawnPointsPairDrawer
-  _spawnPointsParent: {fileID: 100044}
-  _spawnPositionPairs:
-  - {fileID: 100047}
-  - {fileID: 100050}
-  - {fileID: 100053}
-  - {fileID: 100056}
-  - {fileID: 100059}
-  - {fileID: 100062}
-  - {fileID: 100065}
-  - {fileID: 100068}
+  m_Roots:
+  - {fileID: 100001}
+  - {fileID: 100039}
+  - {fileID: 100042}
+  - {fileID: 100044}
+  - {fileID: 100071}
