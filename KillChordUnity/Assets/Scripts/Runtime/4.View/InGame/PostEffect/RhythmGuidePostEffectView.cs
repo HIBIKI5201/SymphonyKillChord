@@ -54,7 +54,7 @@ namespace KillChord.Runtime.View.InGame.PostEffect
         [SerializeField] private Material _material;
 
         private float _defaultAlpha;
-        private Color _defaultColor;
+        private Vector4 _defaultColor;
         private MotionHandle _handle;
 
         /// <summary>
@@ -69,7 +69,8 @@ namespace KillChord.Runtime.View.InGame.PostEffect
             }
 
             _defaultAlpha = _material.GetFloat(ALPHA);
-            _defaultColor = _material.GetColor(COLOR);
+            // GetColor/SetColor は色空間の変換で丸め誤差が出てアセットに差分が残るため、変換しない Vector で控える。
+            _defaultColor = _material.GetVector(COLOR);
         }
 
         /// <summary>
@@ -86,7 +87,7 @@ namespace KillChord.Runtime.View.InGame.PostEffect
             // 色も戻さないと、Playのたびに最後の演出色がアセットへ残り差分になる。
             _handle.TryCancel();
             _material.SetFloat(ALPHA, _defaultAlpha);
-            _material.SetColor(COLOR, _defaultColor);
+            _material.SetVector(COLOR, _defaultColor);
         }
     }
 }
