@@ -15,7 +15,7 @@ MonoBehaviour:
   _id:
     _id: enemy_wave_stage02
     _hashId: -673268886
-  _battleSceneName: Stage_01
+  _battleSceneName: Stage_02
   _waves:
   - Details:
     - EnemyDefinitionId:
@@ -29,8 +29,17 @@ MonoBehaviour:
       EnemyAmount: 1
       _legacyEnemyType: 0
     WaveDuration: 20
-    StageEffects: []
-    SpawnPointCandidates: []
+    StageEffects:
+    - rid: 9001
+    SpawnPointCandidates:
+    - _id: Stage02_NorthWest
+      _hashId: -1814647368
+    - _id: Stage02_NorthEast
+      _hashId: 1859099248
+    - _id: Stage02_WestNorth
+      _hashId: -1657455751
+    - _id: Stage02_EastNorth
+      _hashId: -1689690252
   - Details:
     - EnemyDefinitionId:
         _id: enemy_infantry_default
@@ -44,7 +53,15 @@ MonoBehaviour:
       _legacyEnemyType: 0
     WaveDuration: 25
     StageEffects: []
-    SpawnPointCandidates: []
+    SpawnPointCandidates:
+    - _id: Stage02_NorthWest
+      _hashId: -1814647368
+    - _id: Stage02_NorthEast
+      _hashId: 1859099248
+    - _id: Stage02_WestMid
+      _hashId: 835724443
+    - _id: Stage02_EastMid
+      _hashId: 1510009706
   - Details:
     - EnemyDefinitionId:
         _id: enemy_infantry_default
@@ -57,8 +74,21 @@ MonoBehaviour:
       EnemyAmount: 2
       _legacyEnemyType: 0
     WaveDuration: 25
-    StageEffects: []
-    SpawnPointCandidates: []
+    StageEffects:
+    - rid: 9002
+    SpawnPointCandidates:
+    - _id: Stage02_NorthWest
+      _hashId: -1814647368
+    - _id: Stage02_NorthEast
+      _hashId: 1859099248
+    - _id: Stage02_WestNorth
+      _hashId: -1657455751
+    - _id: Stage02_EastNorth
+      _hashId: -1689690252
+    - _id: Stage02_WestMid
+      _hashId: 835724443
+    - _id: Stage02_EastMid
+      _hashId: 1510009706
   - Details:
     - EnemyDefinitionId:
         _id: enemy_infantry_default
@@ -72,9 +102,45 @@ MonoBehaviour:
       _legacyEnemyType: 0
     WaveDuration: 30
     StageEffects: []
-    SpawnPointCandidates: []
+    SpawnPointCandidates:
+    - _id: Stage02_NorthWest
+      _hashId: -1814647368
+    - _id: Stage02_NorthEast
+      _hashId: 1859099248
+    - _id: Stage02_WestNorth
+      _hashId: -1657455751
+    - _id: Stage02_EastNorth
+      _hashId: -1689690252
+    - _id: Stage02_WestMid
+      _hashId: 835724443
+    - _id: Stage02_EastMid
+      _hashId: 1510009706
+    - _id: Stage02_SouthWest
+      _hashId: 201209360
+    - _id: Stage02_SouthEast
+      _hashId: -152632872
   _loop: 0
   _loopStart: 0
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 9001
+      type: {class: ExplosionStageEffectAsset, ns: KillChord.Runtime.InfraStructure.InGame.Stage, asm: KillChord.Structure}
+      data:
+        _effectId:
+          _id: stage02_avenue_explosion
+          _hashId: 452535141
+        _barFlag: 1
+        _timeSignature: 4
+        _targetBeat: 1
+        _inspectorSummary: "爆発演出: 452535141"
+    - rid: 9002
+      type: {class: ExplosionStageEffectAsset, ns: KillChord.Runtime.InfraStructure.InGame.Stage, asm: KillChord.Structure}
+      data:
+        _effectId:
+          _id: stage02_avenue_explosion
+          _hashId: 452535141
+        _barFlag: 1
+        _timeSignature: 4
+        _targetBeat: 1
+        _inspectorSummary: "爆発演出: 452535141"
