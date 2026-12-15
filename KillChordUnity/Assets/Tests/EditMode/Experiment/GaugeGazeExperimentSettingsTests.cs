@@ -18,9 +18,20 @@ namespace KillChord.Tests.EditMode.Experiment
 
             Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.GaugeWaveReduction), Is.True);
             Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.OneBarGauge), Is.True);
-            Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.StandingWave), Is.True);
             Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.CenteredGauge), Is.False);
             Assert.That(settings.IsEnabled(GaugeGazeExperimentFeature.LargeRing), Is.False);
+        }
+
+        /// <summary>
+        ///     やめた「波を立てたままにする案」が保存値に残っていても、無視することを確認します。
+        /// </summary>
+        [Test]
+        public void Constructor_IgnoresRetiredStandingWave()
+        {
+            GaugeGazeExperimentSettings settings = new(
+                GaugeGazeExperimentFeature.OneBarGauge | GaugeGazeExperimentFeature.StandingWave);
+
+            Assert.That(settings.EnabledFeatures, Is.EqualTo(GaugeGazeExperimentFeature.OneBarGauge));
         }
 
         /// <summary>

@@ -38,7 +38,7 @@ namespace KillChord.Runtime.Domain.Persistent.Experiment
         /// </summary>
         MovementTuning = 1 << 4,
 
-        /// <summary> リズムゲージの長さを1小節にし、伸びきったあと中央から消えてタイムアウトする。 </summary>
+        /// <summary> リズムゲージの長さを1小節にし、伸びきったあと伸びた部分が中央から消えてタイムアウトする。 </summary>
         OneBarGauge = 1 << 5,
 
         /// <summary> リズムUIの見た目の案：リズムゲージを画面の中央に置く。 </summary>
@@ -62,7 +62,10 @@ namespace KillChord.Runtime.Domain.Persistent.Experiment
         /// <summary> リズムUIの見た目の案：画面全体の外周に沿ったリングを出す。 </summary>
         ScreenEdgeRing = 1 << 11,
 
-        /// <summary> リズムゲージの波を、伸びたブロックを立てたままにし、タイムアウトや入力でゲージが戻るときにまとめて戻す。 </summary>
+        /// <summary>
+        ///     旧版の保存値で使っていた、波を立てたままにする案です。
+        ///     採用をやめたため切り替えには使わず、保存値のビットを空けておくためにだけ残します。
+        /// </summary>
         StandingWave = 1 << 12,
 
         /// <summary> リズムUIの見た目の案：画面の外周の上の辺の中央から左右に分かれて進み、下の辺の中央で合流する半周のリングを出す。 </summary>

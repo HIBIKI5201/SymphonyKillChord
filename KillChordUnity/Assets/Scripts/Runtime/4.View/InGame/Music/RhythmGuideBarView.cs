@@ -112,24 +112,13 @@ namespace KillChord.Runtime.View.InGame.Music
         }
 
         /// <summary>
-        ///     ゲージの長さを1小節にし、伸びきったあとはタイムアウトまで中央から消していく表示にするかを設定する。
+        ///     ゲージの長さを1小節にし、伸びきったあとはタイムアウトまで、伸びた部分を中央から消していく表示にするかを設定する。
         ///     試遊の案（1小節のゲージとタイムアウト）で使う。<see cref="ConfigureZones"/> より前に呼ぶ。
         /// </summary>
         /// <param name="isEnabled"> 1小節のゲージにする場合はtrue。 </param>
         public void SetOneBarGaugeMode(bool isEnabled)
         {
             _isOneBarGauge = isEnabled;
-        }
-
-        /// <summary>
-        ///     波を立てたままにするかを設定する。試遊の案（波を立てたままにし、タイムアウトで戻す）で使う。
-        ///     有効なときは、進捗が通ったブロックを伸ばしたままにし、ゲージが中央へ戻るとき（タイムアウトや入力）にまとめて戻す。
-        ///     1小節のゲージの「中央から消す」表示の代わりになるため、消す表示は行わない。
-        /// </summary>
-        /// <param name="isEnabled"> 波を立てたままにする場合はtrue。 </param>
-        public void SetStandingWave(bool isEnabled)
-        {
-            _isStandingWave = isEnabled;
         }
 
         /// <summary>
@@ -527,14 +516,6 @@ namespace KillChord.Runtime.View.InGame.Music
                 return;
             }
 
-            // ゲージが中央へ戻った（タイムアウトや入力）ときは、立てていた波をまとめて戻す。
-            if (_isStandingWave && normalizeOffset + STANDING_WAVE_RESET_THRESHOLD < _lastNormalizeOffset)
-            {
-                ReturnStandingWave();
-            }
-
-            _lastNormalizeOffset = normalizeOffset;
-
             // 進捗、Just、色帯とアイコンは同じ実描画幅を使う。
             float gaugeNormalized = _layout.GetNormalizedProgress(normalizeOffset);
 
@@ -543,7 +524,7 @@ namespace KillChord.Runtime.View.InGame.Music
                 _beatPositionImages[i].fillAmount = gaugeNormalized;
             }
 
-            if (_isOneBarGauge && !_isStandingWave)
+            if (_isOneBarGauge)
             {
                 UpdateVanish(normalizeOffset);
             }
@@ -552,15 +533,6 @@ namespace KillChord.Runtime.View.InGame.Music
             if (activeIndex == _currentOpenIndex && wasJustTiming == isJustTiming && !beatChanged)
             {
                 return;
-            }
-
-            // 1フレームで複数のブロックを通り過ぎたときも、間のブロックを立てて波を途切れさせない。
-            if (_isStandingWave && activeIndex > _currentOpenIndex + 1)
-            {
-                for (int i = Math.Max(0, _currentOpenIndex + 1); i < activeIndex; i++)
-                {
-                    SetBeatAnimation(i, false);
-                }
             }
 
             SetBeatAnimation(activeIndex, isJustTiming);
@@ -656,20 +628,9 @@ namespace KillChord.Runtime.View.InGame.Music
             _handles[openIndex].TryComplete();
             Color beatColor = GetTargetColorForIndex(openIndex);
 
-            if (_isStandingWave)
-            {
-                // 立てたままにする案では、伸ばしたあと縮めずに、ゲージが戻るまでそのままにする。
-                _standingFlags[openIndex] = true;
-                float standingSizeDelta = GetStandingSizeDelta(openIndex);
-                _handles[openIndex] = isJustTiming
-                    ? CreateJustTimingMotion(openIndex, beatColor, standingSizeDelta)
-                    : CreateStandingMotion(openIndex, standingSizeDelta);
-                return;
-            }
-
             if (isJustTiming)
             {
-                _handles[openIndex] = CreateJustTimingMotion(openIndex, beatColor, GetRestSizeDelta(openIndex));
+                _handles[openIndex] = CreateJustTimingMotion(openIndex, beatColor);
                 return;
             }
 
@@ -766,9 +727,6 @@ namespace KillChord.Runtime.View.InGame.Music
 
         /// <summary> _beatColor の並びに対応する拍子。全ての拍子を解放したときの判定ゾーンの並びと同じ。 </summary>
         private static readonly int[] BEAT_COUNTS_IN_COLOR_ORDER = { 8, 6, 4, 3, 2, 1 };
-
-        /// <summary> 進捗がこれより大きく戻ったら、ゲージが中央へ戻ったとみなす（ゲージ全体に対する割合）。 </summary>
-        private const float STANDING_WAVE_RESET_THRESHOLD = 0.05f;
 
         /// <summary> 1小節のゲージの長さ（小節）。 </summary>
         private const float ONE_BAR = 1f;
@@ -870,15 +828,7 @@ namespace KillChord.Runtime.View.InGame.Music
         /// <summary> 波の伸び縮みの差に掛ける倍率。1なら設定どおりの大きさ。 </summary>
         private float _waveScale = 1f;
         private bool _isOneBarGauge;
-        /// <summary> 波を立てたままにする案を使うときはtrue。 </summary>
-        private bool _isStandingWave;
-        /// <summary> 波を立てたままにする案で、伸ばしたままにしているブロック。 </summary>
-        private bool[] _standingFlags = Array.Empty<bool>();
-        /// <summary> 前のフレームの進捗。ゲージが中央へ戻ったことを見分けるために使う。 </summary>
-        private float _lastNormalizeOffset;
         private float _timeoutBarCount;
-        /// <summary> 1小節のゲージで、中央から消したブロックの数。 </summary>
-        private int _vanishedBlockCount;
         /// <summary> シーンに置いたときの進捗Imageの塗り始めの位置。見た目の案で向きを変える前の値。 </summary>
         private int[] _sceneFillOrigins = Array.Empty<int>();
         private bool _isVanishing;
@@ -965,10 +915,6 @@ namespace KillChord.Runtime.View.InGame.Music
             CreateJustOutlines();
             RebuildTargetBeatFrames();
             _currentOpenIndex = -1;
-            _standingFlags = new bool[_totalBeatBoxCount];
-            _lastNormalizeOffset = 0f;
-            // 作り直したブロックは全て表示されているため、消した数も戻す。
-            _vanishedBlockCount = 0;
             _isVanishing = false;
             ApplyBaseFillOrigins();
             SynchronizeProgressImageWidths();
@@ -1086,71 +1032,6 @@ namespace KillChord.Runtime.View.InGame.Music
         }
 
         /// <summary>
-        ///     波を立てたままにする案で、ブロックを伸ばした高さを求める。
-        /// </summary>
-        /// <param name="index"> 対象ブロック番号。 </param>
-        /// <returns> 伸ばした高さ。 </returns>
-        private float GetStandingSizeDelta(int index)
-        {
-            return ScaleWave(_inTimingSizeDelta) + GetRestSizeDelta(index) - _outTimingSizeDelta;
-        }
-
-        /// <summary>
-        ///     波を立てたままにする案で、ブロックを今の高さから伸ばした高さへ持ち上げ、そのまま止める。
-        /// </summary>
-        /// <param name="index"> 対象ブロック番号。 </param>
-        /// <param name="standingSizeDelta"> 伸ばした高さ。 </param>
-        /// <returns> 生成したモーションのハンドル。 </returns>
-        private MotionHandle CreateStandingMotion(int index, float standingSizeDelta)
-        {
-            float duration = Mathf.Max(0.01f, _effectConfig.JustOvershootDuration);
-            float startSizeDelta = _leftBeatRectTransforms[index].sizeDelta.y;
-            return LSequence.Create()
-                .Append(LMotion.Create(startSizeDelta, standingSizeDelta, duration)
-                    .WithEase(_effectConfig.JustOvershootEase)
-                    .BindToSizeDeltaY(_leftBeatRectTransforms[index]))
-                .Join(LMotion.Create(startSizeDelta, standingSizeDelta, duration)
-                    .WithEase(_effectConfig.JustOvershootEase)
-                    .BindToSizeDeltaY(_rightBeatRectTransforms[index]))
-                .Run(sequence => sequence.WithScheduler(MotionScheduler.UpdateIgnoreTimeScale));
-        }
-
-        /// <summary>
-        ///     立てていた波を、今の高さから通常の高さへまとめて戻す。ゲージが中央へ戻るときに呼ぶ。
-        /// </summary>
-        private void ReturnStandingWave()
-        {
-            if (_handles == null || _leftBeatRectTransforms == null || _rightBeatRectTransforms == null || _effectConfig == null)
-            {
-                return;
-            }
-
-            for (int i = 0; i < _standingFlags.Length && i < _handles.Length; i++)
-            {
-                if (!_standingFlags[i])
-                {
-                    continue;
-                }
-
-                // 伸ばしている途中でも、今の高さから戻す。
-                _handles[i].TryCancel();
-                _standingFlags[i] = false;
-                float startSizeDelta = _leftBeatRectTransforms[i].sizeDelta.y;
-                float restSizeDelta = GetRestSizeDelta(i);
-                _handles[i] = LSequence.Create()
-                    .Append(LMotion.Create(startSizeDelta, restSizeDelta, _outTimingDuration)
-                        .WithEase(_effectConfig.NormalTimingEase)
-                        .BindToSizeDeltaY(_leftBeatRectTransforms[i]))
-                    .Join(LMotion.Create(startSizeDelta, restSizeDelta, _outTimingDuration)
-                        .WithEase(_effectConfig.NormalTimingEase)
-                        .BindToSizeDeltaY(_rightBeatRectTransforms[i]))
-                    .Run(sequence => sequence.WithScheduler(MotionScheduler.UpdateIgnoreTimeScale));
-            }
-
-            _currentOpenIndex = -1;
-        }
-
-        /// <summary>
         ///     ブロックの高さを、波の倍率に合わせて通常の高さへ近づける。
         /// </summary>
         /// <param name="sizeDelta"> 設定どおりの高さ。 </param>
@@ -1161,49 +1042,14 @@ namespace KillChord.Runtime.View.InGame.Music
         }
 
         /// <summary>
-        ///     1小節のゲージで、伸びきったあとからタイムアウトまで、ゲージを中央から消していく。
+        ///     1小節のゲージで、伸びきったあとからタイムアウトまで、伸びた部分（白枠・黒枠・現在色）を中央から消していく。
+        ///     端まで消えた時点がリズムタイムアウトになる。判定の目安になるブロックとJustの枠は消さない。
         /// </summary>
         /// <param name="barProgress"> 前回の入力からの経過（小節単位）。 </param>
         private void UpdateVanish(float barProgress)
         {
-            float vanishLength = _timeoutBarCount - _layout.LengthInBars;
-            float vanishRatio = vanishLength > 0f
-                ? Mathf.Clamp01((barProgress - _layout.LengthInBars) / vanishLength)
-                : 0f;
-            bool isVanishing = vanishRatio > 0f;
-            UpdateVanishProgressImages(isVanishing, vanishRatio);
-
-            // 中央から消えた距離までにあるブロックと、そこにあるJustの枠・帯を隠す。
-            float vanishDistance = vanishRatio * _layout.HalfWidth;
-            int vanishedCount = 0;
-            while (vanishedCount < _totalBeatBoxCount && _layout.GetBlockBoundary(vanishedCount + 1) <= vanishDistance)
-            {
-                vanishedCount++;
-            }
-
-            if (vanishedCount == _vanishedBlockCount)
-            {
-                return;
-            }
-
-            _vanishedBlockCount = vanishedCount;
-            for (int i = 0; i < _totalBeatBoxCount; i++)
-            {
-                bool isVisible = i >= vanishedCount;
-                _leftBeatImages[i].enabled = isVisible;
-                _rightBeatImages[i].enabled = isVisible;
-            }
-
-            for (int i = 0; i < _justBandRectTransforms.Length; i++)
-            {
-                bool isVisible = !IsZoneVanished(_justBandZoneIndices[i], vanishDistance);
-                _justBandRectTransforms[i].gameObject.SetActive(isVisible);
-            }
-
-            for (int i = 0; i < _justOutlineImages.Length; i++)
-            {
-                _justOutlineImages[i].enabled = !IsZoneVanished(_justOutlineZoneIndices[i], vanishDistance);
-            }
+            float vanishRatio = _layout.GetVanishRatio(barProgress, _timeoutBarCount);
+            UpdateVanishProgressImages(vanishRatio > 0f, vanishRatio);
         }
 
         /// <summary>
@@ -1351,30 +1197,12 @@ namespace KillChord.Runtime.View.InGame.Music
         }
 
         /// <summary>
-        ///     判定ゾーンのJustの位置が、中央から消えた距離の内側にあるか判定する。
-        /// </summary>
-        /// <param name="zoneIndex"> 判定ゾーンの番号。 </param>
-        /// <param name="vanishDistance"> 中央から消えた距離。 </param>
-        /// <returns> 消えている場合はtrue。 </returns>
-        private bool IsZoneVanished(int zoneIndex, float vanishDistance)
-        {
-            if (zoneIndex < 0 || zoneIndex >= _justStarts.Length)
-            {
-                return false;
-            }
-
-            float justCenter = (_justStarts[zoneIndex] + _justEnds[zoneIndex]) * 0.5f;
-            return _layout.GetPosition(justCenter) <= vanishDistance;
-        }
-
-        /// <summary>
         ///     ジャストタイミング専用のオーバーシュートと色フラッシュを生成する。
         /// </summary>
         /// <param name="index"> 対象ブロック番号。 </param>
         /// <param name="beatColor"> ブロックの通常色。 </param>
-        /// <param name="endSizeDelta"> 演出のあとに戻す高さ。普段は通常の高さ、波を立てたままにする案では伸ばした高さ。 </param>
         /// <returns> 生成したモーションのハンドル。 </returns>
-        private MotionHandle CreateJustTimingMotion(int index, Color beatColor, float endSizeDelta)
+        private MotionHandle CreateJustTimingMotion(int index, Color beatColor)
         {
             // 各演出の長さは 0 にならないよう下限を設ける。
             float restSizeDelta = GetRestSizeDelta(index);
@@ -1398,10 +1226,10 @@ namespace KillChord.Runtime.View.InGame.Music
                 .Join(LMotion.Create(_effectConfig.FlashColor, beatColor, flashDuration)
                     .WithEase(_effectConfig.FlashEase)
                     .BindToColor(_rightBeatImages[index]))
-                .Append(LMotion.Create(overshootSizeDelta, endSizeDelta, returnDuration)
+                .Append(LMotion.Create(overshootSizeDelta, restSizeDelta, returnDuration)
                     .WithEase(_effectConfig.JustReturnEase)
                     .BindToSizeDeltaY(_leftBeatRectTransforms[index]))
-                .Join(LMotion.Create(overshootSizeDelta, endSizeDelta, returnDuration)
+                .Join(LMotion.Create(overshootSizeDelta, restSizeDelta, returnDuration)
                     .WithEase(_effectConfig.JustReturnEase)
                     .BindToSizeDeltaY(_rightBeatRectTransforms[index]))
                 .Run(sequence => sequence.WithScheduler(MotionScheduler.UpdateIgnoreTimeScale));
