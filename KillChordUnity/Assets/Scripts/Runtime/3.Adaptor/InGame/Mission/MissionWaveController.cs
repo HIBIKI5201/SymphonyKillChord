@@ -1,5 +1,6 @@
 using KillChord.Runtime.Adaptor.InGame.Enemy;
 using KillChord.Runtime.Application.InGame.Mission;
+using KillChord.Runtime.Domain.InGame.Mission;
 using KillChord.Runtime.Domain.InGame.Mission.ClearCondition;
 using System;
 
@@ -41,6 +42,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
             {
                 _waveTimerView.SetAutoSpawnSuppressed(true);
                 _missionRuntimeService.OnObjectiveStepChanged += HandleObjectiveStepChanged;
+                _waveSpawnerState.OnWaveCleared += HandleWaveCleared;
             }
 
             _waveSpawnerState.OnWaveAllCleared += HandleAllEnemyWavesCleared;
@@ -55,6 +57,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
             if (_controlsWaveStart)
             {
                 _missionRuntimeService.OnObjectiveStepChanged -= HandleObjectiveStepChanged;
+                _waveSpawnerState.OnWaveCleared -= HandleWaveCleared;
                 _waveTimerView.SetAutoSpawnSuppressed(false);
             }
         }
@@ -80,13 +83,38 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         /// <param name="stepIndex"> 開始した目標ステップのIndexです。 </param>
         private void HandleObjectiveStepChanged(int stepIndex)
         {
-            ObjectiveSequenceStep step = _objectiveSequence.GetStep(stepIndex);
-            if (step == null || ClearConditionChain.Find<WaveStartClearCondition>(step.Condition) == null)
+            if (!IsWaveStep(stepIndex))
             {
                 return;
             }
 
             _waveSpawnerController.SpawnNextWave();
+        }
+
+        /// <summary>
+        ///     Waveステップを達成する前に敵が全滅したときは、次の敵Waveを補充します。
+        ///     1回のWaveの敵数が必要撃破数に足りなくても、ステップを達成できるようにします。
+        /// </summary>
+        private void HandleWaveCleared()
+        {
+            MissionProgress progress = _missionRuntimeService.MissionProgress;
+            if (progress.IsFinished || !IsWaveStep(progress.ObjectiveStepIndex))
+            {
+                return;
+            }
+
+            _waveSpawnerController.SpawnNextWave();
+        }
+
+        /// <summary>
+        ///     敵Waveを出す目標ステップかどうかを判定します。
+        /// </summary>
+        /// <param name="stepIndex"> 判定する目標ステップのIndexです。 </param>
+        /// <returns> 敵Waveを出すステップの場合はtrueです。 </returns>
+        private bool IsWaveStep(int stepIndex)
+        {
+            ObjectiveSequenceStep step = _objectiveSequence.GetStep(stepIndex);
+            return step != null && ClearConditionChain.Contains<WaveStartClearCondition>(step.Condition);
         }
     }
 }

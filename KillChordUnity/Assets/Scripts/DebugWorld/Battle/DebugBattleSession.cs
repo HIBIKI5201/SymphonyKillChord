@@ -1,5 +1,7 @@
+using KillChord.DebugWorld.Experiment;
 using KillChord.Runtime.Application.InGame.Enemy;
 using KillChord.Runtime.Application.InGame.Mission;
+using KillChord.Runtime.Application.Persistent.Experiment;
 using KillChord.Runtime.Application.Persistent.Savedata;
 using SymphonyFramework.PartituraModule;
 using System;
@@ -12,7 +14,7 @@ namespace KillChord.DebugWorld.Battle
     public static class DebugBattleSession
     {
         /// <summary>
-        ///     戦闘設定を登録し、次のインゲームで敵Waveの差し替えとセーブの停止を有効にします。
+        ///     戦闘設定を登録し、次のインゲームで敵Waveの差し替え・セーブの停止・試遊設定の差し替えを有効にします。
         /// </summary>
         /// <param name="overrides"> 登録する戦闘設定です。 </param>
         public static void Begin(DebugBattleOverrides overrides)
@@ -22,10 +24,11 @@ namespace KillChord.DebugWorld.Battle
             End();
             Partitura.Register<IEnemyWavesOverride>(overrides, LifetimeEnum.Persistent);
             Partitura.Register<ISaveSuppression>(overrides, LifetimeEnum.Persistent);
+            Partitura.Register<IGaugeGazeExperimentSettingsOverride>(new DebugGaugeGazeExperimentOverride(), LifetimeEnum.Persistent);
         }
 
         /// <summary>
-        ///     ミッションの差し替えを登録し、次のインゲームで別のミッションを遊び、セーブを止めます。
+        ///     ミッションの差し替えを登録し、次のインゲームで別のミッションを遊び、セーブを止め、試遊設定を差し替えます。
         /// </summary>
         /// <param name="overrides"> 登録するミッションの差し替えです。 </param>
         public static void BeginMission(DebugMissionOverrides overrides)
@@ -35,6 +38,7 @@ namespace KillChord.DebugWorld.Battle
             End();
             Partitura.Register<IMissionDefinitionOverride>(overrides, LifetimeEnum.Persistent);
             Partitura.Register<ISaveSuppression>(overrides, LifetimeEnum.Persistent);
+            Partitura.Register<IGaugeGazeExperimentSettingsOverride>(new DebugGaugeGazeExperimentOverride(), LifetimeEnum.Persistent);
         }
 
         /// <summary>
@@ -52,6 +56,12 @@ namespace KillChord.DebugWorld.Battle
                 && wavesOverride is DebugBattleOverrides)
             {
                 Partitura.Unregister<IEnemyWavesOverride>();
+            }
+
+            if (Partitura.TryGet(out IGaugeGazeExperimentSettingsOverride settingsOverride)
+                && settingsOverride is DebugGaugeGazeExperimentOverride)
+            {
+                Partitura.Unregister<IGaugeGazeExperimentSettingsOverride>();
             }
 
             if (Partitura.TryGet(out ISaveSuppression saveSuppression)
