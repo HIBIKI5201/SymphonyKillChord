@@ -9,7 +9,7 @@ namespace KillChord.Runtime.View.InGame.Music
     ///     音楽の拍に合わせて振り子が往復する、メトロノーム型のリズムUIのViewです。チュートリアルでリズムゲージの代わりに出します。
     ///     <para>
     ///         課題の拍子の1拍ごとに、端から反対の端まで半往復します。拍の頭（ジャスト）で必ずどちらかの端に来るので、
-    ///         ジャストの目印と範囲は両端だけに置きます。位置は曲の先頭から数えた絶対位相で、Presenterが求めます。
+    ///         ジャストの目印と、成功範囲の枠は両端だけに置きます。ジャスト範囲は描きません。位置は曲の先頭から数えた絶対位相で、Presenterが求めます。
     ///         振り子は等速で動き、端では跳ね返る演出を出します。行き先の端の目印を強調し、離れていく端を薄くします。
     ///         スプライトを使わず、細長い四角を並べて作ります。
     ///     </para>
@@ -150,7 +150,7 @@ namespace KillChord.Runtime.View.InGame.Music
         }
 
         /// <summary>
-        ///     弧・目印・ジャスト範囲の枠・振り子の棒・支点を作ります。
+        ///     弧・目印・成功範囲の枠・振り子の棒・支点を作ります。
         /// </summary>
         private void BuildParts()
         {
@@ -165,7 +165,7 @@ namespace KillChord.Runtime.View.InGame.Music
                 PlaceOnArc(segment, degrees, _armLength, new Vector2(segmentLength, ARC_THICKNESS));
             }
 
-            // ジャスト範囲の枠は、両端に短い弧を作っておく。
+            // 成功範囲の枠は、両端に短い弧を作っておく。
             int windowCount = END_COUNT * WINDOW_SEGMENTS_PER_END;
             _windowImages = new Image[windowCount];
             _windowRects = new RectTransform[windowCount];
@@ -198,15 +198,15 @@ namespace KillChord.Runtime.View.InGame.Music
         }
 
         /// <summary>
-        ///     両端の目印とジャスト範囲の枠を、拍子に合わせて出し直します。
+        ///     両端の目印と成功範囲の枠を、拍子に合わせて出し直します。
         ///     <para>
-        ///         1拍で弧の端から端まで動くので、小節単位のジャスト範囲は拍子の数を掛けると弧の上の長さになります。
+        ///         1拍で弧の端から端まで動くので、小節単位の成功範囲は拍子の数を掛けると弧の上の長さになります。
         ///         拍の頭の前後どちらの範囲も、端で折り返して同じ端の内側に重なるので、長い方の幅を端から内側へ描きます。
         ///     </para>
         /// </summary>
         /// <param name="markCount"> 拍子（1小節の拍の数）です。0なら目印を出しません。 </param>
-        /// <param name="windowStartOffset"> 拍の頭からジャスト範囲の始まりまでの差（小節単位）です。 </param>
-        /// <param name="windowEndOffset"> 拍の頭からジャスト範囲の終わりまでの差（小節単位）です。 </param>
+        /// <param name="windowStartOffset"> 拍の頭から成功範囲の始まりまでの差（小節単位）です。 </param>
+        /// <param name="windowEndOffset"> 拍の頭から成功範囲の終わりまでの差（小節単位）です。 </param>
         private void LayoutMarks(int markCount, float windowStartOffset, float windowEndOffset)
         {
             _renderedMarkCount = markCount;
