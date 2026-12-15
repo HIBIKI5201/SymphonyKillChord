@@ -4,7 +4,6 @@ using R3;
 using System;
 using TMPro;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
 namespace KillChord.Runtime.View.InGame.Combo
 {
@@ -48,33 +47,33 @@ namespace KillChord.Runtime.View.InGame.Combo
                       // 表示する最小のコンボ数に満たない間は非表示にする。
                       bool isVisible = comboCount >= comboVisibleCount;
                       _comboRoot.SetActive(isVisible);
+                      // コンボはジャスト攻撃・ジャスト回避のときだけ増えるため、増えたかどうかで演出を出し分ける。
+                      bool isIncreased = comboCount > _previousComboCount;
+                      _previousComboCount = comboCount;
                       if (!isVisible)
                       {
                           _comboText.SetText(string.Empty);
                           return;
                       }
 
-                      // コンボ数を表示し、段階が上がったときは弾ませ、それ以外は文字を揺らす演出を再生する。
+                      // コンボ数を表示し、段階が上がったときは大きく、それ以外の加算では軽く弾ませて光らせる。
                       _comboText.SetText("{0}", comboCount);
                       if (TryPlayTierEffect(comboCount))
                       {
                           return;
                       }
 
-                      _handle = LSequence.Create()
-                        .Join(LMotion.Punch.Create(0f, 5f, 0.1f)
-                            .WithFrequency(Random.Range(2, 5))
-                            .BindToAnchoredPositionX(_comboText.rectTransform))
-                        .Join(LMotion.Punch.Create(0f, 5f, 0.1f)
-                            .WithFrequency(Random.Range(2, 5))
-                            .BindToAnchoredPositionY(_comboText.rectTransform))
-                        .Run();
+                      if (isIncreased)
+                      {
+                          PlayJustEffect();
+                      }
                   });
         }
 
         private const float TIER_PUNCH_SCALE = 0.6f;
         private const float TIER_PUNCH_DURATION = 0.25f;
         private const int TIER_PUNCH_FREQUENCY = 3;
+        private const int JUST_PUNCH_FREQUENCY = 2;
 
         [SerializeField, Tooltip("コンボ数を表示するテキストです。")]
         private TextMeshProUGUI _comboText;
@@ -91,7 +90,17 @@ namespace KillChord.Runtime.View.InGame.Combo
             new Color(1f, 0.45f, 0.85f),
         };
 
+        [SerializeField, Tooltip("ジャスト攻撃・ジャスト回避でコンボが増えたときに光らせる色。薄い金色。")]
+        private Color _justFlashColor = new Color(0.91f, 0.835f, 0.639f, 1f);
+
+        [SerializeField, Min(0f), Tooltip("ジャスト攻撃・ジャスト回避でコンボが増えたときに拡大する量。0.18で約1.18倍。")]
+        private float _justPunchScale = 0.18f;
+
+        [SerializeField, Min(0.01f), Tooltip("ジャスト攻撃・ジャスト回避でコンボが増えたときの演出の長さ（秒）。")]
+        private float _justEffectDuration = 0.2f;
+
         private int _currentTier;
+        private int _previousComboCount;
         private GameObject _comboRoot;
         private ComboHudViewModel _comboHudViewModel;
         private IDisposable _comboDisposable;
@@ -130,6 +139,22 @@ namespace KillChord.Runtime.View.InGame.Combo
                 .WithFrequency(TIER_PUNCH_FREQUENCY)
                 .BindToLocalScale(_comboText.rectTransform);
             return true;
+        }
+
+        /// <summary>
+        ///     ジャスト攻撃・ジャスト回避でコンボが増えたときに、薄い金色から段階の色へ戻しながら軽く弾ませる。
+        /// </summary>
+        private void PlayJustEffect()
+        {
+            Color baseColor = _comboText.color;
+            _handle = LSequence.Create()
+                .Join(LMotion.Create(_justFlashColor, baseColor, _justEffectDuration)
+                    .WithEase(Ease.InQuad)
+                    .BindToColor(_comboText))
+                .Join(LMotion.Punch.Create(Vector3.one, Vector3.one * _justPunchScale, _justEffectDuration)
+                    .WithFrequency(JUST_PUNCH_FREQUENCY)
+                    .BindToLocalScale(_comboText.rectTransform))
+                .Run();
         }
 
         /// <summary>

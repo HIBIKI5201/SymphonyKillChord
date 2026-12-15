@@ -56,7 +56,7 @@ namespace KillChord.Runtime.View.InGame.PostEffect
         }
 
         /// <summary>
-        ///     ジャスト回避の全画面Vignetteを、設定したシアン系の色・強さ・時間で再生する。
+        ///     ジャスト回避の全画面Vignetteを、設定した薄い金色・強さ・時間で再生する。
         /// </summary>
         public void PlayJustDodge()
         {
