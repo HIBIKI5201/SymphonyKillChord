@@ -26,6 +26,19 @@ Snapshots include scene/frame/time, HP, rhythm history, targets, mission progres
 
 `monitor-start --run-id <UUID> --seconds 900`, `monitor-status`, and `monitor-stop --run-id <UUID>` expose observation without the JS loop. Export evidence before starting another monitor, which resets bounded history. The monitor and attack queue each enforce deadlines even if JS disconnects.
 
+## Debug states
+
+Keep a session alive or set up a boundary case without playing toward it. Needs PlayMode with a living player:
+
+```powershell
+node .agents/skills/skc-ai-debug-attack-queue/scripts/ai-debug-qa.mjs state --player-invincible on --player-attack-multiplier 3
+node .agents/skills/skc-ai-debug-attack-queue/scripts/ai-debug-qa.mjs state --enemy-invincible on
+node .agents/skills/skc-ai-debug-attack-queue/scripts/ai-debug-qa.mjs state --player-health 10 --player-barrier 20
+node .agents/skills/skc-ai-debug-attack-queue/scripts/ai-debug-qa.mjs state --clear
+```
+
+Options are applied in order as separate calls, so a rejected one leaves the earlier ones applied. `--clear` removes invincibility and the multiplier, not HP or barrier changes. Player states belong to the current player: apply them again after a stage reload. Every snapshot reports them in `sections.debugStates`. `usedInThisPlay: true` means the play was assisted; never use its damage, survival or clear results as a QA pass.
+
 ## UI operations
 
 Get `sections.ui.value.buttons` from a fresh snapshot and pass its `entityId` (a decimal string) as `--id`:

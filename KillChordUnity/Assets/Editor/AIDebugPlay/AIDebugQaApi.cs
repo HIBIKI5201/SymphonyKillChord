@@ -32,6 +32,7 @@ namespace KillChord.Editor.AIDebugPlay
             Add(sections, "targets", AIDebugCombatSnapshot.ReadTargets);
             Add(sections, "sequence", AIDebugCombatSnapshot.ReadSequence);
             Add(sections, "save", AIDebugSaveSnapshot.Read);
+            Add(sections, "debugStates", AIDebugStateOverrides.Read);
             sections.Add("observedCombat", AIDebugQaMonitor.ReadCombat());
             if (includeUi) { Add(sections, "ui", AIDebugUi.Read); }
             // 環境情報と合わせて JSON にまとめる。
