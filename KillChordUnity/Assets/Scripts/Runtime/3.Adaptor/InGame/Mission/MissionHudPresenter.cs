@@ -2,6 +2,7 @@ using KillChord.Runtime.Adaptor.Persistent.Localization;
 using KillChord.Runtime.Application.InGame.Mission;
 using KillChord.Runtime.Domain.InGame.Mission;
 using KillChord.Runtime.Domain.InGame.Mission.ClearCondition;
+using System;
 
 namespace KillChord.Runtime.Adaptor.InGame.Mission
 {
@@ -55,6 +56,8 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
 
         private const string PROGRESS_COUNT_FORMAT_KEY = "ui.mission.progress_count_format";
         private const string PROGRESS_COUNT_FORMAT_FALLBACK = "{0}({1}/{2}回)";
+        private const string PROGRESS_DISTANCE_FORMAT_KEY = "ui.mission.progress_distance_format";
+        private const string PROGRESS_DISTANCE_FORMAT_FALLBACK = "{0}({1}/{2}m)";
 
         /// <summary> ミッションランタイムサービス。 </summary>
         private readonly MissionRuntimeService _missionRuntimeService;
@@ -74,6 +77,21 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
             if (string.IsNullOrWhiteSpace(step?.GuideMessageText))
             {
                 return _missionRuntimeService.MissionDefinition.MainMissionText;
+            }
+
+            // 移動の目標は、ステップを始めてから歩いた距離を「0/5m」のように添える。
+            MovedDistanceClearCondition distanceCondition =
+                ClearConditionChain.Find<MovedDistanceClearCondition>(step.Condition);
+            if (distanceCondition != null)
+            {
+                int movedMeters = (int)Math.Floor(distanceCondition.GetStepDistance(_missionRuntimeService.MissionProgress));
+                return UiText.Format(
+                    _textProvider,
+                    PROGRESS_DISTANCE_FORMAT_KEY,
+                    PROGRESS_DISTANCE_FORMAT_FALLBACK,
+                    step.GuideMessageText,
+                    movedMeters,
+                    distanceCondition.RequiredDistance);
             }
 
             if (step.Condition is IObjectiveProgressReporter progressReporter
