@@ -6,7 +6,7 @@ namespace KillChord.Editor.AIDebugPlay
 {
     /// <summary>
     ///     AI 向けデバッグプレイを Unity CLI（unity command skc_qa ...）から使うためのコマンドです。
-    ///     処理は AIDebugQaApi・AIDebugAttackQueue・AIDebugQaMonitor に任せ、応答の JSON も変えずに返します。
+    ///     処理は AIDebugQaApi・AIDebugAttackQueue・AIDebugQaMonitor・AIDebugStateOverrides に任せ、応答の JSON も変えずに返します。
     ///     要求を断ったときも終了コードは 0 で、成否は JSON の success で表します。
     /// </summary>
     internal static class AIDebugQaCliCommands
@@ -153,6 +153,100 @@ namespace KillChord.Editor.AIDebugPlay
             [CliArg(EXPECTED_ASSETS_PATH, EXPECTED_ASSETS_PATH_HELP)] string expectedAssetsPath = null)
         {
             return WriteResponse(cmd, expectedAssetsPath, () => AIDebugQaMonitor.Stop(runId));
+        }
+
+        /// <summary>
+        ///     プレイヤーの無敵を切り替えます。
+        /// </summary>
+        /// <param name="cmd"> コマンドの実行情報です。 </param>
+        /// <param name="isEnabled"> 無敵にする場合は true です。 </param>
+        /// <param name="expectedAssetsPath"> 操作したいプロジェクトの Assets フォルダです。空なら照合しません。 </param>
+        /// <returns> 終了コードです。 </returns>
+        [CliCommand(GROUP, "player_invincible", "Turn player invincibility on or off.", Effect = CommandEffect.Idempotent)]
+        internal static ExitCode SetPlayerInvincible(
+            CommandContext cmd,
+            [CliArg("enabled", "true to make the player invincible", Required = true)] bool isEnabled,
+            [CliArg(EXPECTED_ASSETS_PATH, EXPECTED_ASSETS_PATH_HELP)] string expectedAssetsPath = null)
+        {
+            return WriteResponse(cmd, expectedAssetsPath, () => AIDebugStateOverrides.SetPlayerInvincible(isEnabled));
+        }
+
+        /// <summary>
+        ///     出現中の敵と、これから出現する敵の無敵を切り替えます。
+        /// </summary>
+        /// <param name="cmd"> コマンドの実行情報です。 </param>
+        /// <param name="isEnabled"> 無敵にする場合は true です。 </param>
+        /// <param name="expectedAssetsPath"> 操作したいプロジェクトの Assets フォルダです。空なら照合しません。 </param>
+        /// <returns> 終了コードです。 </returns>
+        [CliCommand(GROUP, "enemy_invincible", "Turn invincibility of current and future enemies on or off.", Effect = CommandEffect.Idempotent)]
+        internal static ExitCode SetEnemyInvincible(
+            CommandContext cmd,
+            [CliArg("enabled", "true to make enemies invincible", Required = true)] bool isEnabled,
+            [CliArg(EXPECTED_ASSETS_PATH, EXPECTED_ASSETS_PATH_HELP)] string expectedAssetsPath = null)
+        {
+            return WriteResponse(cmd, expectedAssetsPath, () => AIDebugStateOverrides.SetEnemyInvincible(isEnabled));
+        }
+
+        /// <summary>
+        ///     プレイヤーの現在 HP を変えます。
+        /// </summary>
+        /// <param name="cmd"> コマンドの実行情報です。 </param>
+        /// <param name="value"> 0 より大きく最大 HP 以下の値です。 </param>
+        /// <param name="expectedAssetsPath"> 操作したいプロジェクトの Assets フォルダです。空なら照合しません。 </param>
+        /// <returns> 終了コードです。 </returns>
+        [CliCommand(GROUP, "player_health", "Set the current HP of the living player.", Effect = CommandEffect.Idempotent)]
+        internal static ExitCode SetPlayerHealth(
+            CommandContext cmd,
+            [CliArg("value", "HP above 0, up to the maximum", Required = true)] float value,
+            [CliArg(EXPECTED_ASSETS_PATH, EXPECTED_ASSETS_PATH_HELP)] string expectedAssetsPath = null)
+        {
+            return WriteResponse(cmd, expectedAssetsPath, () => AIDebugStateOverrides.SetPlayerHealth(value));
+        }
+
+        /// <summary>
+        ///     プレイヤーのバリア量を変えます。
+        /// </summary>
+        /// <param name="cmd"> コマンドの実行情報です。 </param>
+        /// <param name="value"> 0 以上のバリア量です。 </param>
+        /// <param name="expectedAssetsPath"> 操作したいプロジェクトの Assets フォルダです。空なら照合しません。 </param>
+        /// <returns> 終了コードです。 </returns>
+        [CliCommand(GROUP, "player_barrier", "Set the player barrier. 0 removes it.", Effect = CommandEffect.Idempotent)]
+        internal static ExitCode SetPlayerBarrier(
+            CommandContext cmd,
+            [CliArg("value", "Barrier amount, capped at the maximum HP", Required = true)] float value,
+            [CliArg(EXPECTED_ASSETS_PATH, EXPECTED_ASSETS_PATH_HELP)] string expectedAssetsPath = null)
+        {
+            return WriteResponse(cmd, expectedAssetsPath, () => AIDebugStateOverrides.SetPlayerBarrier(value));
+        }
+
+        /// <summary>
+        ///     プレイヤーの与ダメージ倍率を変えます。
+        /// </summary>
+        /// <param name="cmd"> コマンドの実行情報です。 </param>
+        /// <param name="value"> 0 以上 1000 以下の倍率です。1 で元に戻します。 </param>
+        /// <param name="expectedAssetsPath"> 操作したいプロジェクトの Assets フォルダです。空なら照合しません。 </param>
+        /// <returns> 終了コードです。 </returns>
+        [CliCommand(GROUP, "player_attack_multiplier", "Multiply damage dealt by the player. 1 restores it.", Effect = CommandEffect.Idempotent)]
+        internal static ExitCode SetPlayerAttackMultiplier(
+            CommandContext cmd,
+            [CliArg("value", "Multiplier (0-1000)", Required = true)] float value,
+            [CliArg(EXPECTED_ASSETS_PATH, EXPECTED_ASSETS_PATH_HELP)] string expectedAssetsPath = null)
+        {
+            return WriteResponse(cmd, expectedAssetsPath, () => AIDebugStateOverrides.SetPlayerAttackMultiplier(value));
+        }
+
+        /// <summary>
+        ///     付与した無敵と与ダメージ倍率を外します。HP とバリアは戻しません。
+        /// </summary>
+        /// <param name="cmd"> コマンドの実行情報です。 </param>
+        /// <param name="expectedAssetsPath"> 操作したいプロジェクトの Assets フォルダです。空なら照合しません。 </param>
+        /// <returns> 終了コードです。 </returns>
+        [CliCommand(GROUP, "state_clear", "Remove invincibility and the attack multiplier set by these commands.", Effect = CommandEffect.Idempotent)]
+        internal static ExitCode ClearStates(
+            CommandContext cmd,
+            [CliArg(EXPECTED_ASSETS_PATH, EXPECTED_ASSETS_PATH_HELP)] string expectedAssetsPath = null)
+        {
+            return WriteResponse(cmd, expectedAssetsPath, AIDebugStateOverrides.Clear);
         }
 
         /// <summary>

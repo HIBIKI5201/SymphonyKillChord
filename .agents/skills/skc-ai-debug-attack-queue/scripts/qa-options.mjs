@@ -22,3 +22,19 @@ export function numberOption(options, key, fallback, minimum, maximum, integer =
   }
   return value;
 }
+
+/** state の指定を、呼び出す専用コマンドの列に変える。--clear は付与より先に行う。 */
+export function stateRequests(options) {
+  const requests = options.clear ? [['state_clear']] : [];
+  for (const key of ['player-invincible', 'enemy-invincible']) {
+    if (options[key] === undefined) { continue; }
+    if (options[key] !== 'on' && options[key] !== 'off') { throw new Error(`--${key} must be on or off`); }
+    requests.push([key.replaceAll('-', '_'), { enabled: options[key] === 'on' }]);
+  }
+  for (const [key, maximum] of [['player-health', 1e6], ['player-barrier', 1e6], ['player-attack-multiplier', 1000]]) {
+    if (options[key] === undefined) { continue; }
+    requests.push([key.replaceAll('-', '_'), { value: numberOption(options, key, undefined, 0, maximum) }]);
+  }
+  if (requests.length === 0) { throw new Error('state requires at least one option'); }
+  return requests;
+}

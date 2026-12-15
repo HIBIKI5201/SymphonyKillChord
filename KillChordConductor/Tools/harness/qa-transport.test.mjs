@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import test from 'node:test';
+import { stateRequests } from '../../../.agents/skills/skc-ai-debug-attack-queue/scripts/qa-options.mjs';
 import { buildArguments, decodeResponse } from '../../../.agents/skills/skc-ai-debug-attack-queue/scripts/qa-transport.mjs';
 
 test('専用コマンドの引数を組み立て、値を加工せずに渡す', () => {
@@ -23,4 +24,13 @@ test('文字列で包まれた応答 JSON を読み、拒否は応答付きの�
     return true;
   });
   assert.throws(() => decodeResponse('{"unexpected":1}'));
+});
+
+test('状態付与の指定を専用コマンドの列に変え、不正な値は拒否する', () => {
+  assert.deepEqual(stateRequests({ 'player-invincible': 'on', 'player-attack-multiplier': '3', clear: true }), [
+    ['state_clear'], ['player_invincible', { enabled: true }], ['player_attack_multiplier', { value: 3 }],
+  ]);
+  assert.throws(() => stateRequests({ 'enemy-invincible': 'true' }));
+  assert.throws(() => stateRequests({ 'player-health': '-1' }));
+  assert.throws(() => stateRequests({}));
 });
