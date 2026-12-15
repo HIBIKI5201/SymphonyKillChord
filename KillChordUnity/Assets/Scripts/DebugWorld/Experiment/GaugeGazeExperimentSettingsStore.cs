@@ -1,11 +1,12 @@
 using KillChord.Runtime.Domain.Persistent.Experiment;
 using UnityEngine;
 
-namespace KillChord.Runtime.InfraStructure.Persistent.Experiment
+namespace KillChord.DebugWorld.Experiment
 {
     /// <summary>
     ///     ゲージ注視の改善案の切り替えを、端末のPlayerPrefsに読み書きするクラスです。
     ///     試遊用の設定のため、セーブデータには含めません。
+    ///     <para> 裏世界だけが読み書きし、本番のプレイは読みません。 </para>
     /// </summary>
     public sealed class GaugeGazeExperimentSettingsStore
     {
