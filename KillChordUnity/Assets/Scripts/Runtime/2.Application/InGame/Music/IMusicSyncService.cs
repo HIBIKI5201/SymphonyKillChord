@@ -28,6 +28,17 @@ namespace KillChord.Runtime.Application.InGame.Music
         void ResetPlayback();
 
         /// <summary>
+        ///     曲のビート同期情報からBPMが分かったときに、リズムの定義を置き換える。
+        /// </summary>
+        /// <param name="rhythmDefinition"> 新しいリズムの定義。 </param>
+        void SetRhythmDefinition(RhythmDefinition rhythmDefinition);
+
+        /// <summary>
+        ///     ジャスト回避の報酬として、入力履歴を残したままリズムタイムアウトまでの猶予を戻す。
+        /// </summary>
+        void ExtendRhythmTimeout();
+
+        /// <summary>
         ///     履歴の長さを取得する。
         /// </summary>
         /// <returns> 履歴の数。 </returns>

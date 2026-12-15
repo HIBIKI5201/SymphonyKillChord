@@ -2,6 +2,7 @@ using KillChord.Runtime.Domain.InGame.Enemy;
 using KillChord.Runtime.InfraStructure.InGame.Character;
 using KillChord.Runtime.InfraStructure.InGame.Mission;
 using KillChord.Runtime.Utility.Identity;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace KillChord.Runtime.InfraStructure.InGame.Enemy
@@ -19,6 +20,11 @@ namespace KillChord.Runtime.InfraStructure.InGame.Enemy
 
         /// <summary> 敵の処理種別です。 </summary>
         public EnemyType EnemyType => _enemyType;
+
+        /// <summary>
+        ///     敵の種別タグです。プレハブを分けずに、歩兵・砲兵・ボス・マーク付きなどを判別するために使います。
+        /// </summary>
+        public EnemyTag Tags => _tags;
 
         /// <summary> 使用する敵プレハブです。 </summary>
         public GameObject ViewPrefab => _viewPrefab;
@@ -38,6 +44,12 @@ namespace KillChord.Runtime.InfraStructure.InGame.Enemy
         /// <summary> 通常攻撃用の音楽仕様です。 </summary>
         public EnemyMusicSpecAsset BattleMusicSpec => _battleMusicSpec;
 
+        /// <summary>
+        ///     1回の攻撃で撃つ砲弾ごとの着弾タイミングです。空の場合は砲弾プレハブの既定タイミングで1発撃ちます。
+        /// </summary>
+        public IReadOnlyList<EnemyMusicSpecAsset> ShellDetonateMusicSpecs =>
+            _shellDetonateMusicSpecs ?? System.Array.Empty<EnemyMusicSpecAsset>();
+
         /// <summary> 撃破時に通知するミッションキーです。 </summary>
         public EnemyMissionKeyAsset MissionKey => _missionKey;
 
@@ -56,6 +68,9 @@ namespace KillChord.Runtime.InfraStructure.InGame.Enemy
         [SerializeField, Tooltip("使用する敵の処理種別です。")]
         private EnemyType _enemyType;
 
+        [SerializeField, Tooltip("敵の種別タグです。複数選べます（例：マーク付き砲兵は Artillery と Marked）。")]
+        private EnemyTag _tags;
+
         [SerializeField, Tooltip("この敵定義が使用する敵プレハブです。")]
         private GameObject _viewPrefab;
 
@@ -73,6 +88,9 @@ namespace KillChord.Runtime.InfraStructure.InGame.Enemy
 
         [SerializeField, Tooltip("通常攻撃に使用する音楽仕様です。")]
         private EnemyMusicSpecAsset _battleMusicSpec;
+
+        [SerializeField, Tooltip("砲兵が1回の攻撃で撃つ砲弾ごとの着弾タイミングです。要素数が発射数になります。空の場合は砲弾プレハブの既定タイミングで1発撃ちます。")]
+        private EnemyMusicSpecAsset[] _shellDetonateMusicSpecs;
 
         [SerializeField, Tooltip("この敵を撃破した際にMissionへ通知するキーです。")]
         private EnemyMissionKeyAsset _missionKey;

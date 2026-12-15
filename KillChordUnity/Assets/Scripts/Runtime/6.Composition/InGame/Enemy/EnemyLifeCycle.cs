@@ -13,6 +13,7 @@ using KillChord.Runtime.Domain.InGame.Battle;
 using KillChord.Runtime.Domain.InGame.Character;
 using KillChord.Runtime.Domain.InGame.Enemy;
 using KillChord.Runtime.Domain.InGame.Mission;
+using KillChord.Runtime.Domain.InGame.Music;
 using KillChord.Runtime.InfraStructure.InGame.Character;
 using KillChord.Runtime.InfraStructure.InGame.Enemy;
 using KillChord.Runtime.InfraStructure.InGame.Mission;
@@ -62,6 +63,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             _loadedPostAttackBehaviorData = definition.PostAttackBehaviorSpec;
             _loadedEncounterMusicData = definition.EncounterMusicSpec;
             _loadedBattleMusicData = definition.BattleMusicSpec;
+            _shellDetonateSpecs = ShellFactory.CreateMusicSpecs(definition.ShellDetonateMusicSpecs);
             _loadedMissionKeyAsset = definition.MissionKey;
             _attackIndex = definition.AttackIndex;
 
@@ -166,7 +168,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             _attackReservationUsecase = attackReservationUsecase;
 
 
-            EnemyBattleState battleState = new EnemyBattleState(_enemyEntity, targetEntity, attackDefinition, _useDiscoverySystem);
+            EnemyBattleState battleState = new EnemyBattleState(_enemyEntity, targetEntity, attackDefinition, _useDiscoverySystem, _shellDetonateSpecs);
             _battleState = battleState;
 
             // AttackController生成用コンテキスト
@@ -218,6 +220,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             _raycastView.Initialize(
                 target,
                 spec.AttackRangeMax.Value,
+                _loadedMoveData.AttackHitRadius,
                 GetAttackApproach);
 
             if (enemyType == EnemyType.Infantry)
@@ -516,6 +519,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         private EnemyPostAttackBehaviorSpecAsset _loadedPostAttackBehaviorData;
         private EnemyMusicSpecAsset _loadedEncounterMusicData;
         private EnemyMusicSpecAsset _loadedBattleMusicData;
+        private MusicSyncSpec[] _shellDetonateSpecs = Array.Empty<MusicSyncSpec>();
         private EnemyMissionKeyAsset _loadedMissionKeyAsset;
 
         /// <summary>

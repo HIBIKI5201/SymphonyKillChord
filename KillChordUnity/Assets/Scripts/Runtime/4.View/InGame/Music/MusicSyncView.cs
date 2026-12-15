@@ -1,3 +1,4 @@
+using CriWare;
 using KillChord.Runtime.Adaptor.InGame.Music;
 using KillChord.Runtime.Utility.Constant;
 using KillChord.Runtime.Utility.Diagnostics;
@@ -23,7 +24,7 @@ namespace KillChord.Runtime.View.InGame.Music
         /// <param name="musicPlayer"> 音楽プレイヤー。 </param>
         /// <param name="musicSyncState"> 音楽同期状態。 </param>
         /// <param name="musicSyncController"> 音楽同期コントローラー。 </param>
-        /// <param name="testBpm"> テスト用BPM。 </param>
+        /// <param name="testBpm"> BGMのキューからビート同期情報を取れないときに使う予備のBPM。 </param>
         /// <param name="beatOffsetSeconds"> 音源先頭から最初の小節頭までの秒数。 </param>
         public void Bind(
             MusicPlayer musicPlayer,
@@ -66,6 +67,12 @@ namespace KillChord.Runtime.View.InGame.Music
         private MusicSyncController _musicSyncController;
         /// <summary> ずれを調べるログを最後に出した小節の番号です。まだ出していない場合は-1です。 </summary>
         private long _lastDriftLogBarIndex = -1;
+        /// <summary> ずれを調べるログで、前のフレームに取得したビート同期の拍の進捗です。 </summary>
+        private float _lastBeatSyncProgress = -1f;
+        /// <summary> ずれを調べるログで、1小節の間にビート同期の拍の進捗が変わった回数です。 </summary>
+        private int _beatSyncProgressChangeCount;
+        /// <summary> ずれを調べるログで、1小節の間のフレーム数です。 </summary>
+        private int _driftLogFrameCount;
 
         /// <summary> ずれを調べるログで、曲の中の位置を求めるときの1周の小節数です。BGMの波形は16小節で1周します。 </summary>
         private const int DRIFT_LOG_LOOP_BAR_COUNT = 16;
@@ -88,7 +95,7 @@ namespace KillChord.Runtime.View.InGame.Music
                 return;
             }
 
-            double playbackTime = _musicPlayer.Time;
+            double playbackTime = ReadPlaybackTime();
             if (playbackTime < 0d)
             {
                 _musicSyncController.ResetPlayback();
@@ -97,6 +104,30 @@ namespace KillChord.Runtime.View.InGame.Music
 
             _musicSyncController.Tick(playbackTime, Time.unscaledDeltaTime);
             LogDriftPerBar(playbackTime);
+        }
+
+        /// <summary>
+        ///     音楽の再生位置を秒で求める。
+        ///     BGMのキューにビート同期情報があれば、その小節・拍・拍の進捗とBPMを正とし（#2369）、
+        ///     取れないときは再生開始からの経過時間と予備のBPMを使う。
+        /// </summary>
+        /// <returns> 音楽の再生位置（秒）。 </returns>
+        private double ReadPlaybackTime()
+        {
+            double elapsedPlayTime = _musicPlayer.Time;
+            if (!_musicPlayer.TryGetBeatSyncInfo(out CriAtomExBeatSync.Info beatSync))
+            {
+                return _musicSyncController.ResolvePlayTime(elapsedPlayTime);
+            }
+
+            return _musicSyncController.ResolvePlayTime(
+                elapsedPlayTime,
+                (int)beatSync.barCount,
+                (int)beatSync.beatCount,
+                beatSync.beatProgress,
+                (int)beatSync.numBeats,
+                beatSync.bpm,
+                Time.unscaledDeltaTime);
         }
 
         /// <summary>
@@ -113,6 +144,15 @@ namespace KillChord.Runtime.View.InGame.Music
                 return;
             }
 
+            // ビート同期の拍の進捗が、フレームごとにどれだけ細かく更新されるかを数える（#2369 の事前確認）。
+            bool hasBeatSync = _musicPlayer.TryGetBeatSyncInfo(out CriAtomExBeatSync.Info beatSync);
+            _driftLogFrameCount++;
+            if (hasBeatSync && !Mathf.Approximately(beatSync.beatProgress, _lastBeatSyncProgress))
+            {
+                _beatSyncProgressChangeCount++;
+                _lastBeatSyncProgress = beatSync.beatProgress;
+            }
+
             long barIndex = (long)System.Math.Floor((playbackTime - _beatOffsetSeconds) / barLength);
             if (barIndex == _lastDriftLogBarIndex)
             {
@@ -120,6 +160,12 @@ namespace KillChord.Runtime.View.InGame.Music
             }
 
             _lastDriftLogBarIndex = barIndex;
+            string beatSyncText = hasBeatSync
+                ? $"CRI小節={beatSync.barCount} CRI拍={beatSync.beatCount} 拍の進捗={beatSync.beatProgress:F3} CRI_BPM={beatSync.bpm} 拍子={beatSync.numBeats} オフセット={beatSync.offset}ms ラベル={beatSync.label} 進捗の更新={_beatSyncProgressChangeCount}/{_driftLogFrameCount}フレーム ゲームの拍={_musicSyncState.AccurateBeat:F3}"
+                : "CRIビート同期=取得できない";
+            _beatSyncProgressChangeCount = 0;
+            _driftLogFrameCount = 0;
+            DevLog.Log($"[MusicBeatSync] 小節={barIndex} {beatSyncText}");
             double loopLength = barLength * DRIFT_LOG_LOOP_BAR_COUNT;
             double positionInLoop = playbackTime - _beatOffsetSeconds;
             positionInLoop -= System.Math.Floor(positionInLoop / loopLength) * loopLength;
@@ -143,8 +189,12 @@ namespace KillChord.Runtime.View.InGame.Music
         {
             _hasMusicCue = !string.IsNullOrEmpty(cueName);
             _lastDriftLogBarIndex = -1;
+            _lastBeatSyncProgress = -1f;
+            _beatSyncProgressChangeCount = 0;
+            _driftLogFrameCount = 0;
             _musicSyncController.ResetPlayback();
-            _musicSyncState.SetRhythm(_testBpm, _beatOffsetSeconds);
+            _musicSyncController.ResetBeatClock();
+            _musicSyncController.SetRhythm(_testBpm, _beatOffsetSeconds);
         }
     }
 }

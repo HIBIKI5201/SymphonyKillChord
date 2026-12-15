@@ -186,7 +186,12 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
                     entry.MusicData.TimeSignature,
                     entry.MusicData.TargetBeat);
 
-                EnemyBattleState patternState = new EnemyBattleState(_enemyEntity, targetEntity, definition);
+                EnemyBattleState patternState = new EnemyBattleState(
+                    _enemyEntity,
+                    targetEntity,
+                    definition,
+                    false,
+                    ShellFactory.CreateMusicSpecs(entry.ShellDetonateMusicSpecs));
                 _patternBattleStates.Add(patternState);
                 EnemyAttackControllerContext ctx = new EnemyAttackControllerContext(attackUsecase, tripleShotAttackUsecase, patternState, _shellSpawner);
                 IEnemyAttackController controller = generators[entry.Kind].Generate(ctx);
@@ -231,7 +236,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
                 ? sceneDependencyContainer.MainCamera
                 : null;
             _healthView.Initialize(healthHudPresenter, damageNumberPoolView, mainCamera);
-            _raycastView.Initialize(target, spec.AttackRangeMax.Value);
+            _raycastView.Initialize(target, spec.AttackRangeMax.Value, _loadedMoveData.AttackHitRadius);
             _tripleShotRaycastView.Initialize(target, spec.AttackRangeMax.Value);
             _attackPositionSearchView.Initialize();
             if (_shellSpawner != null && shellPool != null)

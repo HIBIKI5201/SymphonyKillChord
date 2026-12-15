@@ -108,6 +108,30 @@ namespace KillChord.Tests.EditMode.Music
             Assert.That(MusicTimingCalculator.QuantizePlayTime(rhythm, 0d), Is.GreaterThanOrEqualTo(0d));
         }
 
+        /// <summary>
+        ///     ジャスト回避で猶予を戻すとき、1小節以上たっていれば経過した小節数だけ基準を進めることを確認します。
+        /// </summary>
+        [TestCase(10d, 11.5d, 2d, 10d)]
+        [TestCase(10d, 12.5d, 2d, 12d)]
+        [TestCase(10d, 13.9d, 2d, 12d)]
+        [TestCase(10d, 14.1d, 2d, 14d)]
+        public void CalculateRefreshedGaugeStartTime_AdvancesByWholeBars(
+            double gaugeStart, double current, double barLength, double expected)
+        {
+            Assert.That(
+                MusicTimingCalculator.CalculateRefreshedGaugeStartTime(gaugeStart, current, barLength),
+                Is.EqualTo(expected).Within(TOLERANCE));
+        }
+
+        /// <summary>
+        ///     小節の長さが不正なときは基準を変えないことを確認します。
+        /// </summary>
+        [Test]
+        public void CalculateRefreshedGaugeStartTime_InvalidBarLength_KeepsStart()
+        {
+            Assert.That(MusicTimingCalculator.CalculateRefreshedGaugeStartTime(10d, 20d, 0d), Is.EqualTo(10d));
+        }
+
         private const double TOLERANCE = 1e-6d;
     }
 }

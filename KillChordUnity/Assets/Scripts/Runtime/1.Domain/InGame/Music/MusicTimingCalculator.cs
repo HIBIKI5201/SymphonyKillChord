@@ -148,6 +148,35 @@ namespace KillChord.Runtime.Domain.InGame.Music
             return quantizedPlayTime > 0d ? quantizedPlayTime : 0d;
         }
 
+        /// <summary>
+        ///     ジャスト回避でリズムタイムアウトまでの猶予を戻すときの、新しいゲージ基準の時刻を求める。
+        ///     基準から1小節以上たっていれば、経過した小節数だけ基準を進め、経過を1小節未満へ戻す。
+        ///     小節単位で進めるため、拍の位相（拍種の判定）は変わらない。
+        /// </summary>
+        /// <param name="gaugeStartPlayTime"> 今のゲージ基準の時刻（秒）。 </param>
+        /// <param name="currentPlayTime"> 現在の再生時刻（秒）。 </param>
+        /// <param name="barLength"> 1小節の長さ（秒）。 </param>
+        /// <returns> 新しいゲージ基準の時刻（秒）。1小節未満なら元の基準のまま。 </returns>
+        public static double CalculateRefreshedGaugeStartTime(
+            double gaugeStartPlayTime,
+            double currentPlayTime,
+            double barLength)
+        {
+            if (barLength <= 0d
+                || double.IsNaN(barLength)
+                || double.IsInfinity(barLength)
+                || double.IsNaN(gaugeStartPlayTime)
+                || double.IsNaN(currentPlayTime))
+            {
+                return gaugeStartPlayTime;
+            }
+
+            double elapsedBarCount = Math.Floor((currentPlayTime - gaugeStartPlayTime) / barLength);
+            return elapsedBarCount >= 1d
+                ? gaugeStartPlayTime + elapsedBarCount * barLength
+                : gaugeStartPlayTime;
+        }
+
         /// <summary> ジャスト間位相の全体長。 </summary>
         private const double FULL_PHASE = 1d;
         /// <summary> 小節内の最初の拍。 </summary>

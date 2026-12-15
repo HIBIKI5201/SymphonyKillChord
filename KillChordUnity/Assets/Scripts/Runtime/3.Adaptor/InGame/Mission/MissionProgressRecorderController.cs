@@ -78,6 +78,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
 
             // ミッションの進行に関わるイベントを購読する。
             _playerEntity.OnDamageTaken += HandleDamageTaken;
+            _playerEntity.OnDamageAvoided += HandleJustDodged;
             _playerController.OnMoved += HandleMoved;
             _playerController.OnMovedDistance += HandleMovedDistance;
             _playerController.OnDodgeSucceeded += HandleDodgeSucceeded;
@@ -100,6 +101,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
             if (_playerEntity != null)
             {
                 _playerEntity.OnDamageTaken -= HandleDamageTaken;
+                _playerEntity.OnDamageAvoided -= HandleJustDodged;
             }
 
             if (_attackController != null)
@@ -178,6 +180,19 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         private void HandleDodgeSucceeded()
         {
             _missionEventController.NotifyActionPerformed(MissionActionKind.Dodge);
+        }
+
+        /// <summary>
+        ///     回避中に敵の攻撃が当たった（ジャスト回避）とき、コンボを1増やし、リズムタイムアウトまでの猶予を戻します。
+        ///     プレイヤーの無敵は回避中だけなので、攻撃を無効にした回数がそのままジャスト回避の回数になります。
+        ///     連撃を続けて避けた場合は、当たった攻撃の数だけ増えます。
+        /// </summary>
+        /// <param name="_"> 無効にした攻撃のダメージです。 </param>
+        private void HandleJustDodged(Damage _)
+        {
+            _missionProgress.IncrementCombo();
+            _comboHudPresenter.Present(_missionProgress.ComboCount.Value);
+            _musicSyncService.ExtendRhythmTimeout();
         }
 
         /// <summary> プレイヤー移動をMissionへ通知します。 </summary>
