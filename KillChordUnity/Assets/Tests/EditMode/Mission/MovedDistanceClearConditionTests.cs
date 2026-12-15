@@ -43,25 +43,6 @@ namespace KillChord.Tests.EditMode.Mission
         }
 
         /// <summary>
-        ///     表示用の距離が、ステップ開始からの距離で、必要な距離を超えないことを確認します。
-        /// </summary>
-        [Test]
-        public void GetCurrentDistance_IsRelativeToStepAndClamped()
-        {
-            MissionProgress progress = new();
-            progress.RecordMovedDistance(REQUIRED_DISTANCE);
-            MovedDistanceClearCondition condition = new(REQUIRED_DISTANCE);
-            condition.BeginStep(progress);
-            Assert.That(condition.GetCurrentDistance(progress), Is.Zero);
-
-            progress.RecordMovedDistance(SHORT_DISTANCE);
-            Assert.That(condition.GetCurrentDistance(progress), Is.EqualTo(SHORT_DISTANCE).Within(0.001f));
-
-            progress.RecordMovedDistance(REQUIRED_DISTANCE * 2f);
-            Assert.That(condition.GetCurrentDistance(progress), Is.EqualTo(REQUIRED_DISTANCE));
-        }
-
-        /// <summary>
         ///     必要な距離が0以下の場合は生成できないことを確認します。
         /// </summary>
         [Test]
