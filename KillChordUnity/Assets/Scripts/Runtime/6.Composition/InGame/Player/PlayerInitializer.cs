@@ -26,7 +26,7 @@ using KillChord.Runtime.Domain.Persistent.Input;
 using KillChord.Runtime.InfraStructure.Addressables;
 using KillChord.Runtime.InfraStructure.InGame.Character;
 using KillChord.Runtime.InfraStructure.InGame.Player;
-using KillChord.Runtime.InfraStructure.Persistent.Experiment;
+using KillChord.Runtime.Composition.Persistent.Experiment;
 using KillChord.Runtime.Utility.Collections;
 using KillChord.Runtime.Utility.Identity;
 using KillChord.Runtime.Utility.Persistent;
@@ -780,7 +780,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
         /// <returns> 読んだ設定。 </returns>
         private static GaugeGazeExperimentSettings LoadExperimentSettings()
         {
-            return new GaugeGazeExperimentSettingsStore().Load();
+            return GaugeGazeExperimentSettingsLoader.Load();
         }
     }
 }
