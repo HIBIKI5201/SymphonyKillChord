@@ -140,6 +140,7 @@ namespace KillChord.DebugWorld.Hub
         {
             (GaugeGazeExperimentFeature.GaugeWaveReduction, "ゲージの波を小さく"),
             (GaugeGazeExperimentFeature.OneBarGauge, "1小節のゲージとタイムアウト"),
+            (GaugeGazeExperimentFeature.StandingWave, "波を立てたままにし、タイムアウトで戻す"),
         };
 
         /// <summary> 見た目の欄に、プルダウンと一緒に並べるオン・オフの案と表示名です。 </summary>

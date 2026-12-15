@@ -156,6 +156,8 @@ namespace KillChord.Runtime.Composition.InGame.UI
                 experimentSettings.IsEnabled(GaugeGazeExperimentFeature.GaugeWaveReduction) ? _reducedWaveScale : 1f);
             _rhythmGuideView.SetOneBarGaugeMode(
                 experimentSettings.IsEnabled(GaugeGazeExperimentFeature.OneBarGauge));
+            _rhythmGuideView.SetStandingWave(
+                experimentSettings.IsEnabled(GaugeGazeExperimentFeature.StandingWave));
             ApplyLookExperiment(experimentSettings);
 
             _rhythmGuideViewModel?.Dispose();
