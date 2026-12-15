@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { randomUUID } from 'node:crypto';
-import { createTransport, csharpString } from './qa-transport.mjs';
+import { createTransport } from './qa-transport.mjs';
 import { parseOptions, numberOption } from './qa-options.mjs';
 
 try {
@@ -10,16 +10,16 @@ try {
   if (!Object.hasOwn(allowed, command)) { throw new Error('Expected enqueue, status or cancel'); }
   const flags = { enqueue: ['no-prime'], status: ['verbose'], cancel: ['force-release'] };
   const options = parseOptions(args, allowed[command], flags[command]);
-  let expression;
+  let request;
   if (command === 'enqueue' && options.queue) {
     const timeout = numberOption(options, 'timeout', 120, 1, 3600);
-    expression = `AIDebugAttackQueue.Enqueue(${csharpString(options.queue)}, ${!options['no-prime']}, ${csharpString(options['run-id'] ?? randomUUID())}, ${timeout}d)`;
-  } else if (command === 'status') { expression = `AIDebugAttackQueue.GetStatusJson(${Boolean(options.verbose)})`; }
+    request = ['attack_enqueue', { queue: options.queue, prime: !options['no-prime'], 'run-id': options['run-id'] ?? randomUUID(), 'deadline-seconds': timeout }];
+  } else if (command === 'status') { request = ['attack_status', { 'include-diagnostics': Boolean(options.verbose) }]; }
   else if (command === 'cancel' && options['run-id']) {
-    expression = `AIDebugAttackQueue.Cancel(${csharpString(options['run-id'])}, ${Boolean(options['force-release'])})`;
+    request = ['attack_cancel', { 'run-id': options['run-id'], 'force-release': Boolean(options['force-release']) }];
   }
   else { throw new Error('enqueue requires --queue; cancel requires --run-id from status'); }
-  const response = await (await createTransport())(expression);
+  const response = await (await createTransport())(...request);
   console.log(JSON.stringify(response));
   if (command === 'cancel' && response.cleanupPending) { process.exitCode = 1; }
 } catch (error) {

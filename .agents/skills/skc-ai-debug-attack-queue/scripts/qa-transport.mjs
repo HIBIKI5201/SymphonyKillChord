@@ -2,13 +2,8 @@ import { spawn } from 'node:child_process';
 import { readFile, realpath } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
-// Editor 側で C# を待つ上限（ミリ秒）。CLI 側の上限 execute() はこれより長くする。
-const EVAL_TIMEOUT_MS = 10000;
-
-/** 外部文字列をC#リテラルへ直接埋め込まない。 */
-export function csharpString(value) {
-  return `System.Text.Encoding.UTF8.GetString(System.Convert.FromBase64String("${Buffer.from(value, 'utf8').toString('base64')}"))`;
-}
+// Editor 側の専用コマンド（KillChord.Editor.AIDebugPlay.AIDebugQaCliCommands）のグループ名。
+const GROUP = 'skc_qa';
 
 /** 終了コードとUnity CLI・API双方の失敗を検査する。 */
 export function decodeResponse(stdout) {
@@ -65,9 +60,15 @@ function cliCommand() {
   return process.env.UNITY_CLI_EXECUTABLE ? resolve(process.env.UNITY_CLI_EXECUTABLE) : 'unity';
 }
 
-/** Editor 側の eval が using を受け付けるとは限らないので、窓口の型を完全な名前にする。 */
-export function qualifyApi(expression) {
-  return expression.replace(/(?<![\w.])(AIDebugQaApi|AIDebugQaMonitor|AIDebugAttackQueue)\./g, 'KillChord.Editor.AIDebugPlay.$1.');
+/** 専用コマンドを呼ぶ引数を作る。値はシェルも C# も通らず、そのまま引数として渡る。undefined の項目は省く。 */
+export function buildArguments(root, name, options = {}) {
+  const expected = join(root, 'Assets').replaceAll('\\', '/');
+  return [
+    'command', GROUP, name, '--format', 'json', '--project-path', root, '--',
+    ...Object.entries({ ...options, 'expected-assets-path': expected })
+      .filter(([, value]) => value !== undefined)
+      .flatMap(([key, value]) => [`--${key}`, String(value)]),
+  ];
 }
 
 /** リポジトリのルートを渡されたときは、その直下の Unity プロジェクト（KillChordUnity/）を返す。 */
@@ -85,11 +86,5 @@ export async function createTransport(project = process.cwd()) {
   const root = await resolveUnityProject(await realpath(project));
   await readFile(join(root, 'ProjectSettings/ProjectVersion.txt'), 'utf8');
   const command = cliCommand();
-  return async expression => {
-    const expected = csharpString(join(root, 'Assets').replaceAll('\\', '/'));
-    const code = `if (!string.Equals(UnityEngine.Application.dataPath.Replace('\\\\', '/'), ${expected}, System.StringComparison.OrdinalIgnoreCase)) { return "{\\"success\\":false,\\"message\\":\\"Wrong Unity project\\"}"; }\nreturn ${qualifyApi(expression)};\n`;
-    return decodeResponse(await execute(command, [
-      'command', 'script', 'eval', '--result-only', '--project-path', root, '--', '--code', code, '--timeout', String(EVAL_TIMEOUT_MS),
-    ], root));
-  };
+  return async (name, options) => decodeResponse(await execute(command, buildArguments(root, name, options), root));
 }
