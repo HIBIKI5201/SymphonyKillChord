@@ -45,7 +45,7 @@ unity command skc_build --project-path KillChordUnity -- --gameDataVariant relea
 - Both take the same `gameDataVariant` / `buildMode` / `selectedProfiles` as `RunFromCli` and share its profile resolution (`AutoBuilder.TryResolveProfiles`). `skc_list_build_profiles` returns one JSON line per profile with its output path.
 - `skc_build` refuses while a build is running or Play Mode is on, then starts `AutoBuildExecuter.Run(..., isBatchMode: false)` on the next frame and returns at once. The build switches profiles across domain reloads, so the call cannot wait for it.
 - To follow it, check `unity command skc_preflight_status --format json` (`isAutoBuildRunning`) every few minutes rather than in a tight loop, and read new log lines with `unity command console get -- --since <cursor> --since-session <session>` using the `cursor`/`session` of the previous reply. `unity command job wait` waits on a condition inside the Editor, but a domain reload interrupts it, so use it for short waits such as compilation.
-- Modal dialogs stop the build (an App Bundle over 150 MB, packages with errors). Commands then fail with `EDITOR_BLOCKED_BY_DIALOG`; ask the user to close the dialog.
+- Modal dialogs stop the build (an App Bundle over 150 MB, packages with errors). Commands then fail with `EDITOR_BLOCKED_BY_DIALOG`; read and answer the dialog with the Unity CLI per [skc-unity-dialogs](../skc-unity-dialogs/SKILL.md), and ask the user only for destructive buttons or when the CLI cannot answer it.
 - The output goes to `UNITY_BUILD_OUTPUT_DIR` or `<repository root>/Build`, as with `RunFromCli`, and each profile is zipped (`<Profile>.zip`) when it finishes.
 
 ## Running a build from the command line (reproducing CI locally)
