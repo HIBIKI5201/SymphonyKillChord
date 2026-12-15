@@ -7,7 +7,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Music
     /// <summary>
     ///     時計型のリズムUIを出しているかと、曲の小節に合わせた判定を持つStateです。
     ///     <para>
-    ///         時計型のUIを出している間は、直前の入力からの間隔ではなく、
+    ///         時計型のUIで課題を出している間は、直前の入力からの間隔ではなく、
     ///         曲の小節の中の位置が目印のジャスト範囲に入っているかで攻撃の拍子を判定します。
     ///     </para>
     /// </summary>
@@ -56,9 +56,9 @@ namespace KillChord.Runtime.Adaptor.InGame.Music
         /// <summary>
         ///     拍子の目印から見たジャスト範囲を取得します。
         ///     <para>
-        ///         間隔で判定するときのジャスト範囲と同じ幅を、目印を中心に前後へ取ります。
-        ///         間隔の判定のジャスト範囲は直前の入力から数えるため後ろへ寄せてありますが、
-        ///         時計型のUIは曲の小節そのものの位置で判定するため、目印の前後に均等に取ります。
+        ///         基準の拍子（8拍子）の、間隔で判定するときのジャスト範囲と同じ幅を、目印を中心に前後へ取ります。
+        ///         振り子は1拍で端から端まで動くため、同じ時間の幅のままだと、拍子が少ないほど弧の上で狭く見えます。
+        ///         どの拍子でも弧の上で同じ広さになるよう、拍子が少ないほど時間の幅を広げます。
         ///     </para>
         /// </summary>
         /// <param name="beatCount"> 1小節に置く目印の数（拍子）です。 </param>
@@ -74,20 +74,16 @@ namespace KillChord.Runtime.Adaptor.InGame.Music
                 return false;
             }
 
-            foreach (RhythmJudgmentRange range in _judgmentDefinition.JudgmentRanges)
+            if (!TryGetJustWidth(beatCount, out _)
+                || !TryGetJustWidth((int)WINDOW_REFERENCE_BEAT, out float referenceWidth))
             {
-                if ((int)range.BeatType != beatCount)
-                {
-                    continue;
-                }
-
-                float halfWidth = (range.JustEndNormalized - range.JustStartNormalized) * HALF;
-                startOffset = -halfWidth;
-                endOffset = halfWidth;
-                return true;
+                return false;
             }
 
-            return false;
+            float halfWidth = referenceWidth * HALF * (int)WINDOW_REFERENCE_BEAT / beatCount;
+            startOffset = -halfWidth;
+            endOffset = halfWidth;
+            return true;
         }
 
         /// <summary>
@@ -103,7 +99,31 @@ namespace KillChord.Runtime.Adaptor.InGame.Music
 
         private const float HALF = 0.5f;
 
+        /// <summary> ジャスト範囲の広さの基準にする拍子です。時計型のUIで使う拍子のうち、間隔が一番短いものです。 </summary>
+        private const BeatType WINDOW_REFERENCE_BEAT = BeatType.Eight;
+
         private readonly MusicSyncState _musicSyncState;
         private readonly RhythmJudgmentDefinition _judgmentDefinition;
+
+        /// <summary>
+        ///     間隔で判定するときの、拍子のジャスト範囲の幅を取得します。
+        /// </summary>
+        /// <param name="beatCount"> 拍子です。 </param>
+        /// <param name="width"> ジャスト範囲の幅（小節単位）です。 </param>
+        /// <returns> 拍子のジャスト範囲がある場合はtrue。 </returns>
+        private bool TryGetJustWidth(int beatCount, out float width)
+        {
+            foreach (RhythmJudgmentRange range in _judgmentDefinition.JudgmentRanges)
+            {
+                if ((int)range.BeatType == beatCount)
+                {
+                    width = range.JustEndNormalized - range.JustStartNormalized;
+                    return true;
+                }
+            }
+
+            width = 0f;
+            return false;
+        }
     }
 }

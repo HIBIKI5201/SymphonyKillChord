@@ -1,4 +1,5 @@
 using KillChord.Runtime.Adaptor;
+using KillChord.Runtime.Adaptor.InGame.Battle;
 using KillChord.Runtime.Adaptor.InGame.Mission;
 using KillChord.Runtime.Adaptor.InGame.Music;
 using KillChord.Runtime.Adaptor.InGame.StageSelect;
@@ -195,6 +196,10 @@ namespace KillChord.Runtime.Composition.InGame.Mission
                     this);
                 return false;
             }
+
+            // メトロノーム型のリズムUIを使うミッションでは、攻撃そのものを振り子の位置で判定する。
+            // 使わないミッションではnullを渡し、前のミッションの判定を残さない。
+            playerModuleContainer.PlayerAttackController.SetRhythmJudge(CreateRhythmClockAttackJudge());
 
             // プレイヤーの行動をミッションの進行へ記録するコントローラーを作る。
             MissionProgressRecorderController recorderController =
@@ -1010,6 +1015,25 @@ namespace KillChord.Runtime.Composition.InGame.Mission
                 musicSyncModuleContainer.MusicSyncState,
                 musicSyncModuleContainer.MusicSyncService.RhythmJudgmentDefinition);
             _attackActionClassifier = new RhythmClockAttackActionClassifier(_rhythmClockState, intervalClassifier);
+        }
+
+        /// <summary>
+        ///     メトロノーム型のリズムUIに合わせて攻撃を判定する処理を作ります。
+        /// </summary>
+        /// <returns> 作った判定です。UIを使わないミッションや、選択中のステージが無い場合はnullです。 </returns>
+        private IAttackRhythmJudge CreateRhythmClockAttackJudge()
+        {
+            if (_rhythmClockState == null
+                || !Partitura.TryGet(out SelectedBattleStageState selectedBattleStageState))
+            {
+                return null;
+            }
+
+            return new RhythmClockAttackJudge(
+                _rhythmClockState,
+                () => TutorialAttackTargetQuery.GetTargetBeatCount(
+                    selectedBattleStageState,
+                    Partitura.TryGet(out MissionRuntimeService mission) ? mission : null));
         }
 
         /// <summary>
