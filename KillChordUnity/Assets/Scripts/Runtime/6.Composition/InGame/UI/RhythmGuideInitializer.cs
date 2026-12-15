@@ -185,16 +185,6 @@ namespace KillChord.Runtime.Composition.InGame.UI
                 return false;
             }
 
-            // チュートリアルで時計型のリズムUIを出している間は、ジャストの音・演出・振動を時計の目印の判定に合わせる。
-            _clockAttackSignal?.Dispose();
-            _clockAttackSignal = _clockState != null
-                ? new RhythmClockAttackSignal(playerAttackSignal, _clockState)
-                : null;
-            if (_clockAttackSignal != null)
-            {
-                playerAttackSignal = _clockAttackSignal;
-            }
-
             // 攻撃PresenterからSignalへ渡された判定を購読し、演出設定に基づいて表示する。
             RhythmGuidePostEffectViewModel postEffectViewModel =
                 new RhythmGuidePostEffectViewModel(_rhythmGuidePostEffectView, _effectConfig);
@@ -293,8 +283,6 @@ namespace KillChord.Runtime.Composition.InGame.UI
             _gamepadHapticsPresenter = null;
             _playerDamageHapticsPresenter?.Dispose();
             _playerDamageHapticsPresenter = null;
-            _clockAttackSignal?.Dispose();
-            _clockAttackSignal = null;
             ReleaseLoadedHapticsConfig();
             DestroyRingView();
 
@@ -338,7 +326,6 @@ namespace KillChord.Runtime.Composition.InGame.UI
         private Func<int?> _clockTargetBeatCountProvider;
         private RhythmMetronomeView _clockView;
         private RhythmClockViewModel _clockViewModel;
-        private RhythmClockAttackSignal _clockAttackSignal;
         private MissionHudVisibilityState _hudVisibilityState;
 
         /// <summary>
