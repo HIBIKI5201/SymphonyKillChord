@@ -54,7 +54,8 @@ namespace KillChord.Runtime.Domain.Persistent.Experiment
         /// <summary> 議事録の値で試す、戦闘とゲージの案です。実験ブランチでは最初から有効にします。 </summary>
         public const GaugeGazeExperimentFeature DEFAULT_FEATURES =
             GaugeGazeExperimentFeature.GaugeWaveReduction
-            | GaugeGazeExperimentFeature.OneBarGauge;
+            | GaugeGazeExperimentFeature.OneBarGauge
+            | GaugeGazeExperimentFeature.StandingWave;
 
         /// <summary> リングの形の案です。どれか1つだけを有効にできます。 </summary>
         public const GaugeGazeExperimentFeature RING_FEATURES =
