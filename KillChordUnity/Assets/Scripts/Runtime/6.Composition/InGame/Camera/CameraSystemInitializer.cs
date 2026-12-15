@@ -3,6 +3,8 @@ using KillChord.Runtime.Composition.InGame.Bootstrap;
 using KillChord.Runtime.Composition.InGame.Player;
 using KillChord.Runtime.Composition.InGame.Target;
 using KillChord.Runtime.Composition.Persistent.Environment;
+using KillChord.Runtime.Domain.InGame.Battle;
+using KillChord.Runtime.Domain.InGame.Character;
 using KillChord.Runtime.Utility.Collections;
 using KillChord.Runtime.View.InGame.Camera;
 using KillChord.Runtime.View.Persistent.Input;
@@ -90,6 +92,7 @@ namespace KillChord.Runtime.Composition.InGame.Camera
             CameraAutoLockOnReleaseTracker autoLockOnReleaseTracker = new(_config, new CameraLockOnBreakTracker(_config));
             CameraLookInputOverrideTracker lookInputOverrideTracker = new(_config);
             CameraShakeCalculator shakeCalculator = new();
+            CameraFovPunchCalculator fovPunchCalculator = new();
 
             PlayerModuleContainer playerModuleContainer = ServiceLookup.GetOrNull<PlayerModuleContainer>();
             if (playerModuleContainer == null || playerModuleContainer.PlayerView == null)
@@ -124,8 +127,16 @@ namespace KillChord.Runtime.Composition.InGame.Camera
                 targetId => targetingSystem.TrySetCurrentTarget(targetId, notifyLockOn: false),
                 followCalculator, lockOnRotationCalculator,
                 freeLookRotationCalculator, lookAtRotationCalculator, lockOnRangeChecker, autoLockOnReleaseTracker,
-                lookInputOverrideTracker, shakeCalculator, _config, playerModuleContainer.PlayerView.transform,
+                lookInputOverrideTracker, shakeCalculator, fovPunchCalculator, _config, playerModuleContainer.PlayerView.transform,
                 ServiceLookup.GetOrNull<PlayerInputView>());
+
+            // ジャスト回避（回避中に敵の攻撃を無効にした瞬間）で画角を一瞬広げる。
+            UnsubscribeJustDodge();
+            _playerEntity = playerModuleContainer.PlayerEntity;
+            if (_playerEntity != null)
+            {
+                _playerEntity.OnDamageAvoided += HandleDamageAvoided;
+            }
 
             // ロックオン対象はカメラの視界範囲内の敵から選ぶ。
             targetingSystem.SetViewFilter(_cameraSystem.IsWithinLockOnView);
@@ -156,10 +167,11 @@ namespace KillChord.Runtime.Composition.InGame.Camera
         }
 
         /// <summary>
-        ///     ロックオン入力の通知の購読を解除する。
+        ///     ロックオン入力とジャスト回避の通知の購読を解除する。
         /// </summary>
         public override void Shutdown()
         {
+            UnsubscribeJustDodge();
             if (_lockOnInputController != null && _cameraSystem != null)
             {
                 _cameraSystem.OnLockOnInputPerformed -= _lockOnInputController.NotifyLockOnInput;
@@ -177,5 +189,31 @@ namespace KillChord.Runtime.Composition.InGame.Camera
 
         /// <summary> ロックオン入力を通知する先のコントローラーです。 </summary>
         private TargetSystemController _lockOnInputController;
+
+        /// <summary> ジャスト回避の通知元のプレイヤーです。 </summary>
+        private CharacterEntity _playerEntity;
+
+        /// <summary>
+        ///     ジャスト回避が成立したときに、カメラの画角演出を再生する。
+        /// </summary>
+        /// <param name="damage"> 無効化した攻撃のダメージ。 </param>
+        private void HandleDamageAvoided(Damage damage)
+        {
+            _cameraSystem.PlayJustDodgeFovPunch();
+        }
+
+        /// <summary>
+        ///     ジャスト回避の通知の購読を解除する。
+        /// </summary>
+        private void UnsubscribeJustDodge()
+        {
+            if (_playerEntity == null)
+            {
+                return;
+            }
+
+            _playerEntity.OnDamageAvoided -= HandleDamageAvoided;
+            _playerEntity = null;
+        }
     }
 }

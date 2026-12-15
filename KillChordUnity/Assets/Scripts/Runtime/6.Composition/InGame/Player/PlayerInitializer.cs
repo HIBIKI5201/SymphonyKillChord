@@ -77,14 +77,16 @@ namespace KillChord.Runtime.Composition.InGame.Player
         /// <summary> ジャスト回避のスローモーションの長さ（秒）。ジャスト攻撃より短く鋭くする（統合レビュー 4.2）。 </summary>
         private const float JUST_DODGE_SLOW_DURATION_SECONDS = 0.13f;
         /// <summary> ジャスト回避のスローモーション中のアニメーション再生倍率。 </summary>
-        private const float JUST_DODGE_SLOW_PLAYBACK_SCALE = 0.4f;
+        private const float JUST_DODGE_SLOW_PLAYBACK_SCALE = 0.25f;
         /// <summary> ジャスト回避のスローの後、遅れを取り戻すのにかける時間（秒）。 </summary>
-        private const float JUST_DODGE_CATCH_UP_DURATION_SECONDS = 0.25f;
+        private const float JUST_DODGE_CATCH_UP_DURATION_SECONDS = 0.2f;
 
         [SerializeField, Tooltip("プレイヤー移動設定です。")]
         private PlayerMoveSpecAsset _playerConfig;
         [SerializeField, Tooltip("プレイヤーViewプレハブです。")]
         private PlayerView _playerViewPrefab;
+        [SerializeField, Tooltip("ジャスト攻撃・ジャスト回避の音波リングと光の粒のプレハブです。未設定なら出しません。")]
+        private JustActionEffectView _justActionEffectPrefab;
         [SerializeField, Tooltip("入力進捗UI設定です。")]
         private SkillInputProgressUIConfig _inputProgressUIConfig;
         [SerializeField, Tooltip("プレイヤー共通のアニメーション設定です。")]
@@ -133,6 +135,8 @@ namespace KillChord.Runtime.Composition.InGame.Player
         private PlayerAttackSignal _playerAttackSignal;
         private JustSlowMotionViewModel _justSlowMotionViewModel;
         private JustSlowMotionPresenter _justSlowMotionPresenter;
+        private JustActionEffectPresenter _justActionEffectPresenter;
+        private JustActionEffectView _justActionEffectView;
         private CharacterEntity _playerEntity;
         private IMusicSyncService _musicSyncService;
         private MissionEventController _missionEventController;
@@ -376,6 +380,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
             // ジャスト成立時に、プレイヤーと敵のアニメーションだけをスローにする。
             _justSlowMotionPresenter?.Dispose();
             _justSlowMotionPresenter = new JustSlowMotionPresenter(_playerAttackSignal, _justSlowMotionViewModel);
+            InitializeJustActionEffect();
             PlayerBattleState playerBattleState = new PlayerBattleState(_playerEntity);
             PlayerActionRestrictionState actionRestrictionState = new PlayerActionRestrictionState();
             AttackIntervalEvaluator attackIntervalEvaluator = new AttackIntervalEvaluator(_playerEntity.AttackIntervalEntity, destroyCancellationToken);
@@ -532,6 +537,10 @@ namespace KillChord.Runtime.Composition.InGame.Player
         {
             _playerEntity.SetInvincible(true);
             _player.PlayDodgeMaterialEffect(duration, direction);
+            if (_justActionEffectView != null)
+            {
+                _justActionEffectView.BeginDodge();
+            }
         }
 
         /// <summary>
@@ -541,6 +550,34 @@ namespace KillChord.Runtime.Composition.InGame.Player
         {
             _playerEntity.SetInvincible(false);
             _player.ResetDodgeMaterialEffect();
+            if (_justActionEffectView != null)
+            {
+                _justActionEffectView.EndDodge();
+            }
+        }
+
+        /// <summary>
+        ///     ジャスト攻撃・ジャスト回避の足元の演出をプレイヤーの子に生成し、通知へつなぎます。
+        /// </summary>
+        private void InitializeJustActionEffect()
+        {
+            _justActionEffectPresenter?.Dispose();
+            _justActionEffectPresenter = null;
+            if (_justActionEffectPrefab == null)
+            {
+                Debug.LogWarning($"[{nameof(PlayerInitializer)}] {nameof(_justActionEffectPrefab)} が未設定のため、ジャストの足元の演出を出しません。", this);
+                return;
+            }
+
+            if (_justActionEffectView == null)
+            {
+                _justActionEffectView = Instantiate(_justActionEffectPrefab, _player.transform);
+            }
+
+            _justActionEffectPresenter = new JustActionEffectPresenter(
+                _playerAttackSignal,
+                _playerEntity,
+                new JustActionEffectViewModel(_justActionEffectView));
         }
 
         /// <summary>
@@ -550,6 +587,8 @@ namespace KillChord.Runtime.Composition.InGame.Player
         {
             _justSlowMotionPresenter?.Dispose();
             _justSlowMotionPresenter = null;
+            _justActionEffectPresenter?.Dispose();
+            _justActionEffectPresenter = null;
             _playerAttackSignal?.Dispose();
             _playerAttackSignal = null;
             UninitializeMobileStickFlickInput();
@@ -597,6 +636,8 @@ namespace KillChord.Runtime.Composition.InGame.Player
         {
             _justSlowMotionPresenter?.Dispose();
             _justSlowMotionPresenter = null;
+            _justActionEffectPresenter?.Dispose();
+            _justActionEffectPresenter = null;
             _playerAttackSignal?.Dispose();
             _playerAttackSignal = null;
             UninitializeMobileStickFlickInput();

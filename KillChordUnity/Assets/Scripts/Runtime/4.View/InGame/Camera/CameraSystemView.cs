@@ -5,6 +5,7 @@ using KillChord.Runtime.Utility.InGame;
 using KillChord.Runtime.Utility.Persistent;
 using KillChord.Runtime.View.Persistent.Input;
 using System;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using KillChord.Runtime.View.InGame.Camera.Calculation;
@@ -50,6 +51,7 @@ namespace KillChord.Runtime.View.InGame.Camera
         /// <param name="autoLockOnReleaseTracker"> オートロックオンの解除条件の判定クラス。</param>
         /// <param name="lookInputOverrideTracker"> 視点入力中にロックオンによる回転を止めるかの判定クラス。</param>
         /// <param name="shakeCalculator"> カメラシェイクの揺れ量計算クラス。</param>
+        /// <param name="fovPunchCalculator"> ジャスト回避の画角演出の計算クラス。</param>
         /// <param name="viewSettings"> View が利用するカメラ設定値。</param>
         /// <param name="playerT"> プレイヤーの Transform。</param>
         /// <param name="playerInputView"> プレイヤー入力の View クラス。</param>
@@ -70,6 +72,7 @@ namespace KillChord.Runtime.View.InGame.Camera
             CameraAutoLockOnReleaseTracker autoLockOnReleaseTracker,
             CameraLookInputOverrideTracker lookInputOverrideTracker,
             CameraShakeCalculator shakeCalculator,
+            CameraFovPunchCalculator fovPunchCalculator,
             CameraConfig viewSettings,
             Transform playerT,
             PlayerInputView playerInputView)
@@ -91,6 +94,7 @@ namespace KillChord.Runtime.View.InGame.Camera
             _autoLockOnReleaseTracker = autoLockOnReleaseTracker;
             _lookInputOverrideTracker = lookInputOverrideTracker;
             _shakeCalculator = shakeCalculator;
+            _fovPunchCalculator = fovPunchCalculator;
             _viewSettings = viewSettings;
             _playerT = playerT;
             _inputView = playerInputView;
@@ -99,7 +103,13 @@ namespace KillChord.Runtime.View.InGame.Camera
                 ? _cameraT.GetComponent<UnityEngine.Camera>() ?? UnityEngine.Camera.main
                 : UnityEngine.Camera.main;
             _worldToViewportFunc = WorldToViewportPoint;
+            // 画角はCinemachineCameraのレンズ設定がメインカメラへ反映されるため、そちらを元の値として控える。
+            if (_virtualCamera == null && _cameraT != null && _cameraT.TryGetComponent(out _virtualCamera))
+            {
+                _baseFieldOfView = _virtualCamera.Lens.FieldOfView;
+            }
             _currentDistance = viewSettings.Distance;
+            _cameraBoneRotation = Quaternion.Euler(viewSettings.LookDownAngle, _cameraBoneRotation.eulerAngles.y, 0f);
             _hasCompletedInitialUpdate = false;
 
             // プラットフォームに応じた視点操作の入力を購読する。
@@ -162,6 +172,23 @@ namespace KillChord.Runtime.View.InGame.Camera
         }
 
         /// <summary>
+        ///     ジャスト回避の瞬間に画角を一瞬広げる。被弾など優先度の高いシェイク中は再生しない。
+        /// </summary>
+        public void PlayJustDodgeFovPunch()
+        {
+            if (_fovPunchCalculator == null || _viewSettings == null)
+            {
+                return;
+            }
+
+            _fovPunchCalculator.TryPlay(
+                _viewSettings.JustDodgeFovPunchAngle,
+                _viewSettings.JustDodgeFovPunchDuration,
+                _viewSettings.JustDodgeFovPunchPriority,
+                _shakeCalculator?.ActivePriority ?? int.MinValue);
+        }
+
+        /// <summary>
         ///     カメラの向きを指定した前方へ向け直し、ロックオンや入力状態を初期化する。
         ///     プレイヤーをスタート地点へ戻す際などに、カメラの向きも合わせて戻すために使用する。
         /// </summary>
@@ -176,17 +203,18 @@ namespace KillChord.Runtime.View.InGame.Camera
 
             ClearInputState();
 
-            // 水平成分からヨーを求め、ピッチは水平(0)へ戻す。
+            // 水平成分からヨーを求め、ピッチは既定の見下ろし角へ戻す。
+            float lookDownAngle = _viewSettings != null ? _viewSettings.LookDownAngle : 0f;
             Vector3 flatForward = forward;
             flatForward.y = 0f;
             if (flatForward.sqrMagnitude > float.Epsilon)
             {
                 float yaw = Quaternion.LookRotation(flatForward.normalized, Vector3.up).eulerAngles.y;
-                _cameraBoneRotation = Quaternion.Euler(0f, yaw, 0f);
+                _cameraBoneRotation = Quaternion.Euler(lookDownAngle, yaw, 0f);
             }
             else
             {
-                _cameraBoneRotation = Quaternion.identity;
+                _cameraBoneRotation = Quaternion.Euler(lookDownAngle, 0f, 0f);
             }
 
             _cameraRotation = Quaternion.identity;
@@ -269,6 +297,10 @@ namespace KillChord.Runtime.View.InGame.Camera
         private CameraAutoLockOnReleaseTracker _autoLockOnReleaseTracker;
         private CameraLookInputOverrideTracker _lookInputOverrideTracker;
         private CameraShakeCalculator _shakeCalculator;
+        private CameraFovPunchCalculator _fovPunchCalculator;
+        private CinemachineCamera _virtualCamera;
+        private float _baseFieldOfView;
+        private bool _isFovPunchApplied;
         private Action<Vector3, Vector3, bool, bool> _changeTargetAction;
         private Action<Vector3, Vector3> _updateCandidateAction;
         private Action _clearTargetAction;
@@ -369,6 +401,7 @@ namespace KillChord.Runtime.View.InGame.Camera
         {
             // 破棄後もPunchモーションが動き続けないよう停止する。
             _shakeCalculator?.Reset();
+            _fovPunchCalculator?.Cancel();
 
             // EventBusはstaticでシーンをまたいで生存するため、_inputViewの状態に関わらず必ず解除する。
             EventBus<EOnTakeDamage>.Unregister(OnTakeDamage);
@@ -531,6 +564,8 @@ namespace KillChord.Runtime.View.InGame.Camera
         /// <param name="eventData"> プレイヤー被弾イベント。 </param>
         private void PlayerTakeDamageHandler(EOnPlayerTakeDamage eventData)
         {
+            // 被弾の揺れを優先し、画角の演出は打ち切る。
+            _fovPunchCalculator?.Cancel();
             RequestShake(_playerDamageShakeConfig);
         }
 
@@ -615,16 +650,40 @@ namespace KillChord.Runtime.View.InGame.Camera
             // シェイクはカメラ計算結果へ後乗せし、揺れが次フレームの計算へ影響しないようにする。
             Vector3 shakeOffset = _shakeCalculator?.PositionOffset ?? Vector3.zero;
             _cameraT.SetPositionAndRotation(position + (rotation * shakeOffset), rotation);
+            ApplyFovPunch();
             _hasCompletedInitialUpdate = true;
         }
 
         /// <summary>
-        ///     現在のカメラ前方ベクトルを返す。
+        ///     ジャスト回避の画角演出をカメラへ反映する。演出していない間は画角に触らない。
         /// </summary>
-        /// <returns> 現在のカメラ前方ベクトル。</returns>
+        private void ApplyFovPunch()
+        {
+            if (_virtualCamera == null || _fovPunchCalculator == null)
+            {
+                return;
+            }
+
+            float offset = _fovPunchCalculator.FovOffset;
+            bool isPunching = offset > 0f;
+            if (!isPunching && !_isFovPunchApplied)
+            {
+                return;
+            }
+
+            _virtualCamera.Lens.FieldOfView = _baseFieldOfView + offset;
+            _isFovPunchApplied = isPunching;
+        }
+
+        /// <summary>
+        ///     現在のカメラの水平な前方ベクトルを返す。敵の選択に使うため、見下ろし角の影響を除く。
+        /// </summary>
+        /// <returns> 現在のカメラの水平な前方ベクトル。真下・真上を向いているときは傾いたままの前方。</returns>
         private Vector3 GetCurrentForward()
         {
-            return _cameraBoneRotation * _cameraRotation * Vector3.forward;
+            Vector3 forward = _cameraBoneRotation * _cameraRotation * Vector3.forward;
+            Vector3 flatForward = new(forward.x, 0f, forward.z);
+            return flatForward.sqrMagnitude > float.Epsilon ? flatForward.normalized : forward;
         }
 
         /// <summary>
@@ -933,6 +992,8 @@ namespace KillChord.Runtime.View.InGame.Camera
 
             // 外部制御への切り替えや位置リセットをまたいで揺れが残らないようにする。
             _shakeCalculator?.Reset();
+            _fovPunchCalculator?.Cancel();
+            ApplyFovPunch();
         }
 
         /// <summary>

@@ -1160,7 +1160,7 @@ MonoBehaviour:
   _rb: {fileID: 6619117660693068914}
   _attackWeaponView: {fileID: 3851009381707317853}
   _damageEffectPoint: {fileID: 5890332583008626860}
-  _dodgeEffect: {fileID: 8069809640888090386}
+  _dodgeEffect: {fileID: 0}
   _dodgeEffectRenderers:
   - {fileID: 5308341720847114135}
   - {fileID: 4975498486719894900}

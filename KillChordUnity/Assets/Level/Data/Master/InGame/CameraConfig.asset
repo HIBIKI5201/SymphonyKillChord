@@ -14,7 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: KillChord.Structure::KillChord.Structure.CameraMovementConfig
   _cameraOffset: {x: 0, y: 1.7, z: 0}
   _characterCenterOffset: {x: 0, y: 0, z: 0}
-  _distance: 6
+  _distance: 8.5
+  _lookDownAngle: 20
+  _justDodgeFovPunchAngle: 2.5
+  _justDodgeFovPunchDuration: 0.17
+  _justDodgeFovPunchPriority: 1500
   _followOffsetPower: 1
   _followLerpSpeed: 2
   _boneRotateSpeed: 10
@@ -27,7 +31,7 @@ MonoBehaviour:
   _followRotationSpeed: 1.5
   _moveFollowRotationSpeed: 90
   _moveFollowIdleLookThreshold: 0.01
-  _lockOnLookAtRatio: 1
+  _lockOnLookAtRatio: 0.35
   _lockOnRotationSpeed: 20
   _lockOnViewportMargin: 0.05
   _lockOnBreakWindow: 0.15

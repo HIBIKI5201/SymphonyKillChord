@@ -19,6 +19,7 @@ namespace KillChord.Runtime.View.InGame.Camera.Calculation
         /// <summary>
         ///     ロックオン対象方向へカメラボーンを滑らかに回転させる。
         ///     対象との角度がマージン内の場合はオフセットなし、マージン外の場合はマージンオフセットを適用し、プレイヤーモデルがフレーム内に収まるよう制御する。
+        ///     上下は設定の見下ろし角を保ち、敵と地面の両方が見えるようにする。
         ///     プレイヤーと対象が同一 XZ 座標の場合、またはカメラの前方向の XZ 成分がゼロの場合は更新をスキップする。
         /// </summary>
         /// <param name="cameraBoneRotation"> 更新対象のカメラボーン回転。参照渡しで更新される。</param>
@@ -34,7 +35,9 @@ namespace KillChord.Runtime.View.InGame.Camera.Calculation
                 return;
             }
 
-            float speedRatio = Mathf.Clamp01(angle / _parameter.LockOnRotationSpeedAngleRange);
+            // 左右の差だけで速さを決めると、正面の敵を捉えたときに見下ろし角へ戻るのが遅れるため、上下の差も見る。
+            float rotationGap = Mathf.Max(angle, Quaternion.Angle(cameraBoneRotation, target));
+            float speedRatio = Mathf.Clamp01(rotationGap / _parameter.LockOnRotationSpeedAngleRange);
             float effectiveSpeed = Mathf.Lerp(_parameter.LockOnRotationMinSpeed, _parameter.BoneRotateSpeed, speedRatio)
                 * Mathf.Max(0f, _parameter.LockOnRotationSpeedScale);
             cameraBoneRotation = Quaternion.Slerp(cameraBoneRotation, target, 1f - Mathf.Exp(-effectiveSpeed * context.DeltaTime));
@@ -101,7 +104,8 @@ namespace KillChord.Runtime.View.InGame.Camera.Calculation
             if (angle <= lockOnAngleMargin)
             {
                 // すでにマージン内にいる場合は、マージンオフセットなしの回転を返す
-                targetRotation = Quaternion.LookRotation(followDir, Vector3.up);
+                targetRotation = Quaternion.LookRotation(followDir, Vector3.up)
+                    * Quaternion.Euler(_parameter.LookDownAngle, 0f, 0f);
                 return true;
             }
 
@@ -109,7 +113,7 @@ namespace KillChord.Runtime.View.InGame.Camera.Calculation
 
             // 外積の Y 成分でカメラが対象の左右どちらにいるかを判定し、マージンオフセットの方向を決定する。
             targetRotation = Quaternion.LookRotation(followDir, Vector3.up)
-                * Quaternion.Euler(0f, crossY <= 0 ? -lockOnAngleMargin : lockOnAngleMargin, 0f);
+                * Quaternion.Euler(_parameter.LookDownAngle, crossY <= 0 ? -lockOnAngleMargin : lockOnAngleMargin, 0f);
 
             return true;
         }

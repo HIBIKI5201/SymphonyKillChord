@@ -17,6 +17,18 @@ namespace KillChord.Runtime.View.InGame.Camera
         /// <summary> 通常時のカメラ距離。 </summary>
         public float Distance => _distance;
 
+        /// <summary> 既定の見下ろし角（度）。ロックオン中もこの角度を保つ。 </summary>
+        public float LookDownAngle => Mathf.Clamp(_lookDownAngle, _pitchRange.x, _pitchRange.y);
+
+        /// <summary> ジャスト回避で広げる画角（度）。 </summary>
+        public float JustDodgeFovPunchAngle => _justDodgeFovPunchAngle;
+
+        /// <summary> ジャスト回避で広げた画角を戻す時間（秒）。 </summary>
+        public float JustDodgeFovPunchDuration => _justDodgeFovPunchDuration;
+
+        /// <summary> ジャスト回避の画角演出の優先度。これより優先度の高いカメラシェイク中は再生しない。 </summary>
+        public int JustDodgeFovPunchPriority => _justDodgeFovPunchPriority;
+
         /// <summary> 移動追従オフセットの強さ。 </summary>
         public float FollowOffsetPower => _followOffsetPower;
 
@@ -99,6 +111,16 @@ namespace KillChord.Runtime.View.InGame.Camera
         [SerializeField] private Vector3 _characterCenterOffset;
         [Tooltip("追従先からカメラまでの距離")]
         [SerializeField] private float _distance = 5f;
+        [SerializeField, Range(0f, 60f), Tooltip("既定の見下ろし角（度）。大きいほどカメラが高くなり地面が見えやすい。ロックオン中もこの角度を保つ")]
+        private float _lookDownAngle = 20f;
+
+        [Header("Just Dodge")]
+        [SerializeField, Min(0f), Tooltip("ジャスト回避の瞬間に広げる画角（度）")]
+        private float _justDodgeFovPunchAngle = 2.5f;
+        [SerializeField, Min(0f), Tooltip("ジャスト回避で広げた画角を戻す時間（秒）")]
+        private float _justDodgeFovPunchDuration = 0.17f;
+        [SerializeField, Tooltip("ジャスト回避の画角演出の優先度。これより優先度の高いカメラシェイク（被弾は2000）の間は再生しない")]
+        private int _justDodgeFovPunchPriority = 1500;
 
         [Header("Follow")]
         [Tooltip("プレイヤー移動中のカメラの追従オフセットの強さ")]

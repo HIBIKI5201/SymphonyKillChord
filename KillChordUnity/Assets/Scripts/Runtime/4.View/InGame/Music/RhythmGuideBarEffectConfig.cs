@@ -173,16 +173,16 @@ namespace KillChord.Runtime.View.InGame.Music
         private Ease _vignetteEase = Ease.OutQuad;
 
         [Header("ジャスト回避Vignette")]
-        [SerializeField, Tooltip("ジャスト回避時に蒼白〜シアンのVignetteを再生するか。")]
+        [SerializeField, Tooltip("ジャスト回避時に薄い金色のVignetteを再生するか。")]
         private bool _isJustDodgeVignetteEnabled = true;
 
-        [SerializeField, Tooltip("ジャスト回避時のVignette色。ジャスト攻撃の金と対になる蒼白〜シアン。")]
-        private Color _justDodgeVignetteColor = new Color(0.55f, 0.95f, 1f, 1f);
+        [SerializeField, Tooltip("ジャスト回避時のVignette色。3拍子の水色・6拍子の黄色と見分けるため、彩度の低い薄い金色にする。")]
+        private Color _justDodgeVignetteColor = new Color(0.91f, 0.835f, 0.639f, 1f);
 
         [SerializeField, Range(0f, 1f), Tooltip("ジャスト回避時のVignette強度。")]
-        private float _justDodgeVignetteIntensity = 0.26f;
+        private float _justDodgeVignetteIntensity = 0.35f;
 
         [SerializeField, Min(0.01f), Tooltip("ジャスト回避時のVignette時間（秒）。短く鋭く出す。")]
-        private float _justDodgeVignetteDuration = 0.22f;
+        private float _justDodgeVignetteDuration = 0.18f;
     }
 }
