@@ -716,6 +716,10 @@ MonoBehaviour:
     m_Localized: "{0} ({1}/{2})"
     m_Metadata:
       m_Items: []
+  - m_Id: 2096000009
+    m_Localized: "{0} ({1}/{2}m)"
+    m_Metadata:
+      m_Items: []
   - m_Id: 2096100001
     m_Localized: "Spend Unlock Points on research to unlock Kill Chords and upgrades. You earn Unlock Points by clearing stages for the first time, among other ways."
     m_Metadata:

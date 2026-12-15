@@ -47,6 +47,17 @@ namespace KillChord.Runtime.Domain.InGame.Mission.ClearCondition
             return progress.MovedDistance.Value - _baselineDistance >= _requiredDistance;
         }
 
+        /// <summary>
+        ///     ステップを始めてから移動した距離を取得します。必要な距離を超えた分は数えません。
+        /// </summary>
+        /// <param name="progress"> ミッションの進行状況。 </param>
+        /// <returns> ステップを始めてから移動した距離（m）。0から必要な距離までの値です。 </returns>
+        public float GetStepDistance(MissionProgress progress)
+        {
+            float distance = progress.MovedDistance.Value - _baselineDistance;
+            return Math.Clamp(distance, 0f, _requiredDistance);
+        }
+
         /// <inheritdoc />
         public void BeginStep(MissionProgress progress)
         {

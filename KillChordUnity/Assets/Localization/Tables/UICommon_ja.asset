@@ -702,6 +702,10 @@ MonoBehaviour:
     m_Localized: "{0}({1}/{2}\u56DE)"
     m_Metadata:
       m_Items: []
+  - m_Id: 2096000009
+    m_Localized: "{0}({1}/{2}m)"
+    m_Metadata:
+      m_Items: []
   - m_Id: 2096100001
     m_Localized: "\u89E3\u653E\u30DD\u30A4\u30F3\u30C8\u3092\u4F7F\u3063\u3066\u7814\u7A76\u3092\u9032\u3081\u3001\u30AD\u30EB\u30B3\u30FC\u30C9\u3084\u5F37\u5316\u3092\u89E3\u653E\u3067\u304D\u307E\u3059\u3002\u89E3\u653E\u30DD\u30A4\u30F3\u30C8\u306F\u30B9\u30C6\u30FC\u30B8\u306E\u521D\u56DE\u30AF\u30EA\u30A2\u306A\u3069\u3067\u624B\u306B\u5165\u308A\u307E\u3059\u3002"
     m_Metadata:
