@@ -7,6 +7,7 @@ import {
     formatHookResult,
     parseHookInput,
     parseProbe,
+    parseStatus,
     readHookCommand,
 } from "./unity-preflight.mjs";
 
@@ -104,4 +105,19 @@ test("Unity の状態から止まる理由を作る", () => {
     assert.deepEqual(parseProbe("playing=0\nScene: Assets/Scenes/Home.unity\nPrefab: Assets/P.prefab"),
         ["未保存: Scene: Assets/Scenes/Home.unity", "未保存: Prefab: Assets/P.prefab"]);
     assert.equal(parseProbe("").length, 1);
+});
+
+test("skc_preflight_status の JSON から止まる理由を作る", () => {
+    const idle = {
+        isPlaying: false, isPlayingOrWillChangePlaymode: false, isCompiling: true, isUpdating: false,
+        dirtyScenes: [], dirtyPrefabStage: false, prefabStagePath: null, isAutoBuildRunning: false,
+    };
+    assert.deepEqual(parseStatus(JSON.stringify(idle)), []);
+    assert.deepEqual(parseStatus(JSON.stringify({ ...idle, isPlayingOrWillChangePlaymode: true })), ["Play 中"]);
+    assert.deepEqual(parseStatus(JSON.stringify({ ...idle, isAutoBuildRunning: true })), ["自動ビルド中（AutoBuilder）"]);
+    assert.deepEqual(parseStatus(JSON.stringify({
+        ...idle, dirtyScenes: ["Assets/Scenes/Home.unity"], dirtyPrefabStage: true, prefabStagePath: "Assets/P.prefab",
+    })), ["未保存: Scene: Assets/Scenes/Home.unity", "未保存: Prefab: Assets/P.prefab"]);
+    assert.equal(parseStatus("not json"), null);
+    assert.equal(parseStatus('{"success":false}'), null);
 });

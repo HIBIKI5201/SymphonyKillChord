@@ -30,6 +30,10 @@ const GUARDED = [
     [/^command\s+script[ .]recompile\b(?!_status)/, "command script recompile"],
 ];
 
+// Editor 側の専用コマンド（KillChord.Editor.Cli.PreflightCliCommands）。状態を JSON 1 行で返す。
+export const STATUS_COMMAND = "skc_preflight_status";
+
+// 専用コマンドが無い Editor（コマンド追加前のブランチを開いているときなど）向けの予備の確かめ方。
 // Play 状態と未保存のシーンを 1 行ずつ返す。1 行目が playing=0/1、2 行目以降が未保存の項目。
 // Editor 側の eval が using を受け付けるとは限らないので、型は完全な名前で書く。
 export const PROBE = `var lines = new System.Collections.Generic.List<string>();
@@ -106,12 +110,35 @@ export function parseProbe(result) {
     return reasons;
 }
 
+/** skc_preflight_status の JSON 出力から、止まる理由を返す。読めなければ null。 */
+export function parseStatus(stdout) {
+    let status;
+    try { status = JSON.parse(String(stdout ?? "").trim()); } catch { return null; }
+    if (!status || typeof status !== "object" || typeof status.isPlayingOrWillChangePlaymode !== "boolean") { return null; }
+    const reasons = [];
+    if (status.isPlayingOrWillChangePlaymode) { reasons.push("Play 中"); }
+    if (status.isAutoBuildRunning) { reasons.push("自動ビルド中（AutoBuilder）"); }
+    for (const path of Array.isArray(status.dirtyScenes) ? status.dirtyScenes : []) { reasons.push(`未保存: Scene: ${path}`); }
+    if (status.dirtyPrefabStage) { reasons.push(`未保存: Prefab: ${status.prefabStagePath ?? "(不明)"}`); }
+    return reasons;
+}
+
+function runUnity(args) {
+    const unity = process.env.UNITY_CLI_EXECUTABLE || "unity";
+    return spawnSync(unity, args, { cwd: ROOT, encoding: "utf8", shell: false, windowsHide: true, timeout: UNITY_TIMEOUT_MS });
+}
+
 /** このリポジトリを開いている Editor の状態を Unity CLI で調べ、止まる理由を返す。 */
 function probeUnity() {
-    const unity = process.env.UNITY_CLI_EXECUTABLE || "unity";
-    const run = spawnSync(unity, [
+    const status = runUnity(["command", STATUS_COMMAND, "--format", "json", "--project-path", UNITY_PROJECT]);
+    if (status.status === NO_EDITOR) { return []; }
+    const statusReasons = status.status === 0 ? parseStatus(status.stdout) : null;
+    if (statusReasons !== null) { return statusReasons; }
+
+    // 専用コマンドが無い・読めないときは、C# の式を評価して確かめる。
+    const run = runUnity([
         "command", "script", "eval", "--result-only", "--project-path", UNITY_PROJECT, "--", "--code", PROBE, "--timeout", "15000",
-    ], { cwd: ROOT, encoding: "utf8", shell: false, windowsHide: true, timeout: UNITY_TIMEOUT_MS });
+    ]);
     if (run.status === NO_EDITOR) { return []; }
     const result = run.status === 0 ? extractEvalResult(run.stdout) : null;
     if (result === null) {
