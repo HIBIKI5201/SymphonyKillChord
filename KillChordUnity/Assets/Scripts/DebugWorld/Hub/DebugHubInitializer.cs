@@ -1,5 +1,6 @@
 using KillChord.DebugWorld.Battle;
 using KillChord.DebugWorld.Common;
+using KillChord.DebugWorld.Experiment;
 using KillChord.DebugWorld.Scenario;
 using KillChord.Runtime.Adaptor.OutGame.Scenario;
 using KillChord.Runtime.Application.Persistent.SceneManagement;
@@ -11,7 +12,6 @@ using KillChord.Runtime.Domain.Persistent.Experiment;
 using KillChord.Runtime.InfraStructure.Addressables;
 using KillChord.Runtime.InfraStructure.InGame.Enemy;
 using KillChord.Runtime.InfraStructure.OutGame.StageSelect;
-using KillChord.Runtime.InfraStructure.Persistent.Experiment;
 using KillChord.Runtime.Utility.Identity;
 using SymphonyFramework.PartituraModule;
 using System;
