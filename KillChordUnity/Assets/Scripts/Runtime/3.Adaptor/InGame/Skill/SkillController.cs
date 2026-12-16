@@ -71,14 +71,14 @@ namespace KillChord.Runtime.Adaptor.InGame.Skill
         /// <param name="actionType"> 行動種別です。 </param>
         /// <param name="beatType"> 現在ビートです。 </param>
         /// <param name="unscaledTime"> クールダウンやUI表示に使う、ゲーム側の現在時刻です。 </param>
-        /// <param name="musicTime"> リズム入力履歴に記録する、音楽の再生時間です。 </param>
+        /// <param name="musicTime"> リズム入力履歴に記録する、押した時点の音楽の再生時間です。 </param>
         /// <param name="isJustHit"> ジャスト入力によるスキル発動かどうか。 </param>
         /// <param name="recoveryBeats"> 発動したスキルの攻撃硬直（拍数）です。複数発動したときは最も長いもの、発動しなかったときはnullです。 </param>
         /// <returns> スキル発動の結果、通常攻撃のダメージを適用するかどうかのポリシーです。 </returns>
-        public SkillNormalAttackDamagePolicy TryExecuteSkill(BattleActionType actionType, BeatType beatType, float unscaledTime, float musicTime, bool isJustHit, bool canUseSkill, out AttackRecoveryBeats? recoveryBeats)
+        public SkillNormalAttackDamagePolicy TryExecuteSkill(BattleActionType actionType, BeatType beatType, float unscaledTime, double musicTime, bool isJustHit, bool canUseSkill, out AttackRecoveryBeats? recoveryBeats)
         {
             recoveryBeats = null;
-            _musicSyncService.RegisterBattleActionHistory(actionType, beatType);
+            _musicSyncService.RegisterBattleActionHistory(actionType, beatType, musicTime);
             SkillNormalAttackDamagePolicy normalAttackDamagePolicy =
                 SkillNormalAttackDamagePolicy.Apply;
 
@@ -90,7 +90,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Skill
 
             for (int i = 0; i < _skillExecutionControllers.Length; i++)
             {
-                SkillExecutionResult result = _skillExecutionControllers[i].TryExecuteSkill(beatType, unscaledTime, musicTime, actionType, isJustHit);
+                SkillExecutionResult result = _skillExecutionControllers[i].TryExecuteSkill(beatType, unscaledTime, (float)musicTime, actionType, isJustHit);
                 if (result.ResultType == SkillExecutionResultType.Executed)
                 {
                     OnSkillAnimationRequested?.Invoke(result.AnimationKey);

@@ -124,9 +124,10 @@ namespace KillChord.Runtime.Adaptor.InGame.Battle
         /// <summary>
         ///     攻撃を実行する。
         /// </summary>
+        /// <param name="occurredRealtimeSeconds"> 攻撃の入力が起きた実時間（Time.realtimeSinceStartup と同じ基準の秒）。 </param>
         /// <param name="resultBeatType"></param>
         /// <returns></returns>
-        public bool ExecuteAttack(out int resultBeatType) //TODO : outでBeatTypeを返す構造を修正する
+        public bool ExecuteAttack(double occurredRealtimeSeconds, out int resultBeatType) //TODO : outでBeatTypeを返す構造を修正する
         {
             resultBeatType = 0;
             if (_targetingSystem == null)
@@ -137,8 +138,10 @@ namespace KillChord.Runtime.Adaptor.InGame.Battle
 
             // ポーズ中に止まる戦闘の時計で、スキルのクールダウンを計る。
             float now = _skillController.GetCurrentTime();
-            float musicTime = (float)_musicSyncState.PlayTime;
-            BeatType beatType = _musicSyncService.GetCurrentBeatType(out bool isJustHit);
+
+            // 前のフレームの再生時間のままでは早く押した扱いになるため、実際に押した時刻で判定する。
+            double musicTime = _musicSyncState.GetPlayTimeAt(occurredRealtimeSeconds);
+            BeatType beatType = _musicSyncService.GetBeatTypeAt(musicTime, out bool isJustHit);
             if (_rhythmJudge != null)
             {
                 beatType = _rhythmJudge.Judge(beatType, isJustHit, out isJustHit);
