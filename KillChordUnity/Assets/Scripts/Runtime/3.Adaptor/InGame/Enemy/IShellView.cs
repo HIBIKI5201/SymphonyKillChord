@@ -14,6 +14,8 @@ namespace KillChord.Runtime.Adaptor.InGame.Enemy
         /// </summary>
         /// <returns></returns>
         public bool FindDamageTarget();
+        /// <summary> 攻撃目標が爆発範囲を出た時刻（秒）。一度も範囲に入っていなければnull。 </summary>
+        public float? TargetExitTime { get; }
         /// <summary>
         ///     着弾予告デカールの変化開始タイミングで再生するSEを鳴らす。
         /// </summary>

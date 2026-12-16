@@ -128,6 +128,9 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             _attackControllerGenerator = attackControllerGenerator;
             _releaseCallback = releaseCallback;
 
+            // ジャスト回避の判定とスローモーションはプレイヤーと共有する。
+            Partitura.TryGet(out PlayerModuleContainer playerModuleContainer);
+
             // 敵射線判定
             EnemyRaycastDetectController raycastController = new EnemyRaycastDetectController(_raycastView);
             EnemyRaycastDetectService raycastDetectService = new EnemyRaycastDetectService(raycastController);
@@ -163,7 +166,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             // UseCase
             EnemyMoveUseCase useCase = new EnemyMoveUseCase(spec, raycastDetectService, attackPositionSearchService);
             EnemyAttackReservationUseCase attackReservationUsecase = new EnemyAttackReservationUseCase(attackMusicSpec, musicActionScheduler);
-            EnemyAttackUseCase attackUsecase = new EnemyAttackUseCase(raycastDetectService);
+            EnemyAttackUseCase attackUsecase = new EnemyAttackUseCase(raycastDetectService, playerModuleContainer?.JustDodgeJudge);
             EnemyPostAttackBehaviorUseCase postAttackBehaviorUsecase = new EnemyPostAttackBehaviorUseCase(postAttackBehaviorSpec);
             _attackReservationUsecase = attackReservationUsecase;
 
@@ -195,11 +198,8 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                 () => enemyEntity.CurrentHealth.Value);
 
             // View接続
-            // ジャストのスローモーションはプレイヤーと共有する。プレイヤーがいない場面ではスローをかけない。
-            JustSlowMotionViewModel justSlowMotionViewModel =
-                Partitura.TryGet(out PlayerModuleContainer playerModuleContainer)
-                    ? playerModuleContainer.JustSlowMotionViewModel
-                    : null;
+            // プレイヤーがいない場面ではスローをかけない。
+            JustSlowMotionViewModel justSlowMotionViewModel = playerModuleContainer?.JustSlowMotionViewModel;
             var animationComposition = new AnimationComposition();
             ICharacterAnimationViewContext animationContext = animationComposition.Init(
                 _characterAnimationView,

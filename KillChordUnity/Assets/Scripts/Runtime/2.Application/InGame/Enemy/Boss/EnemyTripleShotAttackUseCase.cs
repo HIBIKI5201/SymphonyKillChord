@@ -14,9 +14,11 @@ namespace KillChord.Runtime.Application.InGame.Enemy.Boss
         ///     コンストラクター。
         /// </summary>
         /// <param name="raycastDectector"></param>
-        public EnemyTripleShotAttackUseCase(EnemyRaycastDetectService raycastDectector)
+        /// <param name="justDodgeJudge"> 攻撃が外れたときのジャスト回避の判定。nullなら判定しない。 </param>
+        public EnemyTripleShotAttackUseCase(EnemyRaycastDetectService raycastDectector, JustDodgeJudge justDodgeJudge = null)
         {
             _raycastDetector = raycastDectector;
+            _justDodgeJudge = justDodgeJudge;
         }
 
         /// <summary>
@@ -46,7 +48,13 @@ namespace KillChord.Runtime.Application.InGame.Enemy.Boss
                     attackDefinition, attacker, defender, false, attacker.BaseDamage);
                 DevLog.Log($"[EnemyTripleShotAttackUseCase] ExecuteAttack 完了 Damage={result.FinalDamage.Value}");
             }
+            else
+            {
+                // 回避で範囲の外へ出て外れた場合も、ジャスト回避の対象にする。
+                _justDodgeJudge?.TryNotifyJustDodge(attacker.BaseDamage, _raycastDetector.TargetExitTime);
+            }
         }
         private readonly EnemyRaycastDetectService _raycastDetector;
+        private readonly JustDodgeJudge _justDodgeJudge;
     }
 }

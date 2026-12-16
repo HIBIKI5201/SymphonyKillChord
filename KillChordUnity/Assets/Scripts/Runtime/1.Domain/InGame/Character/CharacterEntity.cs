@@ -112,7 +112,7 @@ namespace KillChord.Runtime.Domain.InGame.Character
 
             if (_isInvincible)
             {
-                OnDamageAvoided?.Invoke(damage);
+                AvoidDamage(damage);
                 return default;
             }
 
@@ -138,6 +138,20 @@ namespace KillChord.Runtime.Domain.InGame.Character
 
             // 実際のダメージ量を返す（回避や無敵状態でダメージが減少する場合があるため）
             return new Damage(prevHealthValue - CurrentHealth.Value);
+        }
+
+        /// <summary>
+        ///     攻撃を避けたことを通知する。死亡している場合は通知しない。
+        /// </summary>
+        /// <param name="damage"> 避けた攻撃のダメージ。 </param>
+        public void AvoidDamage(Damage damage)
+        {
+            if (IsDead)
+            {
+                return;
+            }
+
+            OnDamageAvoided?.Invoke(damage);
         }
 
         /// <summary>
