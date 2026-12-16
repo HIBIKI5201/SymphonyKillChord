@@ -149,6 +149,21 @@ namespace KillChord.Runtime.Domain.InGame.Music
         }
 
         /// <summary>
+        ///     押した時刻と揃えた位置のずれのうち、次のゲージの始まりへ引き継ぐ秒数を求める。
+        ///     いつも同じだけ早く（遅く）押す癖を半分だけ引き継ぎ、間隔が合っていれば次もジャストになりやすくする。
+        ///     大きく外した入力は癖ではなく押し間違いとみなし、次の入力へ影響させない。
+        /// </summary>
+        /// <param name="errorSeconds"> 押した時刻から揃えた位置を引いたずれ（秒）。早く押したときは負。 </param>
+        /// <param name="justHalfWidthSeconds"> ジャスト範囲の中心から端までの秒数。 </param>
+        /// <returns> 引き継ぐ秒数。絶対値はジャスト範囲の半分より小さい。 </returns>
+        public static double CalculateCarriedErrorSeconds(double errorSeconds, double justHalfWidthSeconds)
+        {
+            // 引き継ぐ量がジャスト範囲の半分以上になると、次に拍の真上で押しても外れてしまう。
+            double carriedSeconds = errorSeconds * CARRIED_ERROR_RATIO;
+            return Math.Abs(carriedSeconds) < justHalfWidthSeconds ? carriedSeconds : 0d;
+        }
+
+        /// <summary>
         ///     ジャスト回避でリズムタイムアウトまでの猶予を戻すときの、新しいゲージ基準の時刻を求める。
         ///     基準から1小節以上たっていれば、経過した小節数だけ基準を進め、経過を1小節未満へ戻す。
         ///     小節単位で進めるため、拍の位相（拍種の判定）は変わらない。
@@ -181,6 +196,8 @@ namespace KillChord.Runtime.Domain.InGame.Music
         private const double FULL_PHASE = 1d;
         /// <summary> 小節内の最初の拍。 </summary>
         private const double FIRST_BEAT = 1d;
+        /// <summary> 押した時刻のずれのうち、次のゲージの始まりへ引き継ぐ割合。 </summary>
+        private const double CARRIED_ERROR_RATIO = 0.5d;
         /// <summary> クオンタイズに使う1小節の分割数。8拍子と6拍子のタイミングへ合わせる。 </summary>
         private static readonly double[] QUANTIZE_BAR_DIVISIONS = { 8d, 6d };
     }

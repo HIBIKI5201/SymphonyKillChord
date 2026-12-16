@@ -1,6 +1,8 @@
 using KillChord.Runtime.Domain.InGame.Battle;
 using KillChord.Runtime.Domain.InGame.Music;
 using KillChord.Runtime.Utility.Collections;
+using KillChord.Runtime.Utility.Constant;
+using KillChord.Runtime.Utility.Diagnostics;
 using System;
 using System.Threading;
 
@@ -106,10 +108,14 @@ namespace KillChord.Runtime.Application.InGame.Music
                 return;
             }
 
+            double previousGaugeStart = _gaugeStartPlayTime.Value;
             _gaugeStartPlayTime = MusicTimingCalculator.CalculateRefreshedGaugeStartTime(
-                _gaugeStartPlayTime.Value,
+                previousGaugeStart,
                 _currentPlayTime,
                 _rhythmDefinition.BarLength);
+
+            // 揃えた位置も同じ小節数だけ進め、ゲージの始まりとの関係を保つ。
+            _lastQuantizedPlayTime += _gaugeStartPlayTime.Value - previousGaugeStart;
         }
 
         /// <summary>
@@ -135,6 +141,7 @@ namespace KillChord.Runtime.Application.InGame.Music
             _rhythmInputBuffer.Clear();
             _scheduledActions.Clear();
             _gaugeStartPlayTime = null;
+            _lastQuantizedPlayTime = null;
             _currentPlayTime = 0d;
         }
 
@@ -144,6 +151,7 @@ namespace KillChord.Runtime.Application.InGame.Music
         private void TimeOutRhythm()
         {
             _gaugeStartPlayTime = _currentPlayTime;
+            _lastQuantizedPlayTime = null;
             if (_rhythmInputBuffer.Count > 0)
             {
                 _rhythmInputBuffer.Clear();
@@ -167,21 +175,33 @@ namespace KillChord.Runtime.Application.InGame.Music
         /// <returns> 拍の種類。 </returns>
         public BeatType GetCurrentBeatType(out bool isJustHit)
         {
+            return GetBeatTypeAt(_currentPlayTime, out isJustHit);
+        }
+
+        /// <summary>
+        ///     指定した再生時間に押したときの拍種とジャスト成否を、副作用なく取得する。
+        /// </summary>
+        /// <param name="playTime"> 押した時点の再生時間（秒）。 </param>
+        /// <param name="isJustHit"> ジャスト範囲内の場合はtrue。 </param>
+        /// <returns> 拍の種類。 </returns>
+        public BeatType GetBeatTypeAt(double playTime, out bool isJustHit)
+        {
             isJustHit = false;
             if (!_gaugeStartPlayTime.HasValue
-                || _currentPlayTime < _rhythmDefinition.BeatOffsetSeconds)
+                || playTime < _rhythmDefinition.BeatOffsetSeconds)
             {
                 return BeatType.One;
             }
 
             // 小節末尾へクランプすると1拍のジャストが永続するため、実際の経過を使う。
-            if (_rhythmJudgmentDefinition.TryResolveJustBeatType(GetBarProgressUnclamped(), out BeatType beatType))
+            float barProgress = CalculateBarProgress(playTime);
+            if (_rhythmJudgmentDefinition.TryResolveJustBeatType(barProgress, out BeatType beatType))
             {
                 isJustHit = true;
                 return beatType;
             }
 
-            return _rhythmJudgmentDefinition.TryResolveBeatType(GetBarProgress(), out beatType)
+            return _rhythmJudgmentDefinition.TryResolveBeatType(Math.Min(1f, barProgress), out beatType)
                 ? beatType
                 : BeatType.One;
         }
@@ -234,16 +254,33 @@ namespace KillChord.Runtime.Application.InGame.Music
 
         /// <summary>
         ///     バトルアクションの履歴を登録する。
-        ///     記録時刻とゲージの基準は、曲の8拍子・6拍子のタイミングのうち最も近いものへクオンタイズする。
+        ///     記録時刻はクオンタイズした位置にする。ゲージの基準は、その位置から押した時刻へ半分だけ寄せる。
         /// </summary>
         /// <param name="actionType"> アクションの種類。 </param>
         /// <param name="beatType"> 拍の種類。 </param>
-        public void RegisterBattleActionHistory(BattleActionType actionType, BeatType beatType)
+        /// <param name="playTime"> 押した時点の再生時間（秒）。 </param>
+        public void RegisterBattleActionHistory(BattleActionType actionType, BeatType beatType, double playTime)
         {
-            // 押した時刻のままだとJust幅の中のずれが次の基準へ積み重なるため、曲の拍へ揃える。
-            double quantizedPlayTime = MusicTimingCalculator.QuantizePlayTime(_rhythmDefinition, _currentPlayTime);
+            float barProgress = CalculateBarProgress(playTime);
+
+            // 押した時刻のままだとずれが次の基準へ積み重なるため、揃えた位置を別に覚えて毎回そこから求める。
+            double quantizedPlayTime = QuantizeInput(playTime, barProgress, out bool isJustPosition);
+            double errorSeconds = playTime - quantizedPlayTime;
+            double gaugeStartPlayTime = quantizedPlayTime + MusicTimingCalculator.CalculateCarriedErrorSeconds(
+                errorSeconds,
+                _rhythmJudgmentDefinition.JustHalfWidthBarCount * _rhythmDefinition.BarLength);
+
             _rhythmInputBuffer.Enqueue(beatType, (float)quantizedPlayTime, actionType);
-            _gaugeStartPlayTime = quantizedPlayTime;
+            _lastQuantizedPlayTime = quantizedPlayTime;
+            _gaugeStartPlayTime = gaugeStartPlayTime;
+
+            DevLog.Log(
+                $"[RhythmInput] {actionType} 拍種={beatType} 判定={(isJustPosition ? "Just" : "Just以外")} "
+                + $"押した時刻={playTime:F3}s({ToBeatCount(playTime):F3}拍) "
+                + $"クオンタイズ={quantizedPlayTime:F3}s({ToBeatCount(quantizedPlayTime):F3}拍・{(isJustPosition ? "Justの位置" : "最寄りの8分割/6分割")}) "
+                + $"ずれ={ToMilliseconds(errorSeconds):+0.0;-0.0;0.0}ms ゲージ進捗={barProgress:F4}小節 "
+                + $"次のゲージの始まり={gaugeStartPlayTime:F3}s(引き継ぎ={ToMilliseconds(gaugeStartPlayTime - quantizedPlayTime):+0.0;-0.0;0.0}ms) "
+                + $"入力時刻の補正={ToMilliseconds(playTime - _currentPlayTime):+0.0;-0.0;0.0}ms");
         }
 
         /// <summary>
@@ -262,16 +299,7 @@ namespace KillChord.Runtime.Application.InGame.Music
         /// <returns> 0以上の進捗。1で1小節経過。 </returns>
         public float GetBarProgressUnclamped()
         {
-            if (!_gaugeStartPlayTime.HasValue)
-            {
-                return 0f;
-            }
-
-            double elapsedSeconds = _currentPlayTime - _gaugeStartPlayTime.Value;
-            double elapsedBarCount = _rhythmDefinition.CalculateElapsedBarCount(elapsedSeconds);
-
-            // 再生位置の巻き戻し等で負値になった場合は小節頭として扱う。
-            return elapsedBarCount > 0d ? (float)elapsedBarCount : 0f;
+            return CalculateBarProgress(_currentPlayTime);
         }
 
         private const int BUFFER_SIZE = 64;
@@ -281,7 +309,66 @@ namespace KillChord.Runtime.Application.InGame.Music
         private readonly RhythmJudgmentDefinition _rhythmJudgmentDefinition;
         private readonly PriorityQueue<ScheduledAction, double> _scheduledActions = new();
         private double _currentPlayTime;
+        /// <summary> 判定とゲージの基準の時刻（秒）。揃えた位置から、押した時刻へ半分だけ寄せてある。 </summary>
         private double? _gaugeStartPlayTime;
+        /// <summary> 直前の入力をクオンタイズした位置（秒）。入力が無いとき、タイムアウトの後はnull。 </summary>
+        private double? _lastQuantizedPlayTime;
 
+        /// <summary>
+        ///     押した時刻を拍の位置へ揃える。
+        ///     ジャストなら、直前に揃えた位置からその拍種の長さだけ進めた位置にし、近くの別の分割へ吸われないようにする。
+        ///     それ以外は、曲の8分割・6分割のうち最も近い位置にする。
+        /// </summary>
+        /// <param name="playTime"> 押した時点の再生時間（秒）。 </param>
+        /// <param name="barProgress"> 押した時点のゲージの進捗（小節数）。 </param>
+        /// <param name="isJustPosition"> ジャストの位置へ揃えた場合はtrue。 </param>
+        /// <returns> 揃えた位置（秒）。 </returns>
+        private double QuantizeInput(double playTime, float barProgress, out bool isJustPosition)
+        {
+            isJustPosition = _rhythmJudgmentDefinition.TryResolveJustCenter(barProgress, out double justBarProgress)
+                && _lastQuantizedPlayTime.HasValue;
+            return isJustPosition
+                ? _lastQuantizedPlayTime.Value + justBarProgress * _rhythmDefinition.BarLength
+                : MusicTimingCalculator.QuantizePlayTime(_rhythmDefinition, playTime);
+        }
+
+        /// <summary>
+        ///     ゲージの基準から指定した再生時間までの経過を、小節数で求める。
+        /// </summary>
+        /// <param name="playTime"> 再生時間（秒）。 </param>
+        /// <returns> 0以上の小節数。基準が無いときは0。 </returns>
+        private float CalculateBarProgress(double playTime)
+        {
+            if (!_gaugeStartPlayTime.HasValue)
+            {
+                return 0f;
+            }
+
+            double elapsedBarCount = _rhythmDefinition.CalculateElapsedBarCount(playTime - _gaugeStartPlayTime.Value);
+
+            // 再生位置の巻き戻し等で負値になった場合は小節頭として扱う。
+            return elapsedBarCount > 0d ? (float)elapsedBarCount : 0f;
+        }
+
+        /// <summary>
+        ///     ログ用に、再生時間を曲の頭からの通しの拍数へ換算する。
+        /// </summary>
+        /// <param name="playTime"> 再生時間（秒）。 </param>
+        /// <returns> 通しの拍数。 </returns>
+        private double ToBeatCount(double playTime)
+        {
+            return _rhythmDefinition.CalculateElapsedBarCount(playTime - _rhythmDefinition.BeatOffsetSeconds)
+                * MusicConstants.STANDARD_BEATS_PER_BAR;
+        }
+
+        /// <summary>
+        ///     ログ用に、秒をミリ秒へ換算する。
+        /// </summary>
+        /// <param name="seconds"> 秒数。 </param>
+        /// <returns> ミリ秒数。 </returns>
+        private static double ToMilliseconds(double seconds)
+        {
+            return seconds * 1000d;
+        }
     }
 }

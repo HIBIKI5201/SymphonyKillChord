@@ -102,7 +102,7 @@ namespace KillChord.Runtime.View.InGame.Music
                 return;
             }
 
-            _musicSyncController.Tick(playbackTime, Time.unscaledDeltaTime);
+            _musicSyncController.Tick(playbackTime, Time.unscaledDeltaTime, Time.realtimeSinceStartupAsDouble);
             LogDriftPerBar(playbackTime);
         }
 

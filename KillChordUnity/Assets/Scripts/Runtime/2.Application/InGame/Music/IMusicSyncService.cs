@@ -102,10 +102,19 @@ namespace KillChord.Runtime.Application.InGame.Music
         BeatType GetCurrentBeatType(out bool isJustHit);
 
         /// <summary>
+        ///     指定した再生時間に押したときの拍種とジャスト成否を、副作用なく取得する。
+        /// </summary>
+        /// <param name="playTime"> 押した時点の再生時間（秒）。 </param>
+        /// <param name="isJustHit"> ジャスト範囲内の場合はtrue。 </param>
+        /// <returns> 拍の種類。 </returns>
+        BeatType GetBeatTypeAt(double playTime, out bool isJustHit);
+
+        /// <summary>
         ///     アクション履歴を登録する。
         /// </summary>
         /// <param name="actionType"> アクションの種類。 </param>
         /// <param name="beatType"> 拍の種類。 </param>
-        void RegisterBattleActionHistory(BattleActionType actionType, BeatType beatType);
+        /// <param name="playTime"> 押した時点の再生時間（秒）。 </param>
+        void RegisterBattleActionHistory(BattleActionType actionType, BeatType beatType, double playTime);
     }
 }

@@ -44,7 +44,8 @@ namespace KillChord.Runtime.Adaptor.InGame.Music
         /// </summary>
         /// <param name="playTime"> 現在の再生時間。 </param>
         /// <param name="unscaledDeltaSeconds"> 前フレームからの実時間の経過秒数。 </param>
-        public void Tick(double playTime, double unscaledDeltaSeconds = 0d)
+        /// <param name="realtimeSeconds"> 更新した実時間（Time.realtimeSinceStartup と同じ基準の秒）。分からなければNaN。 </param>
+        public void Tick(double playTime, double unscaledDeltaSeconds = 0d, double realtimeSeconds = double.NaN)
         {
             if (_isDisposed)
             {
@@ -71,7 +72,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Music
             _lastAdjustedPlayTime = adjustedPlayTime;
             _hasTicked = true;
 
-            _musicSyncState.UpdatePlayTime(adjustedPlayTime);
+            _musicSyncState.UpdatePlayTime(adjustedPlayTime, realtimeSeconds);
             _musicSyncService.Update(adjustedPlayTime);
         }
 

@@ -597,7 +597,7 @@ namespace KillChord.Runtime.View.InGame.Player
             }
 
             // 攻撃が成立したら、予約されたスキル用のアニメーションか、拍の種類に応じた攻撃アニメーションを再生する。
-            if (PlayerAttackController.ExecuteAttack(out int resultBeatType))
+            if (PlayerAttackController.ExecuteAttack(input.OccurredRealtimeSeconds, out int resultBeatType))
             {
                 string animationKey = _pendingSkillAnimationKey;
                 _pendingSkillAnimationKey = null;
