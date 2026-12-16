@@ -11,6 +11,9 @@ namespace KillChord.Runtime.View.InGame.Camera.Calculation
         /// <summary> 現在のカメラのローカル空間での位置オフセット。 </summary>
         public Vector3 PositionOffset => _positionOffset;
 
+        /// <summary> 発生中のシェイクの優先度。発生していないときは最小値。 </summary>
+        public int ActivePriority => _positionHandle.IsActive() ? _currentPriority : int.MinValue;
+
         /// <summary>
         ///     シェイクの発生を要求する。
         ///     発生中のシェイクより優先度が低い要求は、演出が弱まらないよう無視する。
