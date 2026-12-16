@@ -45,7 +45,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Skill.SkillUI
         public readonly bool SkillTriggeredFlg;
         /// <summary> Justで入力した拍のビット。i番目のビットがi拍目。 </summary>
         public readonly int JustStepMask;
-        /// <summary> Justボーナスによる効果の割合（0〜1）。Justボーナスを使わない場合は負の値。 </summary>
+        /// <summary> Justボーナスによる効果の割合（1で100%）。Justボーナスを使わない場合は負の値。 </summary>
         public readonly float JustBonusEffectRate;
 
         /// <summary> Justボーナスの効果の割合を表示するかどうか。 </summary>
