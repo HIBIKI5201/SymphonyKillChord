@@ -28,7 +28,8 @@ MonoBehaviour:
   - _condition:
       rid: 900169900000000001
     _guideMessageText: "\u30B9\u30C6\u30A3\u30C3\u30AF(<size=24>{input.move}</size>)\u3067\u79FB\u52D5\u3057\u3066\u307F\u3088\u3046\u3002"
-    _entryActions: []
+    _entryActions:
+    - rid: 900300000000000006
   - _condition:
       rid: 900169900000000003
     _guideMessageText: "\u79FB\u52D5\u3068\u56DE\u907F\u306B\u3064\u3044\u3066"
@@ -46,10 +47,6 @@ MonoBehaviour:
     _entryActions:
     - rid: 4309480265444753539
   - _condition:
-      rid: 900169900000000009
-    _guideMessageText: "\u30B8\u30E3\u30B9\u30C8\u653B\u6483\u306E\u7A2E\u985E\u306B\u3064\u3044\u3066"
-    _entryActions: []
-  - _condition:
       rid: 900169900000000011
     _guideMessageText: "\u653B\u6483(<size=24>{input.attack_button}</size>)\u3092\u3057\u3066\u307F\u3088\u3046"
     _entryActions: []
@@ -57,18 +54,11 @@ MonoBehaviour:
       rid: 900169900000000013
     _guideMessageText: "\u7DD1\u306E\u30BF\u30A4\u30DF\u30F3\u30B0\u3067\u653B\u6483(<size=24>{input.attack_button}</size>)\u3057\u3066\u307F\u3088\u3046\u3002"
     _entryActions:
+    - rid: 900300000000000001
     - rid: 900173000000000001
   - _condition:
       rid: 900169900000000015
     _guideMessageText: "\u7DD1\u306E\u30BF\u30A4\u30DF\u30F3\u30B0\u3067\u653B\u6483(<size=24>{input.attack_button}</size>)\u3057\u3066\u307F\u3088\u3046\u3002"
-    _entryActions: []
-  - _condition:
-      rid: 900169900000000017
-    _guideMessageText: "\u30AA\u30EC\u30F3\u30B8\u306E\u30BF\u30A4\u30DF\u30F3\u30B0\u3067\u653B\u6483(<size=24>{input.attack_button}</size>)\u3057\u3066\u307F\u3088\u3046\u3002"
-    _entryActions: []
-  - _condition:
-      rid: 900169900000000019
-    _guideMessageText: "\u30AA\u30EC\u30F3\u30B8\u306E\u30BF\u30A4\u30DF\u30F3\u30B0\u3067\u653B\u6483(<size=24>{input.attack_button}</size>)\u3057\u3066\u307F\u3088\u3046\u3002"
     _entryActions: []
   - _condition:
       rid: 900169900000000021
@@ -80,6 +70,14 @@ MonoBehaviour:
     _guideMessageText: "\u9752\u306E\u30BF\u30A4\u30DF\u30F3\u30B0\u3067\u653B\u6483(<size=24>{input.attack_button}</size>)\u3057\u3066\u307F\u3088\u3046\u3002"
     _entryActions: []
   - _condition:
+      rid: 900169900000000017
+    _guideMessageText: "\u30AA\u30EC\u30F3\u30B8\u306E\u30BF\u30A4\u30DF\u30F3\u30B0\u3067\u653B\u6483(<size=24>{input.attack_button}</size>)\u3057\u3066\u307F\u3088\u3046\u3002"
+    _entryActions: []
+  - _condition:
+      rid: 900169900000000019
+    _guideMessageText: "\u30AA\u30EC\u30F3\u30B8\u306E\u30BF\u30A4\u30DF\u30F3\u30B0\u3067\u653B\u6483(<size=24>{input.attack_button}</size>)\u3057\u3066\u307F\u3088\u3046\u3002"
+    _entryActions: []
+  - _condition:
       rid: 900169900000000025
     _guideMessageText: "\u7D2B\u306E\u30BF\u30A4\u30DF\u30F3\u30B0\u3067\u653B\u6483(<size=24>{input.attack_button}</size>)\u3057\u3066\u307F\u3088\u3046\u3002"
     _entryActions: []
@@ -88,10 +86,21 @@ MonoBehaviour:
     _guideMessageText: "\u7D2B\u306E\u30BF\u30A4\u30DF\u30F3\u30B0\u3067\u653B\u6483(<size=24>{input.attack_button}</size>)\u3057\u3066\u307F\u3088\u3046\u3002"
     _entryActions: []
   - _condition:
+      rid: 900169900000000009
+    _guideMessageText: "\u30B8\u30E3\u30B9\u30C8\u653B\u6483\u306E\u7A2E\u985E\u306B\u3064\u3044\u3066"
+    _entryActions:
+    - rid: 900300000000000002
+    - rid: 900300000000000007
+  - _condition:
+      rid: 900300000000000003
+    _guideMessageText: "リズムゲージを見て、ジャストのタイミングで攻撃(<size=24>{input.attack_button}</size>)してみよう。"
+    _entryActions: []
+  - _condition:
       rid: 900169900000000037
     _guideMessageText: "\u30AD\u30EB\u30B3\u30FC\u30C9\u306B\u3064\u3044\u3066"
     _entryActions:
     - rid: 7260318751720735100
+    - rid: 900300000000000008
   - _condition:
       rid: 4420609062207874
     _guideMessageText: "\u30AD\u30EB\u30B3\u30FC\u30C9(<size=24>{input.attack_button}</size>)\u3092\u767A\u52D5\u3057\u3066\u307F\u3088\u3046\u3002"
@@ -689,3 +698,50 @@ MonoBehaviour:
       data:
         _inspectorSummary: "\u6575\u306E\u7121\u6575\u72B6\u614B\u3092\u89E3\u9664\u3059\u308B"
         _isInvincible: 0
+    - rid: 900300000000000001
+      type: {class: SetRhythmClockStepEntryActionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
+      data:
+        _inspectorSummary: "時計型のリズムUIを出す"
+        _isClockVisible: 1
+    - rid: 900300000000000002
+      type: {class: SetRhythmClockStepEntryActionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
+      data:
+        _inspectorSummary: "リズムゲージに戻す"
+        _isClockVisible: 0
+    - rid: 900300000000000003
+      type: {class: PlayerBuffClearConditionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
+      data:
+        _inspectorSummary: "プレイヤーBuff付与(1件) + ActionRepeatCountClearConditionAsset"
+        _innerCondition:
+          rid: 900300000000000005
+        _buffs:
+        - rid: 900300000000000004
+    - rid: 900300000000000004
+      type: {class: DamageReductionBuffAsset, ns: KillChord.Runtime.InfraStructure.InGame.Buff, asm: KillChord.Structure}
+      data:
+        _reapplyPolicy: 4
+        _reductionRate: 1
+    - rid: 900300000000000005
+      type: {class: ActionRepeatCountClearConditionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
+      data:
+        _inspectorSummary: "JustAttackを3回以上行う条件"
+        _actionKind: 13
+        _requiredCount: 3
+    - rid: 900300000000000006
+      type: {class: SetHudVisibilityStepEntryActionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
+      data:
+        _inspectorSummary: "RhythmGauge, SkillList, SkillInputProgressを隠す"
+        _elements: 7
+        _isVisible: 0
+    - rid: 900300000000000007
+      type: {class: SetHudVisibilityStepEntryActionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
+      data:
+        _inspectorSummary: "RhythmGaugeを出す"
+        _elements: 1
+        _isVisible: 1
+    - rid: 900300000000000008
+      type: {class: SetHudVisibilityStepEntryActionAsset, ns: KillChord.Runtime.InfraStructure.InGame.Mission, asm: KillChord.Structure}
+      data:
+        _inspectorSummary: "SkillList, SkillInputProgressを出す"
+        _elements: 6
+        _isVisible: 1
