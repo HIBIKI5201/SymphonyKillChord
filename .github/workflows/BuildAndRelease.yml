@@ -550,6 +550,22 @@ jobs:
                   $FreeSpaceGB -lt $MinimumFreeSpaceWithLibraryGB
                 Write-Host "[INFO]: クリーンアップ前の空き容量: $FreeSpaceGB GB、既存の Library: $LibraryGB GB（ビルド開始必要量: 空き + Library で $MinimumBuildFreeSpaceGB GB、かつ空き $MinimumFreeSpaceWithLibraryGB GB 以上）"
 
+                # Windows では読み取り専用の付いたフォルダを git clean が消せず、ビルドが始まらない（2026-12-16 に発生）。
+                # 先に属性を外す。時間のかかる Library と .git、ジャンクションの先は対象外。
+                if ($env:OS -eq 'Windows_NT') {
+                  $ReadOnlyFlag = [System.IO.FileAttributes]::ReadOnly
+                  $SkippedFolders = @('.git', 'Library', 'KillChordUnity')
+                  $Folders = @($Workspace, (Join-Path $Workspace 'KillChordUnity')) | Where-Object { Test-Path -LiteralPath $_ } |
+                    ForEach-Object { Get-ChildItem -LiteralPath $_ -Directory -Force } |
+                    Where-Object { $_.Name -notin $SkippedFolders -and -not ($_.Attributes -band [System.IO.FileAttributes]::ReparsePoint) } |
+                    ForEach-Object { $_; Get-ChildItem -LiteralPath $_.FullName -Directory -Recurse -Force -ErrorAction SilentlyContinue }
+                  $ReadOnlyFolders = @($Folders | Where-Object { ($_.Attributes -band $ReadOnlyFlag) -and -not ($_.Attributes -band [System.IO.FileAttributes]::ReparsePoint) })
+                  foreach ($Folder in $ReadOnlyFolders) {
+                    try { $Folder.Attributes = $Folder.Attributes -band (-bnot $ReadOnlyFlag) } catch { Write-Host "[WARN]: 読み取り専用を外せませんでした: $($Folder.FullName)" }
+                  }
+                  Write-Host "[INFO]: 読み取り専用のフォルダ $($ReadOnlyFolders.Count)個の属性を外しました。"
+                }
+
                 if ($ShouldRemoveLibrary) {
                   if ($CleanBuild) {
                     Write-Host "[INFO]: clean_build が有効なため、Library を含めて完全にクリーンアップします。"
@@ -699,8 +715,17 @@ jobs:
         if: steps.asset_store_tools.outputs.has_key == 'true'
         run: git config --global core.longpaths true
 
-      - name: 素材サブモジュールをチェックアウト
+      # checkout は同じコミットでも約6.5GBを取り直し、前の履歴データを消さない。ビルドのたびに容量が減るのを防ぐため、
+      # 取得済みならダウンロードを省き、取得したあとは古い履歴データを片付ける。
+      - name: 取得済みの素材サブモジュールを確認
+        id: asset_cache
         if: steps.asset_store_tools.outputs.has_key == 'true'
+        env:
+          ASSET_SHA: ${{ steps.asset_store_tools.outputs.sha }}
+        run: ./.github/scripts/AssetSubmoduleCache.ps1 -Mode Prepare -Path KillChordUnity/Assets/AssetStoreTools -Sha $env:ASSET_SHA
+
+      - name: 素材サブモジュールをチェックアウト
+        if: steps.asset_store_tools.outputs.has_key == 'true' && steps.asset_cache.outputs.ready != 'true'
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         env:
           GIT_CONFIG_COUNT: '1'
@@ -714,6 +739,10 @@ jobs:
           persist-credentials: false
           # 取得し直すたびに全素材を消さないよう、既存の取得結果は残して差分だけ更新する。
           clean: false
+
+      - name: 素材サブモジュールの古い履歴データを片付ける
+        if: steps.asset_store_tools.outputs.has_key == 'true'
+        run: ./.github/scripts/AssetSubmoduleCache.ps1 -Mode Cleanup -Path KillChordUnity/Assets/AssetStoreTools
 
 # ==================================================================================================
 
