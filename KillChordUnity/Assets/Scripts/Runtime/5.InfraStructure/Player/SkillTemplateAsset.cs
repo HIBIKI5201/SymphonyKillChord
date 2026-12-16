@@ -140,8 +140,11 @@ namespace KillChord.Runtime.InfraStructure.Player
         [SerializeField, Min(0f), Tooltip("スキル発動時の攻撃硬直（拍数）。通常攻撃の硬直の代わりに使い、この間は移動・攻撃できない。")]
         private float _recoveryBeats = DEFAULT_RECOVERY_BEATS;
 
-        [SerializeField, Range(0f, 1f), Tooltip("Justボーナス：コマンドを全部通常で入力したときの効果の割合（n）。全部Justなら100%になり、その間はJustの数の割合で直線的に決まる。")]
+        [SerializeField, Min(0f), Tooltip("Justボーナス：コマンドを全部通常で入力したときの効果の割合（1で100%）。")]
         private float _justBonusBaseRate = SkillJustBonus.DEFAULT_BASE_RATE;
+
+        [SerializeField, Min(0f), Tooltip("Justボーナス：コマンドを全部Justで入力したときの効果の割合（2で200%）。基準の割合以上にする。その間はJustの数の割合で直線的に決まる。")]
+        private float _justBonusMaxRate = SkillJustBonus.DEFAULT_MAX_RATE;
 
         [SerializeField, Tooltip("Justボーナスで強くするパラメータ。空欄の場合は、レベルアップで成長するパラメータ（成長設定が無ければダメージ倍率）を強くする。")]
         private SkillEffectParameterId[] _justBonusTargetParameters = Array.Empty<SkillEffectParameterId>();
@@ -174,7 +177,7 @@ namespace KillChord.Runtime.InfraStructure.Player
         {
             if (_justBonusTargetParameters != null && _justBonusTargetParameters.Length > 0)
             {
-                return new SkillJustBonus(_justBonusBaseRate, _justBonusTargetParameters);
+                return new SkillJustBonus(_justBonusBaseRate, _justBonusMaxRate, _justBonusTargetParameters);
             }
 
             // 指定が無い場合は、スキルの主な値として、レベルアップで成長するパラメータを強くする。
@@ -192,7 +195,7 @@ namespace KillChord.Runtime.InfraStructure.Player
                 targets.Add(SkillEffectParameterId.DamageMultiplier);
             }
 
-            return new SkillJustBonus(_justBonusBaseRate, targets);
+            return new SkillJustBonus(_justBonusBaseRate, _justBonusMaxRate, targets);
         }
 
         /// <summary>

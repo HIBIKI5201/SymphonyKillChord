@@ -9,17 +9,17 @@ namespace KillChord.Tests.EditMode.Skill
     public sealed class SkillJustBonusTests
     {
         /// <summary>
-        ///     全部通常なら基準の割合、全部Justなら100%、その間は直線になることを確認します。
+        ///     全部通常なら基準の割合、全部Justなら最大の割合、その間は直線になることを確認します。
         /// </summary>
-        [TestCase(0, 4, 0.5f)]
-        [TestCase(2, 4, 0.75f)]
-        [TestCase(4, 4, 1f)]
-        [TestCase(6, 4, 1f)]
-        [TestCase(-1, 4, 0.5f)]
+        [TestCase(0, 4, 1f)]
+        [TestCase(2, 4, 1.5f)]
+        [TestCase(4, 4, 2f)]
+        [TestCase(6, 4, 2f)]
+        [TestCase(-1, 4, 1f)]
         [TestCase(0, 0, 1f)]
         public void CalculateEffectRate_IsLinearInJustRatio(int justCount, int inputCount, float expected)
         {
-            SkillJustBonus bonus = new SkillJustBonus(0.5f, new[] { SkillEffectParameterId.DamageMultiplier });
+            SkillJustBonus bonus = SkillJustBonus.CreateDefault();
 
             float rate = bonus.CalculateEffectRate(justCount, inputCount);
 
@@ -32,7 +32,7 @@ namespace KillChord.Tests.EditMode.Skill
         [Test]
         public void ApplyTo_ScalesOnlyTargetParameters()
         {
-            SkillJustBonus bonus = new SkillJustBonus(0.5f, new[] { SkillEffectParameterId.DamageMultiplier });
+            SkillJustBonus bonus = SkillJustBonus.CreateDefault();
             SkillEffectSpec spec = new SkillEffectSpec(
                 SkillEffectType.Skill00,
                 SkillTargetingType.None,
@@ -42,20 +42,21 @@ namespace KillChord.Tests.EditMode.Skill
                     new SkillEffectParameter(SkillEffectParameterId.DurationSeconds, 5d, SkillEffectValueFormat.Number),
                 });
 
-            SkillEffectSpec scaled = bonus.ApplyTo(spec, 0.5f);
+            SkillEffectSpec scaled = bonus.ApplyTo(spec, 2f);
 
-            Assert.That(scaled.GetRequiredValue(SkillEffectParameterId.DamageMultiplier), Is.EqualTo(2d).Within(TOLERANCE));
+            Assert.That(scaled.GetRequiredValue(SkillEffectParameterId.DamageMultiplier), Is.EqualTo(8d).Within(TOLERANCE));
             Assert.That(scaled.GetRequiredValue(SkillEffectParameterId.DurationSeconds), Is.EqualTo(5d).Within(TOLERANCE));
         }
 
         /// <summary>
-        ///     基準の割合が0〜1の外なら例外になることを確認します。
+        ///     基準の割合が負、または最大の割合が基準の割合より小さいなら例外になることを確認します。
         /// </summary>
-        [Test]
-        public void Constructor_ThrowsForOutOfRangeBaseRate()
+        [TestCase(-0.1f, 2f)]
+        [TestCase(1f, 0.5f)]
+        public void Constructor_ThrowsForOutOfRangeRate(float baseRate, float maxRate)
         {
             Assert.That(
-                () => new SkillJustBonus(1.5f, new[] { SkillEffectParameterId.DamageMultiplier }),
+                () => new SkillJustBonus(baseRate, maxRate, new[] { SkillEffectParameterId.DamageMultiplier }),
                 Throws.TypeOf<System.ArgumentOutOfRangeException>());
         }
 
