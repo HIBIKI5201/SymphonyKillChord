@@ -60,6 +60,9 @@ namespace KillChord.Runtime.View.InGame.Enemy
         /// </summary>
         public bool CanRaycastHitTarget => CheckCurrentAttackRaycastHitTarget();
 
+        /// <summary> 対象が攻撃範囲を出た時刻（秒）。予告の開始から一度も範囲に入っていなければnull。 </summary>
+        public float? TargetExitTime => _rangeExitTracker.GetExitTime(Time.time);
+
         /// <summary>
         ///     指定位置からの自由なレイがターゲットに届くかを返します。
         ///     探索用途を想定しており、固定済みの警告方向は使用しません。
@@ -76,6 +79,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
         {
             if (!IsReadyForLineUpdate()) return;
 
+            _rangeExitTracker.Reset();
             _warningDisplayState = WarningDisplayState.Tracking;
             _currentLineColor = Color.yellow;
             UpdateWarningLine();
@@ -124,6 +128,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
         [SerializeField, Tooltip("各攻撃の警告ライン用LineRenderer")]
         private LineRenderer[] _lineRenderers;
 
+        private readonly AttackRangeExitTracker _rangeExitTracker = new();
         private RaycastHit[] _hitResults;
         private Collider _targetCollider;
         private Transform _targetTransform;
@@ -231,18 +236,39 @@ namespace KillChord.Runtime.View.InGame.Enemy
         }
 
         /// <summary>
-        ///     ターゲット追従中は毎フレーム警告ラインを更新します。
+        ///     予告中は対象が攻撃範囲にいるかを毎フレーム記録し、ターゲット追従中は警告ラインも更新します。
         /// </summary>
         private void LateUpdate()
         {
-            if (_warningDisplayState != WarningDisplayState.Tracking) {
-                return; 
+            if (_warningDisplayState == WarningDisplayState.Hidden)
+            {
+                return;
             }
+
+            RecordTargetInRange();
+            if (_warningDisplayState != WarningDisplayState.Tracking)
+            {
+                return;
+            }
+
             if (!IsReadyForLineUpdate())
             {
                 return;
             }
             UpdateWarningLine();
+        }
+
+        /// <summary>
+        ///     対象が今の攻撃範囲にいるかを記録する。
+        /// </summary>
+        private void RecordTargetInRange()
+        {
+            if (!IsReadyForRaycast())
+            {
+                return;
+            }
+
+            _rangeExitTracker.Record(CheckCurrentAttackRaycastHitTarget(), Time.time);
         }
 
         /// <summary>
@@ -328,6 +354,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
         /// </summary>
         private void HideWarningInternal()
         {
+            _rangeExitTracker.Reset();
             _warningDisplayState = WarningDisplayState.Hidden;
             _lockedRayDirection = Vector3.zero;
 

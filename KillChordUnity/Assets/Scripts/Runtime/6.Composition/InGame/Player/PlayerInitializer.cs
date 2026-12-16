@@ -138,6 +138,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
         private JustActionEffectPresenter _justActionEffectPresenter;
         private JustActionEffectView _justActionEffectView;
         private CharacterEntity _playerEntity;
+        private JustDodgeJudge _justDodgeJudge;
         private IMusicSyncService _musicSyncService;
         private MissionEventController _missionEventController;
         private InGameHudInitializer _inGameHudInitializer;
@@ -240,6 +241,8 @@ namespace KillChord.Runtime.Composition.InGame.Player
             _playerEntity.OnDamageAvoided += HandleDamageAvoided;
             _playerEntity.OnHealthChanged += HandlePlayerHealthChanged;
 
+            _justDodgeJudge = new JustDodgeJudge(_playerEntity, _playerConfig.JustDodgeGraceTime, () => Time.time);
+
             // スポーン地点に配置し、プレイヤーのコンテナを登録する。
             _player.transform.SetPositionAndRotation(
                 spawnPointTransform.position,
@@ -253,6 +256,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
                 _damageEffectView,
                 _playerAttackSignal,
                 _justSlowMotionViewModel,
+                _justDodgeJudge,
                 ConvertToSkillIds(_equippedSkills),
                 _skillVisuals,
                 SkillRecoveryBeatsRate);
@@ -483,7 +487,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
         /// <param name="damage"> 回避したダメージです。 </param>
         private void HandleDamageAvoided(Damage damage)
         {
-            // 回避中に敵の攻撃が当たった＝ジャスト回避として、演出と短いスローを出す。
+            // 回避中に攻撃が当たったか、回避で範囲を出た直後に攻撃が来た＝ジャスト回避として、演出と短いスローを出す。
             _player?.PlayDodgeSuccessFeedback();
             _justSlowMotionViewModel?.PlayJustDodgeSlowMotion();
             // 一瞬BGMをこもらせて集中感を作る（統合レビュー 4.2）。
@@ -536,6 +540,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
         private void HandleDodgeStarted(float duration, Vector3 direction)
         {
             _playerEntity.SetInvincible(true);
+            _justDodgeJudge.RecordDodgeStarted();
             _player.PlayDodgeMaterialEffect(duration, direction);
             if (_justActionEffectView != null)
             {
@@ -549,6 +554,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
         private void HandleDodgeEnded()
         {
             _playerEntity.SetInvincible(false);
+            _justDodgeJudge.RecordDodgeEnded();
             _player.ResetDodgeMaterialEffect();
             if (_justActionEffectView != null)
             {

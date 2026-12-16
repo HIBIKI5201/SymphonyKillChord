@@ -15,6 +15,7 @@ namespace KillChord.Runtime.View.InGame.Player
         public void BeginDodge()
         {
             _dodgeStartPosition = transform.position;
+            _isDodging = true;
         }
 
         /// <summary>
@@ -22,6 +23,8 @@ namespace KillChord.Runtime.View.InGame.Player
         /// </summary>
         public void EndDodge()
         {
+            _dodgeEndPosition = transform.position;
+            _isDodging = false;
             if (_dodgeSparkParticle != null)
             {
                 _dodgeSparkParticle.Stop(true, ParticleSystemStopBehavior.StopEmitting);
@@ -77,6 +80,8 @@ namespace KillChord.Runtime.View.InGame.Player
         private float _sparkHeight = 0.9f;
 
         private Vector3 _dodgeStartPosition;
+        private Vector3 _dodgeEndPosition;
+        private bool _isDodging;
         private float _lastJustDodgeTime = float.NegativeInfinity;
 
         /// <summary>
@@ -101,6 +106,7 @@ namespace KillChord.Runtime.View.InGame.Player
 
         /// <summary>
         ///     回避の開始位置から今の位置までに光の粒を並べ、回避が終わるまで移動に合わせて出し続ける。
+        ///     回避が終わったあとに成立した場合は、回避した軌道にだけ並べる。
         /// </summary>
         private void EmitSparksAlongDodge()
         {
@@ -111,7 +117,7 @@ namespace KillChord.Runtime.View.InGame.Player
 
             Vector3 heightOffset = Vector3.up * _sparkHeight;
             Vector3 start = _dodgeStartPosition + heightOffset;
-            Vector3 end = transform.position + heightOffset;
+            Vector3 end = (_isDodging ? transform.position : _dodgeEndPosition) + heightOffset;
             _dodgeSparkParticle.Play();
             for (int i = 0; i < _sparkCount; i++)
             {
@@ -122,6 +128,12 @@ namespace KillChord.Runtime.View.InGame.Player
                     applyShapeToPosition = true,
                 };
                 _dodgeSparkParticle.Emit(emitParams, 1);
+            }
+
+            // 回避は終わっているため、このあとの移動では光の粒を出さない。
+            if (!_isDodging)
+            {
+                _dodgeSparkParticle.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             }
         }
     }

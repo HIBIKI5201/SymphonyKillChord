@@ -12,6 +12,9 @@ namespace KillChord.Runtime.InfraStructure.InGame.Player
     [CreateAssetMenu(fileName = nameof(PlayerMoveSpecAsset), menuName = "KillChord/InGame/PlayerMoveSpecAsset")]
     public sealed class PlayerMoveSpecAsset : ScriptableObject
     {
+        /// <summary> 回避で攻撃範囲を出てから、その攻撃が来るまでをジャスト回避と認める猶予時間。 </summary>
+        public JustDodgeGraceTime JustDodgeGraceTime => new JustDodgeGraceTime(_justDodgeGraceSeconds);
+
         /// <summary>
         ///     ScriptableObjectからドメインパラメータへ変換する。回避クールダウンは拍数で持つため、BPMから秒へ直す。
         /// </summary>
@@ -67,6 +70,9 @@ namespace KillChord.Runtime.InfraStructure.InGame.Player
         /// <summary> 回避クールダウンの既定値（拍数）。 </summary>
         private const float DEFAULT_DODGE_COOLDOWN_BEATS = 1f;
 
+        /// <summary> ジャスト回避の猶予時間の既定値（秒）。 </summary>
+        private const float DEFAULT_JUST_DODGE_GRACE_SECONDS = 0.2f;
+
         [SerializeField, Tooltip("通常移動速度。回避を立ち回りの中心にするため、抑えめにする。")]
         private float _moveSpeed;
         [SerializeField,Tooltip("攻撃した際の回転速度")] 
@@ -81,6 +87,9 @@ namespace KillChord.Runtime.InfraStructure.InGame.Player
 
         [SerializeField, Min(0f), Tooltip("回避クールダウン（拍数）。BPMが変わっても拍に合わせる。")]
         private float _dodgeCooldownBeats = DEFAULT_DODGE_COOLDOWN_BEATS;
+
+        [SerializeField, Min(0f), Tooltip("ジャスト回避の猶予時間（秒）。回避で攻撃範囲の外へ出てから、この時間以内にその攻撃が来ればジャスト回避にする。大きくするほど早めの回避でも成立する。0なら範囲の外へ出た回避は対象にしない。")]
+        private float _justDodgeGraceSeconds = DEFAULT_JUST_DODGE_GRACE_SECONDS;
 
         [SerializeField, Tooltip("回避の後に攻撃できない時間（拍数）。")]
         private float _attackCooldown;

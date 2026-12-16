@@ -1,6 +1,7 @@
 using KillChord.Runtime.Adaptor;
 using KillChord.Runtime.Adaptor.InGame.Battle;
 using KillChord.Runtime.Adaptor.InGame.Player;
+using KillChord.Runtime.Application.InGame.Battle;
 using KillChord.Runtime.Domain.InGame.Character;
 using KillChord.Runtime.Domain.InGame.Skill;
 using KillChord.Runtime.Domain.OutGame.SkillTree;
@@ -28,6 +29,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
         /// <param name="damageEffectView"> 被弾エフェクトViewです。 </param>
         /// <param name="playerAttackSignal"> 攻撃成立を表示側へ伝えるSignalです。 </param>
         /// <param name="justSlowMotionViewModel"> ジャスト成立時のアニメーションのスローモーションです。 </param>
+        /// <param name="justDodgeJudge"> 攻撃範囲の外へ出た回避のジャスト判定です。 </param>
         /// <param name="equippedSkillIds"> Player側のテスト用装備スキルID一覧です。 </param>
         /// <param name="skillVisuals"> プレイヤーViewが持つスキル演出View一覧です。 </param>
         /// <param name="skillRecoveryBeatsRate"> スキルの攻撃硬直に掛ける倍率です。裏世界で攻撃硬直を変えたときだけ1以外になります。 </param>
@@ -38,6 +40,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
             ReusableParticleSystemView damageEffectView,
             IPlayerAttackSignal playerAttackSignal,
             JustSlowMotionViewModel justSlowMotionViewModel,
+            JustDodgeJudge justDodgeJudge,
             IReadOnlyList<SkillId> equippedSkillIds,
             IReadOnlyList<SkillView> skillVisuals,
             float skillRecoveryBeatsRate = 1f)
@@ -48,6 +51,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
             DamageEffectView = damageEffectView;
             PlayerAttackSignal = playerAttackSignal;
             JustSlowMotionViewModel = justSlowMotionViewModel;
+            JustDodgeJudge = justDodgeJudge;
             EquippedSkillIds = equippedSkillIds ?? Array.Empty<SkillId>();
             SkillVisuals = skillVisuals ?? Array.Empty<SkillView>();
             SkillRecoveryBeatsRate = skillRecoveryBeatsRate;
@@ -76,6 +80,9 @@ namespace KillChord.Runtime.Composition.InGame.Player
 
         /// <summary> ジャスト成立時のアニメーションのスローモーションです。敵のアニメーションも参照します。 </summary>
         public JustSlowMotionViewModel JustSlowMotionViewModel { get; }
+
+        /// <summary> 攻撃範囲の外へ出た回避のジャスト判定です。敵と砲弾の攻撃が外れたときに使います。 </summary>
+        public JustDodgeJudge JustDodgeJudge { get; }
 
         /// <summary> Player側のテスト用装備スキルID一覧です。改造画面のビルドがない場合の代替に使います。 </summary>
         public IReadOnlyList<SkillId> EquippedSkillIds { get; }

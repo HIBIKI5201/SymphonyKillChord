@@ -17,6 +17,7 @@ MonoBehaviour:
   _dodgeSpeed: 20
   _dodgeDuration: 0.2
   _dodgeCooldownBeats: 1
+  _justDodgeGraceSeconds: 0.2
   _attackCooldown: 0.2
   _attackRecoveryBeats: 0.25
   _moveRecoveryBeats: 0.5

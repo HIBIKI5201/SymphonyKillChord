@@ -89,7 +89,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             // 着弾の予約・攻撃・表示を行うユースケースとコントローラーを作る。
             ShellReservationUseCase reservationUsecase = new ShellReservationUseCase(entity, musicActionScheduler);
             _reservationUsecase = reservationUsecase;
-            ShellAttackUseCase attackUsecase = new ShellAttackUseCase();
+            ShellAttackUseCase attackUsecase = new ShellAttackUseCase(_playerModuleContainer.JustDodgeJudge);
 
             ShellSpecPresenter shellSpecPresenter = new ShellSpecPresenter(entity);
             ShellController controller = new ShellController(
