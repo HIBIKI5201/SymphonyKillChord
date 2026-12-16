@@ -3,10 +3,12 @@ using KillChord.Runtime.Adaptor.InGame.Mission;
 using KillChord.Runtime.Adaptor.InGame.Music;
 using KillChord.Runtime.Adaptor.InGame.Target;
 using KillChord.Runtime.Adaptor.InGame.UI;
+using KillChord.Runtime.Application.InGame.Battle;
 using KillChord.Runtime.Application.InGame.Enemy;
 using KillChord.Runtime.Application.InGame.Music;
 using KillChord.Runtime.Composition.InGame.Bootstrap;
 using KillChord.Runtime.Composition.InGame.Mission;
+using KillChord.Runtime.Composition.InGame.Player;
 using KillChord.Runtime.Domain.InGame.Battle;
 using KillChord.Runtime.Domain.InGame.Character;
 using KillChord.Runtime.Domain.InGame.Enemy;
@@ -155,9 +157,13 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
             IMusicActionScheduler musicActionScheduler = new MusicSchedulerAdaptor(musicSyncState, musicSyncService);
 
             // UseCase
+            // ジャスト回避の判定はプレイヤーと共有する。
+            JustDodgeJudge justDodgeJudge = Partitura.TryGet(out PlayerModuleContainer playerModuleContainer)
+                ? playerModuleContainer.JustDodgeJudge
+                : null;
             EnemyMoveUseCase moveUsecase = new EnemyMoveUseCase(spec, raycastDetectService, attackPositionSearchService);
-            EnemyAttackUseCase attackUsecase = new EnemyAttackUseCase(raycastDetectService);
-            EnemyTripleShotAttackUseCase tripleShotAttackUsecase = new EnemyTripleShotAttackUseCase(tripleRaycastDetectService);
+            EnemyAttackUseCase attackUsecase = new EnemyAttackUseCase(raycastDetectService, justDodgeJudge);
+            EnemyTripleShotAttackUseCase tripleShotAttackUsecase = new EnemyTripleShotAttackUseCase(tripleRaycastDetectService, justDodgeJudge);
             AttackReservationUseCase reservationUsecase = new AttackReservationUseCase(musicActionScheduler);
             _reservationUsecase = reservationUsecase;
 

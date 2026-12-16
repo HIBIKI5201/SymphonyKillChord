@@ -102,6 +102,10 @@ namespace KillChord.Runtime.Adaptor.InGame.Enemy
             {
                 DealDamage();
             }
+            else
+            {
+                _attackUsecase.JudgeMissedAttack(_attacker, _viewModel.TargetExitTime);
+            }
             _viewModel.Detonate();
         }
 

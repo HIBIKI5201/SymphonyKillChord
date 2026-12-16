@@ -13,6 +13,9 @@ namespace KillChord.Runtime.View.InGame.Enemy
     [AddComponentMenu("KillChord/View/Enemy/ShellView")]
     public class ShellView : MonoBehaviour, IShellView
     {
+        /// <summary> 攻撃目標が爆発範囲を出た時刻（秒）。一度も範囲に入っていなければnull。 </summary>
+        public float? TargetExitTime => _rangeExitTracker.GetExitTime(Time.time);
+
         /// <summary>
         ///     初期化処理。
         /// </summary>
@@ -82,6 +85,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
             }
             // プール再利用時に前回の進捗が残らないようリセットする。
             ResetIndicatorRatio();
+            _rangeExitTracker.Reset();
             transform.position = _targetTransform.position;
             _indicator.gameObject.SetActive(true);
             return true;
@@ -132,10 +136,15 @@ namespace KillChord.Runtime.View.InGame.Enemy
             _areaWarningSecondSoundSource?.Play();
         }
         /// <summary>
-        ///     爆発までの接近進捗をデカールのシェーダープロパティへ適用する。
+        ///     攻撃目標が爆発範囲にいるかを記録し、爆発までの接近進捗をデカールのシェーダープロパティへ適用する。
         /// </summary>
         private void LateUpdate()
         {
+            if (_overlapResults != null)
+            {
+                _rangeExitTracker.Record(FindDamageTarget(), Time.time);
+            }
+
             if (_material == null || _justOffsetProvider == null)
             {
                 return;
@@ -179,6 +188,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
         }
 
 
+        private readonly AttackRangeExitTracker _rangeExitTracker = new();
         private Material _material;
         private Transform _targetTransform;
         private Collider[] _overlapResults;

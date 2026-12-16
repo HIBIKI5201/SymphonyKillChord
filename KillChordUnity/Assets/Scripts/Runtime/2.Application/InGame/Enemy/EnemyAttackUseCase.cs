@@ -15,9 +15,11 @@ namespace KillChord.Runtime.Application.InGame.Enemy
         ///     敵の攻撃を実行するユースケースクラスのインスタンスを生成する。
         /// </summary>
         /// <param name="raycastDectector"></param>
-        public EnemyAttackUseCase(EnemyRaycastDetectService raycastDectector)
+        /// <param name="justDodgeJudge"> 攻撃が外れたときのジャスト回避の判定。nullなら判定しない。 </param>
+        public EnemyAttackUseCase(EnemyRaycastDetectService raycastDectector, JustDodgeJudge justDodgeJudge = null)
         {
             _raycastDetector = raycastDectector;
+            _justDodgeJudge = justDodgeJudge;
         }
 
         /// <summary>
@@ -47,7 +49,13 @@ namespace KillChord.Runtime.Application.InGame.Enemy
                     attackDefinition, attacker, defender, false, attacker.BaseDamage);
                 DevLog.Log($"[EnemyAttackUseCase] ExecuteAttack 完了 Damage={result.FinalDamage.Value}");
             }
+            else
+            {
+                // 回避で範囲の外へ出て外れた場合も、ジャスト回避の対象にする。
+                _justDodgeJudge?.TryNotifyJustDodge(attacker.BaseDamage, _raycastDetector.TargetExitTime);
+            }
         }
         private readonly EnemyRaycastDetectService _raycastDetector;
+        private readonly JustDodgeJudge _justDodgeJudge;
     }
 }
