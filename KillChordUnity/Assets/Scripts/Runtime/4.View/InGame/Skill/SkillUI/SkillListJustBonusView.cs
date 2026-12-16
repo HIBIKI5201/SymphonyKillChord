@@ -69,15 +69,19 @@ namespace KillChord.Runtime.View.InGame.Skill.SkillUI
         private float _rateFontSize = 26f;
         [SerializeField, Tooltip("効果の割合の文字を、行の右上の角からどれだけずらすか（キャンバスの単位）。一覧は横に並ぶため、行の上に出す。")]
         private Vector2 _rateOffset = new Vector2(0f, 22f);
-        [SerializeField, Tooltip("効果の割合が最低のときの文字の色。")]
-        private Color _rateMinColor = Color.white;
         [SerializeField, Tooltip("効果の割合が100%のときの文字の色。")]
+        private Color _rateMinColor = Color.white;
+        [SerializeField, Tooltip("効果の割合が200%以上のときの文字の色。")]
         private Color _rateMaxColor = new Color(1f, 0.82f, 0.29f, 1f);
         [SerializeField, Min(1f), Tooltip("スキルを発動したときに、効果の割合の文字を大きくする倍率。")]
         private float _triggeredPunchScale = 1.4f;
 
         /// <summary> 文字の大きさを弾ませる時間（秒）です。 </summary>
         private const float PUNCH_DURATION = 0.25f;
+        /// <summary> 文字の色が変わり始める効果の割合です。 </summary>
+        private const float COLOR_MIN_RATE = 1f;
+        /// <summary> 文字の色が変わり終わる効果の割合です。 </summary>
+        private const float COLOR_MAX_RATE = 2f;
         /// <summary> 効果の割合の文字の枠の大きさです。 </summary>
         private static readonly Vector2 RATE_LABEL_SIZE = new Vector2(240f, 40f);
         /// <summary> まだ入力していないときに出す文字です。 </summary>
@@ -174,7 +178,7 @@ namespace KillChord.Runtime.View.InGame.Skill.SkillUI
         /// <summary>
         ///     効果の割合を出します。発動したときは文字を弾ませます。
         /// </summary>
-        /// <param name="effectRate"> 効果の割合（0〜1）です。 </param>
+        /// <param name="effectRate"> 効果の割合（1で100%）です。 </param>
         /// <param name="isTriggered"> スキルを発動したときはtrue。 </param>
         private void ShowRate(float effectRate, bool isTriggered)
         {
@@ -183,10 +187,9 @@ namespace KillChord.Runtime.View.InGame.Skill.SkillUI
                 return;
             }
 
-            float clampedRate = Mathf.Clamp01(effectRate);
-            _rateLabel.text = $"威力 {Mathf.RoundToInt(clampedRate * 100f)}%";
-            // 50%〜100%の間で色を変え、100%に近いほど金色にする。
-            _rateLabel.color = Color.Lerp(_rateMinColor, _rateMaxColor, Mathf.InverseLerp(0.5f, 1f, clampedRate));
+            _rateLabel.text = $"威力 {Mathf.RoundToInt(effectRate * 100f)}%";
+            // 100%〜200%の間で色を変え、200%に近いほど金色にする。
+            _rateLabel.color = Color.Lerp(_rateMinColor, _rateMaxColor, Mathf.InverseLerp(COLOR_MIN_RATE, COLOR_MAX_RATE, effectRate));
 
             if (!isTriggered)
             {
