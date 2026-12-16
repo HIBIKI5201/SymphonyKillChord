@@ -707,6 +707,90 @@ MonoBehaviour:
     m_Key: ui.screen_guide.stage_select.reward
     m_Metadata:
       m_Items: []
+  - m_Id: 2957000100
+    m_Key: ui.notification.startup_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000101
+    m_Key: ui.pause.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000102
+    m_Key: ui.pause.option
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000103
+    m_Key: ui.pause.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000104
+    m_Key: ui.pause.give_up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000105
+    m_Key: ui.pause.mission
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000106
+    m_Key: ui.pause.main_mission
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000107
+    m_Key: ui.pause.sub_mission
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000108
+    m_Key: ui.pause.achieved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000109
+    m_Key: ui.pause.not_achieved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000110
+    m_Key: ui.pause.no_sub_mission
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000111
+    m_Key: ui.pause.bgm_volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000112
+    m_Key: ui.pause.se_volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000113
+    m_Key: ui.pause.voice_volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000114
+    m_Key: ui.pause.rhythm_offset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000115
+    m_Key: ui.pause.give_up_confirm_message
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000116
+    m_Key: ui.pause.give_up_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000117
+    m_Key: ui.pause.give_up_cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000118
+    m_Key: ui.setting.quit_game_message
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000119
+    m_Key: ui.setting.confirm_quit_game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000120
+    m_Key: ui.setting.cancel_quit_game
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
