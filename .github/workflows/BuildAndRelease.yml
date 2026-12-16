@@ -1290,7 +1290,17 @@ jobs:
               "-ignorecompilererrors",
               "-logFile", $LogPath
             ) `
-            -PassThru -Wait -NoNewWindow
+            -PassThru -NoNewWindow
+          # -Wait は使わない。Unity が起動した Unity.Licensing.Client.exe などの子プロセスの終了まで待つため、
+          # 手元で開いている Unity がそれを使っていると、ここから進まなくなる（2026-12-17 に3時間停止）。
+          # 先にハンドルを取っておかないと、Windows PowerShell 5.1 では ExitCode が空になる。
+          $null = $Process.Handle
+          $LicenseCheckTimeoutMinutes = 90
+          if (-not $Process.WaitForExit($LicenseCheckTimeoutMinutes * 60 * 1000)) {
+            Stop-Process -Id $Process.Id -Force -ErrorAction SilentlyContinue
+            Write-Host "::error::Unityの起動確認が $LicenseCheckTimeoutMinutes 分以内に終わりませんでした。$LogPath を確認してください。"
+            exit 1
+          }
 
           Write-Host "Unity終了コード: $($Process.ExitCode)"
 
