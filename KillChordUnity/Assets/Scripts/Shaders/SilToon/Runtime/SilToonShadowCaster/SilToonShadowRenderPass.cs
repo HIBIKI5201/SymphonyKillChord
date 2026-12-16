@@ -54,6 +54,9 @@ namespace DevelopProducts.ToonShader
             public Vector4 ShadowBias;
             public Vector4 LightDirection;
             public Vector4 ShadowParams;
+            public Matrix4x4 CameraViewMatrix;
+            public Matrix4x4 CameraProjMatrix;
+            public TextureHandle CameraTarget;
             public readonly List<DrawCall> DrawCalls = new();
         }
 
@@ -109,6 +112,13 @@ namespace DevelopProducts.ToonShader
                 passData.DrawCalls.AddRange(_frameDrawCalls);
                 SetupShadowMatrices(passData, lightDirWS, boundsWS);
 
+                UniversalResourceData resourceData = frameData.Get<UniversalResourceData>();
+                passData.CameraViewMatrix = cameraData.GetViewMatrix();
+                passData.CameraProjMatrix = cameraData.GetProjectionMatrix();
+                passData.CameraTarget = resourceData.activeColorTexture.IsValid()
+                    ? resourceData.activeColorTexture
+                    : resourceData.activeDepthTexture;
+
                 var descriptor = new RenderTextureDescriptor(_resolution, _resolution,
                     GraphicsFormat.None, GraphicsFormatUtility.GetDepthStencilFormat(_depthBits, 0))
                 {
@@ -123,12 +133,14 @@ namespace DevelopProducts.ToonShader
                 builder.AllowPassCulling(false);
                 builder.SetGlobalTextureAfterPass(shadowmap, _idCharShadowmap);
 
-                builder.SetRenderFunc<PassData>(static (data, context) => ExecutePass(data, context.cmd));
+                builder.SetRenderFunc<PassData>(static (data, context) => ExecutePass(data, context));
             }
         }
 
-        private static void ExecutePass(PassData data, RasterCommandBuffer cmd)
+        private static void ExecutePass(PassData data, in RasterGraphContext context)
         {
+            RasterCommandBuffer cmd = context.cmd;
+
             // 直前のAdditionalLightsShadowでONにされた状態が残っている可能性があるため明示的にOFF
             cmd.SetKeyword(_castingPunctualLightShadow, false);
 
@@ -147,6 +159,26 @@ namespace DevelopProducts.ToonShader
             cmd.SetGlobalMatrix(_idCharWorldToShadow, data.WorldToShadow);
             cmd.SetGlobalVector(_idCharShadowParams, data.ShadowParams);
             cmd.SetGlobalVector(_idCharShadowLightDirection, data.LightDirection);
+
+            RestoreCameraMatrices(data, context);
+        }
+
+        /// <summary>
+        /// ライト視点に切り替えた行列を、描画中のカメラの行列へ戻す。
+        /// URPがカメラの行列を設定し直すのは、URP自身の影を実際に描いたフレームだけのため、
+        /// 戻さないと影を描かないカメラ(ホーム画面のプレビューなど)で本体がライト視点のまま描かれる。
+        /// </summary>
+        private static void RestoreCameraMatrices(PassData data, in RasterGraphContext context)
+        {
+            // 上下反転の要否は、このパスの描画先ではなく本体を描く先のテクスチャで決まる
+            bool isTargetFlipped = SystemInfo.graphicsUVStartsAtTop
+                && context.GetTextureUVOrigin(data.CameraTarget) == TextureUVOrigin.BottomLeft;
+
+            RenderingUtils.SetViewAndProjectionMatrices(
+                context.cmd,
+                data.CameraViewMatrix,
+                GL.GetGPUProjectionMatrix(data.CameraProjMatrix, isTargetFlipped),
+                true);
         }
 
         private void SetupShadowMatrices(PassData data, in Vector3 lightDirWS, in Bounds boundsWS)
