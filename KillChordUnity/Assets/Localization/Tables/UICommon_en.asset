@@ -752,6 +752,90 @@ MonoBehaviour:
     m_Localized: "Clearing a stage for the first time earns rewards such as Unlock Points. Select a stage to check its rewards."
     m_Metadata:
       m_Items: []
+  - m_Id: 2957000100
+    m_Localized: The game failed to start and will now close.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000101
+    m_Localized: Resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000102
+    m_Localized: Options
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000103
+    m_Localized: Retry Stage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000104
+    m_Localized: Give Up Stage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000105
+    m_Localized: Missions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000106
+    m_Localized: Main Mission
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000107
+    m_Localized: Sub Missions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000108
+    m_Localized: Achieved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000109
+    m_Localized: Not Achieved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000110
+    m_Localized: None
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000111
+    m_Localized: BGM Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000112
+    m_Localized: SE Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000113
+    m_Localized: Voice Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000114
+    m_Localized: Timing Adjustment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000115
+    m_Localized: Give up this stage?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000116
+    m_Localized: Give Up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000117
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000118
+    m_Localized: Quit the game?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000119
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957000120
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
