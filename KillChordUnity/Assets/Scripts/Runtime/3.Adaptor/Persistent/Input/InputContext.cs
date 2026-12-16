@@ -1,3 +1,4 @@
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace KillChord.Runtime.Adaptor.Persistent.Input
@@ -18,6 +19,7 @@ namespace KillChord.Runtime.Adaptor.Persistent.Input
             Value = value;
             Timestamp = timestamp;
             Phase = phase;
+            OccurredRealtimeSeconds = Time.realtimeSinceStartupAsDouble;
         }
 
         /// <summary>
@@ -29,6 +31,7 @@ namespace KillChord.Runtime.Adaptor.Persistent.Input
             Value = context.ReadValue<T>();
             Timestamp = timestamp;
             Phase = context.phase;
+            OccurredRealtimeSeconds = context.time;
         }
 
         /// <summary> 入力アクションの種類。 </summary>
@@ -39,5 +42,7 @@ namespace KillChord.Runtime.Adaptor.Persistent.Input
         public float Timestamp { get; }
         /// <summary> 入力のフェーズ。 </summary>
         public InputActionPhase Phase { get; }
+        /// <summary> 入力が起きた実時間（Time.realtimeSinceStartup と同じ基準の秒）。処理したフレームではなく、操作した時点を表す。 </summary>
+        public double OccurredRealtimeSeconds { get; }
     }
 }

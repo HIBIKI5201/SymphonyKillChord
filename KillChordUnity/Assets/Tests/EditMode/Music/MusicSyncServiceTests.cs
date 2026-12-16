@@ -44,7 +44,7 @@ namespace KillChord.Tests.EditMode.Music
         public void GetCurrentBeatType_HalfBarAfterInput_IsJustTwo()
         {
             _service.Update(0d);
-            _service.RegisterBattleActionHistory(BattleActionType.Attack, BeatType.One);
+            _service.RegisterBattleActionHistory(BattleActionType.Attack, BeatType.One, 0d);
             _service.Update(RhythmTestData.BAR_SECONDS * 0.5d);
 
             Assert.That(_service.GetCurrentBeatType(out bool isJust), Is.EqualTo(BeatType.Two));
@@ -58,7 +58,7 @@ namespace KillChord.Tests.EditMode.Music
         public void GetCurrentBeatType_AfterOneJustWindow_IsNotJust()
         {
             _service.Update(0d);
-            _service.RegisterBattleActionHistory(BattleActionType.Attack, BeatType.One);
+            _service.RegisterBattleActionHistory(BattleActionType.Attack, BeatType.One, 0d);
             _service.Update(RhythmTestData.BAR_SECONDS * 1.5d);
 
             Assert.That(_service.GetCurrentBeatType(out bool isJust), Is.EqualTo(BeatType.One));
@@ -73,13 +73,13 @@ namespace KillChord.Tests.EditMode.Music
         {
             // 1小節目の頭（2秒）より0.04秒遅れて押す。
             _service.Update(RhythmTestData.BAR_SECONDS + 0.04d);
-            _service.RegisterBattleActionHistory(BattleActionType.Attack, BeatType.One);
+            _service.RegisterBattleActionHistory(BattleActionType.Attack, BeatType.One, RhythmTestData.BAR_SECONDS + 0.04d);
 
             Assert.That(_service.GetBeatTypeTiming()[0], Is.EqualTo((float)RhythmTestData.BAR_SECONDS).Within(TOLERANCE));
 
-            // 基準は2秒なので、2秒＋半小節で2拍のジャストの中心になる。
+            // ゲージの基準は、揃えた2秒と押した2.04秒の中間になる。
             _service.Update(RhythmTestData.BAR_SECONDS * 1.5d);
-            Assert.That(_service.GetBarProgress(), Is.EqualTo(0.5f).Within(TOLERANCE));
+            Assert.That(_service.GetBarProgress(), Is.EqualTo(0.49f).Within(TOLERANCE));
             Assert.That(_service.GetCurrentBeatType(out bool isJust), Is.EqualTo(BeatType.Two));
             Assert.That(isJust, Is.True);
         }
@@ -92,7 +92,7 @@ namespace KillChord.Tests.EditMode.Music
         {
             // 2秒の小節頭より0.05秒早く押す。
             _service.Update(RhythmTestData.BAR_SECONDS - 0.05d);
-            _service.RegisterBattleActionHistory(BattleActionType.Attack, BeatType.One);
+            _service.RegisterBattleActionHistory(BattleActionType.Attack, BeatType.One, RhythmTestData.BAR_SECONDS - 0.05d);
 
             Assert.That(_service.GetBeatTypeTiming()[0], Is.EqualTo((float)RhythmTestData.BAR_SECONDS).Within(TOLERANCE));
             Assert.That(_service.GetBarProgressUnclamped(), Is.EqualTo(0f));
@@ -105,7 +105,7 @@ namespace KillChord.Tests.EditMode.Music
         public void Update_TwoBarsAfterInput_TimesOut()
         {
             _service.Update(0d);
-            _service.RegisterBattleActionHistory(BattleActionType.Attack, BeatType.One);
+            _service.RegisterBattleActionHistory(BattleActionType.Attack, BeatType.One, 0d);
 
             _service.Update(RhythmTestData.BAR_SECONDS * 2d - 0.01d);
             Assert.That(_service.GetHistoryLength(), Is.EqualTo(1));
@@ -130,7 +130,7 @@ namespace KillChord.Tests.EditMode.Music
             Assert.That(_timedOutCount, Is.EqualTo(0));
 
             _service.Update(0d);
-            _service.RegisterBattleActionHistory(BattleActionType.Dodge, BeatType.Two);
+            _service.RegisterBattleActionHistory(BattleActionType.Dodge, BeatType.Two, 0d);
             _service.ForceRhythmTimeout();
 
             Assert.That(_service.GetHistoryLength(), Is.EqualTo(0));
@@ -144,7 +144,7 @@ namespace KillChord.Tests.EditMode.Music
         public void ExtendRhythmTimeout_KeepsHistoryAndDelaysTimeout()
         {
             _service.Update(0d);
-            _service.RegisterBattleActionHistory(BattleActionType.Attack, BeatType.Four);
+            _service.RegisterBattleActionHistory(BattleActionType.Attack, BeatType.Four, 0d);
             _service.Update(RhythmTestData.BAR_SECONDS * 1.5d);
 
             _service.ExtendRhythmTimeout();
@@ -176,7 +176,7 @@ namespace KillChord.Tests.EditMode.Music
         public void Update_Rewind_ResetsWithoutNotification()
         {
             _service.Update(3d);
-            _service.RegisterBattleActionHistory(BattleActionType.Attack, BeatType.One);
+            _service.RegisterBattleActionHistory(BattleActionType.Attack, BeatType.One, 3d);
             _service.Update(1d);
 
             Assert.That(_service.GetHistoryLength(), Is.EqualTo(0));
@@ -229,7 +229,105 @@ namespace KillChord.Tests.EditMode.Music
             Assert.That(runCount, Is.EqualTo(0));
         }
 
+        /// <summary>
+        ///     いつも同じだけ早く押していれば、ジャスト範囲の半分より大きく早くても、次からジャストになり続けることを確認します。
+        /// </summary>
+        [Test]
+        public void RegisterBattleActionHistory_ConstantEarlyInput_KeepsJust()
+        {
+            // ジャスト範囲の半分（0.1秒）を超えて、毎回0.12秒早く押す。
+            const double EARLY_SECONDS = 0.12d;
+            Press(RhythmTestData.BAR_SECONDS - EARLY_SECONDS, out _);
+            for (int i = 1; i <= 16; i++)
+            {
+                BeatType beatType = Press(RhythmTestData.BAR_SECONDS + i * BEAT_SECONDS - EARLY_SECONDS, out bool isJust);
+                Assert.That(beatType, Is.EqualTo(BeatType.Four));
+                Assert.That(isJust, Is.True);
+            }
+
+            // 揃えた位置は拍の真上のままで、ずれは積み重ならない。
+            System.ReadOnlySpan<float> timings = _service.GetBeatTypeTiming();
+            Assert.That(
+                timings[timings.Length - 1],
+                Is.EqualTo((float)(RhythmTestData.BAR_SECONDS + 16 * BEAT_SECONDS)).Within(1e-4f));
+        }
+
+        /// <summary>
+        ///     大きく外した入力の次に拍の真上で押すと、ジャストに戻ることを確認します。
+        /// </summary>
+        [Test]
+        public void RegisterBattleActionHistory_AfterLargeMiss_OnBeatIsJust()
+        {
+            Press(RhythmTestData.BAR_SECONDS, out _);
+            Press(RhythmTestData.BAR_SECONDS + BEAT_SECONDS + 0.07d, out _);
+            Press(RhythmTestData.BAR_SECONDS + 2d * BEAT_SECONDS, out bool isJust);
+
+            Assert.That(isJust, Is.True);
+        }
+
+        /// <summary>
+        ///     直前の位置が6分割の上にあるとき、4拍子のジャストが近くの8分割へ吸われず、
+        ///     直前の位置からちょうど1拍の位置へ揃うことを確認します。
+        /// </summary>
+        [Test]
+        public void RegisterBattleActionHistory_JustFromSixthGrid_SnapsToJustPosition()
+        {
+            double sixth = RhythmTestData.BAR_SECONDS * (1d + 1d / 6d);
+            Press(sixth, out _);
+            Press(sixth + BEAT_SECONDS + 0.01d, out bool isJust);
+
+            Assert.That(isJust, Is.True);
+            Assert.That(_service.GetBeatTypeTiming()[1], Is.EqualTo((float)(sixth + BEAT_SECONDS)).Within(1e-5f));
+        }
+
+        /// <summary>
+        ///     タイムアウトの後は直前の位置を使わず、曲の分割へ揃え直すことを確認します。
+        /// </summary>
+        [Test]
+        public void RegisterBattleActionHistory_AfterTimeout_SnapsToGrid()
+        {
+            Press(0d, out _);
+            _service.Update(1.03d);
+            _service.ForceRhythmTimeout();
+            Press(1.03d + BEAT_SECONDS, out bool isJust);
+
+            Assert.That(isJust, Is.True);
+            Assert.That(_service.GetBeatTypeTiming()[0], Is.EqualTo(1.5f).Within(1e-5f));
+        }
+
+        /// <summary>
+        ///     フレームの更新より後に押した入力を、押した時刻で判定することを確認します。
+        /// </summary>
+        [Test]
+        public void GetBeatTypeAt_UsesInputTimeInsteadOfFrameTime()
+        {
+            Press(RhythmTestData.BAR_SECONDS, out _);
+            double justStart = RhythmTestData.BAR_SECONDS + 0.2d * RhythmTestData.BAR_SECONDS;
+            _service.Update(justStart - 0.01d);
+
+            _service.GetCurrentBeatType(out bool isJustAtFrame);
+            _service.GetBeatTypeAt(justStart + 0.001d, out bool isJustAtInput);
+
+            Assert.That(isJustAtFrame, Is.False);
+            Assert.That(isJustAtInput, Is.True);
+        }
+
+        /// <summary>
+        ///     再生時間を進め、その時刻に攻撃を入力します。
+        /// </summary>
+        /// <param name="playTime"> 押した時点の再生時間（秒）です。 </param>
+        /// <param name="isJust"> ジャスト範囲内だった場合はtrueです。 </param>
+        /// <returns> 判定した拍種です。 </returns>
+        private BeatType Press(double playTime, out bool isJust)
+        {
+            _service.Update(playTime);
+            BeatType beatType = _service.GetBeatTypeAt(playTime, out isJust);
+            _service.RegisterBattleActionHistory(BattleActionType.Attack, beatType, playTime);
+            return beatType;
+        }
+
         private const double TOLERANCE = 1e-6d;
+        private const double BEAT_SECONDS = RhythmTestData.BAR_SECONDS / 4d;
 
         private MusicSyncService _service;
         private int _timedOutCount;

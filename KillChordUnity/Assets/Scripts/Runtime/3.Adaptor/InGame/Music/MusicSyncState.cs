@@ -70,8 +70,10 @@ namespace KillChord.Runtime.Adaptor.InGame.Music
         ///     再生時間を更新し、拍の状態を再計算する。
         /// </summary>
         /// <param name="playTime"> 現在の再生時間。 </param>
-        public void UpdatePlayTime(double playTime)
+        /// <param name="realtimeSeconds"> 更新した実時間（Time.realtimeSinceStartup と同じ基準の秒）。分からなければNaN。 </param>
+        public void UpdatePlayTime(double playTime, double realtimeSeconds = double.NaN)
         {
+            _updatedRealtimeSeconds = realtimeSeconds;
             PlayTime = double.IsNaN(playTime) || double.IsInfinity(playTime)
                 ? 0d
                 : Math.Max(0d, playTime);
@@ -90,6 +92,25 @@ namespace KillChord.Runtime.Adaptor.InGame.Music
 
             // ReactivePropertyは同値を弾くため、拍が変わったフレームだけ購読者へ通知される。
             _currentBeat.Value = (int)Math.Floor(AccurateBeat);
+        }
+
+        /// <summary>
+        ///     入力が起きた実時間から、その時点の音楽の再生時間を求める。
+        ///     再生時間はフレームごとにしか進まないため、最後の更新から入力までに経過した分を足す。
+        /// </summary>
+        /// <param name="occurredRealtimeSeconds"> 入力が起きた実時間（Time.realtimeSinceStartup と同じ基準の秒）。 </param>
+        /// <returns> 入力が起きた時点の再生時間（秒）。求められないときは最後に更新した再生時間。 </returns>
+        public double GetPlayTimeAt(double occurredRealtimeSeconds)
+        {
+            double elapsedSeconds = occurredRealtimeSeconds - _updatedRealtimeSeconds;
+
+            // 音楽が止まっていた、時刻が取れないなど、直前のフレームの入力とみなせないときは補正しない。
+            if (double.IsNaN(elapsedSeconds) || Math.Abs(elapsedSeconds) > MAX_INPUT_CORRECTION_SECONDS)
+            {
+                return PlayTime;
+            }
+
+            return Math.Max(0d, PlayTime + elapsedSeconds);
         }
 
         /// <summary>
@@ -119,6 +140,11 @@ namespace KillChord.Runtime.Adaptor.InGame.Music
             _currentBeat.Dispose();
         }
 
+        /// <summary> 入力時刻の補正に使う最大の秒数。これより離れていれば補正しない。 </summary>
+        private const double MAX_INPUT_CORRECTION_SECONDS = 0.1d;
+
         private readonly ReactiveProperty<int> _currentBeat = new(0);
+        /// <summary> 再生時間を最後に更新した実時間（秒）。 </summary>
+        private double _updatedRealtimeSeconds = double.NaN;
     }
 }
