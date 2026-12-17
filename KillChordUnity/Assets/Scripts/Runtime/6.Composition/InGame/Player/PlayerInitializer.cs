@@ -77,9 +77,9 @@ namespace KillChord.Runtime.Composition.InGame.Player
         /// <summary> ジャスト回避のスローモーションの長さ（秒）。ジャスト攻撃より短く鋭くする（統合レビュー 4.2）。 </summary>
         private const float JUST_DODGE_SLOW_DURATION_SECONDS = 0.13f;
         /// <summary> ジャスト回避のスローモーション中のアニメーション再生倍率。 </summary>
-        private const float JUST_DODGE_SLOW_PLAYBACK_SCALE = 0.25f;
+        private const float JUST_DODGE_SLOW_PLAYBACK_SCALE = 0.2f;
         /// <summary> ジャスト回避のスローの後、遅れを取り戻すのにかける時間（秒）。 </summary>
-        private const float JUST_DODGE_CATCH_UP_DURATION_SECONDS = 0.2f;
+        private const float JUST_DODGE_CATCH_UP_DURATION_SECONDS = 0.12f;
 
         [SerializeField, Tooltip("プレイヤー移動設定です。")]
         private PlayerMoveSpecAsset _playerConfig;
