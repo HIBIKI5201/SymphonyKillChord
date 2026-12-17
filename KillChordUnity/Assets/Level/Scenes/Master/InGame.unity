@@ -1551,7 +1551,6 @@ GameObject:
   - component: {fileID: 191554238}
   - component: {fileID: 191554239}
   - component: {fileID: 191554240}
-  - component: {fileID: 191554242}
   - component: {fileID: 191554241}
   - component: {fileID: 191554243}
   m_Layer: 0
@@ -1725,18 +1724,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.InGame.Sequence.StageStartFadeView
   _config: {fileID: 11400000, guid: ac32ca087591f1949b96915888395ff2, type: 2}
   _canvasGroup: {fileID: 191554237}
---- !u!114 &191554242
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 191554232}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 603da19df244fb94384fe63c8c703fec, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.InGame.Camera.StageStartCameraView
 --- !u!114 &191554243
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3550,8 +3537,8 @@ MonoBehaviour:
   _playerAttackAnimationConfig: {fileID: 11400000, guid: 1db9fea642254577a56f08077cf48952, type: 2}
   _justSlowMotionSettings:
     _slowDurationSeconds: 0.3
-    _slowPlaybackScale: 0.5
-    _catchUpDurationSeconds: 0.45
+    _slowPlaybackScale: 0.2
+    _catchUpDurationSeconds: 0.25
   _mobileStickFlickInput: {fileID: 1660467405200683239}
   _mobileStickFlickInputConfigKey: MobileStickFlickInputConfig
   _damageEffectView: {fileID: 918606266}

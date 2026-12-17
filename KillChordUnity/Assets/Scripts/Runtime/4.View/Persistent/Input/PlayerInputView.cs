@@ -71,7 +71,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnOption(InputAction.CallbackContext context)
         {
-            if (!_isInputEnabled)
+            if (!CanNotifyInput)
             {
                 return;
             }
@@ -87,7 +87,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnSubmit(InputAction.CallbackContext context)
         {
-            if (!_isInputEnabled)
+            if (!CanNotifyInput)
             {
                 return;
             }
@@ -103,7 +103,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnCancel(InputAction.CallbackContext context)
         {
-            if (!_isInputEnabled)
+            if (!CanNotifyInput)
             {
                 return;
             }
@@ -119,7 +119,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnDodge(InputAction.CallbackContext context)
         {
-            if (!_isInputEnabled)
+            if (!CanNotifyInput)
             {
                 return;
             }
@@ -135,7 +135,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnAttack(InputAction.CallbackContext context)
         {
-            if (!_isInputEnabled)
+            if (!CanNotifyInput)
             {
                 return;
             }
@@ -151,7 +151,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnMove(InputAction.CallbackContext context)
         {
-            if (!_isInputEnabled)
+            if (!CanNotifyInput)
             {
                 return;
             }
@@ -167,7 +167,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnLook(InputAction.CallbackContext context)
         {
-            if (!_isInputEnabled)
+            if (!CanNotifyInput)
             {
                 return;
             }
@@ -191,7 +191,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnLockOn(InputAction.CallbackContext context)
         {
-            if (!_isInputEnabled)
+            if (!CanNotifyInput)
             {
                 return;
             }
@@ -209,7 +209,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// <param name="context"> Input System のコールバックコンテキスト。 </param>
         public void OnLockOnSelect(InputAction.CallbackContext context)
         {
-            if (!_isInputEnabled)
+            if (!CanNotifyInput)
             {
                 return;
             }
@@ -225,7 +225,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnScenarioAdvance(InputAction.CallbackContext context)
         {
-            if (!_isInputEnabled)
+            if (!CanNotifyInput)
             {
                 return;
             }
@@ -241,7 +241,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnScenarioFastForward(InputAction.CallbackContext context)
         {
-            if (!_isInputEnabled)
+            if (!CanNotifyInput)
             {
                 return;
             }
@@ -257,7 +257,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnScenarioPause(InputAction.CallbackContext context)
         {
-            if (!_isInputEnabled)
+            if (!CanNotifyInput)
             {
                 return;
             }
@@ -273,7 +273,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnScenarioSkip(InputAction.CallbackContext context)
         {
-            if (!_isInputEnabled)
+            if (!CanNotifyInput)
             {
                 return;
             }
@@ -289,7 +289,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnScenarioAuto(InputAction.CallbackContext context)
         {
-            if (!_isInputEnabled)
+            if (!CanNotifyInput)
             {
                 return;
             }
@@ -305,7 +305,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnScenarioHideUI(InputAction.CallbackContext context)
         {
-            if (!_isInputEnabled)
+            if (!CanNotifyInput)
             {
                 return;
             }
@@ -321,7 +321,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnMobileButton(InputActionKind actionId, InputActionPhase phase, float value)
         {
-            if (!_isInputEnabled)
+            if (!CanNotifyInput)
             {
                 return;
             }
@@ -353,7 +353,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnMobileMove(InputActionPhase phase, Vector2 value)
         {
-            if (!_isInputEnabled)
+            if (!CanNotifyInput)
             {
                 return;
             }
@@ -369,7 +369,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnMobileLook(InputActionPhase phase, Vector2 value)
         {
-            if (!_isInputEnabled)
+            if (!CanNotifyInput)
             {
                 return;
             }
@@ -386,7 +386,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// <param name="direction"> 仮想スティック上のフリック方向。 </param>
         public void OnMobileDodgeFlick(in Vector2 direction)
         {
-            if (!_isInputEnabled)
+            if (!CanNotifyInput)
             {
                 return;
             }
@@ -406,7 +406,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// <param name="direction"> 左右方向を表す入力値。 </param>
         public void OnMobileLockOnSelect(float direction)
         {
-            if (!_isInputEnabled)
+            if (!CanNotifyInput)
             {
                 return;
             }
@@ -451,6 +451,9 @@ namespace KillChord.Runtime.View.Persistent.Input
         private const string SCENARIO_SKIP_ACTION_NAME = "Skip";
         private const string SCENARIO_AUTO_ACTION_NAME = "Auto";
         private const string SCENARIO_HIDE_UI_ACTION_NAME = "HideUI";
+
+        /// <summary> 入力を通知できるかどうか。時刻の取得元が渡される前（起動直後）の入力は、受け取る側の準備もできていないため通知しない。 </summary>
+        private bool CanNotifyInput => _isInputEnabled && _timestampProvider != null;
 
         private bool _isInputEnabled = true;
         private InputSystemUIInputModule _uiInputModule;
