@@ -38,6 +38,7 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
             _root.RemoveFromClassList(CLASS_LOCKED);
             _root.RemoveFromClassList(CLASS_UNLOCKED);
             _root.RemoveFromClassList(CLASS_CLEARED);
+            _root.RemoveFromClassList(CLASS_DEMO_LOCKED);
 
             // 状態に応じた USS クラスを適用する
             switch (status)
@@ -52,6 +53,11 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
                     break;
                 case StageStatusView.Cleared:
                     _root.AddToClassList(CLASS_CLEARED);
+                    _root.SetEnabled(true);
+                    break;
+                case StageStatusView.DemoLocked:
+                    _root.AddToClassList(CLASS_DEMO_LOCKED);
+                    // 体験版範囲外でもステージ情報の閲覧（タップして詳細表示）は許可し、出撃側で制限する。
                     _root.SetEnabled(true);
                     break;
             }
@@ -79,6 +85,7 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
         private const string CLASS_LOCKED = "stage-node--locked";
         private const string CLASS_UNLOCKED = "stage-node--unlocked";
         private const string CLASS_CLEARED = "stage-node--cleared";
+        private const string CLASS_DEMO_LOCKED = "stage-node--demo-locked";
         private const string CLASS_SELECT_SOUND = "ui-se-select";
 
         private readonly VisualElement _root;

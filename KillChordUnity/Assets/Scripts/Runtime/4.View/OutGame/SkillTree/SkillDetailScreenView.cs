@@ -121,16 +121,25 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
             _skillName.style.unityTextAlign = textAlign;
             _skillDetail.style.unityTextAlign = textAlign;
 
-            bool unlockButtonEnable = !dto.Unlocked && dto.CanUnlock;
+            _isDemoLocked = dto.IsDemoLocked;
+            bool unlockButtonEnable = !_isDemoLocked && !dto.Unlocked && dto.CanUnlock;
             _unlockButtonLocalizedText?.Dispose();
-            _unlockButtonLocalizedText = dto.Unlocked
-                ? new LocalizedElementText(
-                    UI_COMMON_TABLE, "ui.skill_detail.unlocked", text => _unlockButton.text = text)
-                : new LocalizedElementText(
-                    UI_COMMON_TABLE,
-                    "ui.skill_detail.unlock_cost_format",
-                    text => _unlockButton.text = text,
-                    arguments: new object[] { dto.UnlockCost });
+            _unlockButtonLocalizedText = null;
+            if (_isDemoLocked)
+            {
+                _unlockButton.text = DEMO_LOCKED_UNLOCK_LABEL;
+            }
+            else
+            {
+                _unlockButtonLocalizedText = dto.Unlocked
+                    ? new LocalizedElementText(
+                        UI_COMMON_TABLE, "ui.skill_detail.unlocked", text => _unlockButton.text = text)
+                    : new LocalizedElementText(
+                        UI_COMMON_TABLE,
+                        "ui.skill_detail.unlock_cost_format",
+                        text => _unlockButton.text = text,
+                        arguments: new object[] { dto.UnlockCost });
+            }
             _unlockButton.SetEnabled(unlockButtonEnable);
             _previewVideoButton.SetEnabled(dto.HasPreviewVideo);
             IsUnlockAvailable = unlockButtonEnable;
@@ -165,6 +174,7 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
         private readonly LocalizedElementText _statusBoostLocalizedText;
         private string _statusBoostTitle = STRING_STATUS_BOOST_TITLE;
         private bool _hasSkill;
+        private bool _isDemoLocked;
         private LocalizedElementText _levelLocalizedText;
 
         private const string E_NAME_SKILL_NAME_LABEL = "SkillNameLabel";
@@ -184,6 +194,7 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
         private const string E_NAME_UNLOCK_BUTTON = "UnlockButton";
         private const string E_NAME_BACK_BUTTON = "BackButton";
         private const string STRING_STATUS_BOOST_TITLE = "ステータス強化";
+        private const string DEMO_LOCKED_UNLOCK_LABEL = "製品版で解放";
         private const string UI_COMMON_TABLE = "UICommon";
 
         private Label _skillName;
@@ -250,6 +261,11 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
         /// </summary>
         private void OnUnlockButtonActivated()
         {
+            if (_isDemoLocked)
+            {
+                return;
+            }
+
             _outGameUIEvent.OnSkillUnlockConfirmationRequested?.Invoke();
         }
 

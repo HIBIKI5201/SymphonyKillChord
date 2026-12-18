@@ -21,6 +21,8 @@ namespace KillChord.Runtime.Utility.OutGame
         public const string USS_CLASS_SKILL_NODE_UNLOCK_POP = "skill-node-unlock-pop";
         public const string USS_CLASS_SKILL_NODE_SELECTED_GLOW = "skill-node-selected-glow";
         public const string USS_CLASS_SKILL_NODE_SELECTED_GLOW_PEAK = "skill-node-selected-glow-peak";
+        public const string USS_CLASS_SKILL_NODE_DEMO_LOCKED = "skill-node-demo-locked";
+        public const string USS_CLASS_SKILL_NODE_LOCK_BADGE = "skill-node__lock-badge";
 
         // スキルノードの接続線
         public const string USS_CLASS_SKILL_NODE_CONN = "skill-node-conn";

@@ -19,16 +19,19 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
         /// <param name="missionPreviewProvider"> ミッションテキストプレビューの解決に使うプロバイダー。 </param>
         /// <param name="subMissionAchievementResolver"> サブミッションの達成状況を解決するリゾルバー。 </param>
         /// <param name="saveData"> 現在の研究ポイント/改造ポイントの所持数を参照するためのセーブデータ。 </param>
+        /// <param name="lockPolicy"> 体験版などの範囲制限ポリシー。不要な場合は null。 </param>
         public StageDetailPresenter(
             IStageDetailViewModel viewModel,
             IMissionPreviewProvider missionPreviewProvider,
             SubMissionAchievementResolver subMissionAchievementResolver,
-            SaveData saveData)
+            SaveData saveData,
+            IStageLockPolicy lockPolicy = null)
         {
             _viewModel = viewModel ?? throw new System.ArgumentNullException(nameof(viewModel));
             _missionPreviewProvider = missionPreviewProvider;
             _subMissionAchievementResolver = subMissionAchievementResolver;
             _saveData = saveData;
+            _lockPolicy = lockPolicy;
         }
 
         /// <summary>
@@ -67,6 +70,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
             int currentSkillUnlockPoint = inventory?.GetAmount(GameResourceIds.ResearchPoint) ?? 0;
             int currentSkillBuildPoint = inventory?.GetAmount(GameResourceIds.SkillLevelupPoint) ?? 0;
 
+            bool isDemoLocked = _lockPolicy != null && _lockPolicy.IsStageLocked(node.Id);
             // 初回報酬・成功報酬のそれぞれで、研究ポイントと改造ポイントの両方を集計する。
             var dto = new StageDetailDTO(
                 def.StageName,
@@ -79,7 +83,8 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
                 SumAmount(def.ClearReward, GameResourceIds.SkillLevelupPoint),
                 mainMissionText,
                 subMissionTexts,
-                subMissionCleared);
+                subMissionCleared,
+                isDemoLocked);
 
             _viewModel.Apply(in dto);
         }
@@ -88,6 +93,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
         private readonly IMissionPreviewProvider _missionPreviewProvider;
         private readonly SubMissionAchievementResolver _subMissionAchievementResolver;
         private readonly SaveData _saveData;
+        private readonly IStageLockPolicy _lockPolicy;
 
         /// <summary>
         ///     報酬に含まれる指定リソースの数量を合計します。

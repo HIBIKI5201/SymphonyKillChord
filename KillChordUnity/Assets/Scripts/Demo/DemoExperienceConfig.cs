@@ -66,6 +66,31 @@ namespace KillChord.Demo
             return values;
         }
 
+        /// <summary>
+        ///     体験版で出撃・再生を許可するステージIDの数値一覧を取得します。
+        ///     未設定の要素は含めません。
+        /// </summary>
+        /// <returns> プレイを許可するステージIDの数値一覧です。 </returns>
+        public IReadOnlyList<int> GetAllowedStageIdValues()
+        {
+            List<int> values = new List<int>();
+            if (_allowedStageIds == null)
+            {
+                return values;
+            }
+
+            foreach (DataID stageId in _allowedStageIds)
+            {
+                // 未設定の要素は無視する。
+                if (stageId.Id != 0)
+                {
+                    values.Add(stageId.Id);
+                }
+            }
+
+            return values;
+        }
+
         [Header("Timer")]
         [SerializeField, Tooltip("オフにすると、ホームタイマーと全体タイマーを表示・計時せず、時間切れによる強制出撃や体験版終了も行いません。")]
         private bool _isTimerEnabled = true;
@@ -92,6 +117,11 @@ namespace KillChord.Demo
 
         [SerializeField, SceneNameSelector, Tooltip("体験版セッションをリセットするタイトルシーンです。DemoEndSequenceConfigと同じシーンを設定します。")]
         private string _titleSceneName = "Title";
+
+        [Header("Stage Tree")]
+        [SerializeField, SourceDataCollection("StageAsset")]
+        [Tooltip("体験版でプレイを許可するステージID一覧です。空の場合は全ステージを許可します。")]
+        private DataID[] _allowedStageIds;
 
         [Header("Skill Tree")]
         [SerializeField, SourceDataCollection("SkillNode")]

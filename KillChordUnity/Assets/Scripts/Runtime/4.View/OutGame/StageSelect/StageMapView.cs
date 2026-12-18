@@ -320,6 +320,8 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
         private const string BATTLE_NODE_USS_CLASS = "stage-node--boss";
         /// <summary> ステージノードラベルのUSSクラス名。 </summary>
         private const string NODE_LABEL_USS_CLASS = "stage-node__label";
+        /// <summary> 範囲制限ロックバッジ要素のUSSクラス名。 </summary>
+        private const string NODE_LOCK_BADGE_USS_CLASS = "stage-node__lock-badge";
         /// <summary> ステージノード種別アイコンのUSSクラス名。 </summary>
         private const string NODE_ICON_USS_CLASS = "stage-node__icon";
         /// <summary> バトルステージノード種別アイコンのUSSクラス名。 </summary>
@@ -638,6 +640,13 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
                 };
                 label.AddToClassList(NODE_LABEL_USS_CLASS);
                 nodeElement.Add(label);
+
+                VisualElement lockBadge = new()
+                {
+                    pickingMode = PickingMode.Ignore,
+                };
+                lockBadge.AddToClassList(NODE_LOCK_BADGE_USS_CLASS);
+                nodeElement.Add(lockBadge);
 
                 VisualElement starRow = new()
                 {

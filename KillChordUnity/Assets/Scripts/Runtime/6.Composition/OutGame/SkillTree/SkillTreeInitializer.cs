@@ -523,6 +523,10 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
                 new ManuscriptSaveDataStore(),
                 skillNodeLockPolicy,
                 _clearedStageIds);
+            foreach (KeyValuePair<int, ISkillNodeViewModel> pair in _skillNodeViews)
+            {
+                pair.Value.SetDemoLocked(_skillTreeService.IsPolicyLocked(new SkillNodeId(pair.Key)));
+            }
             if (_skillTreeService.AreAllNodesUnlocked())
             {
                 SetAllNodesUnlockedPhasesVisible();

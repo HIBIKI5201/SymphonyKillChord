@@ -43,6 +43,13 @@ namespace KillChord.Editor.SourceDataProvider.Core
             }
 
             AddressableAssetSettings settings = AddressableAssetSettingsDefaultObject.Settings;
+            AddressableAssetGroup sharedGroup = settings.FindGroup(GameDataVariantEditorState.SHARED_GROUP_NAME);
+            BundledAssetGroupSchema sharedSchema = sharedGroup?.GetSchema<BundledAssetGroupSchema>();
+            if (sharedSchema == null || !sharedSchema.IncludeInBuild || !sharedSchema.IncludeAddressInCatalog)
+            {
+                throw new BuildFailedException($"{GameDataVariantEditorState.SHARED_GROUP_NAME}をアドレス付きでビルドできません。");
+            }
+
             AddressableAssetGroup group = settings.FindGroup(GameDataVariantEditorState.GetGroupName(variant));
             BundledAssetGroupSchema schema = group?.GetSchema<BundledAssetGroupSchema>();
             if (schema == null || !schema.IncludeInBuild || !schema.IncludeAddressInCatalog)
@@ -50,7 +57,7 @@ namespace KillChord.Editor.SourceDataProvider.Core
                 throw new BuildFailedException($"{variant}のGroupをアドレス付きでビルドできません。");
             }
 
-            ValidateEntry(group, "StageTreeAsset");
+            ValidateEntry(sharedGroup, "StageTreeAsset");
             ValidateEntry(group, "EnemyMissionKeyRepository");
             ValidateEntry(group, "MissionDefinitionRepository");
             if (variant == GameDataVariant.Demo)

@@ -15,14 +15,17 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
         /// <param name="stageTree"> 参照するステージツリー。</param>
         /// <param name="detailPresenter"> 詳細表示に使用するプレゼンター。</param>
         /// <param name="detailScreenView"> 詳細画面の View。</param>
+        /// <param name="lockPolicy"> 体験版などの範囲制限ポリシー。不要な場合は null。</param>
         public StageSelectController(
             StageTree stageTree,
             StageDetailPresenter detailPresenter,
-            IStageDetailScreenShowable detailScreenView)
+            IStageDetailScreenShowable detailScreenView,
+            IStageLockPolicy lockPolicy = null)
         {
             _stageTree = stageTree ?? throw new System.ArgumentNullException(nameof(stageTree));
             _detailPresenter = detailPresenter ?? throw new System.ArgumentNullException(nameof(detailPresenter));
             _detailScreenView = detailScreenView ?? throw new System.ArgumentNullException(nameof(detailScreenView));
+            _lockPolicy = lockPolicy;
         }
 
         /// <summary>
@@ -73,6 +76,12 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
                 return false;
             }
 
+            if (node.Status == StageStatus.Locked
+                || (_lockPolicy != null && _lockPolicy.IsStageLocked(_selectedStageId)))
+            {
+                return false;
+            }
+
             stageDefinition = node.Definition;
             return stageDefinition != null;
         }
@@ -80,6 +89,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
         private readonly StageTree _stageTree;
         private readonly StageDetailPresenter _detailPresenter;
         private readonly IStageDetailScreenShowable _detailScreenView;
+        private readonly IStageLockPolicy _lockPolicy;
         private StageId _selectedStageId;
         private bool _hasSelectedStage;
     }

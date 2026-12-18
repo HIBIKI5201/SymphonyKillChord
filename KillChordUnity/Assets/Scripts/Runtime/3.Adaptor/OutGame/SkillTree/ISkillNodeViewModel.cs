@@ -21,5 +21,10 @@ namespace KillChord.Runtime.Adaptor.OutGame.SkillTree
         ///     スキルノードを未選択にする。
         /// </summary>
         public void SetUnSelected();
+        /// <summary>
+        ///     体験版などの範囲制限によるロック表示を切り替える。
+        /// </summary>
+        /// <param name="isDemoLocked"> ロック表示にする場合はtrue。 </param>
+        public void SetDemoLocked(bool isDemoLocked);
     }
 }

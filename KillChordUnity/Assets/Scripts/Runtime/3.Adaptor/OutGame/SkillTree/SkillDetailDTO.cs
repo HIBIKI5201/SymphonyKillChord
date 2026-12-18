@@ -25,7 +25,8 @@ namespace KillChord.Runtime.Adaptor.OutGame.SkillTree
             bool hasPreviewVideo,
             Color[] comboStepColors,
             bool hasLevel = false,
-            int level = 0)
+            int level = 0,
+            bool isDemoLocked = false)
         {
             SkillNodeId = skillnodeId;
             HasSkill = hasSkill;
@@ -42,6 +43,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.SkillTree
             ComboStepColors = comboStepColors;
             HasLevel = hasLevel;
             Level = level;
+            IsDemoLocked = isDemoLocked;
         }
         /// <summary> スキルノードのID </summary>
         public readonly int SkillNodeId;
@@ -73,5 +75,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.SkillTree
         public readonly bool HasLevel;
         /// <summary> 現在の強化回数 </summary>
         public readonly int Level;
+        /// <summary> 体験版などの範囲制限によって解放禁止されているか </summary>
+        public readonly bool IsDemoLocked;
     }
 }

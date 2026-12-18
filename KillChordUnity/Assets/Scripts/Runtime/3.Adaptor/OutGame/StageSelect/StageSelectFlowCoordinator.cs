@@ -30,6 +30,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
         /// <param name="saveData"> チュートリアルの進行段階を読むセーブデータです。 </param>
         /// <param name="currentSceneName"> 作戦画面のシーン名です。出撃後の戻り先になります。 </param>
         /// <param name="isExternallyBlocked"> 画面の初期化前やロード中など、外側の理由で出撃を止めるかを返す関数です。 </param>
+        /// <param name="lockPolicy"> 体験版などの範囲制限ポリシーです。不要な場合はnullです。 </param>
         public StageSelectFlowCoordinator(
             StageTree stageTree,
             BattleSortieSelectionService battleSortieSelectionService,
@@ -40,7 +41,8 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
             PendingNodeTransitionState pendingNodeTransitionState,
             SaveData saveData,
             string currentSceneName,
-            Func<bool> isExternallyBlocked)
+            Func<bool> isExternallyBlocked,
+            IStageLockPolicy lockPolicy = null)
         {
             _stageTree = stageTree ?? throw new ArgumentNullException(nameof(stageTree));
             _battleSortieSelectionService = battleSortieSelectionService
@@ -58,6 +60,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
             _saveData = saveData;
             _currentSceneName = currentSceneName;
             _isExternallyBlocked = isExternallyBlocked ?? (() => false);
+            _lockPolicy = lockPolicy;
         }
 
         /// <summary>
@@ -97,6 +100,13 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
         {
             if (stageDefinition == null || IsSortieBlocked())
             {
+                return false;
+            }
+
+            if (_lockPolicy != null && _lockPolicy.IsStageLocked(stageDefinition.StageId))
+            {
+                UnityEngine.Debug.LogWarning(
+                    $"[{nameof(StageSelectFlowCoordinator)}] 範囲制限中のステージへは出撃できません。StageId: {stageDefinition.StageId.Value}");
                 return false;
             }
 
@@ -186,6 +196,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
         private readonly SaveData _saveData;
         private readonly string _currentSceneName;
         private readonly Func<bool> _isExternallyBlocked;
+        private readonly IStageLockPolicy _lockPolicy;
         private bool _isSortieRequesting;
 
         /// <summary>
@@ -227,6 +238,11 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
                        currentStageDefinition.StageId,
                        out StageDefinition targetStageDefinition))
             {
+                if (_lockPolicy != null && _lockPolicy.IsStageLocked(targetStageDefinition.StageId))
+                {
+                    break;
+                }
+
                 // 同じステージに戻ってきた場合は循環しているため、予約を消して中止する。
                 if (!visitedStageIds.Add(currentStageDefinition.StageId))
                 {
@@ -328,6 +344,16 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
             PendingNodeTransition pendingNodeTransition,
             CancellationToken cancellationToken)
         {
+            if (_lockPolicy != null
+                && pendingNodeTransition.TargetStageDefinition != null
+                && _lockPolicy.IsStageLocked(pendingNodeTransition.TargetStageDefinition.StageId))
+            {
+                UnityEngine.Debug.LogWarning(
+                    $"[{nameof(StageSelectFlowCoordinator)}] 範囲制限中のステージへの自動遷移をブロックしました。"
+                    + $"StageId: {pendingNodeTransition.TargetStageDefinition.StageId.Value}");
+                return false;
+            }
+
             if (pendingNodeTransition.TargetStageDefinition
                 is BattleStageDefinition battleStageDefinition)
             {

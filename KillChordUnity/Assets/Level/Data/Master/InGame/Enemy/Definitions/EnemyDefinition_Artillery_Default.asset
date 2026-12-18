@@ -24,7 +24,10 @@ MonoBehaviour:
   _encounterMusicSpec: {fileID: 11400000, guid: bb64401c58e24ab0bc244199708bd2b4, type: 2}
   _battleMusicSpec: {fileID: 11400000, guid: f131caf074d6493fa9d47e5ad32de42e, type: 2}
   _shellDetonateMusicSpecs:
-  - {fileID: 11400000, guid: 425b48eada99493c8502cf195d135d61, type: 2}
+  - {fileID: 11400000, guid: 8b714caa53515764493d81747edfe2ba, type: 2}
+  - {fileID: 11400000, guid: 97b5a28f59b931e4093ccf839b45e57d, type: 2}
+  - {fileID: 11400000, guid: 0477d28b8e561a64f93de5608c0b503d, type: 2}
+  - {fileID: 11400000, guid: 6626f39517255b2449986b3a22bbb36c, type: 2}
   _missionKey: {fileID: 11400000, guid: 5e72162da6cb4a54fb6e019bf90f79c3, type: 2}
   _attackIndex: 0
   _defaultPoolSize: 5

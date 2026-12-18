@@ -12,23 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 85625acbabd549f080e9b621c889f688, type: 3}
   m_Name: BattleStage_05
   m_EditorClassIdentifier: KillChord.Structure::KillChord.Runtime.InfraStructure.OutGame.StageSelect.BattleStageAsset
-  _plannerMemo: "\u30b9\u30c6\u30fc\u30b8\u65b9\u91dd: \u30b9\u30c6\u30fc\u30b85 \u901a\u5e38\u6226\u95d8\u30fb\u6bb2\u6ec5\u6226\u3002\u6575\u30ad\u30e3\u30f3\u30d7\u3078\u306e\u5947\u8972\u3002\u96e3\u6613\u5ea6\u4e0a\u6607\u306b\u3088\u308a\u6539\u9020\u306e\u5fc5\u8981\u6027\u3092\u611f\u3058\u3055\u305b\u308b\u3002Discord\u5236\u7d04: \u540c\u6642\u6700\u59276\u4f53\u3002"
+  _plannerMemo: "\u30b9\u30c6\u30fc\u30b8\u65b9\u91dd: \u30b9\u30c6\u30fc\u30b83 \u6b21\u306e\u901a\u5e38\u6226\u95d8\u30fb\u6bb2\u6ec5\u6226\u3002\u518d\u5ea6\u901a\u5e38\u306e\u30b9\u30c6\u30fc\u30b8\u3092\u884c\u3044\u6d41\u308c\u306b\u6163\u308c\u308b\u3002Discord\u5236\u7d04: \u540c\u6642\u6700\u59275\u4f53\u3002"
   _stageId:
     _id: stage_05
     _hashId: 2036023525
   _isInitiallyUnlocked: 0
-  _stageName: "\u30b9\u30c6\u30fc\u30b805\u300c\u8a08\u753b\u300d"
-  _flavorText: "\u9023\u90a6\u8ecd\u30ad\u30e3\u30f3\u30d7\u3078\u5947\u8972\u3092\u4ed5\u639b\u3051\u3001\u91cd\u88c5\u5099\u306e\u5b88\u5099\u968a\u3092\u6bb2\u6ec5\u305b\u3088\u3002"
+  _stageName: "\u30b9\u30c6\u30fc\u30b805\u300c\u5f37\u653b\u300d"
+  _flavorText: "\u964d\u4e0b\u4f5c\u6226\u3092\u524d\u306b\u73fe\u308c\u305f\u9023\u90a6\u8ecd\u306e\u5897\u63f4\u3092\u6483\u6ec5\u3057\u3001\u6226\u5834\u306e\u30ea\u30ba\u30e0\u3092\u4f53\u306b\u523b\u3081\u3002"
   _targetSceneName: InGame
   _firstClearRewards:
   - _resourceId:
       _id: SkillLevelupPoint
       _hashId: 1374829010
-    _amount: 5
+    _amount: 4
   - _resourceId:
       _id: ResearchPoint
       _hashId: -806205115
-    _amount: 30
+    _amount: 20
   _clearRewards:
   - _resourceId:
       _id: SkillLevelupPoint
@@ -37,11 +37,11 @@ MonoBehaviour:
   - _resourceId:
       _id: ResearchPoint
       _hashId: -806205115
-    _amount: 15
+    _amount: 10
   _isTutorial: 0
   _enemyWaveDefinitionId:
-    _id: enemy_wave_05
-    _hashId: 466388730
+    _id: enemy_wave_stage03
+    _hashId: -1596355588
   _missionDefinitionId:
-    _id: Stage05
-    _hashId: 1532628435
+    _id: Stage03
+    _hashId: -1304844058
