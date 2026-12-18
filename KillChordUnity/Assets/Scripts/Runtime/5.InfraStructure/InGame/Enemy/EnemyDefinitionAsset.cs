@@ -22,7 +22,7 @@ namespace KillChord.Runtime.InfraStructure.InGame.Enemy
         public EnemyType EnemyType => _enemyType;
 
         /// <summary>
-        ///     敵の種別タグです。プレハブを分けずに、歩兵・砲兵・ボス・マーク付きなどを判別するために使います。
+        ///     敵の種別タグです。プレハブを分けずに、歩兵・砲兵・ボスなどを判別するために使います。
         /// </summary>
         public EnemyTag Tags => _tags;
 
@@ -68,7 +68,7 @@ namespace KillChord.Runtime.InfraStructure.InGame.Enemy
         [SerializeField, Tooltip("使用する敵の処理種別です。")]
         private EnemyType _enemyType;
 
-        [SerializeField, Tooltip("敵の種別タグです。複数選べます（例：マーク付き砲兵は Artillery と Marked）。")]
+        [SerializeField, Tooltip("敵の種別タグです。複数選べます（例：砲兵は Artillery）。")]
         private EnemyTag _tags;
 
         [SerializeField, Tooltip("この敵定義が使用する敵プレハブです。")]

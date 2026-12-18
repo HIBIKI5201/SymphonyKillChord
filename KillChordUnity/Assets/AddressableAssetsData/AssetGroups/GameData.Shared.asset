@@ -65,6 +65,12 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 258321da291460949a3505c9ef2f85fe
+    m_Address: StageTreeAsset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 1c411bf35748d284584af4d0f16a0ccc
     m_Address: TitleScreenRuleData
     m_ReadOnly: 0

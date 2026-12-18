@@ -22,6 +22,8 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
         ///     メインミッションのテキスト。
         ///     シナリオパートの場合は null。
         /// </param>
+        /// <param name="subMissionCleared"> サブミッションごとの達成状況。</param>
+        /// <param name="isDemoLocked"> 体験版などの範囲制限によってロックされている場合はtrue。</param>
         public StageDetailDTO(
             string stageName,
             string flavorText,
@@ -33,7 +35,8 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
             int successRewardSkillBuildPoint,
             string mainMissionText,
             string[] subMissionTexts,
-            bool[] subMissionCleared)
+            bool[] subMissionCleared,
+            bool isDemoLocked = false)
         {
             StageName = stageName;
             FlavorText = flavorText;
@@ -46,6 +49,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
             MainMissionText = mainMissionText;
             SubMissionTexts = subMissionTexts;
             SubMissionCleared = subMissionCleared;
+            IsDemoLocked = isDemoLocked;
         }
 
         /// <summary> ステージ名。 </summary>
@@ -82,5 +86,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
 
         /// <summary> バトルパートかどうか。 </summary>
         public bool IsBattle => MainMissionText != null;
+        /// <summary> 体験版などの範囲制限によってロックされている場合はtrue。 </summary>
+        public bool IsDemoLocked { get; }
     }
 }

@@ -130,11 +130,87 @@ namespace KillChord.Runtime.Domain.OutGame.StageSelect
         /// <summary>
         ///     指定ノードが解放可能かどうかを判定する。
         ///     すべての前提ノードがクリア済みの場合に解放できる。
+        ///     ロックポリシーで制限された中間ノードはクリア済みとみなしてその前提を辿る。
         /// </summary>
         /// <param name="targetId"> 判定するステージID。</param>
+        /// <param name="lockPolicy"> 範囲制限ポリシー。不要な場合はnull。</param>
         /// <returns> 解放可能な場合はtrue。</returns>
-        public bool CanUnlock(StageId targetId)
+        public bool CanUnlock(StageId targetId, IStageLockPolicy lockPolicy = null)
         {
+            if (lockPolicy != null && lockPolicy.IsStageLocked(targetId))
+            {
+                return false;
+            }
+
+            HashSet<StageId> visitedIds = new();
+            return ArePrerequisitesMet(targetId, lockPolicy, visitedIds);
+        }
+
+        /// <summary>
+        ///     ロックポリシーで制限された中間ノードを通過し、次に解放判定すべき後続ノードIDを取得する。
+        /// </summary>
+        /// <param name="stageId"> 起点となるステージID。</param>
+        /// <param name="lockPolicy"> 範囲制限ポリシー。不要な場合はnull。</param>
+        /// <returns> 有効な後続ノードIDの一覧。</returns>
+        public IReadOnlyList<StageId> GetEffectiveNextIds(StageId stageId, IStageLockPolicy lockPolicy = null)
+        {
+            if (lockPolicy == null)
+            {
+                return GetNextIds(stageId);
+            }
+
+            List<StageId> result = new();
+            HashSet<StageId> visitedIds = new();
+            Queue<StageId> queue = new();
+            IReadOnlyList<StageId> initialNextIds = GetNextIds(stageId);
+            for (int i = 0; i < initialNextIds.Count; i++)
+            {
+                if (visitedIds.Add(initialNextIds[i]))
+                {
+                    queue.Enqueue(initialNextIds[i]);
+                }
+            }
+
+            while (queue.Count > 0)
+            {
+                StageId nextId = queue.Dequeue();
+                if (!lockPolicy.IsStageLocked(nextId))
+                {
+                    result.Add(nextId);
+                    continue;
+                }
+
+                // ロックされた中間ノードの先にある解放可能ステージを探索する。
+                IReadOnlyList<StageId> bypassedNextIds = GetNextIds(nextId);
+                for (int i = 0; i < bypassedNextIds.Count; i++)
+                {
+                    if (visitedIds.Add(bypassedNextIds[i]))
+                    {
+                        queue.Enqueue(bypassedNextIds[i]);
+                    }
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        ///     指定ノードの前提ノードがすべて満たされているかを再帰的に判定する。
+        /// </summary>
+        /// <param name="targetId"> 判定するステージID。</param>
+        /// <param name="lockPolicy"> 範囲制限ポリシー。不要な場合はnull。</param>
+        /// <param name="visitedIds"> 循環防止用の探索済みID集合。</param>
+        /// <returns> すべての前提が満たされている場合はtrue。</returns>
+        private bool ArePrerequisitesMet(
+            StageId targetId,
+            IStageLockPolicy lockPolicy,
+            HashSet<StageId> visitedIds)
+        {
+            if (!visitedIds.Add(targetId))
+            {
+                return false;
+            }
+
             if (!_incomingStageIds.TryGetValue(targetId, out StageId[] prerequisiteIds))
             {
                 return true;
@@ -142,8 +218,23 @@ namespace KillChord.Runtime.Domain.OutGame.StageSelect
 
             for (int i = 0; i < prerequisiteIds.Length; i++)
             {
-                if (!_nodes.TryGetValue(prerequisiteIds[i], out StageNode prerequisiteNode)
-                    || prerequisiteNode.Status != StageStatus.Cleared)
+                StageId prerequisiteId = prerequisiteIds[i];
+                if (!_nodes.TryGetValue(prerequisiteId, out StageNode prerequisiteNode))
+                {
+                    return false;
+                }
+
+                if (lockPolicy != null && lockPolicy.IsStageLocked(prerequisiteId))
+                {
+                    if (!ArePrerequisitesMet(prerequisiteId, lockPolicy, visitedIds))
+                    {
+                        return false;
+                    }
+
+                    continue;
+                }
+
+                if (prerequisiteNode.Status != StageStatus.Cleared)
                 {
                     return false;
                 }

@@ -121,6 +121,21 @@ namespace KillChord.Runtime.Application.OutGame.SkillTree
         }
 
         /// <summary>
+        ///     ノードが体験版などの解放禁止ポリシー、またはその経路上の制限によってロックされているか判定します。
+        /// </summary>
+        /// <param name="nodeId"> 判定するノードID。 </param>
+        /// <returns> 解放を禁止されている場合はtrue。 </returns>
+        public bool IsPolicyLocked(SkillNodeId nodeId)
+        {
+            if (_lockPolicy == null || !_skillNodeEntityDict.TryGetValue(nodeId, out SkillNodeEntity node))
+            {
+                return false;
+            }
+
+            return IsLocked(node) || IsPathLocked(node);
+        }
+
+        /// <summary>
         ///     <see cref="SkillNodeEntity.RequiresAllNodesUnlocked"/> を持たない全ノードが解放済みか判定する。
         ///     解放を禁止されたノードと、それを経由しないと届かないノードは判定に含めない。
         /// </summary>

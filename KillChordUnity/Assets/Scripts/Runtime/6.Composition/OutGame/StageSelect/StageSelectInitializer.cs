@@ -122,6 +122,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         private StageId _forcedStageId;
         private bool _hasForcedSortiePreparationFailed;
         private StageId _failedForcedSortieStageId;
+        private IStageLockPolicy _stageLockPolicy;
 
         /// <summary>
         ///     単体で実行できる初期化を行います。
@@ -247,6 +248,11 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         {
             if (_flowCoordinator == null || _flowCoordinator.IsSortieBlocked() || !_isSubscribed
                 || !Partitura.TryGet(out StageSelectScreenView screenView))
+            {
+                return false;
+            }
+
+            if (_stageLockPolicy != null && _stageLockPolicy.IsStageLocked(stageId))
             {
                 return false;
             }
@@ -664,10 +670,11 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             }
 
             // --- Domain 層 ---
+            Partitura.TryGet(out _stageLockPolicy);
             _stageTree = _loadedStageTreeAsset.Create(_loadedEnemyWaveDefinitionRepository);
 
             // --- Application 層 ---
-            StageProgressService progressService = new StageProgressService(_stageTree);
+            StageProgressService progressService = new StageProgressService(_stageTree, _stageLockPolicy);
 
             // セーブデータ連携
             IStageClearRepository clearRepository =
@@ -742,13 +749,15 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                 _pendingNodeTransitionState,
                 _loadedSaveData,
                 _currentSceneName,
-                IsExternallyBlocked);
+                IsExternallyBlocked,
+                _stageLockPolicy);
             _unlockFlow = new StageNodeUnlockFlow(
                 _stageTree,
                 progressService,
                 openUseCase,
                 _nodePresenterMap,
-                UpdateInitialStageFocus);
+                UpdateInitialStageFocus,
+                _stageLockPolicy);
 
             _moduleContainer = new StageSelectModuleContainer(
                 _stageTree,
@@ -821,6 +830,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             _isAutomaticTutorialFlowStarted = false;
             _subMissionAchievementResolver = null;
             _skillBeatVisualSetting = null;
+            _stageLockPolicy = null;
             _isInitialized = false;
         }
 
@@ -972,7 +982,8 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                     node,
                     nodeView,
                     incomingConnectionViews,
-                    sequencer);
+                    sequencer,
+                    _stageLockPolicy);
 
                 _nodeViews.Add(nodeView);
                 _nodePresenters.Add(nodePresenter);
@@ -998,7 +1009,8 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             List<int> unlockedStageIds = new(_stageTree.Nodes.Count);
             foreach (StageNode node in _stageTree.Nodes)
             {
-                if (node.Status != StageStatus.Locked)
+                bool isDemoLocked = _stageLockPolicy != null && _stageLockPolicy.IsStageLocked(node.Id);
+                if (!isDemoLocked && node.Status != StageStatus.Locked)
                 {
                     unlockedStageIds.Add(node.Id.Value);
                 }
@@ -1061,8 +1073,13 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                 _detailScreenView,
                 _loadedMissionDefinitionRepository,
                 _subMissionAchievementResolver,
-                _loadedSaveData);
-            _stageSelectController = new StageSelectController(_stageTree, detailPresenter, _detailScreenView);
+                _loadedSaveData,
+                _stageLockPolicy);
+            _stageSelectController = new StageSelectController(
+                _stageTree,
+                detailPresenter,
+                _detailScreenView,
+                _stageLockPolicy);
         }
 
         /// <summary>

@@ -20,18 +20,21 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
         /// <param name="openUseCase"> 新しくクリアしたステージを見つけるユースケースです。 </param>
         /// <param name="nodePresenters"> ステージID別のノードPresenterです。 </param>
         /// <param name="onUnlockCompleted"> 解放演出が終わった後に呼ぶ処理です。初期フォーカスの更新に使います。 </param>
+        /// <param name="lockPolicy"> 範囲制限ポリシーです。不要な場合はnullです。 </param>
         public StageNodeUnlockFlow(
             StageTree stageTree,
             StageProgressService progressService,
             StageSelectOpenUseCase openUseCase,
             IReadOnlyDictionary<StageId, StageNodePresenter> nodePresenters,
-            Action onUnlockCompleted)
+            Action onUnlockCompleted,
+            IStageLockPolicy lockPolicy = null)
         {
             _stageTree = stageTree ?? throw new ArgumentNullException(nameof(stageTree));
             _progressService = progressService ?? throw new ArgumentNullException(nameof(progressService));
             _openUseCase = openUseCase ?? throw new ArgumentNullException(nameof(openUseCase));
             _nodePresenters = nodePresenters ?? throw new ArgumentNullException(nameof(nodePresenters));
             _onUnlockCompleted = onUnlockCompleted;
+            _lockPolicy = lockPolicy;
         }
 
         /// <summary>
@@ -41,7 +44,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
         public async Task CompleteAndAnimateAsync(StageId clearedId)
         {
             _progressService.CompleteStage(clearedId);
-            IReadOnlyList<StageId> nextIds = _stageTree.GetNextIds(clearedId);
+            IReadOnlyList<StageId> nextIds = _stageTree.GetEffectiveNextIds(clearedId, _lockPolicy);
             for (int i = 0; i < nextIds.Count; i++)
             {
                 if (!_nodePresenters.TryGetValue(nextIds[i], out StageNodePresenter presenter)) { continue; }
@@ -71,5 +74,6 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
         private readonly StageSelectOpenUseCase _openUseCase;
         private readonly IReadOnlyDictionary<StageId, StageNodePresenter> _nodePresenters;
         private readonly Action _onUnlockCompleted;
+        private readonly IStageLockPolicy _lockPolicy;
     }
 }

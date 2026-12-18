@@ -141,6 +141,7 @@ namespace KillChord.Demo
                 }
                 _exitPolicy = new DemoStageResultExitPolicy(_sessionState, _config);
                 _isExitPolicyOwner = Partitura.Register<IStageResultExitPolicy>(_exitPolicy, LifetimeEnum.Persistent);
+                RegisterStageLockPolicy();
                 RegisterSkillNodeLockPolicy();
                 SceneManager.sceneLoaded += HandleSceneLoaded;
                 _isSceneLoadedSubscribed = true;
@@ -253,6 +254,13 @@ namespace KillChord.Demo
                 && ReferenceEquals(registeredLockPolicy, _skillNodeLockPolicy))
             {
                 Partitura.Unregister<ISkillNodeLockPolicy>();
+            }
+
+            if (_isStageLockPolicyOwner
+                && Partitura.TryGet(out IStageLockPolicy registeredStageLockPolicy)
+                && ReferenceEquals(registeredStageLockPolicy, _stageLockPolicy))
+            {
+                Partitura.Unregister<IStageLockPolicy>();
             }
 
             if (_isSessionOwner
@@ -753,6 +761,30 @@ namespace KillChord.Demo
         }
 
         /// <summary>
+        ///     体験版設定で許可されたステージ以外を遊べなくする判定を登録します。
+        ///     指定が無い場合は登録せず、製品版と同じく全ステージを解放・プレイできます。
+        /// </summary>
+        private void RegisterStageLockPolicy()
+        {
+            DemoStageLockPolicy lockPolicy =
+                new DemoStageLockPolicy(_config.GetAllowedStageIdValues());
+            if (!lockPolicy.HasAllowedStages)
+            {
+                return;
+            }
+
+            _stageLockPolicy = lockPolicy;
+            _isStageLockPolicyOwner =
+                Partitura.Register<IStageLockPolicy>(_stageLockPolicy, LifetimeEnum.Persistent);
+            if (!_isStageLockPolicyOwner)
+            {
+                Debug.LogError(
+                    $"[{nameof(DemoRuntimeBootstrap)}] {nameof(IStageLockPolicy)} を登録できませんでした。",
+                    this);
+            }
+        }
+
+        /// <summary>
         ///     体験版設定で指定したスキルノードを解放させない判定を登録します。
         ///     指定が無い場合は登録せず、製品版と同じく全ノードを解放できます。
         /// </summary>
@@ -818,9 +850,11 @@ namespace KillChord.Demo
 
         private DemoExperienceConfig _config;
         private DemoStageResultExitPolicy _exitPolicy;
+        private DemoStageLockPolicy _stageLockPolicy;
         private DemoSkillNodeLockPolicy _skillNodeLockPolicy;
         private OutGameUIEvent _outGameUIEvent;
         private bool _isExitPolicyOwner;
+        private bool _isStageLockPolicyOwner;
         private bool _isSkillNodeLockPolicyOwner;
         private bool _isSessionOwner;
         private bool _isSceneLoadedSubscribed;

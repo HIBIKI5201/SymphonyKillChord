@@ -126,9 +126,14 @@ namespace KillChord.Runtime.Adaptor.OutGame.SkillTree
 
             // 選択中のノードについて、解放できるかと表示内容を求める。
             int nodeId = _selectedNodeId;
-            SkillNodeEntity entity = _skillNodeEntities[new SkillNodeId(nodeId)];
+            SkillNodeId skillNodeId = new SkillNodeId(nodeId);
+            SkillNodeEntity entity = _skillNodeEntities[skillNodeId];
             int currentPoints = _skillTreeStatusEntity.CurrentPoints;
-            bool canUnlock = _costToUnlock >= 0 && currentPoints >= _costToUnlock && entity.IsLevelUpAvailable;
+            bool isDemoLocked = _skillTreeService.IsPolicyLocked(skillNodeId);
+            bool canUnlock = !isDemoLocked
+                && _costToUnlock >= 0
+                && currentPoints >= _costToUnlock
+                && entity.IsLevelUpAvailable;
             bool hasVideo = _videoClipBinds != null && _videoClipBinds.ContainsKey(nodeId);
             SkillDetailDTO dto = new SkillDetailDTO(
                 entity.SkillNodeIdVO.Id,
@@ -145,7 +150,8 @@ namespace KillChord.Runtime.Adaptor.OutGame.SkillTree
                 hasVideo,
                 ResolveComboStepColors(entity.UnlockSkillIds),
                 entity.IsUnlimitedLevel || entity.MaxLevel > SkillNodeEntity.DEFAULT_MAX_LEVEL,
-                entity.Level);
+                entity.Level,
+                isDemoLocked);
             // スキル詳細の表示を更新する。
             _skillDetailPresenter.Push(dto);
         }
@@ -264,11 +270,25 @@ namespace KillChord.Runtime.Adaptor.OutGame.SkillTree
         public void OnSkillUnlocked()
         {
             if (_selectedNodeId == NO_SELECTION || _costToUnlock < 0) return;
+            if (_skillTreeService.IsPolicyLocked(new SkillNodeId(_selectedNodeId)))
+            {
+                Debug.LogWarning($"[{nameof(SkillTreeController)}] 範囲制限中のスキルノードは解放できません。");
+                return;
+            }
             if (_skillTreeStatusEntity.CurrentPoints < _costToUnlock) return;
             if (_nodesOnPath == null || _nodesOnPath.Count == 0)
             {
                 Debug.LogError($"[SkillTreeController] 解放対象ノードの取得に失敗しました。");
                 return;
+            }
+
+            foreach (SkillNodeEntity pathNode in _nodesOnPath)
+            {
+                if (_skillTreeService.IsPolicyLocked(pathNode.SkillNodeIdVO))
+                {
+                    Debug.LogWarning($"[{nameof(SkillTreeController)}] 経路上に範囲制限中のスキルノードが含まれています。");
+                    return;
+                }
             }
 
             List<SkillNodeEntity> unlockOrder = BuildUnlockOrder(_nodesOnPath);

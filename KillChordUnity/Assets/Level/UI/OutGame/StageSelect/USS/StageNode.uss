@@ -179,3 +179,23 @@
     background-image: url("project://database/Assets/Arts/Images/Sprites/UI/UI_Missionflame.png?fileID=2800000&guid=365196bfab1436a42975f831a6432ace&type=3#UI_Missionflame");
     -unity-background-scale-mode: scale-to-fit;
 }
+
+.stage-node__lock-badge {
+    position: absolute;
+    right: -12px;
+    bottom: -12px;
+    width: 48px;
+    height: 48px;
+    display: none;
+    background-image: url("project://database/Assets/Arts/Images/Sprites/UI/UI_LockIcon.png?fileID=2800000&guid=a8c4e91f3b2d4789a1c5e6f708192a3b&type=3#UI_LockIcon");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.stage-node--demo-locked {
+    opacity: 0.48;
+    border-color: rgb(110, 110, 110);
+}
+
+.stage-node--demo-locked > .stage-node__lock-badge {
+    display: flex;
+}

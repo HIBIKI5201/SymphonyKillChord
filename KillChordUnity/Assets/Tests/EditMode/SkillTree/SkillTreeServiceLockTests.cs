@@ -93,6 +93,23 @@ namespace KillChord.Tests.EditMode.SkillTree
             Assert.That(finalCost, Is.EqualTo(NODE_COST));
         }
 
+        /// <summary>
+        ///     IsPolicyLocked が禁止ノードとその配下だけ true、オープンノードとポリシー無しは false を返すことを確認します。
+        /// </summary>
+        [Test]
+        public void IsPolicyLocked_MatchesPolicyAndAncestors()
+        {
+            SkillTreeService lockedService = CreateService(out _, LOCKED_NODE_ID);
+            Assert.That(lockedService.IsPolicyLocked(new SkillNodeId(ROOT_NODE_ID)), Is.False);
+            Assert.That(lockedService.IsPolicyLocked(new SkillNodeId(OPEN_NODE_ID)), Is.False);
+            Assert.That(lockedService.IsPolicyLocked(new SkillNodeId(LOCKED_NODE_ID)), Is.True);
+            Assert.That(lockedService.IsPolicyLocked(new SkillNodeId(LOCKED_CHILD_NODE_ID)), Is.True);
+
+            SkillTreeService releaseService = CreateService(out _);
+            Assert.That(releaseService.IsPolicyLocked(new SkillNodeId(LOCKED_NODE_ID)), Is.False);
+            Assert.That(releaseService.IsPolicyLocked(new SkillNodeId(LOCKED_CHILD_NODE_ID)), Is.False);
+        }
+
         private const int ROOT_NODE_ID = 1;
         private const int LOCKED_NODE_ID = 2;
         private const int LOCKED_CHILD_NODE_ID = 3;
