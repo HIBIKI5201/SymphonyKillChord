@@ -17,8 +17,22 @@ MonoBehaviour:
   _overallTimeLimitSeconds: 300
   _overallTimerStartPoint: 1
   _isSaveDataResetOnEnd: 1
+  _endStageId:
+    _id: stage_03
+    _hashId: -1875319344
   _endSceneName: DemoEnd
   _titleSceneName: Title
+  _allowedStageIds:
+  - _id: scenario_stage_01
+    _hashId: -51041808
+  - _id: stage_Tutorial
+    _hashId: -851627015
+  - _id: stage_01
+    _hashId: 2117502204
+  - _id: stage_02
+    _hashId: -415247034
+  - _id: stage_03
+    _hashId: -1875319344
   _lockedSkillNodeIds:
   - _id: node_n2
     _hashId: 1668731980

@@ -106,3 +106,18 @@
 .skill-tree-canvas--zoomed {
     scale: 1.8 1.8;
 }
+
+.skill-node__lock-badge {
+    position: absolute;
+    right: -10px;
+    bottom: -10px;
+    width: 30px;
+    height: 30px;
+    display: none;
+    background-image: url("project://database/Assets/Arts/Images/Sprites/UI/UI_LockIcon.png?fileID=2800000&guid=a8c4e91f3b2d4789a1c5e6f708192a3b&type=3#UI_LockIcon");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.skill-node-demo-locked > .skill-node__lock-badge {
+    display: flex;
+}

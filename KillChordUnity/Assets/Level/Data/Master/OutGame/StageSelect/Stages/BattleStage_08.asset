@@ -12,23 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 85625acbabd549f080e9b621c889f688, type: 3}
   m_Name: BattleStage_08
   m_EditorClassIdentifier: KillChord.Structure::KillChord.Runtime.InfraStructure.OutGame.StageSelect.BattleStageAsset
-  _plannerMemo: "\u30b9\u30c6\u30fc\u30b8\u65b9\u91dd: \u30b9\u30c6\u30fc\u30b88 \u901a\u5e38\u6226\u95d8\u30fb\u8010\u4e45\u6226\u3002Prelude\u8996\u70b9\u3067\u6838\u5fc3\u306b\u8feb\u308b\u30b7\u30fc\u30f3\u3002\u8010\u4e45\u6226\u306e\u6700\u9069\u884c\u52d5\u3092\u8003\u3048\u59cb\u3081\u3055\u305b\u308b\u3002Discord\u5236\u7d04: \u540c\u6642\u6700\u59277\u4f53\u3002"
+  _plannerMemo: "\u30b9\u30c6\u30fc\u30b8\u65b9\u91dd: \u30b9\u30c6\u30fc\u30b86 \u9ad8\u96e3\u6613\u5ea6\u6226\u30fb\u8010\u4e45\u6226\u3002\u5305\u56f2\u3055\u308c\u305fSymphony\u304c\u8010\u3048\u308b\u30b7\u30fc\u30f3\u3002\u30b9\u30ad\u30eb\u69cb\u6210\u30fb\u6539\u9020\u3068\u767a\u52d5\u306e\u91cd\u8981\u6027\u3092\u78ba\u4fe1\u3055\u305b\u308b\u3002Discord\u5236\u7d04: \u540c\u6642\u6700\u59278\u4f53\u3002"
   _stageId:
     _id: stage_08
     _hashId: 132791384
   _isInitiallyUnlocked: 0
-  _stageName: "\u30b9\u30c6\u30fc\u30b808\u300c\u65a5\u5019\u300d"
-  _flavorText: "\u6575\u306e\u6838\u5fc3\u306b\u8feb\u308b\u4e2d\u3001\u6ce2\u72b6\u653b\u6483\u304c\u62bc\u3057\u5bc4\u305b\u308b\u3002\u6700\u9069\u306a\u7acb\u3061\u56de\u308a\u3067\u5305\u56f2\u7db2\u3092\u51cc\u304e\u5207\u308c\u3002"
+  _stageName: "\u30b9\u30c6\u30fc\u30b808\u300c\u7591\u554f\u300d"
+  _flavorText: "\u5d29\u843d\u9053\u8def\u3067\u5305\u56f2\u3055\u308c\u305f\u3002\u5f37\u5316\u3057\u305f\u30b9\u30ad\u30eb\u69cb\u6210\u3092\u7dcf\u52d5\u54e1\u3057\u3001\u9023\u90a6\u8ecd\u306e\u731b\u653b\u3092\u8010\u3048\u629c\u3051\u3002"
   _targetSceneName: InGame
   _firstClearRewards:
   - _resourceId:
       _id: SkillLevelupPoint
       _hashId: 1374829010
-    _amount: 7
+    _amount: 6
   - _resourceId:
       _id: ResearchPoint
       _hashId: -806205115
-    _amount: 45
+    _amount: 35
   _clearRewards:
   - _resourceId:
       _id: SkillLevelupPoint
@@ -37,11 +37,11 @@ MonoBehaviour:
   - _resourceId:
       _id: ResearchPoint
       _hashId: -806205115
-    _amount: 22
+    _amount: 17
   _isTutorial: 0
   _enemyWaveDefinitionId:
-    _id: enemy_wave_08
-    _hashId: 1702754887
+    _id: enemy_wave_06
+    _hashId: -2100963520
   _missionDefinitionId:
-    _id: Stage08
-    _hashId: 636186990
+    _id: Stage06
+    _hashId: -1034724247

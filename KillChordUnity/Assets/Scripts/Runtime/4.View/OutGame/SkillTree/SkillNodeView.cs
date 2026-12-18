@@ -24,6 +24,12 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
 
             _root.MakeNavigable();
             _activationRegistration = _root.RegisterActivation(HandleActivationHandler);
+            VisualElement lockBadge = new VisualElement
+            {
+                pickingMode = PickingMode.Ignore,
+            };
+            lockBadge.AddToClassList(UssClassNameConstants.USS_CLASS_SKILL_NODE_LOCK_BADGE);
+            _root.Add(lockBadge);
 
             SetLocked();
         }
@@ -78,6 +84,15 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
         {
             _root.RemoveFromClassList(UssClassNameConstants.USS_CLASS_SKILL_NODE_SELECTED);
             StopSelectedGlow();
+        }
+
+        /// <summary>
+        ///     体験版などの範囲制限によるロック表示を切り替える。
+        /// </summary>
+        /// <param name="isDemoLocked"> ロック表示にする場合はtrue。 </param>
+        public void SetDemoLocked(bool isDemoLocked)
+        {
+            _root.EnableInClassList(UssClassNameConstants.USS_CLASS_SKILL_NODE_DEMO_LOCKED, isDemoLocked);
         }
 
         /// <summary>

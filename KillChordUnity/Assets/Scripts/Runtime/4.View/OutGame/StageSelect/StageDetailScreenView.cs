@@ -162,7 +162,14 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
             _localizedTexts = new[]
             {
                 new LocalizedElementText(
-                    UI_COMMON_TABLE, "ui.stage_select.sortie", text => _sortieButtonMainLabel.text = text, "出撃"),
+                    UI_COMMON_TABLE, "ui.stage_select.sortie", text =>
+                    {
+                        _sortieButtonDefaultText = text;
+                        if (!_isDemoLocked)
+                        {
+                            _sortieButtonMainLabel.text = text;
+                        }
+                    }, "出撃"),
                 new LocalizedElementText(
                     UI_COMMON_TABLE, "ui.stage_select.first_reward", text => firstClearHeading.text = text, "初回報酬"),
                 new LocalizedElementText(
@@ -207,6 +214,10 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
         /// </summary>
         public void Apply(in StageDetailDTO dto)
         {
+            _isDemoLocked = dto.IsDemoLocked;
+            _sortieButton.SetEnabled(!_isDemoLocked);
+            _sortieButtonMainLabel.text = _isDemoLocked ? DEMO_LOCKED_SORTIE_LABEL : _sortieButtonDefaultText;
+
             // フレーバーテキストは「ステージ名\n本文」の2行構成でマスターデータに入力されているため、
             // 生のステージ番号(dto.StageName)は表示せず、フレーバーテキストの1行目を見出しとして使う。
             string[] flavorTextLines = dto.FlavorText?.Split('\n', 2);
@@ -410,6 +421,8 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
         /// </summary>
         private void HandleSortieButtonActivationHandler()
         {
+            if (_isDemoLocked) { return; }
+
             OutGameUIEvent.OnSortieRequested?.Invoke();
         }
 
@@ -447,6 +460,7 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
         private const string MISSION_CHECK_ACHIEVED_USS_CLASS = "mission-check-mission-achieved";
         private const string SORTIE_BUTTON = "SortieButton";
         private const string SORTIE_BUTTON_MAIN_LABEL = "SortieButtonMainLabel";
+        private const string DEMO_LOCKED_SORTIE_LABEL = "製品版で解放";
         private const string UI_COMMON_TABLE = "UICommon";
         private const string SKILL_BUILD_SHORTCUT_BUTTON = "SkillBuildShortcutButton";
         private const string SKILL_BUILD = "SkillBuild";
@@ -483,8 +497,9 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
         private readonly VisualElement _subMission2CheckElement;
         private readonly VisualElement _subMission3CheckElement;
         /// <inheritdoc />
-        /// <remarks> ノードを選択して詳細が開いたら、そのまま出撃できるようにする。 </remarks>
-        protected override VisualElement InitialFocusElement => _sortieButton;
+        /// <remarks> ノードを選択して詳細が開いたら、出撃可能な場合のみそのまま出撃へフォーカスを移す。 </remarks>
+        protected override VisualElement InitialFocusElement =>
+            _sortieButton.enabledInHierarchy ? _sortieButton : null;
 
         /// <inheritdoc />
         /// <remarks>
@@ -506,6 +521,8 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
         private IDisposable _sortieButtonActivation;
         private IDisposable _skillBuildShortcutButtonActivation;
         private IDisposable _cancelActivation;
+        private string _sortieButtonDefaultText = "出撃";
+        private bool _isDemoLocked;
         private bool _isForcedSortieMode;
         /// <summary> ウィンドウ表示中、フォーカスをウィンドウ内へ閉じ込めます。 </summary>
         private readonly ModalNavigationScope _navigationScope = new();

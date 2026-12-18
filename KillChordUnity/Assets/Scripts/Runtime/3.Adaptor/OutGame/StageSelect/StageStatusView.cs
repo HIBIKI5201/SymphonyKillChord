@@ -13,5 +13,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
         Unlocked,
         /// <summary> ステージがクリアされている状態。 </summary>
         Cleared,
+        /// <summary> 体験版などの範囲制限によってロックされている状態。 </summary>
+        DemoLocked,
     }
 }

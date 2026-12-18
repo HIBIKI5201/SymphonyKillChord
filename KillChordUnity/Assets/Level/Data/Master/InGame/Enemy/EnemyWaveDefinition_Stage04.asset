@@ -57,8 +57,8 @@ MonoBehaviour:
       EnemyAmount: 2
       _legacyEnemyType: 0
     - EnemyDefinitionId:
-        _id: enemy_artillery_marked
-        _hashId: -1476855641
+        _id: enemy_artillery_default
+        _hashId: -313234560
       EnemyAmount: 1
       _legacyEnemyType: 0
     WaveDuration: 30
