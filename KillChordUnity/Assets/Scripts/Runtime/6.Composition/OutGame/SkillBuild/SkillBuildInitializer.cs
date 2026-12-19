@@ -102,6 +102,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
         private IReadOnlyDictionary<int, int> _loadedSkillLevels;
         private bool _isInitialized;
         private bool _isSubscribed;
+        private int _refreshGeneration;
 
         /// <summary>
         ///     非同期のリソースロードを行います。
@@ -214,6 +215,8 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
         /// </summary>
         public override void Shutdown()
         {
+            _refreshGeneration++;
+
             // 購読と生成したコンポーネントを破棄する。
             Unsubscribe();
             DisposeComponents();
@@ -475,13 +478,23 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
         {
             try
             {
+                int generation = ++_refreshGeneration;
+
                 // 最新の入手済みスキル・装備・ポイント・スキルレベルを読み込む。
                 IReadOnlyList<EquippedSkill> ownedSkills = await GetOwnedSkillsAsync();
                 IReadOnlyList<EquippedSkill> equippedSkills = await _loadedSkillBuildRepository.LoadSkillBuild();
                 int ownedPoints = await GetOwnedPointsAsync();
-                _loadedSkillLevels = await _loadedSkillBuildRepository.GetSkillLevelsAsync();
+                IReadOnlyDictionary<int, int> skillLevels = await _loadedSkillBuildRepository.GetSkillLevelsAsync();
+
+                // 新しい再取得が開始済み、または終了済みなら古い結果を捨てる。
+                if (generation != _refreshGeneration || !_isInitialized)
+                {
+                    return;
+                }
+
+                _loadedSkillLevels = skillLevels;
                 SkillTemplate[] ownedSkillData = BuildOwnedSkills(ownedSkills);
-                if (_skillBuildDefinition == null || !_isInitialized)
+                if (_skillBuildDefinition == null)
                 {
                     Debug.LogError($"[{nameof(SkillBuildInitializer)}] SkillBuildDefinition が null です。", this);
                     return;
@@ -489,6 +502,8 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
 
                 // 装備と入手済みスキルを反映し、表示を更新する。
                 _skillBuildDefinition.UpdateEquippedSkills(ToArray(equippedSkills));
+                _skillBuildDefinition.EnsureSlotCount(
+                    SkillBuildDefinition.INITIAL_SLOT_COUNT + ResolveSkillSlotBonus());
                 _skillBuildController?.UpdateOwnedSkills(ownedSkillData);
                 _skillBuildPresenter?.Push(
                     _skillBuildDefinition.EquippedSkills,
@@ -617,6 +632,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
         /// </summary>
         private void HandleShownSkillBuildScreenHandler()
         {
+            _skillElementControllerEquipController?.ClearCarry();
             RefreshOwnedSkills(true);
         }
 

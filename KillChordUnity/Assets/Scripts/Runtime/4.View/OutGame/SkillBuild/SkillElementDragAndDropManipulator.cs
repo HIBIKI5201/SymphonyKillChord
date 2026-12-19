@@ -57,6 +57,9 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
             }
 
             target.RegisterCallback<PointerDownEvent>(OnPointerDown);
+            target.RegisterCallback<PointerMoveEvent>(HandleTargetPointerMove);
+            target.RegisterCallback<PointerUpEvent>(HandleTargetPointerUp);
+            target.RegisterCallback<PointerCancelEvent>(HandleTargetPointerCancel);
             target.RegisterCallback<PointerCaptureOutEvent>(OnPointerCaptureOut);
         }
 
@@ -70,8 +73,11 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
             target.UnregisterCallback<DetachFromPanelEvent>(OnDetachFromPanel);
 
             target.UnregisterCallback<PointerDownEvent>(OnPointerDown);
+            target.UnregisterCallback<PointerMoveEvent>(HandleTargetPointerMove);
+            target.UnregisterCallback<PointerUpEvent>(HandleTargetPointerUp);
+            target.UnregisterCallback<PointerCancelEvent>(HandleTargetPointerCancel);
             target.UnregisterCallback<PointerCaptureOutEvent>(OnPointerCaptureOut);
-            UnregisterPanelRootCallbacks();
+            CancelActiveOperation();
         }
 
         private readonly string _slotContainerName;
@@ -139,17 +145,84 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
         }
 
         /// <summary>
+        ///     ターゲット自身がキャプチャ中に受け取るポインタ移動を処理するメソッド。
+        /// </summary>
+        /// <param name="evt"></param>
+        private void HandleTargetPointerMove(PointerMoveEvent evt)
+        {
+            ProcessPointerMove(evt);
+        }
+
+        /// <summary>
+        ///     ターゲット自身がキャプチャ中に受け取るポインタアップを処理するメソッド。
+        /// </summary>
+        /// <param name="evt"></param>
+        private void HandleTargetPointerUp(PointerUpEvent evt)
+        {
+            ProcessPointerUp(evt);
+        }
+
+        /// <summary>
+        ///     ターゲット自身がキャプチャ中に受け取るポインタキャンセルを処理するメソッド。
+        /// </summary>
+        /// <param name="evt"></param>
+        private void HandleTargetPointerCancel(PointerCancelEvent evt)
+        {
+            ProcessPointerCancel(evt);
+        }
+
+        /// <summary>
         ///     押している間のポインタ移動を、パネルのルートで先に受け取って処理するメソッド。
         ///     <para>
         ///         ルートの TrickleDown で受けると、一覧の ScrollView より先に処理できる。
-        ///         ここで伝播を止めることで、ScrollView のタッチスクロールが指を奪わないようにする。
+        ///         ただしターゲット自身がポインターキャプチャを保持している間は、UI Toolkit の仕様上
+        ///         ターゲット側ハンドラーに直接配送されるため、二重処理を避けて委ねる。
         ///     </para>
         /// </summary>
         /// <param name="evt"></param>
         private void HandlePanelRootPointerMove(PointerMoveEvent evt)
         {
+            if (target.HasPointerCapture(evt.pointerId))
+            { return; }
+
+            ProcessPointerMove(evt);
+        }
+
+        /// <summary>
+        ///    押している間のポインタアップを、パネルのルートで受け取って処理するメソッド。
+        ///    ポインターキャプチャが別要素へ移った後でも、実際に指を離したときだけドロップを確定する。
+        /// </summary>
+        /// <param name="evt"></param>
+        private void HandlePanelRootPointerUp(PointerUpEvent evt)
+        {
+            if (target.HasPointerCapture(evt.pointerId))
+            { return; }
+
+            ProcessPointerUp(evt);
+        }
+
+        /// <summary>
+        ///    OS のジェスチャーなどでポインター操作が取り消されたときに、
+        ///    装備は変えずにスキル要素を元の位置へ戻すメソッド。
+        /// </summary>
+        /// <param name="evt"></param>
+        private void HandlePanelRootPointerCancel(PointerCancelEvent evt)
+        {
+            if (target.HasPointerCapture(evt.pointerId))
+            { return; }
+
+            ProcessPointerCancel(evt);
+        }
+
+        /// <summary>
+        ///     押下中のポインタ移動イベントを共通処理するメソッド。
+        /// </summary>
+        /// <param name="evt"></param>
+        private void ProcessPointerMove(PointerMoveEvent evt)
+        {
             if (!_isPointerDown ||
-                evt.pointerId != _activePointerId)
+                evt.pointerId != _activePointerId ||
+                evt.isPropagationStopped)
             { return; }
 
             // スクロールとして渡した後は、ScrollView がキャプチャを取るまで伝播させる。
@@ -166,12 +239,12 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
                     return;
                 }
 
-                // タッチで横向きに動かした場合は一覧のスクロールとして扱い、ScrollView へ操作を渡す。
+                // タッチで横向きに動かした場合は一覧のスクロールとして扱い、キャプチャを手放して ScrollView へ操作を渡す。
                 // スロットは一覧の上にあるため、カードを運ぶ操作は縦向きの移動で始まる。
-                // ScrollView はこの移動を受けてキャプチャを取り、そのときに押下状態を終える(OnPointerCaptureOut)。
                 if (IsScrollGesture(evt.pointerType, pointerDelta))
                 {
                     _isHandingOverToScroll = true;
+                    EndPointerPress();
                     return;
                 }
 
@@ -191,11 +264,10 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
         }
 
         /// <summary>
-        ///    押している間のポインタアップを、パネルのルートで受け取って処理するメソッド。
-        ///    ポインターキャプチャがどの要素にあっても、実際に指を離したときだけドロップを確定する。
+        ///     押下中のポインタアップイベントを共通処理するメソッド。
         /// </summary>
         /// <param name="evt"></param>
-        private void HandlePanelRootPointerUp(PointerUpEvent evt)
+        private void ProcessPointerUp(PointerUpEvent evt)
         {
             if (!_isPointerDown ||
                 evt.pointerId != _activePointerId)
@@ -216,11 +288,10 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
         }
 
         /// <summary>
-        ///    OS のジェスチャーなどでポインター操作が取り消されたときに、
-        ///    装備は変えずにスキル要素を元の位置へ戻すメソッド。
+        ///     押下中のポインタキャンセルイベントを共通処理するメソッド。
         /// </summary>
         /// <param name="evt"></param>
-        private void HandlePanelRootPointerCancel(PointerCancelEvent evt)
+        private void ProcessPointerCancel(PointerCancelEvent evt)
         {
             if (!_isPointerDown ||
                 evt.pointerId != _activePointerId)
@@ -268,7 +339,7 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
         }
 
         /// <summary>
-        ///     ターゲットがパネルから外れたときに、押下中の操作を片付けるメソッド。
+        ///     ターゲットがパネルから外れたときに、押下中およびドラッグ中の操作を安全に片付けるメソッド。
         /// </summary>
         /// <param name="evt"></param>
         private void OnDetachFromPanel(DetachFromPanelEvent evt)
@@ -277,9 +348,32 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
             if (_isReparentingForDrag)
             { return; }
 
-            if (_isPointerDown && !_isDragging)
+            if (_isPointerDown || _isDragging)
+            {
+                CancelActiveOperation();
+            }
+        }
+
+        /// <summary>
+        ///     実行中のドラッグまたは押下状態を中断し、レイアウト・キャプチャ・ルートコールバックを初期化するメソッド。
+        /// </summary>
+        private void CancelActiveOperation()
+        {
+            if (_isDragging)
+            {
+                target.style.position = Position.Relative;
+                target.style.left = StyleKeyword.Null;
+                target.style.top = StyleKeyword.Null;
+                _isDragging = false;
+            }
+
+            if (_isPointerDown)
             {
                 EndPointerPress();
+            }
+            else
+            {
+                UnregisterPanelRootCallbacks();
             }
         }
 
@@ -390,8 +484,14 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
         /// </summary>
         private void FetchSkillBuildScreen()
         {
-            var root = target.panel?.visualTree;
-            var skillBuildContainer = root.Q<TemplateContainer>("SkillBuildContainer");
+            VisualElement root = target.panel?.visualTree;
+            if (root == null)
+            {
+                _skillBuildScreen = null;
+                return;
+            }
+
+            VisualElement skillBuildContainer = root.Q<VisualElement>("SkillBuildContainer");
             _skillBuildScreen = skillBuildContainer?.Q<VisualElement>(SKILL_BUILD_ROOT_NAME);
 
             if (_skillBuildScreen == null)
@@ -496,19 +596,27 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
         /// </summary>
         private void SnapBackToStart()
         {
-            if (target.parent == null) { return; }
-
-            // Add() は末尾に追加されてしまい元の並び順が崩れるため、
-            // ドラッグ開始時のインデックスへ挿入し直して並び順を保つ。
-            int insertIndex = Mathf.Clamp(_startIndex, 0, _startParent.childCount);
-            _startParent.Insert(insertIndex, target);
-
             // スタイルをリセットする。
             target.style.position = Position.Relative;
 
             // ドラッグ開始位置に戻すために、スタイルの left と top を null に設定する。
             target.style.left = StyleKeyword.Null;
             target.style.top = StyleKeyword.Null;
+
+            if (target.parent == null || _startParent == null) { return; }
+
+            // Add() は末尾に追加されてしまい元の並び順が崩れるため、
+            // ドラッグ開始時のインデックスへ挿入し直して並び順を保つ。
+            _isReparentingForDrag = true;
+            try
+            {
+                int insertIndex = Mathf.Clamp(_startIndex, 0, _startParent.childCount);
+                _startParent.Insert(insertIndex, target);
+            }
+            finally
+            {
+                _isReparentingForDrag = false;
+            }
         }
 
         /// <summary>

@@ -215,6 +215,10 @@ namespace KillChord.Runtime.View.OutGame.Screen
         /// </summary>
         public override void Dispose()
         {
+            _refreshSkillListSchedule?.Pause();
+            _refreshSkillListSchedule = null;
+            HideUnsavedChangesDialog();
+
             // ローカライズ・購読・ボタンの登録を解除する。
             foreach (LocalizedElementText localizedText in _headingLocalizedTexts)
             {
@@ -271,6 +275,14 @@ namespace KillChord.Runtime.View.OutGame.Screen
         /// <inheritdoc />
         protected override VisualElement CancelTargetElement => _backButton;
 
+        /// <summary>
+        ///     画面非表示時に、開いていた未保存確認ダイアログとフォーカス閉じ込めを解除する。
+        /// </summary>
+        protected override void OnHidden()
+        {
+            HideUnsavedChangesDialog();
+        }
+
         private readonly Button _backButton;
         private readonly Button _settingShortcutButton;
         private readonly Button _skillBuildSaveButton;
@@ -308,6 +320,7 @@ namespace KillChord.Runtime.View.OutGame.Screen
         private int? _activeGenreFilter;
         private int _currentOwnedPoints;
         private bool _isSavingSkillBuild;
+        private IVisualElementScheduledItem _refreshSkillListSchedule;
         private IDisposable _backButtonActivation;
         private IDisposable _settingShortcutButtonActivation;
         private IDisposable _skillBuildSaveButtonActivation;
@@ -437,7 +450,8 @@ namespace KillChord.Runtime.View.OutGame.Screen
 
             // ドラッグ完了処理の呼び出し元(要素自身のイベントコールバック)から
             // 同期的に要素を破棄すると危険なため、一覧の再構築は次フレームへ遅延させる。
-            RootElement.schedule.Execute(RefreshSkillListOrder);
+            _refreshSkillListSchedule?.Pause();
+            _refreshSkillListSchedule = RootElement.schedule.Execute(RefreshSkillListOrder);
         }
 
         /// <summary>
@@ -445,6 +459,9 @@ namespace KillChord.Runtime.View.OutGame.Screen
         /// </summary>
         private void RefreshSkillListOrder()
         {
+            _refreshSkillListSchedule?.Pause();
+            _refreshSkillListSchedule = null;
+
             if (RootElement.panel == null)
             {
                 return;
