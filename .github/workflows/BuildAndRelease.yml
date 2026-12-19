@@ -1733,6 +1733,30 @@ jobs:
 
 # ==================================================================================================
 
+      - name: Unityが使うフォルダの読み取り専用を外す
+        # このPCでは、Unityのフォルダに読み取り専用が付く。付いたままだと、Addressables などが前回のフォルダを
+        # 消せず「Access to the path ... is denied」でビルドが失敗する（2026-12-19 に発生）。
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        run: |
+          [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+          $ReadOnlyFlag = [System.IO.FileAttributes]::ReadOnly
+          $ReparseFlag = [System.IO.FileAttributes]::ReparsePoint
+          $Roots = @('KillChordUnity\Library', 'KillChordUnity\Temp', 'Build') |
+            ForEach-Object { Join-Path "${{ github.workspace }}" $_ } |
+            Where-Object { Test-Path -LiteralPath $_ }
+          $Cleared = 0
+          $Failed = 0
+          foreach ($Root in $Roots) {
+            $Folders = @(Get-Item -LiteralPath $Root -Force) + @(Get-ChildItem -LiteralPath $Root -Directory -Recurse -Force -ErrorAction SilentlyContinue)
+            foreach ($Folder in $Folders) {
+              if (($Folder.Attributes -band $ReadOnlyFlag) -and -not ($Folder.Attributes -band $ReparseFlag)) {
+                try { $Folder.Attributes = $Folder.Attributes -band (-bnot $ReadOnlyFlag); $Cleared++ } catch { $Failed++ }
+              }
+            }
+          }
+          Write-Host "[INFO]: 読み取り専用のフォルダ $Cleared 個の属性を外しました（外せなかったもの: $Failed 個）。"
+
       - name: Unityビルドの実行
         id: unity_build
         env:
