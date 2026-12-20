@@ -474,7 +474,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
         ///     入手済みスキル一覧を再取得して画面へ反映します。
         /// </summary>
         /// <param name="resetsDetailToDefault"> 更新後に装備スロット1を既定表示する場合は true。 </param>
-        private async void RefreshOwnedSkills(bool resetsDetailToDefault)
+        private async Awaitable RefreshOwnedSkillsAsync(bool resetsDetailToDefault)
         {
             try
             {
@@ -615,7 +615,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
         {
             _skillBuildDefinition?.EnsureSlotCount(
                 SkillBuildDefinition.INITIAL_SLOT_COUNT + ResolveSkillSlotBonus());
-            RefreshOwnedSkills(false);
+            _ = RefreshOwnedSkillsAsync(false);
         }
 
         /// <summary>
@@ -633,7 +633,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
         private void HandleShownSkillBuildScreenHandler()
         {
             _skillElementControllerEquipController?.ClearCarry();
-            RefreshOwnedSkills(true);
+            _ = RefreshOwnedSkillsAsync(true);
         }
 
         /// <summary>
@@ -653,7 +653,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
                 bool succeeded = await _skillBuildController.LevelUpAsync(displayedSkill.Value.SkillId);
                 if (succeeded)
                 {
-                    RefreshOwnedSkills(false);
+                    _ = RefreshOwnedSkillsAsync(false);
                 }
             }
             catch (OperationCanceledException)

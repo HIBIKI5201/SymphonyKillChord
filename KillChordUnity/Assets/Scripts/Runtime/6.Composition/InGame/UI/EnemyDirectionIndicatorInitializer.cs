@@ -94,7 +94,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
                     ServiceLookup.GetOrNull<TargetSystemModuleContainer>();
                 PlayerModuleContainer playerContainer =
                     ServiceLookup.GetOrNull<PlayerModuleContainer>();
-                UnityCamera mainCamera = UnityCamera.main;
+                UnityCamera mainCamera = ServiceLookup.GetOrNull<SceneDependencyModuleContainer>()?.MainCamera;
 
                 if (targetContainer?.TargetSystemViewModel == null
                     || playerContainer?.PlayerView == null

@@ -586,7 +586,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         /// <summary>
         ///     死亡演出を挟んでから完全な無効化処理を行う。
         /// </summary>
-        private async void DieAsync()
+        private async Awaitable DieAsync()
         {
             if (_isDying)
             {
@@ -798,7 +798,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             // Waveの全滅判定も、キル数と同じく体力が尽きた瞬間に行う。
             _waveSpawnerState.NotifyEnemyDefeated();
 
-            DieAsync();
+            _ = DieAsync();
         }
 
         /// <summary>
