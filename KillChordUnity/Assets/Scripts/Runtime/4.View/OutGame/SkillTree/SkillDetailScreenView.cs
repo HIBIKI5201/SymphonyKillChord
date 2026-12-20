@@ -80,7 +80,7 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
         ///     画面表示用データを反映する。
         /// </summary>
         /// <param name="dto"></param>
-        public void Apply(SkillDetailDTO dto)
+        public void Apply(in SkillDetailDTO dto)
         {
             _currentNodeId = dto.SkillNodeId;
             _hasSkill = dto.HasSkill;

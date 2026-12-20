@@ -110,7 +110,7 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
         ///     解放確認内容を表示してダイアログを開く。
         /// </summary>
         /// <param name="dto"> 解放確認ダイアログ用のDTO。 </param>
-        public void Show(UnlockConfirmDTO dto)
+        public void Show(in UnlockConfirmDTO dto)
         {
             // 解放前後のポイントを表示する。
             int pointsAfter = dto.CurrentPoints - dto.Cost;

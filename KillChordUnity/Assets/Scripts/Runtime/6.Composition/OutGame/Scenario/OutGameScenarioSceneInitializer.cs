@@ -134,7 +134,8 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
         /// <param name="isSuccess"> 初期化に成功した場合はtrueです。 </param>
         private void CompleteSceneInitialization(bool isSuccess)
         {
-            if (!Partitura.TryGet<ISceneInitializationReadiness>(out var readiness))
+            ISceneInitializationReadiness readiness = ServiceLookup.GetOrNull<ISceneInitializationReadiness>();
+            if (readiness == null)
             {
                 Debug.LogError(
                     $"[{nameof(OutGameScenarioSceneInitializer)}] " +

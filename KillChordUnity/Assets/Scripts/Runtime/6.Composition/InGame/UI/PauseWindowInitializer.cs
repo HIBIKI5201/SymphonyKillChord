@@ -1,3 +1,4 @@
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Adaptor.InGame.Mission;
 using KillChord.Runtime.Adaptor.InGame.Music;
 using KillChord.Runtime.Adaptor.InGame.Result;
@@ -71,13 +72,15 @@ namespace KillChord.Runtime.Composition.InGame.UI
                 return false;
             }
 
-            if (!Partitura.TryGet(out SceneTransitionUseCase sceneTransitionUsecase))
+            SceneTransitionUseCase sceneTransitionUsecase = ServiceLookup.GetOrNull<SceneTransitionUseCase>();
+            if (sceneTransitionUsecase == null)
             {
                 Debug.LogError($"[{nameof(PauseWindowInitializer)}] {nameof(SceneTransitionUseCase)} が見つかりません。", this);
                 return false;
             }
 
-            if (!Partitura.TryGet(out SelectedBattleStageState selectedBattleStageState))
+            SelectedBattleStageState selectedBattleStageState = ServiceLookup.GetOrNull<SelectedBattleStageState>();
+            if (selectedBattleStageState == null)
             {
                 Debug.LogError($"[{nameof(PauseWindowInitializer)}] {nameof(SelectedBattleStageState)} が見つかりません。", this);
                 return false;

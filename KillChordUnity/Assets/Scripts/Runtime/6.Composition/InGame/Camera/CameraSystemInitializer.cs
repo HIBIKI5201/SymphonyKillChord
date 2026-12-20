@@ -56,6 +56,10 @@ namespace KillChord.Runtime.Composition.InGame.Camera
             {
                 mobileInput.Initialize(playerInputView);
             }
+            else
+            {
+                Debug.LogWarning($"[{nameof(CameraSystemInitializer)}] {nameof(MobileInput)} または {nameof(PlayerInputView)} が見つからないため、タッチ操作を使えません。", this);
+            }
 #else
             Cursor.lockState = CursorLockMode.Locked;
 #endif

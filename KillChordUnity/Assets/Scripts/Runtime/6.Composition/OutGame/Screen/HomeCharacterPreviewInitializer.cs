@@ -1,3 +1,4 @@
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Composition.OutGame.Bootstrap;
 using KillChord.Runtime.View.OutGame.Screen;
 using SymphonyFramework.PartituraModule;
@@ -66,7 +67,8 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
         /// <returns> 成功した場合はtrue。 </returns>
         public override bool Ready()
         {
-            if (!Partitura.TryGet(out HomeScreenView homeScreenView))
+            HomeScreenView homeScreenView = ServiceLookup.GetOrNull<HomeScreenView>();
+            if (homeScreenView == null)
             {
                 Debug.LogError($"[{nameof(HomeCharacterPreviewInitializer)}] HomeScreenView が取得できませんでした。", this);
                 return false;

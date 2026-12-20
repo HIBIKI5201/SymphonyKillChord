@@ -29,13 +29,13 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
         /// <summary> 暗号化ファイルを復号してJSONを返す。無い場合は移行前の平文データを返す。 </summary>
         protected override Awaitable<string> LoadJsonAsync(Type dataType, CancellationToken token)
         {
-            return SymphonyFramework.Utility.Awaitable.FromTask(LoadJsonFromFileAsync(dataType), token);
+            return SymphonyFramework.Utility.Awaitable.FromTask(LoadJsonFromFileAsync(dataType, token), token);
         }
 
         /// <summary> JSONを暗号化し、一時ファイル経由で保存する。 </summary>
         protected override Awaitable SaveJsonAsync(Type dataType, string json, CancellationToken token)
         {
-            return SymphonyFramework.Utility.Awaitable.FromTask(SaveJsonToFileAsync(dataType, json), token);
+            return SymphonyFramework.Utility.Awaitable.FromTask(SaveJsonToFileAsync(dataType, json, token), token);
         }
 
         /// <summary> 暗号化ファイル・予備のファイルと、移行前の平文データを削除する。 </summary>
@@ -111,8 +111,11 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
         /// <summary>
         ///     暗号化ファイルを読む。読めなければ予備のファイルを読み、それも読めなければ既定値で始める。
         /// </summary>
-        private async Task<string> LoadJsonFromFileAsync(Type dataType)
+        /// <param name="dataType"> 読み込むセーブデータの型。 </param>
+        /// <param name="token"> キャンセルトークン。 </param>
+        private async Task<string> LoadJsonFromFileAsync(Type dataType, CancellationToken token)
         {
+            token.ThrowIfCancellationRequested();
             string filePath = GetFilePath(dataType);
             if (!File.Exists(filePath))
             {
@@ -120,7 +123,7 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
                 return PlayerPrefs.GetString(GetLegacyKey(dataType), string.Empty);
             }
 
-            ReadResult result = await TryReadAsync(dataType, filePath);
+            ReadResult result = await TryReadAsync(dataType, filePath, token);
             if (result.Status == ReadStatus.Succeeded) { return result.Json; }
             if (result.Status == ReadStatus.NewerVersion) { return HandleNewerVersion(dataType, filePath); }
 
@@ -128,7 +131,7 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
             string backupPath = filePath + BACKUP_SUFFIX;
             if (File.Exists(backupPath))
             {
-                ReadResult backup = await TryReadAsync(dataType, backupPath);
+                ReadResult backup = await TryReadAsync(dataType, backupPath, token);
                 if (backup.Status == ReadStatus.Succeeded)
                 {
                     Debug.LogWarning(
@@ -139,6 +142,7 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
             }
 
             // 予備も読めないときは、読めなかったファイルを残してから既定値で始め、ホーム画面で知らせる。
+            token.ThrowIfCancellationRequested();
             KeepCorruptFile(filePath);
             SaveDataRecoveryRecord.MarkPending();
             Debug.LogWarning(
@@ -149,11 +153,14 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
         /// <summary>
         ///     ファイルを復号し、バージョン番号を外して今の形式へ移す。
         /// </summary>
-        private static async Task<ReadResult> TryReadAsync(Type dataType, string path)
+        /// <param name="dataType"> 読み込むセーブデータの型。 </param>
+        /// <param name="path"> 読むファイルのパス。 </param>
+        /// <param name="token"> キャンセルトークン。 </param>
+        private static async Task<ReadResult> TryReadAsync(Type dataType, string path, CancellationToken token)
         {
             try
             {
-                byte[] encryptedBytes = await File.ReadAllBytesAsync(path);
+                byte[] encryptedBytes = await File.ReadAllBytesAsync(path, token);
                 string text = Encoding.UTF8.GetString(SaveDataCrypto.Decrypt(encryptedBytes));
                 if (!SaveDataPayloadFormat.TryUnwrap(text, out int version, out string json))
                 {
@@ -209,8 +216,12 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
         /// <summary>
         ///     JSONにバージョン番号を付けて暗号化し、1つ前のファイルを予備に残して置き換える。
         /// </summary>
-        private async Task SaveJsonToFileAsync(Type dataType, string json)
+        /// <param name="dataType"> 保存するセーブデータの型。 </param>
+        /// <param name="json"> 保存するJSON。 </param>
+        /// <param name="token"> キャンセルトークン。一時ファイルを書き終えた後は、置き換えまで中断しない。 </param>
+        private async Task SaveJsonToFileAsync(Type dataType, string json, CancellationToken token)
         {
+            token.ThrowIfCancellationRequested();
             // 新しい形式のデータを古いアプリで上書きして壊さないよう、書き込まない。
             if (NewerVersionTypes.Contains(dataType))
             {
@@ -229,7 +240,7 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
             string payload = SaveDataPayloadFormat.Wrap(json);
             byte[] encryptedBytes = SaveDataCrypto.Encrypt(Encoding.UTF8.GetBytes(payload));
             string tempPath = filePath + ".tmp";
-            await File.WriteAllBytesAsync(tempPath, encryptedBytes);
+            await File.WriteAllBytesAsync(tempPath, encryptedBytes, token);
 
             // 削除してから移動すると、その間に異常終了した場合セーブデータが失われる。
             // 既存ファイルがある場合は原子的に置換し、置き換える前のファイルを予備として残す。

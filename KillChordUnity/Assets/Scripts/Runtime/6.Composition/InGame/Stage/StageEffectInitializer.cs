@@ -41,6 +41,10 @@ namespace KillChord.Runtime.Composition.InGame.Stage
             _viewModel = new StageEffectViewModel();
             _presenter = new StageEffectPresenter(_viewModel);
             _views = FindObjectsByType<StageEffectView>(FindObjectsSortMode.None);
+            if (_views.Length == 0)
+            {
+                Debug.LogWarning($"[{nameof(StageEffectInitializer)}] {nameof(StageEffectView)} がシーンに見つからないため、ステージ演出を出しません。", this);
+            }
 
             for (int i = 0; i < _views.Length; i++)
             {

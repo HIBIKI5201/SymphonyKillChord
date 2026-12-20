@@ -4,7 +4,7 @@ using System;
 namespace KillChord.Runtime.Adaptor.InGame.Skill
 {
     /// <summary> スキル結果を表すデータ転送オブジェクト（DTO）。 </summary>
-    public readonly struct SkillResultDTO
+    public readonly ref struct SkillResultDTO
     {
         /// <summary> コンストラクタ。スキルIDとパターン配列からDTOを構築する。 </summary>
         public SkillResultDTO(int skillId, int[] skillPattern)

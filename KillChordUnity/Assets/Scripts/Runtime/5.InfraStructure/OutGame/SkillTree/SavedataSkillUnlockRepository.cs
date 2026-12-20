@@ -26,7 +26,7 @@ namespace KillChord.Runtime.InfraStructure.OutGame.SkillTree
             cancellationToken.ThrowIfCancellationRequested();
             SaveData saveData = Manuscript.IsLoaded<SaveData>()
                 ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>();
+                : await Manuscript.LoadAsync<SaveData>(cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
 
             if (saveData?.SkillUnlock == null)

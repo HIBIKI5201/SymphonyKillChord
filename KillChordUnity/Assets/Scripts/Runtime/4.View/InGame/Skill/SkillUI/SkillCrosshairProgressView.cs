@@ -27,7 +27,7 @@ namespace KillChord.Runtime.View.InGame.Skill.SkillUI
         }
 
         /// <inheritdoc />
-        public void UpdateSteps(SkillInputProgressUpdateDTO dto)
+        public void UpdateSteps(in SkillInputProgressUpdateDTO dto)
         {
             if (_stepViews == null)
             {

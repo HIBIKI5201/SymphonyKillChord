@@ -59,19 +59,22 @@ namespace KillChord.Runtime.Composition.InGame.Result
                 return false;
             }
 
-            if (!Partitura.TryGet(out SelectedBattleStageState selectedBattleStageState))
+            SelectedBattleStageState selectedBattleStageState = ServiceLookup.GetOrNull<SelectedBattleStageState>();
+            if (selectedBattleStageState == null)
             {
                 Debug.LogError($"[{nameof(StageResultInitializationModule)}] {nameof(SelectedBattleStageState)} が見つかりません。", this);
                 return false;
             }
 
-            if (!Partitura.TryGet(out SelectedMissionState selectedMissionState))
+            SelectedMissionState selectedMissionState = ServiceLookup.GetOrNull<SelectedMissionState>();
+            if (selectedMissionState == null)
             {
                 Debug.LogError($"[{nameof(StageResultInitializationModule)}] {nameof(SelectedMissionState)} が見つかりません。", this);
                 return false;
             }
 
-            if (!Partitura.TryGet(out SceneTransitionUseCase sceneTransitionUsecase))
+            SceneTransitionUseCase sceneTransitionUsecase = ServiceLookup.GetOrNull<SceneTransitionUseCase>();
+            if (sceneTransitionUsecase == null)
             {
                 Debug.LogError($"[{nameof(StageResultInitializationModule)}] {nameof(SceneTransitionUseCase)} が見つかりません。", this);
                 return false;

@@ -10,7 +10,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Skill
         ///     行内の拍子アイコンの状態を更新する。
         /// </summary>
         /// <param name="dto"></param>
-        public void UpdateSteps(SkillInputProgressUpdateDTO dto);
+        public void UpdateSteps(in SkillInputProgressUpdateDTO dto);
 
         /// <summary>
         ///     このスキルのコマンド表示ON/OFFを切り替える。

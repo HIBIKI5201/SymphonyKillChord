@@ -157,7 +157,7 @@ namespace KillChord.Runtime.Composition.OutGame.Tutorial
             UnsubscribeLoadingCompleted();
             if (isSuccess)
             {
-                StartHomeTutorial();
+                _ = StartHomeTutorialAsync();
             }
         }
 
@@ -182,7 +182,7 @@ namespace KillChord.Runtime.Composition.OutGame.Tutorial
         {
             if (_loadingScreenController == null || !_loadingScreenController.IsLoading)
             {
-                StartHomeTutorial();
+                _ = StartHomeTutorialAsync();
                 return;
             }
 
@@ -193,14 +193,14 @@ namespace KillChord.Runtime.Composition.OutGame.Tutorial
             if (!_loadingScreenController.IsLoading)
             {
                 UnsubscribeLoadingCompleted();
-                StartHomeTutorial();
+                _ = StartHomeTutorialAsync();
             }
         }
 
         /// <summary>
         ///     ホームチュートリアルを開始し、実体の完了後に進行状態を保存します。
         /// </summary>
-        private async void StartHomeTutorial()
+        private async Awaitable StartHomeTutorialAsync()
         {
             // バトルのチュートリアルを終えていて、全体のチュートリアルが未完了のときだけ始める。
             if (!_isInitialized

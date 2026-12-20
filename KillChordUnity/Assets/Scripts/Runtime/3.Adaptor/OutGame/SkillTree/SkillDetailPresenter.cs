@@ -18,7 +18,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.SkillTree
         /// <summary>
         ///     スキル詳細を ViewModel に渡して表示を更新する。
         /// </summary>
-        public void Push(SkillDetailDTO dto)
+        public void Push(in SkillDetailDTO dto)
         {
             _viewModel.Apply(dto);
         }
