@@ -3,7 +3,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Music
     /// <summary>
     ///     時計型のリズムUIの1フレーム分の表示内容です。
     /// </summary>
-    public readonly struct RhythmClockDto
+    public readonly ref struct RhythmClockDto
     {
         /// <summary>
         ///     表示内容を指定して生成します。

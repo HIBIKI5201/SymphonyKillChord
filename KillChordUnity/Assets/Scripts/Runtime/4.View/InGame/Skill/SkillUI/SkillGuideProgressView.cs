@@ -82,7 +82,7 @@ namespace KillChord.Runtime.View.InGame.Skill.SkillUI
         }
 
         /// <inheritdoc />
-        public void UpdateSteps(SkillInputProgressUpdateDTO dto)
+        public void UpdateSteps(in SkillInputProgressUpdateDTO dto)
         {
             if (dto.PatternMatchCount < 0 || dto.PatternMatchCount > _stepSettings.Length)
             {
@@ -361,7 +361,7 @@ namespace KillChord.Runtime.View.InGame.Skill.SkillUI
         ///     スキル発動時の処理。
         /// </summary>
         /// <param name="dto"></param>
-        private void ProcessSkillTriggered(SkillInputProgressUpdateDTO dto)
+        private void ProcessSkillTriggered(in SkillInputProgressUpdateDTO dto)
         {
             _isSkillCoolingDown = true;
             _skillTriggeredTimestamp = dto.CurrentTimestamp;

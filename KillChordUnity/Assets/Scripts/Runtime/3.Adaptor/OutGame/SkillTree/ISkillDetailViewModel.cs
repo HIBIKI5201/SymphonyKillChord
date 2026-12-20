@@ -8,6 +8,6 @@ namespace KillChord.Runtime.Adaptor.OutGame.SkillTree
         /// <summary>
         ///     スキル詳細の表示を更新する。
         /// </summary>
-        public void Apply(SkillDetailDTO dto);
+        public void Apply(in SkillDetailDTO dto);
     }
 }
