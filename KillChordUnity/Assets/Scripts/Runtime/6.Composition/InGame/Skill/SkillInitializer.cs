@@ -152,7 +152,14 @@ namespace KillChord.Runtime.Composition.InGame.Skill
         {
             _skillResultViewModel = new SkillResultViewModel();
             SkillResultView skillResultView = FindAnyObjectByType<SkillResultView>();
-            skillResultView?.Bind(_skillResultViewModel);
+            if (skillResultView != null)
+            {
+                skillResultView.Bind(_skillResultViewModel);
+            }
+            else
+            {
+                Debug.LogWarning($"[{nameof(SkillInitializer)}] {nameof(SkillResultView)} が見つからないため、スキル結果を表示できません。", this);
+            }
 
             _moduleContainer = new SkillModuleContainer(_skillResultViewModel);
             Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
@@ -385,7 +392,13 @@ namespace KillChord.Runtime.Composition.InGame.Skill
             skillEffectContainer.Prewarm(skillIds);
 
             // 武器へエフェクトを取り付けられるよう、プレイヤーの武器表示Viewを供給元にする。
-            ISkillEffectWeaponSource weaponSource = FindAnyObjectByType<PlayerAttackWeaponView>();
+            PlayerAttackWeaponView weaponView = FindAnyObjectByType<PlayerAttackWeaponView>();
+            if (weaponView == null)
+            {
+                Debug.LogWarning($"[{nameof(SkillInitializer)}] {nameof(PlayerAttackWeaponView)} が見つからないため、スキル演出で武器の位置を使えません。", this);
+            }
+
+            ISkillEffectWeaponSource weaponSource = weaponView;
             SkillEffectContextFactory contextFactory = new SkillEffectContextFactory(
                 playerTransform,
                 targetSystemViewModel,

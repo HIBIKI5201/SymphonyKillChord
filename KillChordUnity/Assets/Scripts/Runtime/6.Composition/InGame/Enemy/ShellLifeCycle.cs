@@ -63,12 +63,15 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         public void Initialize(Action<ShellLifeCycle> releaseCallback, ReusableParticleSystemView shellExplosionEffectView, ReusableSoundEffectView shellExplosionSoundView)
         {
             // 音楽同期とプレイヤーの参照を取得する。
-            if (!_musicSyncInitializer) _musicSyncInitializer = FindAnyObjectByType<MusicSyncInitializer>();
-            if (!_musicSyncView) _musicSyncView = FindAnyObjectByType<MusicSyncView>();
-
-            if (_musicSyncView.MusicSyncState == null)
+            // シーンを探さず、音楽同期の初期化が公開したContainerから受け取る。
+            MusicSyncModuleContainer musicSyncContainer = ServiceLookup.GetOrNull<MusicSyncModuleContainer>();
+            _musicSyncState = musicSyncContainer?.MusicSyncState;
+            if (_musicSyncState == null || musicSyncContainer.MusicSyncService == null)
             {
-                throw new ArgumentNullException("MusicSyncStateが見つかりません。");
+                Debug.LogError(
+                    $"[{nameof(ShellLifeCycle)}] {nameof(MusicSyncModuleContainer)} の音楽同期の状態またはサービスが見つかりません。",
+                    this);
+                throw new InvalidOperationException("MusicSyncStateが見つかりません。");
             }
             if (_playerModuleContainer == null)
             {
@@ -80,7 +83,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                 throw new ArgumentNullException(nameof(_playerModuleContainer), "PlayerModuleContainerが見つかりません。");
             }
             // 設定データから砲弾のエンティティを作る。
-            IMusicActionScheduler musicActionScheduler = new MusicSchedulerAdaptor(_musicSyncView.MusicSyncState, _musicSyncInitializer.MusicSyncService);
+            IMusicActionScheduler musicActionScheduler = new MusicSchedulerAdaptor(_musicSyncState, musicSyncContainer.MusicSyncService);
             ShellAttackSpec attackSpec = ShellFactory.CreateAttackSpec(_loadedAttackData);
             MusicSyncSpec musicSpec = ShellFactory.CreateMusicSpec(_loadedMusicData);
 
@@ -155,8 +158,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         [SerializeField, SourceDataAddress, Tooltip("砲弾音楽仕様の Addressables キーです。")] private string _musicDataKey;
 
         private PlayerModuleContainer _playerModuleContainer;
-        private MusicSyncInitializer _musicSyncInitializer;
-        private MusicSyncView _musicSyncView;
+        private MusicSyncState _musicSyncState;
         private Action<ShellLifeCycle> _releaseCallback;
         private ShellController _controller;
         private ShellReservationUseCase _reservationUsecase;
@@ -201,7 +203,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                 return 0f;
             }
 
-            MusicSyncState musicSyncState = _musicSyncView != null ? _musicSyncView.MusicSyncState : null;
+            MusicSyncState musicSyncState = _musicSyncState;
             if (musicSyncState == null)
             {
                 return 0f;
