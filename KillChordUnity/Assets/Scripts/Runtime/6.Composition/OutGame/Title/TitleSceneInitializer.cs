@@ -1081,8 +1081,13 @@ namespace KillChord.Runtime.Composition.OutGame.Title
             {
                 saveData = Manuscript.IsLoaded<SaveData>()
                     ? Manuscript.Get<SaveData>()
-                    : await Manuscript.LoadAsync<SaveData>();
+                    : await Manuscript.LoadAsync<SaveData>(destroyCancellationToken);
                 return saveData;
+            }
+            catch (OperationCanceledException)
+            {
+                // 画面の破棄でロードを止めたときは、エラーにしない。
+                return null;
             }
             catch (Exception ex)
             {
