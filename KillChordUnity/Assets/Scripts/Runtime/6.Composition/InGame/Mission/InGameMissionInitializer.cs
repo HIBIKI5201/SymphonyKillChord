@@ -966,7 +966,8 @@ namespace KillChord.Runtime.Composition.InGame.Mission
         /// <returns> 定義を作るミッションのIDです。 </returns>
         private MissionId ResolvePlayMissionId(MissionId selectedMissionId)
         {
-            if (!Partitura.TryGet(out IMissionDefinitionOverride missionOverride))
+            IMissionDefinitionOverride missionOverride = PlayConfiguration.MissionOverride;
+            if (missionOverride == null)
             {
                 return selectedMissionId;
             }
