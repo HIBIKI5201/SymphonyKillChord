@@ -105,11 +105,11 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             // 選択中のステージの Wave と演出の一覧を作る。
             EnemyWaveDefinitionId enemyWaveDefinitionId =
                 selectedBattleStageState.CurrentStageDefinition.EnemyWaveDefinitionId;
-            if (!_loadedEnemyWaveDefinitionRepository.TryCreateEnemyWaves(
+            if (!EnemyWaveSetup.TryCreateEnemyWaves(
+                    _loadedEnemyWaveDefinitionRepository,
                     enemyWaveDefinitionId,
-                    out _loadedEnemyWaves)
-                || !_loadedEnemyWaveDefinitionRepository.TryCreateStageEffectCatalog(
-                    enemyWaveDefinitionId,
+                    PlayConfiguration.EnemyWavesOverride,
+                    out _loadedEnemyWaves,
                     out _loadedStageEffectCatalog))
             {
                 Debug.LogError(
@@ -117,16 +117,6 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                     + $" Id: {enemyWaveDefinitionId.Value}",
                     this);
                 return false;
-            }
-
-            // 差し替えが登録されていれば、ステージのWaveの代わりに使う。演出の一覧はステージのものを使う。
-            if (PlayConfiguration.EnemyWavesOverride != null)
-            {
-                EnemyWaves overriddenWaves = PlayConfiguration.EnemyWavesOverride.CreateEnemyWaves();
-                if (overriddenWaves != null)
-                {
-                    _loadedEnemyWaves = overriddenWaves;
-                }
             }
 
             // 敵とボスのアセットを読み込む。
@@ -137,7 +127,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             }
 
             // ウェーブにボスがいる場合は、非表示で置いたシーンのボスも探す。
-            _hasWaveBoss = HasBossInWaves();
+            _hasWaveBoss = EnemyWaveSetup.ContainsBoss(_loadedEnemyWaves, _loadedEnemyDefinitionRepository);
             BossInitializer bossInitializer = FindBossInitializer();
             _waveBossInitializer = _hasWaveBoss ? bossInitializer : null;
             if (_hasWaveBoss && bossInitializer == null)
@@ -218,7 +208,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                 return false;
             }
 
-            PrewarmEnemyPools();
+            EnemyWaveSetup.PrewarmPools(_loadedEnemyWaves, _loadedEnemyDefinitionRepository, _enemyPools);
 
             // 敵の生成位置はシーンに置かれているため、Composition層で集めてViewへ渡す。
             SpawnPositionPair[] spawnPositionPairs = FindObjectsByType<SpawnPositionPair>(FindObjectsSortMode.None);
@@ -232,20 +222,14 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             _enemyInfantrySpawner.Initialize();
             _enemyArtillerySpawner.Initialize();
 
-            // ミッションで Wave の開始を制御する場合は、自動での Wave 進行を止める。
-            bool hasMissionWaveSequence = TryResolveMissionWaveSequence(
-                out MissionRuntimeService missionRuntimeService,
-                out ObjectiveSequenceClearCondition objectiveSequence);
-            bool isMissionControlledWave = hasMissionWaveSequence
-                && objectiveSequence.HasStepWithCondition<WaveStartClearCondition>();
-
             // ウェーブにボスがいれば、ボスをウェーブで出現させるスポナーを作る。
             InGamePlayDirector inGamePlayDirector = FindAnyObjectByType<InGamePlayDirector>();
+            BossWaveSpawner bossWaveSpawner = null;
             if (_hasWaveBoss)
             {
                 BossInitializer bossInitializer = _waveBossInitializer;
                 TargetSystemController targetSystemController = targetSystemContainer.TargetSystemController;
-                _bossWaveSpawner = new BossWaveSpawner(
+                bossWaveSpawner = new BossWaveSpawner(
                     bossInitializer,
                     _enemySpawnPositionSearcher,
                     _moduleContainer.EnemyWaveSpawnerState,
@@ -254,33 +238,26 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                         _enemyPools,
                         _damageNumberPoolView,
                         _damageEffectView));
-                inGamePlayDirector?.AddGamePlayControllable(_bossWaveSpawner);
+                inGamePlayDirector?.AddGamePlayControllable(bossWaveSpawner);
             }
 
-            // Wave の生成と進行を制御するコントローラーを作る。
+            // Wave の生成と進行を制御するものを作る。ミッションで Wave の開始を制御する場合は、自動での進行を止める。
             _moduleContainer.StageEffectCatalog = _loadedStageEffectCatalog;
-            EnemySpawnerRouter enemySpawner = new EnemySpawnerRouter(
+            EnemyWaveSetup.TryResolveMissionWaveSequence(
+                out MissionRuntimeService missionRuntimeService,
+                out ObjectiveSequenceClearCondition objectiveSequence);
+            _waveRuntime?.Dispose();
+            _waveRuntime = new EnemyWaveRuntime(
+                _loadedEnemyWaves,
                 _loadedEnemyDefinitionRepository,
+                _moduleContainer.EnemyWaveSpawnerState,
                 _enemyInfantrySpawner,
                 _enemyArtillerySpawner,
-                _bossWaveSpawner);
-            _moduleContainer.EnemyWaveSpawnerController = new EnemyWaveSpawnerController(
-                _loadedEnemyWaves,
-                _moduleContainer.EnemyWaveSpawnerState,
-                enemySpawner,
+                bossWaveSpawner,
                 _enemyWaveTimerView,
-                !isMissionControlledWave);
-            _enemyWaveTimerView.Initialize(_moduleContainer.EnemyWaveSpawnerController);
-
-            if (hasMissionWaveSequence)
-            {
-                _missionWaveController = new MissionWaveController(
-                    missionRuntimeService,
-                    objectiveSequence,
-                    _moduleContainer.EnemyWaveSpawnerController,
-                    _moduleContainer.EnemyWaveSpawnerState,
-                    _enemyWaveTimerView);
-            }
+                missionRuntimeService,
+                objectiveSequence);
+            _moduleContainer.EnemyWaveSpawnerController = _waveRuntime.SpawnerController;
 
             // ウェーブにボスがいないときは、シーンに表示したまま置いたボスを初期化し、ゲームの開始・終了の制御対象に加える。
             if (!_hasWaveBoss)
@@ -375,16 +352,11 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         {
             _enemyInfantrySpawner?.Shutdown();
             _enemyArtillerySpawner?.Shutdown();
-            _bossWaveSpawner?.Dispose();
-            _bossWaveSpawner = null;
             _waveBossInitializer = null;
-
-            _missionWaveController?.Dispose();
-            _missionWaveController = null;
-
-            if (_moduleContainer?.EnemyWaveSpawnerController != null)
+            _waveRuntime?.Dispose();
+            _waveRuntime = null;
+            if (_moduleContainer != null)
             {
-                _moduleContainer.EnemyWaveSpawnerController.Dispose();
                 _moduleContainer.EnemyWaveSpawnerController = null;
             }
 
@@ -443,54 +415,10 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         private EnemyDefinitionRepository _loadedEnemyDefinitionRepository;
         private EnemyWaves _loadedEnemyWaves;
         private IReadOnlyDictionary<int, IStageEffectDefinition> _loadedStageEffectCatalog;
-        private MissionWaveController _missionWaveController;
+        private EnemyWaveRuntime _waveRuntime;
         private ReusableParticleSystemView _damageEffectView;
-        private BossWaveSpawner _bossWaveSpawner;
         private bool _hasWaveBoss;
         private BossInitializer _waveBossInitializer;
-
-        /// <summary>
-        ///     敵Waveの開始・全滅通知を結合するMissionの目標シーケンスを取得します。
-        /// </summary>
-        /// <param name="missionRuntimeService"> Missionのランタイムサービスです。 </param>
-        /// <param name="objectiveSequence"> Missionの目標シーケンスです。 </param>
-        /// <returns> Missionの目標シーケンスを取得できた場合はtrueです。 </returns>
-        private bool TryResolveMissionWaveSequence(
-            out MissionRuntimeService missionRuntimeService,
-            out ObjectiveSequenceClearCondition objectiveSequence)
-        {
-            MissionModuleContainer missionModuleContainer =
-                ServiceLookup.GetOrNull<MissionModuleContainer>();
-            missionRuntimeService = missionModuleContainer?.MissionRuntimeService;
-            ObjectiveSequenceClearCondition sequence = missionRuntimeService?.MissionDefinition.ClearCondition;
-            if (sequence == null)
-            {
-                objectiveSequence = null;
-                return false;
-            }
-
-            objectiveSequence = sequence;
-            return true;
-        }
-
-        /// <summary>
-        ///     今回のステージのウェーブにボスの敵定義があるかを調べます。
-        /// </summary>
-        /// <returns> ボスがいる場合はtrue。 </returns>
-        private bool HasBossInWaves()
-        {
-            IReadOnlyList<EnemyDefinitionId> enemyDefinitionIds = _loadedEnemyWaves.GetAllEnemyDefinitionIds();
-            for (int i = 0; i < enemyDefinitionIds.Count; i++)
-            {
-                if (_loadedEnemyDefinitionRepository.TryGetDefinition(enemyDefinitionIds[i], out EnemyDefinitionAsset definition)
-                    && definition.EnemyType == EnemyType.Boss)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
 
         /// <summary>
         ///     シーンのボスを探します。ウェーブにボスがいる場合は、非表示のボスも対象にします。
@@ -502,29 +430,6 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                 ? FindObjectsInactive.Include
                 : FindObjectsInactive.Exclude;
             return FindAnyObjectByType<BossInitializer>(findObjectsInactive);
-        }
-
-        /// <summary>
-        ///     今回のステージの全Waveに登場する敵定義を対象に、敵プールを事前生成します。
-        /// </summary>
-        private void PrewarmEnemyPools()
-        {
-            if (_loadedEnemyWaves == null || _loadedEnemyDefinitionRepository == null)
-            {
-                return;
-            }
-
-            IReadOnlyList<EnemyDefinitionId> enemyDefinitionIds = _loadedEnemyWaves.GetAllEnemyDefinitionIds();
-            for (int i = 0; i < enemyDefinitionIds.Count; i++)
-            {
-                EnemyDefinitionId id = enemyDefinitionIds[i];
-                if (!_loadedEnemyDefinitionRepository.TryGetDefinition(id, out EnemyDefinitionAsset definition))
-                {
-                    continue;
-                }
-
-                _enemyPools.PrewarmEnemy(id, definition.DefaultPoolSize);
-            }
         }
 
         /// <summary>
