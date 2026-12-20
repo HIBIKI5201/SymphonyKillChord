@@ -120,9 +120,9 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             }
 
             // 差し替えが登録されていれば、ステージのWaveの代わりに使う。演出の一覧はステージのものを使う。
-            if (Partitura.TryGet(out IEnemyWavesOverride enemyWavesOverride))
+            if (PlayConfiguration.EnemyWavesOverride != null)
             {
-                EnemyWaves overriddenWaves = enemyWavesOverride.CreateEnemyWaves();
+                EnemyWaves overriddenWaves = PlayConfiguration.EnemyWavesOverride.CreateEnemyWaves();
                 if (overriddenWaves != null)
                 {
                     _loadedEnemyWaves = overriddenWaves;

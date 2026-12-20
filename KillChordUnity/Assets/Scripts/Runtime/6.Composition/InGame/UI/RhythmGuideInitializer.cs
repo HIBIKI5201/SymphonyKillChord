@@ -17,7 +17,6 @@ using KillChord.Runtime.Domain.InGame.Character;
 using KillChord.Runtime.Domain.InGame.Mission.StepEntryAction;
 using KillChord.Runtime.Domain.Persistent.Experiment;
 using KillChord.Runtime.InfraStructure.Addressables;
-using KillChord.Runtime.Composition.Persistent.Experiment;
 using KillChord.Runtime.Utility.Identity;
 using KillChord.Runtime.View.InGame.Haptics;
 using KillChord.Runtime.View.InGame.Music;
@@ -151,7 +150,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
             );
 
             // 試遊で切り替えるゲージ注視の改善案（ゲージの波を小さく・1小節のゲージ）を、最初の描画の前に反映する。
-            GaugeGazeExperimentSettings experimentSettings = GaugeGazeExperimentSettingsLoader.Load();
+            GaugeGazeExperimentSettings experimentSettings = PlayConfiguration.ExperimentSettings;
             _rhythmGuideView.SetWaveScale(
                 experimentSettings.IsEnabled(GaugeGazeExperimentFeature.GaugeWaveReduction) ? _reducedWaveScale : 1f);
             _rhythmGuideView.SetOneBarGaugeMode(

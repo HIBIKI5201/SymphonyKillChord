@@ -128,6 +128,9 @@ namespace KillChord.Runtime.Composition.InGame.Bootstrap
                             return true;
                         }
 
+                        // 本番の既定値か裏世界の差し替えかを、ここで一度だけ決めて全モジュールへ渡す。
+                        ApplyPlayConfiguration(_modules, InGamePlayConfiguration.ResolveCurrent());
+
                         LoadingProgressRange initializeProgress = new(
                             totalProgress,
                             LoadingConstants.STAGE_LOAD_END_PROGRESS,
@@ -203,6 +206,21 @@ namespace KillChord.Runtime.Composition.InGame.Bootstrap
                 .Cast<IInGameInitializationModule>()
                 .OrderBy(module => module.Order)
                 .ToList();
+        }
+
+        /// <summary>
+        ///     今回のプレイ構成を全モジュールへ渡します。
+        /// </summary>
+        /// <param name="modules"> 実行対象モジュール一覧です。 </param>
+        /// <param name="playConfiguration"> 今回のプレイ構成です。 </param>
+        private static void ApplyPlayConfiguration(
+            IReadOnlyList<IInGameInitializationModule> modules,
+            InGamePlayConfiguration playConfiguration)
+        {
+            foreach (IInGameInitializationModule module in modules)
+            {
+                module.ApplyPlayConfiguration(playConfiguration);
+            }
         }
 
         /// <summary>

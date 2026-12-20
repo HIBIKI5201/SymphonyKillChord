@@ -26,7 +26,6 @@ using KillChord.Runtime.Domain.Persistent.Input;
 using KillChord.Runtime.InfraStructure.Addressables;
 using KillChord.Runtime.InfraStructure.InGame.Character;
 using KillChord.Runtime.InfraStructure.InGame.Player;
-using KillChord.Runtime.Composition.Persistent.Experiment;
 using KillChord.Runtime.Utility.Collections;
 using KillChord.Runtime.Utility.Identity;
 using KillChord.Runtime.Utility.Persistent;
@@ -161,7 +160,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
 
         /// <summary> スキルの攻撃硬直に掛ける倍率です。裏世界で攻撃硬直を変えたときだけ1以外になります。 </summary>
         private float SkillRecoveryBeatsRate => _playerConfig != null
-            ? _playerConfig.GetSkillRecoveryBeatsRate(LoadExperimentSettings().AttackRecoveryBeats)
+            ? _playerConfig.GetSkillRecoveryBeatsRate(PlayConfiguration.ExperimentSettings.AttackRecoveryBeats)
             : 1f;
 
         /// <summary>
@@ -346,7 +345,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
             }
 
             // 裏世界で硬直を試しているときは、その値でアセットの値を上書きする。
-            GaugeGazeExperimentSettings experimentSettings = LoadExperimentSettings();
+            GaugeGazeExperimentSettings experimentSettings = PlayConfiguration.ExperimentSettings;
             PlayerMoveSpec parameter = _playerConfig.ToDomain(musicSyncState.Bpm, experimentSettings.AttackRecoveryBeats);
             ICameraTransform cameraTransform = ServiceLookup.GetOrNull<ICameraTransform>();
             PlayerInputView inputView = ServiceLookup.GetOrNull<PlayerInputView>();
@@ -819,15 +818,6 @@ namespace KillChord.Runtime.Composition.InGame.Player
 
             characterAnimationView = animator.gameObject.AddComponent<CharacterAnimationView>();
             return characterAnimationView != null;
-        }
-
-        /// <summary>
-        ///     裏世界で試している硬直の上書き値を読む。
-        /// </summary>
-        /// <returns> 読んだ設定。 </returns>
-        private static GaugeGazeExperimentSettings LoadExperimentSettings()
-        {
-            return GaugeGazeExperimentSettingsLoader.Load();
         }
     }
 }

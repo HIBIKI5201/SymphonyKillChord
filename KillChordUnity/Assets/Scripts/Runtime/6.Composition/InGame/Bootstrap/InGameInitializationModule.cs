@@ -7,5 +7,18 @@ namespace KillChord.Runtime.Composition.InGame.Bootstrap
     /// </summary>
     public abstract class InGameInitializationModuleBase : InitializationModuleBase, IInGameInitializationModule
     {
+        /// <summary>
+        ///     今回のプレイ構成です。
+        ///     <para> Compositionから受け取る前は、本番の既定値です。 </para>
+        /// </summary>
+        protected InGamePlayConfiguration PlayConfiguration => _playConfiguration ?? InGamePlayConfiguration.ProductionDefault;
+
+        /// <inheritdoc/>
+        public void ApplyPlayConfiguration(InGamePlayConfiguration playConfiguration)
+        {
+            _playConfiguration = playConfiguration;
+        }
+
+        private InGamePlayConfiguration _playConfiguration;
     }
 }
