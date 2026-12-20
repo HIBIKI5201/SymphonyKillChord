@@ -1,3 +1,4 @@
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Adaptor.Persistent.Load;
 using KillChord.Runtime.Adaptor.InGame.StageSelect;
 using KillChord.Runtime.Adaptor.OutGame.Screen;
@@ -114,7 +115,8 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
                 }
             }
 
-            if (!Partitura.TryGet(out InputComposition inputComposition))
+            InputComposition inputComposition = ServiceLookup.GetOrNull<InputComposition>();
+            if (inputComposition == null)
             {
                 Debug.LogError($"[{nameof(ScreenInitializer)}] InputCompositionを取得できませんでした。", this);
                 return false;

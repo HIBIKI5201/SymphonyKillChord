@@ -188,7 +188,8 @@ namespace KillChord.Runtime.Composition.OutGame
         /// <param name="isSuccess"> 初期化に成功した場合はtrueです。 </param>
         private void CompleteSceneInitialization(bool isSuccess)
         {
-            if (!Partitura.TryGet<ISceneInitializationReadiness>(out var readiness))
+            ISceneInitializationReadiness readiness = ServiceLookup.GetOrNull<ISceneInitializationReadiness>();
+            if (readiness == null)
             {
                 Debug.LogError(
                     $"[{nameof(OutGameSceneInitializer)}] " +
@@ -258,7 +259,8 @@ namespace KillChord.Runtime.Composition.OutGame
             _failureView.SetBusy(true);
             try
             {
-                if (!Partitura.TryGet<SceneTransitionController>(out var transition))
+                SceneTransitionController transition = ServiceLookup.GetOrNull<SceneTransitionController>();
+                if (transition == null)
                 {
                     Debug.LogError($"[{nameof(OutGameSceneInitializer)}] シーン遷移サービスが取得できませんでした。", this);
                     _failureView.ShowRecoveryFailed();

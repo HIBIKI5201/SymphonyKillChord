@@ -134,7 +134,8 @@ namespace KillChord.Runtime.Composition.Persistent
         /// </summary>
         private async Awaitable LoadFirstSceneAsync()
         {
-            if (!Partitura.TryGet(out SceneTransitionController controller))
+            SceneTransitionController controller = ServiceLookup.GetOrNull<SceneTransitionController>();
+            if (controller == null)
             {
                 Debug.LogError(
                     $"[{nameof(PersistentEntryPoint)}] " +
@@ -238,7 +239,8 @@ namespace KillChord.Runtime.Composition.Persistent
         /// <param name="isSuccess"> 初期化に成功した場合はtrue。 </param>
         private void CompleteSceneInitialization(bool isSuccess)
         {
-            if (!Partitura.TryGet<ISceneInitializationReadiness>(out var readiness))
+            ISceneInitializationReadiness readiness = ServiceLookup.GetOrNull<ISceneInitializationReadiness>();
+            if (readiness == null)
             {
                 Debug.LogError(
                     $"[{nameof(PersistentEntryPoint)}] " +

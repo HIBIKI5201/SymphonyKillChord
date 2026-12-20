@@ -1,3 +1,4 @@
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Adaptor.OutGame.Scenario;
 using KillChord.Runtime.Adaptor.OutGame.Sortie;
 using KillChord.Runtime.Adaptor.OutGame.StageSelect;
@@ -33,19 +34,22 @@ namespace KillChord.Runtime.Composition.OutGame.Sortie
         /// <returns> 成功した場合はtrue。 </returns>
         public override bool Build()
         {
-            if (!Partitura.TryGet(out OutGameUIEvent outGameUIEvent))
+            OutGameUIEvent outGameUIEvent = ServiceLookup.GetOrNull<OutGameUIEvent>();
+            if (outGameUIEvent == null)
             {
                 Debug.LogError($"[{nameof(OutGameSortieInitializer)}] OutGameUIEvent が取得できませんでした。", this);
                 return false;
             }
 
-            if (!Partitura.TryGet(out InputComposition inputComposition))
+            InputComposition inputComposition = ServiceLookup.GetOrNull<InputComposition>();
+            if (inputComposition == null)
             {
                 Debug.LogError($"[{nameof(OutGameSortieInitializer)}] InputComposition が取得できませんでした。", this);
                 return false;
             }
 
-            if (!Partitura.TryGet(out SceneTransitionUseCase sceneTransitionUseCase))
+            SceneTransitionUseCase sceneTransitionUseCase = ServiceLookup.GetOrNull<SceneTransitionUseCase>();
+            if (sceneTransitionUseCase == null)
             {
                 Debug.LogError(
                     $"[{nameof(OutGameSortieInitializer)}] " +
