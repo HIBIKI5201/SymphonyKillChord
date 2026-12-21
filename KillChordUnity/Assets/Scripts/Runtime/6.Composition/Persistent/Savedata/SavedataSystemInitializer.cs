@@ -1,14 +1,13 @@
+using KillChord.Runtime.Application.Persistent.Savedata;
 using KillChord.Runtime.Composition.Persistent.Bootstrap;
-using KillChord.Runtime.Domain.Persistent.Savedata;
-using KillChord.Runtime.Utility.Diagnostics;
-using SymphonyFramework.ManuscriptModule;
+using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using System.Threading;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.Persistent.Savedata
 {
     /// <summary>
-    ///     セーブデータを読み込み、旧IDの移行を行うクラス。
+    ///     セーブデータを読み込むクラス。旧IDが含まれている場合の統一IDへの移行は、読み込み元のInfra層側で行う。
     /// </summary>
     [AddComponentMenu("KillChord/Composition/Savedata/SavedataSystemInitializer")]
     public sealed class SavedataSystemInitializer : PersistentInitializationModuleBase
@@ -20,21 +19,14 @@ namespace KillChord.Runtime.Composition.Persistent.Savedata
         public override int Order => 10;
 
         /// <summary>
-        ///     保存済みデータを読み込み、旧IDが含まれている場合は統一IDへ移行する。
+        ///     保存済みデータを読み込む。
         /// </summary>
         /// <param name="cancellationToken"> キャンセルトークン。 </param>
         /// <returns> 成功した場合はtrue。 </returns>
         public override async Awaitable<bool> ResourceLoadAsync(CancellationToken cancellationToken)
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            SaveData saveData = await Manuscript.LoadAsync<SaveData>(cancellationToken);
-
-            if (LegacyDataIdMigration.TryMigrate(saveData))
-            {
-                await Manuscript.SaveAsync<SaveData>(cancellationToken);
-                DevLog.Log($"[{nameof(SavedataSystemInitializer)}] 旧IDを統一IDへ移行しました。", this);
-            }
-
+            ISaveDataStore saveDataStore = new ManuscriptSaveDataStore();
+            await saveDataStore.LoadAsync(cancellationToken);
             return true;
         }
     }
