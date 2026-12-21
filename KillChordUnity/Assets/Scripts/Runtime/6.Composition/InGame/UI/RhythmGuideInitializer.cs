@@ -32,7 +32,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
     /// <summary>
     ///     AC風リズムガイドを初期化するモジュールです。
     /// </summary>
-    [AddComponentMenu("KillChord/Composition/UI/RhythmGuideInitializer")]
+    [AddComponentMenu("KillChord/Initializer/UI/RhythmGuideInitializer")]
     public sealed class RhythmGuideInitializer : InGameInitializationModuleBase
     {
         /// <summary> モジュール名です。 </summary>

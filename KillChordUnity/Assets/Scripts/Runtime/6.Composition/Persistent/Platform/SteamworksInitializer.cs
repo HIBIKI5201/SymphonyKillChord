@@ -13,7 +13,7 @@ namespace KillChord.Runtime.Composition.Persistent.Platform
     ///         Steam版以外（配布用の体験版・展示版・ほかのプラットフォーム）では何もしない。
     ///     </para>
     /// </summary>
-    [AddComponentMenu("KillChord/Composition/Platform/SteamworksInitializer")]
+    [AddComponentMenu("KillChord/Initializer/Platform/SteamworksInitializer")]
     public sealed class SteamworksInitializer : PersistentInitializationModuleBase
     {
         /// <summary> モジュール名です。 </summary>

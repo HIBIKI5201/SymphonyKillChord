@@ -20,7 +20,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
     /// <summary>
     ///     リズムGUI下部のスキル入力進行UIを初期化するクラス。
     /// </summary>
-    [AddComponentMenu("KillChord/Composition/UI/SkillInputProgressUIInitializer")]
+    [AddComponentMenu("KillChord/Initializer/UI/SkillInputProgressUIInitializer")]
     public class SkillInputProgressUIInitializer : InGameInitializationModuleBase
     {
         /// <summary> 全スキルのコマンド表示を横断的に制御するコントローラー。 </summary>
