@@ -8,32 +8,45 @@ using KillChord.Runtime.View.InGame.Character;
 using KillChord.Runtime.View.InGame.Enemy;
 using KillChord.Runtime.View.InGame.Player;
 using KillChord.Runtime.Composition.Bootstrap;
+using KillChord.Runtime.Composition.InGame.Bootstrap;
 using SymphonyFramework.PartituraModule;
 using System.Threading;
-using System.Threading.Tasks;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
 {
     /// <summary>
-    ///     ボス単体テスト用の初期化ドライバ。
+    ///     ボスの初期化モジュール。
     ///     依存（音楽同期・プレイヤー・ターゲット管理）を集めて
     ///     BossLifeCycle を Initialize → Activate → StartGameplay する。
-    ///     ※テスト専用。本番では通常敵と同様にスポナー/ブートストラップへ統合する想定。
     /// </summary>
     [AddComponentMenu("KillChord/Initializer/Enemy/BossInitializer")]
-    public class BossInitializer : MonoBehaviour
+    public class BossInitializer : InGameInitializationModuleBase
     {
+        /// <summary> モジュール名です。 </summary>
+        public override string ModuleName => nameof(BossInitializer);
+
+        /// <summary> 実行順です。 </summary>
+        public override int Order => 710;
+
+        /// <summary> 非アクティブ状態でシーンに配置されていても初期化対象に含めるかどうかです。 </summary>
+        public override bool IncludeWhenInactive => true;
+
+        /// <summary>
+        ///     BossLifeCycle取得用のプロパティ。
+        /// </summary>
+        public BossLifeCycle LifeCycle => _boss;
+
         /// <summary>
         ///     ボス用 Addressables アセットを先行ロードします。
         /// </summary>
         /// <param name="cancellationToken"> キャンセルトークンです。 </param>
         /// <returns> 成功した場合はtrue。 </returns>
-        public async Task<bool> ResourceLoadAsync(CancellationToken cancellationToken)
+        public override async Awaitable<bool> ResourceLoadAsync(CancellationToken cancellationToken)
         {
             if (_boss == null)
             {
-                Debug.LogError("BossLifeCycleが見つかりません。", this);
+                Debug.LogError($"[{nameof(BossInitializer)}] BossLifeCycleが見つかりません。", this);
                 return false;
             }
 
@@ -41,9 +54,54 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
         }
 
         /// <summary>
-        ///     初期化処理
+        ///     ボスモジュールの公開物を構築して登録する。
         /// </summary>
-        public bool Initialize(
+        /// <returns> 成功した場合はtrue。 </returns>
+        public override bool Build()
+        {
+            if (_boss == null)
+            {
+                Debug.LogError($"[{nameof(BossInitializer)}] BossLifeCycleが見つかりません。", this);
+                return false;
+            }
+
+            _moduleContainer = new BossModuleContainer(gameObject, _boss, gameObject.activeInHierarchy, InitializeBossInternal);
+            Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
+            _isModuleRegistered = true;
+            return true;
+        }
+
+        /// <summary>
+        ///     登録済みサービスを解除する。
+        /// </summary>
+        public override void Shutdown()
+        {
+            if (_isModuleRegistered)
+            {
+                Partitura.Unregister<BossModuleContainer>();
+                _isModuleRegistered = false;
+            }
+
+            _moduleContainer = null;
+        }
+
+        [SerializeField, Tooltip("初期化するボス。")]
+        private BossLifeCycle _boss;
+
+        private CharacterEntity _playerEntity;
+        private PlayerView _playerView;
+        private MusicSyncState _musicSyncState;
+        private IMusicSyncService _musicSyncService;
+        private TargetSystemController _targetingSystem;
+        private EnemyPools _enemyPools;
+        private bool _initialized = false;
+        private bool _isModuleRegistered;
+        private BossModuleContainer _moduleContainer;
+
+        /// <summary>
+        ///     ボスを初期化する。
+        /// </summary>
+        private bool InitializeBossInternal(
             TargetSystemController targetingSystem,
             EnemyPools enemyPools,
             DamageNumberPoolView damageNumberPoolView,
@@ -51,32 +109,32 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
         {
             if (_boss == null)
             {
-                Debug.LogError("BossLifeCycleが見つかりません。", this);
+                Debug.LogError($"[{nameof(BossInitializer)}] BossLifeCycleが見つかりません。", this);
                 return false;
             }
 
             if (damageNumberPoolView == null)
             {
-                Debug.LogError("DamageNumberPoolViewが見つかりません。", this);
+                Debug.LogError($"[{nameof(BossInitializer)}] DamageNumberPoolViewが見つかりません。", this);
                 return false;
             }
 
             if (damageEffectView == null)
             {
-                Debug.LogError("DamageEffectViewが見つかりません。", this);
+                Debug.LogError($"[{nameof(BossInitializer)}] DamageEffectViewが見つかりません。", this);
                 return false;
             }
 
             MusicSyncModuleContainer musicSyncModuleContainer = ServiceLookup.GetOrNull<MusicSyncModuleContainer>();
             if (musicSyncModuleContainer == null || musicSyncModuleContainer.MusicSyncService == null)
             {
-                Debug.LogError("MusicSyncInitializerが見つかりません。", this);
+                Debug.LogError($"[{nameof(BossInitializer)}] MusicSyncInitializerが見つかりません。", this);
                 return false;
             }
 
             if (musicSyncModuleContainer.MusicSyncState == null)
             {
-                Debug.LogError("MusicSyncViewが見つかりません。", this);
+                Debug.LogError($"[{nameof(BossInitializer)}] MusicSyncViewが見つかりません。", this);
                 return false;
             }
             _musicSyncService = musicSyncModuleContainer.MusicSyncService;
@@ -87,12 +145,12 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
             _playerView = playerModuleContainer?.PlayerView;
             if (_playerEntity == null || _playerView == null)
             {
-                Debug.LogError("Playerモジュールの取得に失敗しました。", this);
+                Debug.LogError($"[{nameof(BossInitializer)}] Playerモジュールの取得に失敗しました。", this);
                 return false;
             }
             if (enemyPools == null)
             {
-                Debug.LogError("EnemyPoolsの取得に失敗しました。", this);
+                Debug.LogError($"[{nameof(BossInitializer)}] EnemyPoolsの取得に失敗しました。", this);
                 return false;
             }
             _enemyPools = enemyPools;
@@ -111,21 +169,5 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
             _initialized = true;
             return true;
         }
-
-        /// <summary>
-        ///     BossLifeCycle取得用のプロパティ。
-        /// </summary>
-        public BossLifeCycle LifeCycle => _boss;
-
-        [SerializeField, Tooltip("初期化するボス。")]
-        private BossLifeCycle _boss;
-
-        private CharacterEntity _playerEntity;
-        private PlayerView _playerView;
-        private MusicSyncState _musicSyncState;
-        private IMusicSyncService _musicSyncService;
-        private TargetSystemController _targetingSystem;
-        private EnemyPools _enemyPools;
-        private bool _initialized = false;
     }
 }

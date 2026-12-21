@@ -1,0 +1,17 @@
+{
+  "title": "Symphony Kill Chord プログラマー実践⑥：AIエージェント協業とUnity Loop MCP活用",
+  "description": "実践⑥ CG-002・agentブランチ運用・NotionSpecificationsキャッシュ・Unity Loop MCP(uloop)・skc-*スキル・説明責任とセルフレビューについて解説します。\n\nVOICEVOX:ずんだもん\nVOICEVOX:四国めたん",
+  "tags": [
+    "Unity",
+    "C#",
+    "研修"
+  ],
+  "privacy": "unlisted",
+  "notion_page_id": "4107c2c6-cc02-81ab-a310-cf68b8dfaeba",
+  "youtube": {
+    "video_id": "GD5ziIC0IWo",
+    "url": "https://youtu.be/GD5ziIC0IWo",
+    "privacy": "unlisted",
+    "uploaded_at": "2026-12-22"
+  }
+}

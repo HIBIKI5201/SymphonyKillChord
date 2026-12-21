@@ -3,7 +3,7 @@ using KillChord.Runtime.Utility.Identity;
 using System;
 using System.Collections.Generic;
 
-namespace KillChord.Runtime.Composition.Persistent.Savedata
+namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
 {
     /// <summary>
     ///     ID統一前の連番IDを現在のハッシュIDへ移行します。
