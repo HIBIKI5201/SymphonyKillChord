@@ -26,7 +26,6 @@ using KillChord.Runtime.Domain.Persistent.Input;
 using KillChord.Runtime.InfraStructure.Addressables;
 using KillChord.Runtime.InfraStructure.InGame.Character;
 using KillChord.Runtime.InfraStructure.InGame.Player;
-using KillChord.Runtime.Composition.Persistent.Experiment;
 using KillChord.Runtime.Utility.Collections;
 using KillChord.Runtime.Utility.Identity;
 using KillChord.Runtime.Utility.Persistent;
@@ -70,10 +69,6 @@ namespace KillChord.Runtime.Composition.InGame.Player
         private const int DEFAULT_ATTACK_OBSTACLE_LAYERS = 1 << 6;
         /// <summary> 攻撃の遮蔽判定でレイを通す高さの既定値（メートル）。腰の高さに合わせています。 </summary>
         private const float DEFAULT_ATTACK_OCCLUSION_RAY_HEIGHT = 1f;
-        /// <summary> ジャスト回避時にBGMへローパスをかける時間（実時間・秒）。 </summary>
-        private const float JUST_DODGE_LOW_PASS_SECONDS = 0.2f;
-        /// <summary> ジャスト回避時のBGMローパスのカットオフ（24Hz〜24kHzの対数軸を0〜1に正規化。0.45で約540Hz）。 </summary>
-        private const float JUST_DODGE_LOW_PASS_CUTOFF = 0.45f;
         /// <summary> ジャスト回避のスローモーションの長さ（秒）。ジャスト攻撃より短く鋭くする（統合レビュー 4.2）。 </summary>
         private const float JUST_DODGE_SLOW_DURATION_SECONDS = 0.13f;
         /// <summary> ジャスト回避のスローモーション中のアニメーション再生倍率。 </summary>
@@ -129,9 +124,8 @@ namespace KillChord.Runtime.Composition.InGame.Player
         private CharacterDefinitionAsset _loadedPlayerData;
         private MobileStickFlickInputConfig _loadedMobileStickFlickInputConfig;
 
-        private Action _onDodgeEndedHandler;
-        private PlayerDodgeMovementApplication _dodgeMovementApplication;
-        private IPlayerCharacterAnimationSignal _characterAnimationSignal;
+        private PlayerEntityEventBinding _entityEventBinding;
+        private PlayerDodgeEventBinding _dodgeEventBinding;
         private PlayerAttackSignal _playerAttackSignal;
         private JustSlowMotionViewModel _justSlowMotionViewModel;
         private JustSlowMotionPresenter _justSlowMotionPresenter;
@@ -139,14 +133,10 @@ namespace KillChord.Runtime.Composition.InGame.Player
         private JustActionEffectView _justActionEffectView;
         private CharacterEntity _playerEntity;
         private JustDodgeJudge _justDodgeJudge;
-        private IMusicSyncService _musicSyncService;
-        private MissionEventController _missionEventController;
         private InGameHudInitializer _inGameHudInitializer;
         private bool _isModuleRegistered;
         private PlayerModuleContainer _moduleContainer;
         private PlayerView _player;
-        private PlayerInputView _playerInputView;
-        private CameraSystemView _cameraSystemView;
         private SkillView[] _skillVisuals;
         private CharacterAnimationView _characterAnimationView;
 
@@ -161,7 +151,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
 
         /// <summary> スキルの攻撃硬直に掛ける倍率です。裏世界で攻撃硬直を変えたときだけ1以外になります。 </summary>
         private float SkillRecoveryBeatsRate => _playerConfig != null
-            ? _playerConfig.GetSkillRecoveryBeatsRate(LoadExperimentSettings().AttackRecoveryBeats)
+            ? _playerConfig.GetSkillRecoveryBeatsRate(PlayConfiguration.ExperimentSettings.AttackRecoveryBeats)
             : 1f;
 
         /// <summary>
@@ -226,7 +216,14 @@ namespace KillChord.Runtime.Composition.InGame.Player
                 return false;
             }
 
-            if (!TryInstantiatePlayerView(out Transform spawnPointTransform))
+            if (!PlayerViewSpawner.TrySpawn(
+                    _playerViewPrefab,
+                    gameObject.scene,
+                    this,
+                    out _player,
+                    out _skillVisuals,
+                    out _characterAnimationView,
+                    out Transform spawnPointTransform))
             {
                 return false;
             }
@@ -238,8 +235,6 @@ namespace KillChord.Runtime.Composition.InGame.Player
                 playerStatusBonusContainer.PlayerStatusBonus.AttackPowerMultiplier,
                 playerStatusBonusContainer.PlayerStatusBonus.CriticalChanceAddition,
                 playerStatusBonusContainer.PlayerStatusBonus.CriticalMultiplierAddition);
-            _playerEntity.OnDamageAvoided += HandleDamageAvoided;
-            _playerEntity.OnHealthChanged += HandlePlayerHealthChanged;
 
             _justDodgeJudge = new JustDodgeJudge(_playerEntity, _playerConfig.JustDodgeGraceTime, () => Time.time);
 
@@ -249,6 +244,8 @@ namespace KillChord.Runtime.Composition.InGame.Player
                 spawnPointTransform.rotation);
             _playerAttackSignal = new PlayerAttackSignal();
             _justSlowMotionViewModel = new JustSlowMotionViewModel(_justSlowMotionSettings, _justDodgeSlowMotionSettings);
+            _entityEventBinding?.Dispose();
+            _entityEventBinding = new PlayerEntityEventBinding(_playerEntity, _player, _justSlowMotionViewModel);
             _moduleContainer = new PlayerModuleContainer(
                 _player,
                 _playerEntity,
@@ -257,7 +254,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
                 _playerAttackSignal,
                 _justSlowMotionViewModel,
                 _justDodgeJudge,
-                ConvertToSkillIds(_equippedSkills),
+                EquippedSkillIdConverter.Convert(_equippedSkills),
                 _skillVisuals,
                 SkillRecoveryBeatsRate);
             Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
@@ -325,11 +322,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
                 return;
             }
 
-            _missionEventController = ServiceLookup.GetOrNull<MissionEventController>();
-            if (_missionEventController != null)
-            {
-                _playerEntity.OnDied += HandlePlayerDied;
-            }
+            _entityEventBinding?.BindMissionEvents(ServiceLookup.GetOrNull<MissionEventController>());
 
             MusicSyncModuleContainer musicSyncContainer = ServiceLookup.GetOrNull<MusicSyncModuleContainer>();
             if (musicSyncContainer == null)
@@ -346,7 +339,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
             }
 
             // 裏世界で硬直を試しているときは、その値でアセットの値を上書きする。
-            GaugeGazeExperimentSettings experimentSettings = LoadExperimentSettings();
+            GaugeGazeExperimentSettings experimentSettings = PlayConfiguration.ExperimentSettings;
             PlayerMoveSpec parameter = _playerConfig.ToDomain(musicSyncState.Bpm, experimentSettings.AttackRecoveryBeats);
             ICameraTransform cameraTransform = ServiceLookup.GetOrNull<ICameraTransform>();
             PlayerInputView inputView = ServiceLookup.GetOrNull<PlayerInputView>();
@@ -355,9 +348,6 @@ namespace KillChord.Runtime.Composition.InGame.Player
                 Debug.LogError($"[{nameof(PlayerInitializer)}] カメラまたは入力Viewが見つかりません。", this);
                 return;
             }
-
-            // 位置リセット入力を購読する。
-            _playerInputView = inputView;
 
             TargetSystemModuleContainer targetSystemContainer = ServiceLookup.GetOrNull<TargetSystemModuleContainer>();
             if (targetSystemContainer == null || targetSystemContainer.TargetSystemController == null)
@@ -374,8 +364,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
             }
 
             // 被弾直後の入力は拍を判定できないため、リズムタイムアウトと同じ扱いにする。
-            _musicSyncService = musicSyncService;
-            _playerEntity.OnDamageTaken += HandlePlayerDamageTaken;
+            _entityEventBinding?.BindRhythmTimeoutOnDamage(musicSyncService);
 
             AttackResultViewModel attackResultViewModel = new AttackResultViewModel();
             AttackResultPresenter attackResultPresenter = new AttackResultPresenter(attackResultViewModel);
@@ -423,13 +412,15 @@ namespace KillChord.Runtime.Composition.InGame.Player
                 _justSlowMotionViewModel);
 
             PlayerDodgeMovementApplication dodge = new PlayerDodgeMovementApplication(parameter);
-            _dodgeMovementApplication = dodge;
-            dodge.OnDodgeStarted += HandleDodgeStarted;
-            dodge.OnDodgeEnded += HandleDodgeEnded;
-
-            _onDodgeEndedHandler = () => playerAttackController.StartAttackCooldown();
-            _characterAnimationSignal = (IPlayerCharacterAnimationSignal)animationContext.Signal;
-            _characterAnimationSignal.OnDodgeEnded += _onDodgeEndedHandler;
+            _dodgeEventBinding?.Dispose();
+            _dodgeEventBinding = new PlayerDodgeEventBinding(
+                dodge,
+                (IPlayerCharacterAnimationSignal)animationContext.Signal,
+                _playerEntity,
+                _justDodgeJudge,
+                _player,
+                _justActionEffectView,
+                playerAttackController);
 
             PlayerMovementApplication move = new PlayerMovementApplication(parameter);
             PlayerApplication application = new PlayerApplication(move, dodge);
@@ -461,107 +452,6 @@ namespace KillChord.Runtime.Composition.InGame.Player
                 .SetPlayerMoveSpec(parameter);
 #endif
         }
-        /// <summary>
-        ///     カメラの向きを指定した前方へ戻します。
-        /// </summary>
-        /// <param name="forward"> カメラを向ける前方(ワールド空間)です。 </param>
-        private void ResetCameraOrientation(Vector3 forward)
-        {
-            if (_cameraSystemView == null)
-            {
-                _cameraSystemView = FindAnyObjectByType<CameraSystemView>();
-            }
-
-            if (_cameraSystemView == null)
-            {
-                Debug.LogWarning($"[{nameof(PlayerInitializer)}] {nameof(CameraSystemView)} が見つからないためカメラの向きをリセットできません。", this);
-                return;
-            }
-
-            _cameraSystemView.ResetOrientation(forward);
-        }
-
-        /// <summary>
-        ///     回避成功時の演出を再生します。
-        /// </summary>
-        /// <param name="damage"> 回避したダメージです。 </param>
-        private void HandleDamageAvoided(Damage damage)
-        {
-            // 回避中に攻撃が当たったか、回避で範囲を出た直後に攻撃が来た＝ジャスト回避として、演出と短いスローを出す。
-            _player?.PlayDodgeSuccessFeedback();
-            _justSlowMotionViewModel?.PlayJustDodgeSlowMotion();
-            // 一瞬BGMをこもらせて集中感を作る（統合レビュー 4.2）。
-            ServiceLookup.GetOrNull<MusicPlayer>()?.PlayLowPassPulse(
-                JUST_DODGE_LOW_PASS_SECONDS,
-                JUST_DODGE_LOW_PASS_CUTOFF);
-        }
-
-        /// <summary>
-        ///     プレイヤー死亡をミッションへ通知します。
-        /// </summary>
-        /// <param name="_"> 死亡したプレイヤーです。 </param>
-        private void HandlePlayerDied(CharacterEntity _)
-        {
-            _missionEventController?.NotifyPlayerDead();
-        }
-
-        /// <summary>
-        ///     プレイヤーのHP変化を受け取り、被弾時のみ演出用イベントを通知します。
-        /// </summary>
-        /// <param name="currentHealth"> 変化後の現在HPです。 </param>
-        /// <param name="maxHealth"> 最大HPです。 </param>
-        /// <param name="amountChanged"> HPの変化量です。ダメージは負、回復は正になります。 </param>
-        private void HandlePlayerHealthChanged(float currentHealth, float maxHealth, float amountChanged)
-        {
-            // 回復では演出を出さないため、減少時のみ通知する。
-            if (amountChanged >= 0f)
-            {
-                return;
-            }
-
-            // 被弾演出用に、プレイヤーの被弾を正の値へ直して通知する。
-            EventBus<EOnPlayerTakeDamage>.Raise(new EOnPlayerTakeDamage(-amountChanged));
-        }
-
-        /// <summary>
-        ///     プレイヤーの被弾を受け取り、リズムの入力履歴をタイムアウトと同じ扱いで破棄します。
-        /// </summary>
-        /// <param name="_"> 実際に減ったHPです。 </param>
-        private void HandlePlayerDamageTaken(Damage _)
-        {
-            _musicSyncService?.ForceRhythmTimeout();
-        }
-
-        /// <summary>
-        ///     回避の開始時に、無敵にして回避のマテリアル演出を再生します。
-        /// </summary>
-        /// <param name="duration"> 回避の継続時間です。 </param>
-        /// <param name="direction"> 回避の方向です。 </param>
-        private void HandleDodgeStarted(float duration, Vector3 direction)
-        {
-            _playerEntity.SetInvincible(true);
-            _justDodgeJudge.RecordDodgeStarted();
-            _player.PlayDodgeMaterialEffect(duration, direction);
-            if (_justActionEffectView != null)
-            {
-                _justActionEffectView.BeginDodge();
-            }
-        }
-
-        /// <summary>
-        ///     回避の終了時に、無敵を解除して回避のマテリアル演出を戻します。
-        /// </summary>
-        private void HandleDodgeEnded()
-        {
-            _playerEntity.SetInvincible(false);
-            _justDodgeJudge.RecordDodgeEnded();
-            _player.ResetDodgeMaterialEffect();
-            if (_justActionEffectView != null)
-            {
-                _justActionEffectView.EndDodge();
-            }
-        }
-
         /// <summary>
         ///     ジャスト攻撃・ジャスト回避の足元の演出をプレイヤーの子に生成し、通知へつなぎます。
         /// </summary>
@@ -598,25 +488,10 @@ namespace KillChord.Runtime.Composition.InGame.Player
             _playerAttackSignal?.Dispose();
             _playerAttackSignal = null;
             UninitializeMobileStickFlickInput();
-
-            if (_playerInputView != null)
-            {
-                _playerInputView = null;
-            }
-
-            if (_dodgeMovementApplication != null)
-            {
-                _dodgeMovementApplication.OnDodgeStarted -= HandleDodgeStarted;
-                _dodgeMovementApplication.OnDodgeEnded -= HandleDodgeEnded;
-                _dodgeMovementApplication = null;
-            }
-
-            if (_characterAnimationSignal != null && _onDodgeEndedHandler != null)
-            {
-                _characterAnimationSignal.OnDodgeEnded -= _onDodgeEndedHandler;
-                _onDodgeEndedHandler = null;
-                _characterAnimationSignal = null;
-            }
+            _dodgeEventBinding?.Dispose();
+            _dodgeEventBinding = null;
+            _entityEventBinding?.Dispose();
+            _entityEventBinding = null;
 
             Partitura.Unregister(this);
             if (_isModuleRegistered)
@@ -624,14 +499,6 @@ namespace KillChord.Runtime.Composition.InGame.Player
                 Partitura.Unregister<PlayerModuleContainer>();
                 _moduleContainer = null;
                 _isModuleRegistered = false;
-            }
-
-            if (_playerEntity != null)
-            {
-                _playerEntity.OnDied -= HandlePlayerDied;
-                _playerEntity.OnDamageAvoided -= HandleDamageAvoided;
-                _playerEntity.OnHealthChanged -= HandlePlayerHealthChanged;
-                _playerEntity.OnDamageTaken -= HandlePlayerDamageTaken;
             }
         }
 
@@ -696,32 +563,6 @@ namespace KillChord.Runtime.Composition.InGame.Player
         }
 
         /// <summary>
-        ///     DataID配列をSkillId配列へ変換します。
-        /// </summary>
-        /// <param name="dataIds"> 変換元のDataID配列です。 </param>
-        /// <returns> 変換後のSkillId配列です。 </returns>
-        private static SkillId[] ConvertToSkillIds(DataID[] dataIds)
-        {
-            if (dataIds == null || dataIds.Length == 0)
-            {
-                return Array.Empty<SkillId>();
-            }
-
-            List<SkillId> ids = new List<SkillId>(dataIds.Length);
-            for (int i = 0; i < dataIds.Length; i++)
-            {
-                if (dataIds[i].Id == 0)
-                {
-                    continue;
-                }
-
-                ids.Add(new SkillId(dataIds[i].Id));
-            }
-
-            return ids.ToArray();
-        }
-
-        /// <summary>
         ///     Buildフェーズで必要な参照を検証します。
         /// </summary>
         /// <returns> 参照が有効な場合はtrue。 </returns>
@@ -739,95 +580,6 @@ namespace KillChord.Runtime.Composition.InGame.Player
             }
 
             return true;
-        }
-
-        /// <summary>
-        ///     ステージ側のスポーン地点へプレイヤーViewを生成します。
-        /// </summary>
-        /// <param name="spawnPointTransform"> 使用したスポーン地点です。 </param>
-        /// <returns> 生成に成功した場合はtrue。 </returns>
-        private bool TryInstantiatePlayerView(out Transform spawnPointTransform)
-        {
-            if (!TryResolvePlayerSpawnPointTransform(out spawnPointTransform))
-            {
-                Debug.LogError($"[{nameof(PlayerInitializer)}] {nameof(IStageSceneInstance)} または PlayerSpawnPoint が見つかりません。", this);
-                return false;
-            }
-
-            _player = Instantiate(
-                _playerViewPrefab,
-                spawnPointTransform.position,
-                spawnPointTransform.rotation);
-            _player.name = _playerViewPrefab.name;
-            SceneManager.MoveGameObjectToScene(_player.gameObject, gameObject.scene);
-
-            _skillVisuals = _player.GetComponentsInChildren<SkillView>(true);
-            if (!TryResolveCharacterAnimationView(out _characterAnimationView))
-            {
-                Destroy(_player.gameObject);
-                _player = null;
-                Debug.LogError($"[{nameof(PlayerInitializer)}] {nameof(CharacterAnimationView)} の取得に失敗しました。", this);
-                return false;
-            }
-
-            return true;
-        }
-
-        /// <summary>
-        ///     プレイヤー生成位置のTransformを解決します。
-        /// </summary>
-        /// <param name="spawnPointTransform"> 解決結果です。 </param>
-        /// <returns> 解決に成功した場合はtrue。 </returns>
-        private bool TryResolvePlayerSpawnPointTransform(out Transform spawnPointTransform)
-        {
-            spawnPointTransform = null;
-
-            IStageSceneInstance stageSceneInstance = ServiceLookup.GetOrNull<IStageSceneInstance>();
-            if (stageSceneInstance == null || stageSceneInstance.PlayerSpawnPointTransform == null)
-            {
-                return false;
-            }
-
-            spawnPointTransform = stageSceneInstance.PlayerSpawnPointTransform;
-            return true;
-        }
-
-        /// <summary>
-        ///     プレイヤー配下の CharacterAnimationView を解決します。
-        /// </summary>
-        /// <param name="characterAnimationView"> 解決したViewです。 </param>
-        /// <returns> 解決に成功した場合はtrue。 </returns>
-        private bool TryResolveCharacterAnimationView(out CharacterAnimationView characterAnimationView)
-        {
-            characterAnimationView = _player.GetComponentInChildren<CharacterAnimationView>(true);
-            if (characterAnimationView != null)
-            {
-                return true;
-            }
-
-            Animator animator = _player.GetComponentInChildren<Animator>(true);
-            if (animator == null)
-            {
-                return false;
-            }
-
-            characterAnimationView = animator.GetComponent<CharacterAnimationView>();
-            if (characterAnimationView != null)
-            {
-                return true;
-            }
-
-            characterAnimationView = animator.gameObject.AddComponent<CharacterAnimationView>();
-            return characterAnimationView != null;
-        }
-
-        /// <summary>
-        ///     裏世界で試している硬直の上書き値を読む。
-        /// </summary>
-        /// <returns> 読んだ設定。 </returns>
-        private static GaugeGazeExperimentSettings LoadExperimentSettings()
-        {
-            return GaugeGazeExperimentSettingsLoader.Load();
         }
     }
 }
