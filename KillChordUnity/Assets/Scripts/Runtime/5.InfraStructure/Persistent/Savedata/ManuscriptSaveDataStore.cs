@@ -1,5 +1,6 @@
 using KillChord.Runtime.Application.Persistent.Savedata;
 using KillChord.Runtime.Domain.Persistent.Savedata;
+using KillChord.Runtime.Utility.Diagnostics;
 using SymphonyFramework.ManuscriptModule;
 using System;
 using System.Threading;
@@ -19,15 +20,31 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
     {
         /// <summary>
         ///     セーブデータを読み込む。読み込み済みの場合はキャッシュを返す。
+        ///     <para>
+        ///         まだ読み込んでいない場合は、読み込み直後に旧IDの移行を行う。移行が発生した場合は移行後の内容を保存する。
+        ///     </para>
         /// </summary>
         /// <param name="cancellationToken"> キャンセルトークン。 </param>
         /// <returns> セーブデータ。 </returns>
         public async ValueTask<SaveData> LoadAsync(CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            return Manuscript.IsLoaded<SaveData>()
-                ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>(cancellationToken);
+
+            if (Manuscript.IsLoaded<SaveData>())
+            {
+                return Manuscript.Get<SaveData>();
+            }
+
+            SaveData saveData = await Manuscript.LoadAsync<SaveData>(cancellationToken);
+
+            if (LegacyDataIdMigration.TryMigrate(saveData))
+            {
+                // 変更後はキャンセルを受け付けず、保存まで終える。途中で止めると変更だけがキャッシュに残るため。
+                await Manuscript.SaveAsync<SaveData>();
+                DevLog.Log($"[{nameof(ManuscriptSaveDataStore)}] 旧IDを統一IDへ移行しました。");
+            }
+
+            return saveData;
         }
 
         /// <summary>
