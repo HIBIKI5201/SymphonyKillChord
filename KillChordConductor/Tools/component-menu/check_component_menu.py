@@ -30,8 +30,17 @@ ROLE_ROOTS = [
     ("Assets/Scripts/Runtime/6.Composition/", "Composition"),
 ]
 
+COMPOSITION_ROOT = "Assets/Scripts/Runtime/6.Composition/"
+INIT_MODULE_BASES = {
+    "InitializationModuleBase",
+    "InGameInitializationModuleBase",
+    "OutGameInitializationModuleBase",
+    "PersistentInitializationModuleBase",
+}
+COMPOSITION_ROLES = {"Bootstrap", "Initializer", "LifecycleFactory", "Debugger", "Composition"}
+
 # 役割として使ってよい名前。Runtime の他の層に置いたものは、ここに無い役割になり違反になる。
-ROLES = {role for _, role in ROLE_ROOTS}
+ROLES = {role for _, role in ROLE_ROOTS} | COMPOSITION_ROLES
 
 # プロジェクト外で定義された MonoBehaviour の派生クラス（継承元として現れるもの）。
 EXTERNAL_BEHAVIOURS = {
@@ -83,8 +92,9 @@ def git_files(root: Path, *patterns: str) -> list[str]:
 
 
 def read_text(path: Path) -> str:
-    """BOM を除いて読み込む。"""
-    return path.read_text(encoding="utf-8-sig", errors="ignore")
+    """BOM を除き、改行コードを変えずに読み込む。"""
+    with path.open("r", encoding="utf-8-sig", errors="ignore", newline="") as f:
+        return f.read()
 
 
 def role_of(path: str) -> str | None:
@@ -119,9 +129,36 @@ def feature_of(path: str) -> str:
     return areas[-1] if areas else "Common"
 
 
+def is_init_module_class(name: str, base: str) -> bool:
+    """初期化モジュール（Initializer 役割）かどうかを返す。"""
+    return name.endswith(("Initializer", "InitializationModule")) or base in INIT_MODULE_BASES
+
+
+def composition_role(path: str, name: str, base: str) -> str:
+    """Composition 層のクラス名・配置・基底クラスから CG-073 の役割を決める。"""
+    folders = path[len(COMPOSITION_ROOT):].split("/")[:-1]
+    in_bootstrap_dir = "Bootstrap" in folders
+    if name.endswith(("Bootstrap", "EntryPoint")) or (in_bootstrap_dir and not is_init_module_class(name, base)):
+        return "Bootstrap"
+    if is_init_module_class(name, base):
+        return "Initializer"
+    if name.endswith(("LifecycleFactory", "LifeCycle")):
+        return "LifecycleFactory"
+    if name.endswith(("Debugger", "Debug")):
+        return "Debugger"
+    return "Composition"
+
+
+def role_of_class(info: ClassInfo) -> str | None:
+    """クラス情報から役割を決める。対象外なら None。"""
+    if info.path.startswith(COMPOSITION_ROOT) and not any(part in info.path for part in SKIPPED_PARTS):
+        return composition_role(info.path, info.name, info.base)
+    return role_of(info.path)
+
+
 def expected_menu(info: ClassInfo) -> str:
     """付けるべきメニューのパスを返す。"""
-    return f"{MENU_ROOT}/{role_of(info.path)}/{feature_of(info.path)}/{info.name}"
+    return f"{MENU_ROOT}/{role_of_class(info)}/{feature_of(info.path)}/{info.name}"
 
 
 def find_menu(text: str, start: int) -> str | None:
@@ -218,7 +255,7 @@ def check(root: Path) -> list[ClassInfo]:
 
 def validate(info: ClassInfo) -> None:
     """メニューのパスが規約の形かを調べる。"""
-    role = role_of(info.path)
+    role = role_of_class(info)
     if info.menu_path is None:
         info.issues.append(f"[AddComponentMenu] がありません。例: [AddComponentMenu(\"{expected_menu(info)}\")]")
         return

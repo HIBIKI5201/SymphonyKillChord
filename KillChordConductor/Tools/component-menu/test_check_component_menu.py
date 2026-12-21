@@ -54,9 +54,63 @@ class CheckComponentMenuTest(unittest.TestCase):
             "1" * 32,
             behaviour("OutGameSceneInitializer"),
         )
+        script(
+            self.root,
+            "Assets/Scripts/Runtime/6.Composition/Bootstrap/InitializationModuleBase.cs",
+            "0" * 32,
+            behaviour("InitializationModuleBase", mods="public abstract"),
+        )
+        script(
+            self.root,
+            "Assets/Scripts/Runtime/6.Composition/InGame/Bootstrap/InGameInitializationModuleBase.cs",
+            "9" * 32,
+            behaviour("InGameInitializationModuleBase", base="InitializationModuleBase", mods="public abstract"),
+        )
+        script(
+            self.root,
+            "Assets/Scripts/Runtime/6.Composition/Persistent/Bootstrap/PersistentInitializationModuleBase.cs",
+            "a0" * 16,
+            behaviour("PersistentInitializationModuleBase", base="InitializationModuleBase", mods="public abstract"),
+        )
+        script(
+            self.root,
+            "Assets/Scripts/Runtime/6.Composition/InGame/Bootstrap/IngameComposition.cs",
+            "3" * 32,
+            behaviour("IngameComposition"),
+        )
+        script(
+            self.root,
+            "Assets/Scripts/Runtime/6.Composition/Persistent/PersistentEntryPoint.cs",
+            "4" * 32,
+            behaviour("PersistentEntryPoint", base="PersistentInitializationModuleBase"),
+        )
+        script(
+            self.root,
+            "Assets/Scripts/Runtime/6.Composition/InGame/Bootstrap/SceneDependencyInitializationModule.cs",
+            "5" * 32,
+            behaviour("SceneDependencyInitializationModule", base="InGameInitializationModuleBase"),
+        )
+        script(
+            self.root,
+            "Assets/Scripts/Runtime/6.Composition/InGame/Enemy/EnemyLifeCycle.cs",
+            "6" * 32,
+            behaviour("EnemyLifeCycle"),
+        )
+        script(
+            self.root,
+            "Assets/Scripts/Runtime/6.Composition/InGame/Enemy/EnemyPools.cs",
+            "7" * 32,
+            behaviour("EnemyPools"),
+        )
+        script(
+            self.root,
+            "Assets/Scripts/Runtime/6.Composition/InGame/Player/PlayerDebugger.cs",
+            "8" * 32,
+            behaviour("PlayerDebugger"),
+        )
         script(self.root, "Assets/Scripts/DebugWorld/Develop/View/DestroyOnAwake.cs", "2" * 32, behaviour("DestroyOnAwake"))
         refs = "".join(
-            f"  m_Script: {{fileID: 11500000, guid: {g * 32}, type: 3}}\n" for g in "abcde12"
+            f"  m_Script: {{fileID: 11500000, guid: {g * 32}, type: 3}}\n" for g in "abcde12345678"
         )
         write(self.root, "Assets/Level/Scenes/Test.unity", refs)
         subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
@@ -86,8 +140,32 @@ class CheckComponentMenuTest(unittest.TestCase):
         results = self.results()
         self.assertEqual("KillChord/View/Enemy/EnemyView", tool.expected_menu(results["EnemyView"]))
         self.assertEqual(
-            "KillChord/Composition/OutGame/OutGameSceneInitializer",
+            "KillChord/Initializer/OutGame/OutGameSceneInitializer",
             tool.expected_menu(results["OutGameSceneInitializer"]),
+        )
+        self.assertEqual(
+            "KillChord/Bootstrap/Bootstrap/IngameComposition",
+            tool.expected_menu(results["IngameComposition"]),
+        )
+        self.assertEqual(
+            "KillChord/Bootstrap/Persistent/PersistentEntryPoint",
+            tool.expected_menu(results["PersistentEntryPoint"]),
+        )
+        self.assertEqual(
+            "KillChord/Initializer/Bootstrap/SceneDependencyInitializationModule",
+            tool.expected_menu(results["SceneDependencyInitializationModule"]),
+        )
+        self.assertEqual(
+            "KillChord/LifecycleFactory/Enemy/EnemyLifeCycle",
+            tool.expected_menu(results["EnemyLifeCycle"]),
+        )
+        self.assertEqual(
+            "KillChord/Composition/Enemy/EnemyPools",
+            tool.expected_menu(results["EnemyPools"]),
+        )
+        self.assertEqual(
+            "KillChord/Debugger/Player/PlayerDebugger",
+            tool.expected_menu(results["PlayerDebugger"]),
         )
         self.assertEqual("KillChord/Debug/Common/DestroyOnAwake", tool.expected_menu(results["DestroyOnAwake"]))
 

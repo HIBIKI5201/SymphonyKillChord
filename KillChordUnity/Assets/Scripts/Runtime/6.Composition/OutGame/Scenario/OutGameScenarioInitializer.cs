@@ -8,7 +8,7 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
     /// <summary>
     ///     シナリオ選択に必要な状態を初期化するクラス。
     /// </summary>
-    [AddComponentMenu("KillChord/Composition/Scenario/OutGameScenarioInitializer")]
+    [AddComponentMenu("KillChord/Initializer/Scenario/OutGameScenarioInitializer")]
     public sealed class OutGameScenarioInitializer : OutGameInitializationModuleBase
     {
         /// <summary> モジュール名です。 </summary>
