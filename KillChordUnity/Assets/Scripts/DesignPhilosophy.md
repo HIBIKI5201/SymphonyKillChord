@@ -66,9 +66,11 @@ Unityエディタ用ソースコード。
 
 に分ける。
 
-下層への参照を行いたい場合は、自層にintarfaceを追加し、下層がそれを実装してCompositionがDI注入する。
+下層への参照を行いたい場合は、自層にinterfaceを追加し、下層がそれを実装してCompositionがDI注入する。
 
 他モジュールへの依存は、Adaptor層のみが依存し、Composition層が依存性解決を行う。
+
+`Container` が他モジュールへ公開してよいのは Adaptor 窓口・契約インターフェースのみとし、`Initializer` 自身の露出を禁止する。
 
 ## **各レイヤーの説明**
 
@@ -108,9 +110,9 @@ ScriptableObjectやDataBaseを使用して取得する実装を行う。
 
 ### **Composition**
 
-初期化層。Unityフレームワーク/ピュアクラスのハイブリッド。 参照レイヤーはDomain/Application/Adaptor/View/InfraStructure。
+初期化層。Unityフレームワーク/ピュアクラスのハイブリッド。参照レイヤーはDomain/Application/Adaptor/View/InfraStructure。
 
-Domain、Application、Adaptor、View、InfraStructureのシステムの依存性注入を行う。
+責務は「起動・生成・配線・破棄」に厳格限定する（コード規定 CG-059）。起動（`Bootstrap`）・ライフサイクル初期化（`Initializer`）・組み立て分割（`Assembler`）・動的生成配線（`LifecycleFactory`）・公開コンテナ（`Container`）の 5 責務と、デバッグ専用（`Debugger`）に分ける。
 
 # クラス設計の参照
 
