@@ -16,6 +16,7 @@ using KillChord.Runtime.Utility.Identity;
 using SymphonyFramework.Attribute;
 using SymphonyFramework.ManuscriptModule;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -49,7 +50,7 @@ namespace KillChord.Runtime.Composition.Persistent.Session
         /// </summary>
         /// <param name="cancellationToken"> キャンセルトークン。 </param>
         /// <returns> 常にtrue。 </returns>
-        public override async Awaitable<bool> ResourceLoadAsync(CancellationToken cancellationToken)
+        public override async UniTask<bool> ResourceLoadAsync(CancellationToken cancellationToken)
         {
             _sessionData = Manuscript.IsLoaded<PlaySessionData>()
                 ? Manuscript.Get<PlaySessionData>()

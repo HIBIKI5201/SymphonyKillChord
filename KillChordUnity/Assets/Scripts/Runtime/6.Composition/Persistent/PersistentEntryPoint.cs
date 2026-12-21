@@ -9,6 +9,7 @@ using KillChord.Runtime.View.Persistent.Load;
 using SymphonyFramework.Attribute;
 using SymphonyFramework.AttaccaModule;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -132,7 +133,7 @@ namespace KillChord.Runtime.Composition.Persistent
         /// <summary>
         ///     初回シーンを加算ロードしてアクティブ化する。
         /// </summary>
-        private async Awaitable LoadFirstSceneAsync()
+        private async UniTask LoadFirstSceneAsync()
         {
             SceneTransitionController controller = ServiceLookup.GetOrNull<SceneTransitionController>();
             if (controller == null)
@@ -176,7 +177,7 @@ namespace KillChord.Runtime.Composition.Persistent
         ///     起動に失敗したことを通知してから、ゲームを終了する。
         ///     通知を表示できないときは、そのまま終了する。
         /// </summary>
-        private async Awaitable ShowStartupFailureAndQuitAsync()
+        private async UniTask ShowStartupFailureAndQuitAsync()
         {
             try
             {

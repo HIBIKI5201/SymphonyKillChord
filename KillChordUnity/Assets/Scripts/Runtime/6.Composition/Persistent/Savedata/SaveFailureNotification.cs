@@ -1,5 +1,6 @@
 using KillChord.Runtime.View.Persistent.Load;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
 using UnityEngine;
@@ -18,7 +19,7 @@ namespace KillChord.Runtime.Composition.Persistent.Savedata
         /// </summary>
         /// <param name="context"> ログに添えるオブジェクト。 </param>
         /// <param name="cancellationToken"> 表示を中断するトークン。 </param>
-        public static async Awaitable ShowAsync(UnityEngine.Object context, CancellationToken cancellationToken)
+        public static async UniTask ShowAsync(UnityEngine.Object context, CancellationToken cancellationToken)
         {
             try
             {

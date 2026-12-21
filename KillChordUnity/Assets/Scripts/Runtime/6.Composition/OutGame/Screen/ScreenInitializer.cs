@@ -22,6 +22,7 @@ using KillChord.Runtime.View.Persistent.SceneManagement;
 using SymphonyFramework.Attribute;
 using SymphonyFramework.ManuscriptModule;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
 using UnityEngine;
@@ -47,7 +48,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
         /// </summary>
         /// <param name="cancellationToken"> キャンセルトークンです。 </param>
         /// <returns> 成功した場合はtrue。 </returns>
-        public override async Awaitable<bool> ResourceLoadAsync(CancellationToken cancellationToken)
+        public override async UniTask<bool> ResourceLoadAsync(CancellationToken cancellationToken)
         {
             try
             {
@@ -488,7 +489,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
         /// <summary>
         ///     セーブデータを読めず既定値で始めたときに、ホーム画面で1回だけ知らせます。
         /// </summary>
-        private async Awaitable ShowSaveDataRecoveryNoticeAsync()
+        private async UniTask ShowSaveDataRecoveryNoticeAsync()
         {
             try
             {
@@ -518,7 +519,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
         /// <summary>
         ///     共通ヘッダーの残高を更新します。改造・研究で操作中の残高は各画面の更新処理に委ねます。
         /// </summary>
-        private async Awaitable RefreshHeaderPointsAsync()
+        private async UniTask RefreshHeaderPointsAsync()
         {
             HomeScreenView homeScreenView = _homeScreenView;
             try

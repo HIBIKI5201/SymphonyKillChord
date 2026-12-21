@@ -6,6 +6,7 @@ using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using KillChord.Runtime.View.Persistent.Environment;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
 using UnityEngine;
@@ -27,7 +28,7 @@ namespace KillChord.Runtime.Composition.Persistent.Environment
         /// <summary>
         ///     保存済みの環境設定を読み込む。
         /// </summary>
-        public override async Awaitable<bool> ResourceLoadAsync(CancellationToken cancellationToken)
+        public override async UniTask<bool> ResourceLoadAsync(CancellationToken cancellationToken)
         {
             _environmentSettingsRepository = new EnvironmentSettingsRepository(_defaultAsset);
             _environmentSettingsService = new EnvironmentSettingsService(_environmentSettingsRepository);

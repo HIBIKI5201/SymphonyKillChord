@@ -6,6 +6,7 @@ using KillChord.Runtime.InfraStructure.OutGame.SkillTree;
 using KillChord.Runtime.Utility.Diagnostics;
 using KillChord.Runtime.Utility.Identity;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
 using UnityEngine;
@@ -37,7 +38,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
         /// </summary>
         /// <param name="cancellationToken"> キャンセルトークンです。 </param>
         /// <returns> 読み込みに成功した場合は true です。 </returns>
-        public override async Awaitable<bool> ResourceLoadAsync(CancellationToken cancellationToken)
+        public override async UniTask<bool> ResourceLoadAsync(CancellationToken cancellationToken)
         {
             // 読み込みに失敗した場合に備えて、ボーナス無しにしておく。
             _playerStatusBonus = PlayerStatusBonus.None;

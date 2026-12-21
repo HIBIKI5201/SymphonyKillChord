@@ -2,6 +2,7 @@ using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.View.OutGame.Tutorial;
 using SymphonyFramework.ManuscriptModule;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -171,7 +172,7 @@ namespace KillChord.Runtime.Composition.OutGame.Tutorial
         /// <param name="screenView"> 案内する画面です。 </param>
         /// <param name="kind"> 案内の種類です。 </param>
         /// <param name="steps"> 案内の手順です。 </param>
-        private async Awaitable TryRunGuideAsync(ScreenViewBase screenView, ScreenGuideKind kind, ScreenGuideStep[] steps)
+        private async UniTask TryRunGuideAsync(ScreenViewBase screenView, ScreenGuideKind kind, ScreenGuideStep[] steps)
         {
             TutorialData tutorialData = _saveData.Tutorial;
             if (_isDisposed

@@ -28,6 +28,7 @@ using KillChord.Runtime.View.InGame.Skill;
 using KillChord.Runtime.View.InGame.Skill.Effect;
 using KillChord.Runtime.Composition.Bootstrap;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -71,7 +72,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
         /// </summary>
         /// <param name="cancellationToken"> キャンセルトークンです。 </param>
         /// <returns> 成功した場合はtrue。 </returns>
-        public override async Awaitable<bool> ResourceLoadAsync(CancellationToken cancellationToken)
+        public override async UniTask<bool> ResourceLoadAsync(CancellationToken cancellationToken)
         {
             _saveDataEquippedSkills = null;
             _skillLevels = null;
@@ -616,7 +617,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
         /// </summary>
         /// <param name="cancellationToken"> キャンセルトークンです。 </param>
         /// <returns> 装備スキルID一覧です。指定が無い場合は空です。 </returns>
-        private async Awaitable<IReadOnlyList<int>> LoadMissionOverrideSkillIdsAsync(CancellationToken cancellationToken)
+        private async UniTask<IReadOnlyList<int>> LoadMissionOverrideSkillIdsAsync(CancellationToken cancellationToken)
         {
             if (string.IsNullOrWhiteSpace(_missionDefinitionRepositoryKey)
                 || !Partitura.TryGet(out SelectedMissionState selectedMissionState)
