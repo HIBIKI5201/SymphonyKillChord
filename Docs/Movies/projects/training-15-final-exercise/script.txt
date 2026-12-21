@@ -1,0 +1,80 @@
+# 第15章 総合演習 動画台本（ずんだもん＋四国めたん）
+# 書式: 「キャラ名: セリフ」、[画像: ファイル名]、[間: 秒]、# はコメント。読みは tools/glossary.json、個別には {表示|読み}。
+
+[画像: title.png]
+[間: 0.6]
+四国めたん: みなさんこんにちは、四国めたんです。プログラマー基礎研修の第15章は、これまでの基礎知識を全部つなぐ「総合演習」を解説するわね。
+ずんだもん: 6レイヤー構造も、{NonAlloc|ノンアロック}も、{R3|アールスリー}も、{SymphonyFramework|シンフォニーフレームワーク}も、規約も{Git|ギット}も、ぜんぶまとめて1つの機能を作るのだ！
+四国めたん: そうよ！実装ステップから提出前の自己点検、発展課題まで6分でガイドするわね。
+
+[画像: toc.png]
+[間: 0.5]
+四国めたん: 目次はこの4つよ。
+四国めたん: 1つ目、お題・前提状態と全6レイヤー配置マップ。2つ目、Step 1から3の{Domain|ドメイン}・{Application|アプリケーション}・{InfraStructure|インフラストラクチャ}。
+四国めたん: 3つ目、Step 4から6の{Adaptor|アダプター}・{View|ビュー}・{Composition|コンポジション}。4つ目、5カテゴリ自己チェックリスト・{PR|ピーアール}ドラフト作成と発展課題よ。
+
+# --- 第1章：お題・前提状態と6レイヤー配置マップ ---
+[画像: 15-1_mission_and_start.png]
+[間: 0.5]
+四国めたん: 今回の総合演習のお題は、「ハイスコア記録＆新記録演出」の6レイヤー貫通実装よ。
+四国めたん: 作業場所は第0章から使っている自分の feature/training/<自分の名前> ブランチのまま地続きで、Assets/Training/Scenes/TrainingSandbox.unity と Assets/Training/Scripts/Sample/ 配下に進めるわ。もちろん develop へのマージは厳禁よ。
+四国めたん: 着手前に必ず3つの関門を確認してね。①{Console|コンソール}のエラー・警告が0件、②既存の通常スコア加算がPlayで正常動作する、③git status に未整理の差分が残っていないことよ。
+ずんだもん: きれいな出発点を確認してから実装を始めるのがプロの段取りなのだ！
+
+[画像: 15-2_six_layer_map.png]
+[間: 0.5]
+四国めたん: こちらが全6レイヤーの配置マップよ。
+四国めたん: 最内周の{Domain|ドメイン}から、{Application|アプリケーション}、{InfraStructure|インフラストラクチャ}、{Adaptor|アダプター}、{View|ビュー}、最外周の{Composition|コンポジション}まで、依存方向は常に一方向――内側が外側を参照しない構造を厳守するわ。
+ずんだもん: どのクラスがどのレイヤーに入るか地図で見ると、データの流れが一目瞭然なのだ！
+
+# --- 第2章：Step 1〜3 ---
+[画像: 15-3_step1_to_3.png]
+[間: 0.5]
+四国めたん: まずStep 1の{Domain|ドメイン}層よ。HighScoreValue は負数を0でガードする readonly struct、HighScoreEntity は public set を置かず（{CG-051|シージーゼロゴイチ}）、TryUpdate で「現在のハイスコアを厳格に上回ったときだけ」更新して true を返すわ。同点や下回りなら false よ。
+四国めたん: Step 2の{Application|アプリケーション}層では、保存ポートの IHighScoreRepository とユースケースの HighScoreRecorder を作るわ。画面入力の委譲ではなく記録ユースケースだから、Controller ではなく Recorder と命名するのが {CG-041|シージーゼロヨンイチ} のポイントよ。
+四国めたん: Step 3の{InfraStructure|インフラストラクチャ}層で PlayerPrefsHighScoreRepository を実装し、PlayerPrefs の詳細をこの層に完全に隔離するわ。キー定数は {CG-033|シージーゼロサンサン} で HIGH_SCORE_KEY のように大文字スネークケース、演出設定アセットを作るなら {CG-070|シージーゼロナナゼロ} で読み取り専用にしてね。
+ずんだもん: {Domain|ドメイン}と{Application|アプリケーション}が PlayerPrefs を一切知らないから、あとから保存先を変えても壊れないのだ！
+
+# --- 第3章：Step 4〜6 ---
+[画像: 15-4_step4_adaptor.png]
+[間: 0.5]
+四国めたん: 続いてStep 4の{Adaptor|アダプター}層よ。ここがこの演習の腕の見せどころね！
+四国めたん: 画面への通知データ HighScoreViewDto を public readonly ref struct で定義し、IHighScoreViewModel.Apply(in HighScoreViewDto dto) で in 参照渡しするの。これでヒープ確保が完全に0バイトになって、無駄な値コピーも防げるわ。
+四国めたん: さらに{CQS|シーキューエス}分離に沿って、スコア送信コマンドを受ける HighScoreController と、結果を表示用{DTO|ディーティーオー}に詰める HighScorePresenter を分けて実装するのよ。
+ずんだもん: readonly ref struct と in 渡しで、{GC Alloc|ジーシーアロック} 0バイトの通知が綺麗に書けるのだ！
+
+[画像: 15-5_step5_6_view_comp.png]
+[間: 0.5]
+四国めたん: Step 5の{View|ビュー}層では、HighScoreViewModel が {R3|アールスリー} の ReadOnlyReactiveProperty を公開して IDisposable で確実に破棄するわ。
+四国めたん: HighScoreView には [AddComponentMenu]（{CG-073|シージーゼロナナサン}）を付け、新記録演出は Awaitable に destroyCancellationToken を渡して安全にキャンセルできるようにするの。購読から呼ぶ async void は {SKC0016|エスケーシーゼロゼロイチロク} 準拠で必ず try/catch し、OperationCanceledException 以外を Debug.LogException に流してね。
+四国めたん: 最後のStep 6、{Composition|コンポジション}層の TrainingHighScoreComposition で全レイヤーを生成・{DI|ディーアイ}結線し、Partitura.Register<HighScoreController> で登録、OnDestroy で対になる Partitura.Unregister と _viewModel?.Dispose() を呼ぶわ。{CG-059|シージーゼロゴキュウ} を守って、ここにスコア判定などのロジックは1行も書かないこと！
+ずんだもん: これで6つのレイヤーがぜんぶ1本につながったのだ！
+
+# --- 第4章：自己チェックリスト・PRドラフトと発展課題 ---
+[画像: 15-6_checklist_and_pr.png]
+[間: 0.5]
+四国めたん: 実装が終わったら、いきなり{PR|ピーアール}を出さずに5カテゴリの自己チェックリストを点検してね。
+四国めたん: A：コンパイルとPlayMode（再起動ロードや同点不更新も含む）、B：{Profiler|プロファイラー}で{DTO|ディーティーオー}由来{GC Alloc|ジーシーアロック} 0バイト確認、C：CodeGuidelines 全項目、D：6レイヤー逆依存なしと Partitura 解除・Dispose、E：.meta 追従と不要差分ゼロよ。
+四国めたん: そして .github/PULL_REQUEST_TEMPLATE.md に事実だけを書いてドラフトを作成してね。「未確認のものを確認済みと書かない」こと、そして develop へは絶対マージしないことを忘れずに！
+ずんだもん: 自分の目で{Profiler|プロファイラー}まで確認してから{PR|ピーアール}ドラフトを書くのが現場基準なのだね！
+
+[画像: 15-7_stretch_goals.png]
+[間: 0.5]
+四国めたん: 余力がある人は3つの発展課題にもぜひ挑戦してみて！
+四国めたん: 発展1は新記録演出の待機を {Fermata|フェルマータ} のポーズ追従待機へ差し替え、発展2は HighScoreEntity とモックリポジトリを使った {EditMode|エディットモード} ユニットテスト、発展3は {Manuscript|マニュスクリプト} 永続化または Debug HUD 表示よ。
+ずんだもん: どれも本番でそのまま使える実戦テクばかりなのだ！
+
+[画像: summary.png]
+[間: 0.5]
+四国めたん: 今日のまとめよ。
+四国めたん: 1、{Domain|ドメイン}と{Application|アプリケーション}を純粋に保ち、永続化詳細は{InfraStructure|インフラストラクチャ}へ隔離。
+四国めたん: 2、readonly ref struct の{DTO|ディーティーオー}と in 渡しで{GC Alloc|ジーシーアロック} 0バイトを実現。
+四国めたん: 3、{R3|アールスリー}、destroyCancellationToken 付き Awaitable、SKC0016、Partitura 登録/解除ペアを漏れなく実装。
+四国めたん: 4、5カテゴリ自己点検と誠実な{PR|ピーアール}ドラフトで仕上げる。
+ずんだもん: これで基礎の6レイヤー貫通実装はバッチリなのだ！さあ、次はいよいよ基礎研修のラスト第16章――「最終実践課題：タワーディフェンス開発」なのだ！
+
+[画像: credit.png]
+[間: 0.5]
+四国めたん: ご視聴ありがとうございました。音声は、{VOICEVOX|ボイスボックス}、四国めたんと、
+ずんだもん: ずんだもんがお届けしたのだ！また最終章の第16章で会うのだー！
+[間: 1.0]
