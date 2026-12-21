@@ -5,7 +5,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Battle
     /// <summary>
     ///     攻撃処理の結果を表すデータ転送オブジェクト（DTO）。
     /// </summary>
-    public readonly struct AttackResultDTO
+    public readonly ref struct AttackResultDTO
     {
         /// <summary>
         ///     コンストラクタ。

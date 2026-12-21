@@ -3,7 +3,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Enemy
     /// <summary>
     ///     ダメージ数値を表示するためのDTO。
     /// </summary>
-    public readonly struct DamageNumberDTO
+    public readonly ref struct DamageNumberDTO
     {
         /// <summary>
         ///     ダメージ数値を表示するためのDTOを作成する。

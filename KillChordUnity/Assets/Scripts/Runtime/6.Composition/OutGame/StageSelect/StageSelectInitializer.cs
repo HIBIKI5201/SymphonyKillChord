@@ -842,7 +842,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             if (!Partitura.TryGet(out _loadingScreenController)
                 || !_loadingScreenController.IsLoading)
             {
-                ExecuteAutomaticTutorialFlow();
+                _ = ExecuteAutomaticTutorialFlowAsync();
                 return;
             }
 
@@ -853,7 +853,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             if (!_loadingScreenController.IsLoading)
             {
                 UnsubscribeLoadingCompleted();
-                ExecuteAutomaticTutorialFlow();
+                _ = ExecuteAutomaticTutorialFlowAsync();
             }
         }
 
@@ -866,7 +866,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             UnsubscribeLoadingCompleted();
             if (isSuccess)
             {
-                ExecuteAutomaticTutorialFlow();
+                _ = ExecuteAutomaticTutorialFlowAsync();
             }
         }
 
@@ -887,7 +887,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         /// <summary>
         ///     保存状態に応じたチュートリアルの自動処理を一つずつ実行します。
         /// </summary>
-        private async void ExecuteAutomaticTutorialFlow()
+        private async Awaitable ExecuteAutomaticTutorialFlowAsync()
         {
             if (_isAutomaticTutorialFlowStarted)
             {

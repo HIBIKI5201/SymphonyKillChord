@@ -3,7 +3,7 @@ namespace KillChord.Runtime.Adaptor.InGame.UI
     /// <summary>
     ///     HP HUD用のHP情報DTO。
     /// </summary>
-    public readonly struct HealthHudDTO
+    public readonly ref struct HealthHudDTO
     {
         /// <summary>
         ///     現在 HP と最大 HP を指定して生成する。

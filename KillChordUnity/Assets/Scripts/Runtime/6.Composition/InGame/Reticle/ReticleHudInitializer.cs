@@ -42,7 +42,7 @@ namespace KillChord.Runtime.Composition.InGame.Reticle
                 return false;
             }
 
-            Camera camera = Camera.main;
+            Camera camera = ServiceLookup.GetOrNull<SceneDependencyModuleContainer>()?.MainCamera;
             if (camera == null)
             {
                 Debug.LogError($"[{nameof(ReticleHudInitializer)}] メインカメラが見つかりません。", this);

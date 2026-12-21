@@ -37,7 +37,7 @@ namespace KillChord.Runtime.View.InGame.Skill.SkillUI
         ///     入力の進み具合に合わせて、Justの印と効果の割合を更新します。
         /// </summary>
         /// <param name="dto"> 入力の進み具合です。 </param>
-        public void UpdateJustBonus(SkillInputProgressUpdateDTO dto)
+        public void UpdateJustBonus(in SkillInputProgressUpdateDTO dto)
         {
             if (!dto.HasJustBonus)
             {

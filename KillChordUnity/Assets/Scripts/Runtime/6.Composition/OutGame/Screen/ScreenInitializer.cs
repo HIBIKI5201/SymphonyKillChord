@@ -1,3 +1,4 @@
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Adaptor.Persistent.Load;
 using KillChord.Runtime.Adaptor.InGame.StageSelect;
 using KillChord.Runtime.Adaptor.OutGame.Screen;
@@ -114,7 +115,8 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
                 }
             }
 
-            if (!Partitura.TryGet(out InputComposition inputComposition))
+            InputComposition inputComposition = ServiceLookup.GetOrNull<InputComposition>();
+            if (inputComposition == null)
             {
                 Debug.LogError($"[{nameof(ScreenInitializer)}] InputCompositionを取得できませんでした。", this);
                 return false;
@@ -130,7 +132,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
                 || Manuscript.Get<SaveData>().Tutorial.Phase >= TutorialPhase.BattleCompleted)
             {
                 _screenController.ShowHome();
-                RefreshHeaderPointsAsync();
+                _ = RefreshHeaderPointsAsync();
             }
             return true;
         }
@@ -479,14 +481,14 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
             }
 
             _screenController.ShowHome();
-            RefreshHeaderPointsAsync();
-            ShowSaveDataRecoveryNoticeAsync();
+            _ = RefreshHeaderPointsAsync();
+            _ = ShowSaveDataRecoveryNoticeAsync();
         }
 
         /// <summary>
         ///     セーブデータを読めず既定値で始めたときに、ホーム画面で1回だけ知らせます。
         /// </summary>
-        private async void ShowSaveDataRecoveryNoticeAsync()
+        private async Awaitable ShowSaveDataRecoveryNoticeAsync()
         {
             try
             {
@@ -516,7 +518,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
         /// <summary>
         ///     共通ヘッダーの残高を更新します。改造・研究で操作中の残高は各画面の更新処理に委ねます。
         /// </summary>
-        private async void RefreshHeaderPointsAsync()
+        private async Awaitable RefreshHeaderPointsAsync()
         {
             HomeScreenView homeScreenView = _homeScreenView;
             try
@@ -556,7 +558,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
             if (IsForcedSortieMode) { return; }
 
             _screenController.ShowSkillTree();
-            RefreshHeaderPointsAsync();
+            _ = RefreshHeaderPointsAsync();
         }
 
         /// <summary>
@@ -567,7 +569,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
             if (IsForcedSortieMode) { return; }
 
             _screenController.ShowSkillBuild();
-            RefreshHeaderPointsAsync();
+            _ = RefreshHeaderPointsAsync();
         }
 
         /// <summary>
@@ -593,7 +595,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
             }
 
             _screenController.CloseCurrent();
-            RefreshHeaderPointsAsync();
+            _ = RefreshHeaderPointsAsync();
         }
 
         /// <summary>

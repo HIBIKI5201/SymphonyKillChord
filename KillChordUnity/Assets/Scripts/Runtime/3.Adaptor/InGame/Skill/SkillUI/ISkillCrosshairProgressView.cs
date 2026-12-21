@@ -9,7 +9,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Skill.SkillUI
         ///     拍子アイコンの点灯/消灯状態を更新する。
         /// </summary>
         /// <param name="dto"></param>
-        public void UpdateSteps(SkillInputProgressUpdateDTO dto);
+        public void UpdateSteps(in SkillInputProgressUpdateDTO dto);
 
         /// <summary>
         ///     表示ON/OFFを切り替える。

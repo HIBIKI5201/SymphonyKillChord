@@ -1,3 +1,4 @@
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Adaptor.Persistent.Load;
 using KillChord.Runtime.Adaptor.OutGame.Scenario;
 using KillChord.Runtime.Adaptor.OutGame.Screen;
@@ -180,17 +181,17 @@ namespace KillChord.Runtime.Composition.OutGame.Title
 
             if (!Partitura.TryGet(out _outGameUIEvent))
             {
-                Debug.LogError($"{nameof(TitleSceneInitializer)}: OutGameUIEvent が ServiceLocator に登録されていません。");
+                Debug.LogError($"{nameof(TitleSceneInitializer)}: OutGameUIEvent が Partitura に登録されていません。");
                 return false;
             }
 
             SceneTransitionController sceneTransitionController;
-            if (!TryGetServiceLocatorInstances(
+            if (!TryGetRequiredInstances(
                     out sceneTransitionController,
                     out _audioSettingsContainer,
                     out _environmentSettingsContainer))
             {
-                Debug.LogError($"{nameof(TitleSceneInitializer)}: ServiceLocator から必要なインスタンスを取得できませんでした。");
+                Debug.LogError($"{nameof(TitleSceneInitializer)}: Partitura から必要なインスタンスを取得できませんでした。");
                 return false;
             }
 
@@ -244,7 +245,7 @@ namespace KillChord.Runtime.Composition.OutGame.Title
             else
             {
                 Debug.LogWarning(
-                    $"{nameof(TitleSceneInitializer)}: PlayerInputView が ServiceLocator に登録されていません。"
+                    $"{nameof(TitleSceneInitializer)}: PlayerInputView が Partitura に登録されていません。"
                     + " Optionsボタンでのオプション表示は無効になります。");
             }
 
@@ -509,13 +510,13 @@ namespace KillChord.Runtime.Composition.OutGame.Title
         }
 
         /// <summary>
-        ///    ServiceLocator から必要なインスタンスを取得する。
+        ///    Partitura から必要なインスタンスを取得する。
         /// </summary>
         /// <param name="sceneTransitionController"></param>
         /// <param name="audioSettingsContainer"></param>
         /// <param name="environmentSettingsContainer"></param>
         /// <returns></returns>
-        private bool TryGetServiceLocatorInstances(
+        private bool TryGetRequiredInstances(
             out SceneTransitionController sceneTransitionController,
             out AudioSettingsModuleContainer audioSettingsContainer,
             out EnvironmentSettingsModuleContainer environmentSettingsContainer)
@@ -526,19 +527,19 @@ namespace KillChord.Runtime.Composition.OutGame.Title
 
             if (!Partitura.TryGet(out sceneTransitionController))
             {
-                Debug.LogError($"{nameof(TitleSceneInitializer)}: SceneTransitionController が ServiceLocator に登録されていません。");
+                Debug.LogError($"{nameof(TitleSceneInitializer)}: SceneTransitionController が Partitura に登録されていません。");
                 return false;
             }
 
             if (!Partitura.TryGet(out audioSettingsContainer))
             {
-                Debug.LogError($"{nameof(TitleSceneInitializer)}: AudioSettingsModuleContainer が ServiceLocator に登録されていません。");
+                Debug.LogError($"{nameof(TitleSceneInitializer)}: AudioSettingsModuleContainer が Partitura に登録されていません。");
                 return false;
             }
 
             if (!Partitura.TryGet(out environmentSettingsContainer))
             {
-                Debug.LogError($"{nameof(TitleSceneInitializer)}: EnvironmentSettingsModuleContainer が ServiceLocator に登録されていません。");
+                Debug.LogError($"{nameof(TitleSceneInitializer)}: EnvironmentSettingsModuleContainer が Partitura に登録されていません。");
                 return false;
             }
 
@@ -873,7 +874,8 @@ namespace KillChord.Runtime.Composition.OutGame.Title
                 return false;
             }
 
-            if (!Partitura.TryGet(out SelectedScenarioState selectedScenarioState))
+            SelectedScenarioState selectedScenarioState = ServiceLookup.GetOrNull<SelectedScenarioState>();
+            if (selectedScenarioState == null)
             {
                 selectedScenarioState = new SelectedScenarioState();
                 if (!Partitura.Register(selectedScenarioState, LifetimeEnum.Persistent))
@@ -964,7 +966,8 @@ namespace KillChord.Runtime.Composition.OutGame.Title
                 return false;
             }
 
-            if (!Partitura.TryGet(out InitialSkillLoadoutService initialSkillLoadoutService))
+            InitialSkillLoadoutService initialSkillLoadoutService = ServiceLookup.GetOrNull<InitialSkillLoadoutService>();
+            if (initialSkillLoadoutService == null)
             {
                 Debug.LogError(
                     $"[{nameof(TitleSceneInitializer)}] {nameof(InitialSkillLoadoutService)} が取得できませんでした。",
@@ -1081,8 +1084,13 @@ namespace KillChord.Runtime.Composition.OutGame.Title
             {
                 saveData = Manuscript.IsLoaded<SaveData>()
                     ? Manuscript.Get<SaveData>()
-                    : await Manuscript.LoadAsync<SaveData>();
+                    : await Manuscript.LoadAsync<SaveData>(destroyCancellationToken);
                 return saveData;
+            }
+            catch (OperationCanceledException)
+            {
+                // 画面の破棄でロードを止めたときは、エラーにしない。
+                return null;
             }
             catch (Exception ex)
             {

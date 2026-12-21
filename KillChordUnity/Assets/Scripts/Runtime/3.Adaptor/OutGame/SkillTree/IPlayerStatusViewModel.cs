@@ -10,6 +10,6 @@ namespace KillChord.Runtime.Adaptor.OutGame.SkillTree
         /// <summary>
         ///     プレイヤーのステータス表示を更新する。
         /// </summary>
-        public void Apply(PlayerStatusDTO dto);
+        public void Apply(in PlayerStatusDTO dto);
     }
 }

@@ -71,7 +71,7 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
         ///     プレイヤーステータスのデータを反映する。
         /// </summary>
         /// <param name="dto"></param>
-        public void Apply(PlayerStatusDTO dto)
+        public void Apply(in PlayerStatusDTO dto)
         {
             bool anyChanged = false;
             anyChanged |= ApplyStat(_healthCurrentLabel, _healthArrowLabel, _healthDeltaLabel,

@@ -33,7 +33,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Skill.SkillUI
         ///     スキル入力進行状態を更新する。
         /// </summary>
         /// <param name="dto"></param>
-        public void UpdateRow(SkillInputProgressUpdateDTO dto)
+        public void UpdateRow(in SkillInputProgressUpdateDTO dto)
         {
             _rowView.UpdateSteps(dto);
             _guideController?.ReportProgress(dto.PatternMatchCount, _rowView);

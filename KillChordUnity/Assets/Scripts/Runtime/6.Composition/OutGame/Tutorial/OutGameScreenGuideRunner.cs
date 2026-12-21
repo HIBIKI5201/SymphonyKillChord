@@ -146,7 +146,7 @@ namespace KillChord.Runtime.Composition.OutGame.Tutorial
         /// </summary>
         private void HandleSkillTreeShowCompleted()
         {
-            TryRunGuide(_skillTreeScreenView, ScreenGuideKind.SkillTree, SKILL_TREE_STEPS);
+            _ = TryRunGuideAsync(_skillTreeScreenView, ScreenGuideKind.SkillTree, SKILL_TREE_STEPS);
         }
 
         /// <summary>
@@ -154,7 +154,7 @@ namespace KillChord.Runtime.Composition.OutGame.Tutorial
         /// </summary>
         private void HandleSkillBuildShowCompleted()
         {
-            TryRunGuide(_skillBuildScreenView, ScreenGuideKind.SkillBuild, SKILL_BUILD_STEPS);
+            _ = TryRunGuideAsync(_skillBuildScreenView, ScreenGuideKind.SkillBuild, SKILL_BUILD_STEPS);
         }
 
         /// <summary>
@@ -162,7 +162,7 @@ namespace KillChord.Runtime.Composition.OutGame.Tutorial
         /// </summary>
         private void HandleStageSelectShowCompleted()
         {
-            TryRunGuide(_stageSelectScreenView, ScreenGuideKind.StageSelect, STAGE_SELECT_STEPS);
+            _ = TryRunGuideAsync(_stageSelectScreenView, ScreenGuideKind.StageSelect, STAGE_SELECT_STEPS);
         }
 
         /// <summary>
@@ -171,7 +171,7 @@ namespace KillChord.Runtime.Composition.OutGame.Tutorial
         /// <param name="screenView"> 案内する画面です。 </param>
         /// <param name="kind"> 案内の種類です。 </param>
         /// <param name="steps"> 案内の手順です。 </param>
-        private async void TryRunGuide(ScreenViewBase screenView, ScreenGuideKind kind, ScreenGuideStep[] steps)
+        private async Awaitable TryRunGuideAsync(ScreenViewBase screenView, ScreenGuideKind kind, ScreenGuideStep[] steps)
         {
             TutorialData tutorialData = _saveData.Tutorial;
             if (_isDisposed
