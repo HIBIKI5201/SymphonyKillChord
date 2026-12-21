@@ -9,7 +9,7 @@ namespace KillChord.Runtime.Composition.Persistent.Savedata
     /// <summary>
     ///     セーブデータを読み込むクラス。旧IDが含まれている場合の統一IDへの移行は、読み込み元のInfra層側で行う。
     /// </summary>
-    [AddComponentMenu("KillChord/Composition/Savedata/SavedataSystemInitializer")]
+    [AddComponentMenu("KillChord/Initializer/Savedata/SavedataSystemInitializer")]
     public sealed class SavedataSystemInitializer : PersistentInitializationModuleBase
     {
         /// <summary> モジュール名です。 </summary>

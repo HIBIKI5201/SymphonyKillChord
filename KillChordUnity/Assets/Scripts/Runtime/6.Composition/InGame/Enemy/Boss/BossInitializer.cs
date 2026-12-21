@@ -20,7 +20,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
     ///     依存（音楽同期・プレイヤー・ターゲット管理）を集めて
     ///     BossLifeCycle を Initialize → Activate → StartGameplay する。
     /// </summary>
-    [AddComponentMenu("KillChord/Composition/Enemy/BossInitializer")]
+    [AddComponentMenu("KillChord/Initializer/Enemy/BossInitializer")]
     public class BossInitializer : InGameInitializationModuleBase
     {
         /// <summary> モジュール名です。 </summary>
