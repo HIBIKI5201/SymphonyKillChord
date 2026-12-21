@@ -21,9 +21,27 @@ namespace KillChord.Runtime.Composition.InGame.Result
         public StageResultView View { get; }
 
         /// <summary> リザルトPresenterです。 </summary>
-        public StageResultPresenter Presenter { get; set; }
+        public StageResultPresenter Presenter { get; private set; }
 
         /// <summary> リザルトControllerです。 </summary>
-        public StageResultController Controller { get; set; }
+        public StageResultController Controller { get; private set; }
+
+        /// <summary>
+        ///     他モジュールへ公開するPresenterを設定します。
+        /// </summary>
+        /// <param name="presenter"> 公開するPresenterです。 </param>
+        public void SetPresenter(StageResultPresenter presenter)
+        {
+            Presenter = presenter;
+        }
+
+        /// <summary>
+        ///     他モジュールへ公開するControllerを設定します。
+        /// </summary>
+        /// <param name="controller"> 公開するControllerです。 </param>
+        public void SetController(StageResultController controller)
+        {
+            Controller = controller;
+        }
     }
 }

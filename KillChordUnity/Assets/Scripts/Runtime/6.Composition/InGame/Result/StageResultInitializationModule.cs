@@ -88,18 +88,18 @@ namespace KillChord.Runtime.Composition.InGame.Result
 
             // リザルトのプレゼンター・コントローラーを作り、ビューを初期化する。
             StageResultViewModel viewModel = new();
-            _container.Presenter = new StageResultPresenter(
+            _container.SetPresenter(new StageResultPresenter(
                 missionContainer.MissionRuntimeService,
                 selectedBattleStageState,
-                viewModel);
-            _container.Controller = new StageResultController(
+                viewModel));
+            _container.SetController(new StageResultController(
                 sceneTransitionUsecase,
                 selectedBattleStageState,
                 selectedMissionState,
                 Partitura.TryGet(out IStageResultExitPolicy exitPolicy)
                     ? exitPolicy
                     : null,
-                transitionLifetimeToken);
+                transitionLifetimeToken));
             _container.View.Initialize(viewModel, _container.Controller);
             return true;
         }

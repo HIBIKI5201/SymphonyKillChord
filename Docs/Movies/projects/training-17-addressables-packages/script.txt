@@ -1,0 +1,99 @@
+# 第17章 プログラマー実践⑤：Addressables・SourceDataProvider・パッケージ導入手順 動画台本（ずんだもん＋四国めたん）
+# 書式: 「キャラ名: セリフ」、[画像: ファイル名]、[間: 秒]、# はコメント。読みは tools/glossary.json、個別には {表示|読み}。
+
+[画像: title.png]
+[間: 0.6]
+四国めたん: みなさんこんにちは、四国めたんです。プログラマー実践編の第5回は、「{Addressables|アドレッサブルズ}・{SourceDataProvider|ソースデータプロバイダー}・パッケージ導入手順」を解説するわね。
+ずんだもん: アセット管理とマスターデータとパッケージ管理なのだ！チームの運用ルールを知らないと、ビルドを壊したりコンフリクトを起こしたりしそうなエリアなのだ！
+四国めたん: まさにその通りよ。今日は12分で、実務で絶対に踏んではいけない地雷と、最新の移行方針までしっかり押さえましょう。
+
+[画像: toc.png]
+[間: 0.5]
+四国めたん: 目次はこの4つよ。
+四国めたん: 1つ目、{Addressables|アドレッサブルズ}規約・{SinfoniaAssetManager|シンフォニアアセットマネージャー}の実体・{Android PAD|アンドロイドパッド}の注意点。
+四国めたん: 2つ目、{SourceDataProvider|ソースデータプロバイダー}の仕組みと参照方法。3つ目、パッケージ導入手順と見送り基準。
+四国めたん: 4つ目、{Behavior Graph|ビヘイビアグラフ}と、EventBus 廃止に伴う{R3|アールスリー}・{ISignal|アイシグナル}移行の正しい使いどころよ。
+
+# --- 第1章：AddressablesとSinfoniaAssetManager・Android PAD ---
+[画像: 17-1_addressables_groups.png]
+[間: 0.5]
+四国めたん: まずは{Addressables|アドレッサブルズ}のグループ規約から確認しましょう。
+四国めたん: グループは GameData.Shared、GameData.Release、GameData.Demo、Localization-*、そして空のまま保つ Default Local Group で構成されているわ。リリース版と体験版の切り替えは GameDataVariantBuildSettings が自動で行ってくれるの。
+四国めたん: アドレス名のルールはとても厳格よ。「拡張子なしのファイル名」で統一し、スラッシュやバックスラッシュ、重複名は一切禁止。ビルド前に AddressableKeyValidator と AddressableStoreBuildValidator が自動検証して、違反があればビルドを止める仕組みになっているわ。
+ずんだもん: ビルド前に自動で止めてくれるなら安心なのだ！でも違反しないように、新規アセットを登録するときは拡張子なしの一意な名前に気をつけるのだ！
+
+[画像: 17-2_asset_manager_pad.png]
+[間: 0.5]
+四国めたん: 次に、ドキュメントによく出てくる SinfoniaAssetManager と {Android PAD|アンドロイドパッド} についての重要な補足よ。
+四国めたん: まず SinfoniaAssetManager という名前の単一ツールは実は存在しないの。設計時の仮称で、3つの機能はそれぞれ独立したツールとして実装済みよ。
+四国めたん: ①{Google Drive|グーグルドライブ}からアセットを取り込む DriveImportSync（メニュー Tools/DriveImportSync/Sync Now）、②.unitypackage を共有する DriveUploadPackageStrategy、③最新ZIPを展開して自動ビルドする BuildAndRelease.yml の3つね。
+四国めたん: そして{Android|アンドロイド}の{PAD|パッド}――Play Asset Deliveryについて。2026年9月22日時点で、{Symphony Kill Chord|シンフォニーキルコード}は {PAD|パッド}を使用していないわ。全グループを本体に同梱する「ストア同梱方式」よ。
+四国めたん: Split Application Binary はオフ、配信用ビルドが .aab を出力するのは{Google Play|グーグルプレイ}の提出形式のためだけで、アセットパックは作らないの。Remote Catalog 無効・各グループ Local・LZ4 圧縮が AddressableStoreBuildValidator で強制されているから、勝手に{PAD|パッド}設定をオンにしないでね。
+ずんだもん: 危ないところだったのだ！昔の調査記事を見てうっかり Split Application Binary をオンにしちゃうと、ビルド検証で怒られちゃうのだね！
+
+[画像: 17-3_framework_delegation.png]
+[間: 0.5]
+四国めたん: さらにもう1つ、2026年12月8日の確定方針よ。参照カウント・並行ロード合流・キャンセル対応といった汎用的な{Addressables|アドレッサブルズ}ロード基盤は、{SymphonyFramework|シンフォニーフレームワーク}側へ新設・吸収する方針になったわ。
+四国めたん: だから{Symphony Kill Chord|シンフォニーキルコード}側で複雑なローダーを独自に増やすのではなく、フレームワークへ委譲する薄いアダプタとして扱うのが正解よ。
+
+# --- 第2章：SourceDataProviderの仕組みと参照方法 ---
+[画像: 17-4_sourcedataprovider.png]
+[間: 0.5]
+四国めたん: 2つ目のパートは、プランナーさんがコードを触らずにマスターデータを追加・編集できるエディタ拡張基盤 {SourceDataProvider|ソースデータプロバイダー} よ。
+四国めたん: 中核となるのが DataID 構造体。エディタ上では人間が読める文字列{ID|アイディー}を保持しつつ、実行時には DataIDHasher が CollectionKey + ":" + id を Animator.StringToHash でハッシュ化した数値 _hashId を使うから高速で安全なの。
+四国めたん: 登録レジストリは ProjectSettings/SourceDataProviderSettings.asset に保存され、DataIDCollisionDetector が重複やハッシュ衝突を検出してくれるわ。検索や確認には Window/KillChord/PlannerMasterDataWindow を使うのよ。
+ずんだもん: プランナーさんは文字列で分かりやすく編集できて、実行時は数値ハッシュで高速検索できるなんて最高なのだ！
+
+[画像: 17-5_sdp_attributes_code.png]
+[間: 0.5]
+四国めたん: プログラマーがマスターデータ参照フィールドを書くときの{OK/NG|オーケーエヌジー}も確認しておきましょう。
+四国めたん: {DataID|データアイディー}フィールドには [SourceDataCollection("...")] を付け、Addressableキーの文字列フィールドには [SourceDataAddress] を付けるのが正解よ。これでインスペクタが安全なドロップダウン選択になるわ。
+四国めたん: 逆に、旧属性の [RepositoryAddressSelector] は [Obsolete] だから新規コードでは絶対に使わないこと。また、Addressableからマスターデータアセットを削除したときは、SourceDataProviderSettings の _dataAssetMappings からも手動で削除するのを忘れないでね。
+ずんだもん: 新規は必ず [SourceDataAddress]！削除時は _dataAssetMappings の掃除もセットなのだ！
+
+# --- 第3章：パッケージ導入手順と宣言場所 ---
+[画像: 17-6_package_flow.png]
+[間: 0.5]
+四国めたん: 3つ目のパートは外部パッケージの導入手順よ。便利なパッケージを見つけても、自分のブランチで勝手に Package Manager から入れちゃダメよ！
+ずんだもん: ええっ、なんでダメなのだ？すぐ試したいのに！
+四国めたん: 全員がバラバラに導入すると Packages/manifest.json や package.json が衝突しまくるし、{MIT|エムアイティー}や{GPL|ジーピーエル}などのライセンス管理が不透明になってリリースできなくなるリスクがあるからよ。
+四国めたん: だから必ず5ステップの承認フローを踏むの。
+四国めたん: ①{Discord|ディスコード}のプログラマーチャンネルでパッケージのリンクを共有。②クライアント部門リードプログラマーとディレクターが確認・承認。③プランナーが{Notion|ノーション}のパッケージ一覧ページに追記。④リードプログラマーが{Unity|ユニティ}に追加して develop へマージ。⑤各メンバーが develop をプルして適用、よ。
+ずんだもん: リードが一元管理して develop に反映するから、衝突もライセンス事故も起きないのだね！
+
+[画像: 17-7_package_criteria.png]
+[間: 0.5]
+四国めたん: 導入が見送り・禁止になりやすい基準も知っておくと申請がスムーズよ。
+四国めたん: 1、ライセンスが不明または商用不可のもの。2、すでに導入済みの標準ライブラリ――{R3|アールスリー}、{UniTask|ユニタスク}、{LitMotion|リットモーション}、{ZLinq|ゼットリンク}、{ZString|ゼットストリング}、{SymphonyFramework|シンフォニーフレームワーク}――と機能が重複するもの。3、長年更新が止まっている・依存が重すぎるもの。まずは既存パッケージで解決できないか確認してから相談してね。
+
+# --- 第4章：Behavior GraphとEventBus廃止→R3/ISignal移行 ---
+[画像: 17-8_behavior_graph.png]
+[間: 0.5]
+四国めたん: 最後のパートは、よく使いどころを迷う2つの仕組み――{Behavior Graph|ビヘイビアグラフ}と、イベント通知の移行方針よ。
+四国めたん: まず{Behavior Graph|ビヘイビアグラフ}は、ビヘイビアツリーとステートマシンを融合した{AI|エーアイ}制御ツールね。
+四国めたん: 鉄則は「ノードの中に複雑な計算を書かない」こと。ノードに任せるのは「情報取得・条件判定・行動指示」の3つだけにして、Blackboardには必ず{View|ビュー}層の MonoBehaviour 継承 Facade を設定するの。実処理はFacade経由でクリーンアーキテクチャの各層へ逃がしてね。
+ずんだもん: ノードは司令塔に徹して、実務はFacadeの向こう側に任せるのだ！
+
+[画像: 17-9_eventbus_migration.png]
+[間: 0.5]
+四国めたん: そして2026年12月8日に確定した超重要ルール――静的 EventBus<T> の廃止よ！
+ずんだもん: ええっ、EventBus って使っちゃダメになったのだ！？
+四国めたん: そうなの。静的な EventBus<T> はグローバル状態を作ってしまい、依存関係が見えなくなるうえに、{EditMode|エディットモード}テストで前のテストの購読が残るなどテスト性を大きく損なうから廃止が決まったわ。
+四国めたん: これからは2つに使い分けてね。継続的な状態変化の購読には {R3|アールスリー}（ReactiveProperty や Subject）、疎結合な単発イベント通知には ISignal ＋ in DTO を使うのよ。新規コードで EventBus を書くのは厳禁よ！
+ずんだもん: 状態は{R3|アールスリー}、通知は ISignal！古い記事や過去コードにつられて EventBus を書かないよう気をつけるのだ！
+
+[画像: summary.png]
+[間: 0.5]
+四国めたん: 今日のまとめよ。
+四国めたん: 1、{Addressables|アドレッサブルズ}はストア同梱・拡張子なし一意キー・{PAD|パッド}不使用で、汎用ローダーは{SymphonyFramework|シンフォニーフレームワーク}へ委譲。
+四国めたん: 2、{SourceDataProvider|ソースデータプロバイダー}は DataID と [SourceDataAddress] で安全に参照し、旧属性は使わない。
+四国めたん: 3、外部パッケージは必ず5ステップの承認フローを通して導入する。
+四国めたん: 4、{Behavior Graph|ビヘイビアグラフ}はFacade経由で制御のみ記述し、EventBus は廃止して{R3|アールスリー}または ISignal を使う。
+ずんだもん: チームの運用と最新ルールが一気に整理できたのだ！
+四国めたん: 次回は「{AI|エーアイ}エージェント協業と{Unity Loop MCP|ユニティループエムシーピー}活用」を解説するわね。
+
+[画像: credit.png]
+[間: 0.5]
+四国めたん: ご視聴ありがとうございました。音声は、{VOICEVOX|ボイスボックス}、四国めたんと、
+ずんだもん: ずんだもんがお届けしたのだ！また次回なのだー！
+[間: 1.0]

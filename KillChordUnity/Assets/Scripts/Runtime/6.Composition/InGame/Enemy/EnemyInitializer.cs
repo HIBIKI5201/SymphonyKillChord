@@ -127,24 +127,8 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                 return false;
             }
 
-            // ウェーブにボスがいる場合は、非表示で置いたシーンのボスも探す。
+            // ウェーブにボスがいるかどうかは、Ready()でのBossModuleContainer取得結果と合わせて確認する。
             _hasWaveBoss = EnemyWaveSetup.ContainsBoss(_loadedEnemyWaves, _loadedEnemyDefinitionRepository);
-            BossInitializer bossInitializer = FindBossInitializer();
-            _waveBossInitializer = _hasWaveBoss ? bossInitializer : null;
-            _sceneBossInitializer = _hasWaveBoss ? null : bossInitializer;
-            if (_hasWaveBoss && bossInitializer == null)
-            {
-                Debug.LogError(
-                    $"[{nameof(EnemyInitializer)}] ウェーブにボスがいますが、シーンにボスが見つかりません。",
-                    this);
-                return false;
-            }
-
-            if (bossInitializer != null && !await bossInitializer.ResourceLoadAsync(cancellationToken))
-            {
-                Debug.LogError($"[{nameof(EnemyInitializer)}] ボス用アセットのロードに失敗しました。", this);
-                return false;
-            }
 
             return true;
         }
@@ -165,9 +149,9 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
             _isModuleRegistered = true;
             _battleAIRegistry = new EnemyAIControllerRegistry();
-            _moduleContainer.EnemyBattleAIRegistry = _battleAIRegistry;
+            _moduleContainer.SetEnemyBattleAIRegistry(_battleAIRegistry);
             _invincibilityRegistry = new EnemyInvincibilityRegistry();
-            _moduleContainer.EnemyInvincibilityRegistry = _invincibilityRegistry;
+            _moduleContainer.SetEnemyInvincibilityRegistry(_invincibilityRegistry);
             return true;
         }
 
@@ -233,16 +217,25 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                     this);
             }
 
+            Partitura.TryGet(out BossModuleContainer bossContainer);
+
             BossWaveSpawner bossWaveSpawner = null;
             if (_hasWaveBoss)
             {
-                BossInitializer bossInitializer = _waveBossInitializer;
+                if (bossContainer == null)
+                {
+                    Debug.LogError(
+                        $"[{nameof(EnemyInitializer)}] ウェーブにボスがいますが、シーンにボスが見つかりません。",
+                        this);
+                    return false;
+                }
+
                 TargetSystemController targetSystemController = targetSystemContainer.TargetSystemController;
                 bossWaveSpawner = new BossWaveSpawner(
-                    bossInitializer,
+                    bossContainer,
                     _enemySpawnPositionSearcher,
                     _moduleContainer.EnemyWaveSpawnerState,
-                    () => bossInitializer.Initialize(
+                    () => bossContainer.InitializeBoss(
                         targetSystemController,
                         _enemyPools,
                         _damageNumberPoolView,
@@ -251,7 +244,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             }
 
             // Wave の生成と進行を制御するものを作る。ミッションで Wave の開始を制御する場合は、自動での進行を止める。
-            _moduleContainer.StageEffectCatalog = _loadedStageEffectCatalog;
+            _moduleContainer.SetStageEffectCatalog(_loadedStageEffectCatalog);
             EnemyWaveSetup.TryResolveMissionWaveSequence(
                 out MissionRuntimeService missionRuntimeService,
                 out ObjectiveSequenceClearCondition objectiveSequence);
@@ -266,16 +259,15 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                 _enemyWaveTimerView,
                 missionRuntimeService,
                 objectiveSequence);
-            _moduleContainer.EnemyWaveSpawnerController = _waveRuntime.SpawnerController;
+            _moduleContainer.SetEnemyWaveSpawnerController(_waveRuntime.SpawnerController);
 
             // ウェーブにボスがいないときは、シーンに表示したまま置いたボスを初期化し、ゲームの開始・終了の制御対象に加える。
-            if (!_hasWaveBoss)
+            if (!_hasWaveBoss
+                && bossContainer != null
+                && bossContainer.WasInitiallyActive
+                && bossContainer.InitializeBoss(targetSystemContainer.TargetSystemController, _enemyPools, _damageNumberPoolView, _damageEffectView))
             {
-                BossInitializer sceneBossInitializer = TryInitializeBoss(targetSystemContainer.TargetSystemController, _enemyPools, _damageEffectView);
-                if (sceneBossInitializer != null)
-                {
-                    inGamePlayDirector?.AddGamePlayControllable(sceneBossInitializer.LifeCycle);
-                }
+                inGamePlayDirector?.AddGamePlayControllable(bossContainer.LifeCycle);
             }
 
             return true;
@@ -361,13 +353,11 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         {
             _enemyInfantrySpawner?.Shutdown();
             _enemyArtillerySpawner?.Shutdown();
-            _waveBossInitializer = null;
-            _sceneBossInitializer = null;
             _waveRuntime?.Dispose();
             _waveRuntime = null;
             if (_moduleContainer != null)
             {
-                _moduleContainer.EnemyWaveSpawnerController = null;
+                _moduleContainer.ClearEnemyWaveSpawnerController();
             }
 
             if (_isModuleRegistered)
@@ -428,20 +418,6 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         private EnemyWaveRuntime _waveRuntime;
         private ReusableParticleSystemView _damageEffectView;
         private bool _hasWaveBoss;
-        private BossInitializer _waveBossInitializer;
-        private BossInitializer _sceneBossInitializer;
-
-        /// <summary>
-        ///     シーンのボスを探します。ウェーブにボスがいる場合は、非表示のボスも対象にします。
-        /// </summary>
-        /// <returns> 見つかったボスの初期化ドライバ。見つからない場合はnull。 </returns>
-        private BossInitializer FindBossInitializer()
-        {
-            FindObjectsInactive findObjectsInactive = _hasWaveBoss
-                ? FindObjectsInactive.Include
-                : FindObjectsInactive.Exclude;
-            return FindAnyObjectByType<BossInitializer>(findObjectsInactive);
-        }
 
         /// <summary>
         ///     Inspector参照を検証する。
@@ -461,25 +437,6 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             }
 
             return true;
-        }
-
-        /// <summary>
-        ///     ロード時に見つけたシーンのボスを初期化する。
-        /// </summary>
-        /// <param name="targetingSystem"> ターゲット制御です。 </param>
-        /// <param name="enemyPools"> 敵プールです。 </param>
-        /// <param name="damageEffectView"> ダメージエフェクトViewです。 </param>
-        /// <returns> 存在する場合はBossInitializer。 </returns>
-        private BossInitializer TryInitializeBoss(TargetSystemController targetingSystem, EnemyPools enemyPools, ReusableParticleSystemView damageEffectView)
-        {
-            BossInitializer initializer = _sceneBossInitializer;
-            if (initializer == null)
-            {
-                return null;
-            }
-
-            initializer.Initialize(targetingSystem, enemyPools, _damageNumberPoolView, damageEffectView);
-            return initializer;
         }
     }
 }
