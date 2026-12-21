@@ -19,23 +19,23 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
         /// <summary>
         ///     シーンのボスと、出現に使う依存で初期化します。
         /// </summary>
-        /// <param name="bossInitializer"> シーンに配置したボスの初期化ドライバです。 </param>
+        /// <param name="bossContainer"> シーンに配置したボスのモジュール公開物です。 </param>
         /// <param name="spawnPositionSearcher"> 出現位置を探すコンポーネントです。 </param>
         /// <param name="waveSpawnerState"> ウェーブの進行状態です。 </param>
         /// <param name="initializeBoss"> ボスを初期化する処理です。成功した場合はtrueを返します。 </param>
         public BossWaveSpawner(
-            BossInitializer bossInitializer,
+            BossModuleContainer bossContainer,
             EnemySpawnPositionSearcher spawnPositionSearcher,
             EnemyWaveSpawnerState waveSpawnerState,
             Func<bool> initializeBoss)
         {
-            _bossInitializer = bossInitializer;
+            _bossContainer = bossContainer;
             _spawnPositionSearcher = spawnPositionSearcher;
             _waveSpawnerState = waveSpawnerState;
             _initializeBoss = initializeBoss;
 
             // ウェーブで出現するまでは、シーンのボスを隠しておく。
-            _bossInitializer.gameObject.SetActive(false);
+            _bossContainer.BossObject.SetActive(false);
         }
 
         /// <summary>
@@ -92,7 +92,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
             if (_isBossActive && !_isDefeated)
             {
                 _isBossActive = false;
-                _bossInitializer.LifeCycle.StopGameplay();
+                _bossContainer.LifeCycle.StopGameplay();
             }
         }
 
@@ -103,13 +103,13 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
         {
             _spawnCancellation.Cancel();
             _spawnCancellation.Dispose();
-            if (_bossInitializer != null && _bossInitializer.LifeCycle != null)
+            if (_bossContainer != null && _bossContainer.LifeCycle != null)
             {
-                _bossInitializer.LifeCycle.OnDefeated -= HandleBossDefeated;
+                _bossContainer.LifeCycle.OnDefeated -= HandleBossDefeated;
             }
         }
 
-        private readonly BossInitializer _bossInitializer;
+        private readonly BossModuleContainer _bossContainer;
         private readonly EnemySpawnPositionSearcher _spawnPositionSearcher;
         private readonly EnemyWaveSpawnerState _waveSpawnerState;
         private readonly Func<bool> _initializeBoss;
@@ -157,17 +157,17 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
                 cancellationToken.ThrowIfCancellationRequested();
 
                 // 歩兵のように外から歩いて入らず、戦場の中の入場位置に直接出現する。
-                GameObject bossObject = _bossInitializer.gameObject;
+                GameObject bossObject = _bossContainer.BossObject;
                 bossObject.transform.position = positionPair.EntryPosition.position;
                 bossObject.SetActive(true);
                 if (!_initializeBoss.Invoke())
                 {
-                    Debug.LogError($"[{nameof(BossWaveSpawner)}] ボスの初期化に失敗しました。", _bossInitializer);
+                    Debug.LogError($"[{nameof(BossWaveSpawner)}] ボスの初期化に失敗しました。", bossObject);
                     bossObject.SetActive(false);
                     return;
                 }
 
-                _bossInitializer.LifeCycle.OnDefeated += HandleBossDefeated;
+                _bossContainer.LifeCycle.OnDefeated += HandleBossDefeated;
                 callback?.Invoke();
                 _isSpawned = true;
 
@@ -187,7 +187,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
             }
             catch (Exception exception)
             {
-                Debug.LogException(exception, _bossInitializer);
+                Debug.LogException(exception, _bossContainer.BossObject);
             }
         }
 
@@ -202,7 +202,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
             }
 
             _isBossActive = true;
-            _bossInitializer.LifeCycle.StartGameplay();
+            _bossContainer.LifeCycle.StartGameplay();
         }
     }
 }
