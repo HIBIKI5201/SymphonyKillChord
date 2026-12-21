@@ -235,23 +235,25 @@ namespace KillChord.Runtime.Composition.InGame.Bootstrap
             out ILoadingOperationExecutor operationExecutor,
             out ISceneTransitionService sceneTransitionService)
         {
-            selectedBattleStageState = null;
             operationExecutor = null;
             sceneTransitionService = null;
 
-            if (!Partitura.TryGet(out selectedBattleStageState))
+            selectedBattleStageState = ServiceLookup.GetOrNull<SelectedBattleStageState>();
+            if (selectedBattleStageState == null)
             {
                 Debug.LogError($"[{nameof(IngameComposition)}] {nameof(SelectedBattleStageState)} が取得できませんでした。", this);
                 return false;
             }
 
-            if (!Partitura.TryGet(out operationExecutor))
+            operationExecutor = ServiceLookup.GetOrNull<ILoadingOperationExecutor>();
+            if (operationExecutor == null)
             {
                 Debug.LogError($"[{nameof(IngameComposition)}] {nameof(ILoadingOperationExecutor)} が取得できませんでした。", this);
                 return false;
             }
 
-            if (!Partitura.TryGet(out sceneTransitionService))
+            sceneTransitionService = ServiceLookup.GetOrNull<ISceneTransitionService>();
+            if (sceneTransitionService == null)
             {
                 Debug.LogError($"[{nameof(IngameComposition)}] {nameof(ISceneTransitionService)} が取得できませんでした。", this);
                 return false;

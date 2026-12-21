@@ -208,7 +208,9 @@ namespace KillChord.Runtime.Composition.InGame.Player
                 return false;
             }
 
-            if (!Partitura.TryGet(out PlayerStatusBonusModuleContainer playerStatusBonusContainer))
+            PlayerStatusBonusModuleContainer playerStatusBonusContainer =
+                ServiceLookup.GetOrNull<PlayerStatusBonusModuleContainer>();
+            if (playerStatusBonusContainer == null)
             {
                 Debug.LogError(
                     $"[{nameof(PlayerInitializer)}] {nameof(PlayerStatusBonusModuleContainer)} が見つかりません。",
@@ -290,7 +292,13 @@ namespace KillChord.Runtime.Composition.InGame.Player
                 skillModuleContainer.PendingAttackEffectService);
 
             InGamePlayDirector inGamePlayDirector = FindAnyObjectByType<InGamePlayDirector>();
-            if (inGamePlayDirector != null && _player != null)
+            if (inGamePlayDirector == null)
+            {
+                Debug.LogWarning(
+                    $"[{nameof(PlayerInitializer)}] {nameof(InGamePlayDirector)} がシーンに見つからないため、プレイヤーをゲームの開始・終了の制御対象に加えられません。",
+                    this);
+            }
+            else if (_player != null)
             {
                 inGamePlayDirector.AddGamePlayControllable(_player);
             }
@@ -445,12 +453,6 @@ namespace KillChord.Runtime.Composition.InGame.Player
             InitializeMobileStickFlickInput(inputView);
 
             _inGameHudInitializer.InitializePlayerHpHud(healthHudViewModel);
-
-#if UNITY_EDITOR
-            _player.gameObject
-                .AddComponent<PlayerMoveSpecDebug>()
-                .SetPlayerMoveSpec(parameter);
-#endif
         }
         /// <summary>
         ///     ジャスト攻撃・ジャスト回避の足元の演出をプレイヤーの子に生成し、通知へつなぎます。

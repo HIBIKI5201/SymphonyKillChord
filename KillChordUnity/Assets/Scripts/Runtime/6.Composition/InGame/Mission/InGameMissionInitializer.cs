@@ -61,7 +61,8 @@ namespace KillChord.Runtime.Composition.InGame.Mission
         public override async Awaitable<bool> ResourceLoadAsync(CancellationToken cancellationToken)
         {
             // アウトゲームで選択されたミッションが必要。
-            if (!Partitura.TryGet(out SelectedMissionState selectedMissionState)
+            SelectedMissionState selectedMissionState = ServiceLookup.GetOrNull<SelectedMissionState>();
+            if (selectedMissionState == null
                 || !selectedMissionState.HasSelectedMission)
             {
                 Debug.LogError(
@@ -183,13 +184,14 @@ namespace KillChord.Runtime.Composition.InGame.Mission
                 ServiceLookup.GetOrNull<SkillModuleContainer>();
             MusicSyncModuleContainer musicSyncModuleContainer =
                 ServiceLookup.GetOrNull<MusicSyncModuleContainer>();
+            TargetSystemController targetSystemController = ServiceLookup.GetOrNull<TargetSystemController>();
             if (playerModuleContainer == null
                 || playerModuleContainer.PlayerEntity == null
                 || playerModuleContainer.PlayerController == null
                 || playerModuleContainer.PlayerAttackController == null
                 || skillModuleContainer?.SkillController == null
                 || musicSyncModuleContainer?.MusicSyncService == null
-                || !Partitura.TryGet(out TargetSystemController targetSystemController))
+                || targetSystemController == null)
             {
                 Debug.LogError(
                     $"[{nameof(InGameMissionInitializer)}] プレイヤー戦闘モジュールまたは音楽同期サービスを取得できませんでした。",
@@ -599,9 +601,9 @@ namespace KillChord.Runtime.Composition.InGame.Mission
             }
             // 会話に必要なビュー・ボイス・ポーズの参照を確認する。
             InGamePlayDirector playDirector = FindAnyObjectByType<InGamePlayDirector>();
+            SequenceModuleContainer sequenceContainer = ServiceLookup.GetOrNull<SequenceModuleContainer>();
             if (_missionDialogueView == null || _missionVoiceSource == null || playDirector == null
-                || !Partitura.TryGet(out SequenceModuleContainer sequenceContainer)
-                || sequenceContainer.BattlePauseController == null)
+                || sequenceContainer?.BattlePauseController == null)
             {
                 Debug.LogError($"[{nameof(InGameMissionInitializer)}] 会話View、VoiceSource、ゲーム開始またはポーズの参照が不足しています。", this);
                 return false;
@@ -714,11 +716,12 @@ namespace KillChord.Runtime.Composition.InGame.Mission
         private bool TryInitializeMissionScenarioController()
         {
             // 入力とバトルのポーズの制御を取得する。
-            if (!Partitura.TryGet(out InputComposition inputComposition)
+            InputComposition inputComposition = ServiceLookup.GetOrNull<InputComposition>();
+            SequenceModuleContainer sequenceModuleContainer = ServiceLookup.GetOrNull<SequenceModuleContainer>();
+            if (inputComposition == null
                 || inputComposition.GetInputView == null
                 || inputComposition.GetInputMapController == null
-                || !Partitura.TryGet(out SequenceModuleContainer sequenceModuleContainer)
-                || sequenceModuleContainer.BattlePauseController == null)
+                || sequenceModuleContainer?.BattlePauseController == null)
             {
                 Debug.LogError(
                     $"[{nameof(InGameMissionInitializer)}] シナリオ再生に必要な入力または戦闘ポーズのモジュールを取得できませんでした。", this);
