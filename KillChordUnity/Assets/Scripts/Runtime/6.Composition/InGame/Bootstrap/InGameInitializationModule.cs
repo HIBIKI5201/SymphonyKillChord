@@ -7,6 +7,9 @@ namespace KillChord.Runtime.Composition.InGame.Bootstrap
     /// </summary>
     public abstract class InGameInitializationModuleBase : InitializationModuleBase, IInGameInitializationModule
     {
+        /// <summary> 非アクティブ状態でシーンに配置されていても初期化対象に含めるかどうかです。 </summary>
+        public virtual bool IncludeWhenInactive => false;
+
         /// <summary>
         ///     今回のプレイ構成です。
         ///     <para> Compositionから受け取る前は、本番の既定値です。 </para>
