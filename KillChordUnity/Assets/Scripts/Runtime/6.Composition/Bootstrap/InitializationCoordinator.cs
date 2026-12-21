@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.Bootstrap
@@ -22,7 +23,7 @@ namespace KillChord.Runtime.Composition.Bootstrap
         /// <param name="progress"> 進捗通知先です。 </param>
         /// <param name="cancellationToken"> キャンセルトークンです。 </param>
         /// <returns> 成功した場合はtrue。 </returns>
-        public async Awaitable<bool> InitializeAsync(
+        public async UniTask<bool> InitializeAsync(
             IReadOnlyList<TModule> modules,
             IProgress<float> progress,
             CancellationToken cancellationToken)
@@ -114,7 +115,7 @@ namespace KillChord.Runtime.Composition.Bootstrap
         /// <param name="completedStepCount"> 完了済みステップ数です。 </param>
         /// <param name="cancellationToken"> キャンセルトークンです。 </param>
         /// <returns> 成功した場合はtrue。 </returns>
-        private async Awaitable<bool> RunResourceLoadPhaseAsync(
+        private async UniTask<bool> RunResourceLoadPhaseAsync(
             IReadOnlyList<TModule> modules,
             IProgress<float> progress,
             int totalStepCount,

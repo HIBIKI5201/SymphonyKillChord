@@ -10,6 +10,7 @@ using KillChord.Runtime.View.InGame.Player;
 using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Composition.InGame.Bootstrap;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System.Threading;
 using UnityEngine;
 
@@ -42,7 +43,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
         /// </summary>
         /// <param name="cancellationToken"> キャンセルトークンです。 </param>
         /// <returns> 成功した場合はtrue。 </returns>
-        public override async Awaitable<bool> ResourceLoadAsync(CancellationToken cancellationToken)
+        public override async UniTask<bool> ResourceLoadAsync(CancellationToken cancellationToken)
         {
             if (_boss == null)
             {

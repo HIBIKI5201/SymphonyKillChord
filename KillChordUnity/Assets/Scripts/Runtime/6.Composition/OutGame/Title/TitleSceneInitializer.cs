@@ -29,6 +29,7 @@ using KillChord.Runtime.View.Persistent.Music;
 using SymphonyFramework.Attribute;
 using SymphonyFramework.ManuscriptModule;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -112,7 +113,7 @@ namespace KillChord.Runtime.Composition.OutGame.Title
         /// </summary>
         /// <param name="cancellationToken"> キャンセルトークンです。 </param>
         /// <returns> 成功した場合はtrue。 </returns>
-        public override async Awaitable<bool> ResourceLoadAsync(System.Threading.CancellationToken cancellationToken)
+        public override async UniTask<bool> ResourceLoadAsync(System.Threading.CancellationToken cancellationToken)
         {
             // 初期化の中断とこのモジュールの破棄の、どちらでもロードを止める。
             using System.Threading.CancellationTokenSource linkedCts = CreateLinkedCancellationTokenSource(cancellationToken);

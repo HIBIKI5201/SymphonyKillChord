@@ -2,6 +2,7 @@ using KillChord.Runtime.Adaptor.InGame.Result;
 using KillChord.Runtime.Domain.InGame.Mission;
 using KillChord.Runtime.View.InGame.Result;
 using KillChord.Runtime.View.InGame.Sequence;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
 using UnityEngine;
@@ -111,8 +112,8 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
         /// </summary>
         /// <param name="evaluationResult"> 確定済みのミッション評価結果です。 </param>
         /// <param name="cancellationToken"> キャンセルトークン。 </param>
-        /// <returns> 非同期操作の完了を表すAwaitable。 </returns>
-        public async Awaitable ClearAsync(
+        /// <returns> 非同期操作の完了を表すUniTask。 </returns>
+        public async UniTask ClearAsync(
             MissionEvaluationResult evaluationResult,
             CancellationToken cancellationToken)
         {
@@ -138,8 +139,8 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
         ///     ゲームプレイのゲームオーバー演出を開始する。
         /// </summary>
         /// <param name="cancellationToken"> キャンセルトークン。 </param>
-        /// <returns> 非同期操作の完了を表すAwaitable。 </returns>
-        public async Awaitable GameOverAsync(CancellationToken cancellationToken)
+        /// <returns> 非同期操作の完了を表すUniTask。 </returns>
+        public async UniTask GameOverAsync(CancellationToken cancellationToken)
         {
             Cancel();
             _isResultActive = true;

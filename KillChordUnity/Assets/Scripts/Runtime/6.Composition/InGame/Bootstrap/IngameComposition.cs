@@ -12,6 +12,7 @@ using KillChord.Runtime.Utility.Diagnostics;
 using KillChord.Runtime.View.InGame.Camera;
 using SymphonyFramework.AttaccaModule;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -281,7 +282,7 @@ namespace KillChord.Runtime.Composition.InGame.Bootstrap
         /// <param name="stageSceneName"> ステージシーン名です。 </param>
         /// <param name="cancellationToken"> キャンセルトークンです。 </param>
         /// <returns> 準備完了した場合はtrue。 </returns>
-        private static async Awaitable<bool> WaitForStageSceneReadyAsync(
+        private static async UniTask<bool> WaitForStageSceneReadyAsync(
             string stageSceneName,
             System.Threading.CancellationToken cancellationToken)
         {
@@ -303,7 +304,7 @@ namespace KillChord.Runtime.Composition.InGame.Bootstrap
                     return true;
                 }
 
-                await Awaitable.NextFrameAsync(cancellationToken);
+                await UniTask.NextFrame(cancellationToken);
             }
 
             return false;

@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
 using UnityEngine;
@@ -15,8 +16,8 @@ namespace KillChord.Demo.End
         ///     デモムービーを先頭から再生し、停止するまで待機します。
         /// </summary>
         /// <param name="cancellationToken"> キャンセル用のトークンです。 </param>
-        /// <returns> 再生完了まで待機するAwaitableです。 </returns>
-        public async Awaitable PlayAsync(CancellationToken cancellationToken)
+        /// <returns> 再生完了まで待機するUniTaskです。 </returns>
+        public async UniTask PlayAsync(CancellationToken cancellationToken)
         {
             if (_director == null)
             {
@@ -35,7 +36,7 @@ namespace KillChord.Demo.End
             {
                 while (_director.state == PlayState.Playing)
                 {
-                    await Awaitable.NextFrameAsync(cancellationToken);
+                    await UniTask.NextFrame(cancellationToken);
                 }
             }
             catch (OperationCanceledException)

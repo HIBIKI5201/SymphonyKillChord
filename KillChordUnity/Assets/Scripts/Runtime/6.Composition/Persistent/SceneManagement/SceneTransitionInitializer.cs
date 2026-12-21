@@ -15,6 +15,7 @@ using KillChord.Runtime.View.Persistent.Load;
 using KillChord.Runtime.View.Persistent.SceneManagement;
 using SymphonyFramework.ManuscriptModule;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -368,7 +369,7 @@ namespace KillChord.Runtime.Composition.Persistent.SceneManagement
                         }
                     }
                     if (hasTitleFailureView) { break; }
-                    await Awaitable.NextFrameAsync(transition.PersistentLifetimeToken);
+                    await UniTask.NextFrame(transition.PersistentLifetimeToken);
                 }
             }
             if (success || hasTitleFailureView)

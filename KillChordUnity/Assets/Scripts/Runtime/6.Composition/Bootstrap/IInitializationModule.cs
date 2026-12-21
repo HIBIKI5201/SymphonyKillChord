@@ -1,5 +1,5 @@
 using System.Threading;
-using UnityEngine;
+using Cysharp.Threading.Tasks;
 
 namespace KillChord.Runtime.Composition.Bootstrap
 {
@@ -25,7 +25,7 @@ namespace KillChord.Runtime.Composition.Bootstrap
         /// </summary>
         /// <param name="cancellationToken"> キャンセルトークンです。 </param>
         /// <returns> 成功した場合はtrue。 </returns>
-        Awaitable<bool> ResourceLoadAsync(CancellationToken cancellationToken);
+        UniTask<bool> ResourceLoadAsync(CancellationToken cancellationToken);
 
         /// <summary>
         ///     ロード後に必要な生成とサービス登録を行います。

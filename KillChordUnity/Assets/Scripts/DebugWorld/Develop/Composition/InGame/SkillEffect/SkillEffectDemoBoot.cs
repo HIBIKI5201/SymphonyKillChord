@@ -1,6 +1,7 @@
 using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Composition.InGame.Bootstrap;
 using KillChord.Runtime.View.Persistent.Load;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,10 +22,10 @@ namespace KillChord.Develop.Composition.InGame.SkillEffect
         /// <summary>
         ///     初期化完了を待機します。
         /// </summary>
-        /// <returns> 初期化完了を待機するAwaitableです。 </returns>
-        public Awaitable WaitForInitializationAsync()
+        /// <returns> 初期化完了を待機するUniTaskです。 </returns>
+        public UniTask WaitForInitializationAsync()
         {
-            return _completionSource.Awaitable;
+            return _completionSource.Task;
         }
 
         [SerializeField, Tooltip("シーン内の初期化モジュールを自動収集するかです。falseの場合は手動指定分のみ実行します。")]
@@ -100,8 +101,8 @@ namespace KillChord.Develop.Composition.InGame.SkillEffect
         /// <summary>
         ///     常駐シーンのロード画面を探して非表示にし、再表示されないか一定時間監視します。
         /// </summary>
-        /// <returns> 監視処理を待機するAwaitableです。 </returns>
-        private async Awaitable StartHidingLoadingScreenAsync()
+        /// <returns> 監視処理を待機するUniTaskです。 </returns>
+        private async UniTask StartHidingLoadingScreenAsync()
         {
             try
             {
@@ -117,7 +118,7 @@ namespace KillChord.Develop.Composition.InGame.SkillEffect
 
                     for (int waitFrame = 0; waitFrame < LOADING_SCREEN_WATCH_INTERVAL_FRAME; waitFrame++)
                     {
-                        await Awaitable.NextFrameAsync(destroyCancellationToken);
+                        await UniTask.NextFrame(destroyCancellationToken);
                     }
                 }
             }
@@ -176,7 +177,7 @@ namespace KillChord.Develop.Composition.InGame.SkillEffect
         private const int MAX_LOADING_SCREEN_WATCH_COUNT = 40;
         private const int LOADING_SCREEN_WATCH_INTERVAL_FRAME = 15;
 
-        private readonly AwaitableCompletionSource _completionSource = new();
+        private readonly UniTaskCompletionSource _completionSource = new();
         private readonly InGameInitializationCoordinator _initializationCoordinator = new();
         private List<IInGameInitializationModule> _executedModules;
         private bool _isInitialized;
