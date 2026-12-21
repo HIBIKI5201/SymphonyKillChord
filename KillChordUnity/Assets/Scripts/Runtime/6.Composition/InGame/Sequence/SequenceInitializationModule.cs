@@ -85,10 +85,6 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
                     this);
             }
 
-            _container = new SequenceModuleContainer();
-            Partitura.Register(_container, LifetimeEnum.Persistent);
-            _isRegistered = true;
-
             // 音楽同期はカウントダウンに使う。取得できない場合はカウントダウンせずに再開する。
             MusicSyncController musicSyncController =
                 Partitura.TryGet(out MusicSyncModuleContainer musicSyncContainer)
@@ -102,8 +98,10 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
             PausableClock playClock = new PausableClock();
             _battlePauseModule = new BattlePauseModule(_musicPlayer, playClock, musicSyncController);
             _battlePauseController = new BattlePauseController(_battlePauseModule);
-            _container.BattlePauseController = _battlePauseController;
-            _container.PlayClock = playClock;
+
+            _container = new SequenceModuleContainer(_battlePauseController, playClock);
+            Partitura.Register(_container, LifetimeEnum.Persistent);
+            _isRegistered = true;
 
             return true;
         }
@@ -182,7 +180,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
                 playerContainer.PlayerView.transform);
 
             // ステージの開始から終了までの演出を進めるディレクターを作る。
-            _container.SequenceDirector = new InGameSequenceDirector(
+            _container.SetSequenceDirector(new InGameSequenceDirector(
                 _stageSequenceView,
                 _stageSequenceVoiceView,
                 _stageSequenceMessageView,
@@ -192,7 +190,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
                 stageResultContainer.Presenter,
                 _visibilityView,
                 _inGamePlayDirector,
-                _ambienceSoundView);
+                _ambienceSoundView));
 
             // ミッションの進行と選択中のステージを取得する。
             _missionRuntimeService = missionContainer.MissionRuntimeService;

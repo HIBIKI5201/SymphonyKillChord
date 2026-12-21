@@ -165,9 +165,9 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
             _isModuleRegistered = true;
             _battleAIRegistry = new EnemyAIControllerRegistry();
-            _moduleContainer.EnemyBattleAIRegistry = _battleAIRegistry;
+            _moduleContainer.SetEnemyBattleAIRegistry(_battleAIRegistry);
             _invincibilityRegistry = new EnemyInvincibilityRegistry();
-            _moduleContainer.EnemyInvincibilityRegistry = _invincibilityRegistry;
+            _moduleContainer.SetEnemyInvincibilityRegistry(_invincibilityRegistry);
             return true;
         }
 
@@ -251,7 +251,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             }
 
             // Wave の生成と進行を制御するものを作る。ミッションで Wave の開始を制御する場合は、自動での進行を止める。
-            _moduleContainer.StageEffectCatalog = _loadedStageEffectCatalog;
+            _moduleContainer.SetStageEffectCatalog(_loadedStageEffectCatalog);
             EnemyWaveSetup.TryResolveMissionWaveSequence(
                 out MissionRuntimeService missionRuntimeService,
                 out ObjectiveSequenceClearCondition objectiveSequence);
@@ -266,7 +266,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                 _enemyWaveTimerView,
                 missionRuntimeService,
                 objectiveSequence);
-            _moduleContainer.EnemyWaveSpawnerController = _waveRuntime.SpawnerController;
+            _moduleContainer.SetEnemyWaveSpawnerController(_waveRuntime.SpawnerController);
 
             // ウェーブにボスがいないときは、シーンに表示したまま置いたボスを初期化し、ゲームの開始・終了の制御対象に加える。
             if (!_hasWaveBoss)
@@ -367,7 +367,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             _waveRuntime = null;
             if (_moduleContainer != null)
             {
-                _moduleContainer.EnemyWaveSpawnerController = null;
+                _moduleContainer.ClearEnemyWaveSpawnerController();
             }
 
             if (_isModuleRegistered)
