@@ -1,6 +1,7 @@
 using KillChord.Runtime.Adaptor.Persistent.Music;
 using LitMotion;
 using LitMotion.Extensions;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
 using UnityEngine;
@@ -59,8 +60,8 @@ namespace KillChord.Demo.End
         /// </summary>
         /// <param name="duration"> フェードアウトにかける秒数です。 </param>
         /// <param name="cancellationToken"> キャンセル用のトークンです。 </param>
-        /// <returns> フェードアウト完了まで待機するAwaitableです。 </returns>
-        public async Awaitable FadeOutAsync(
+        /// <returns> フェードアウト完了まで待機するUniTaskです。 </returns>
+        public async UniTask FadeOutAsync(
             float duration,
             CancellationToken cancellationToken)
         {
