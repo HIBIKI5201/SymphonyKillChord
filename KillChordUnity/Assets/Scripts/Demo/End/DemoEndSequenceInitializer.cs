@@ -6,6 +6,7 @@ using KillChord.Runtime.Composition.Persistent.Input;
 using KillChord.Runtime.View.Persistent.Input;
 using KillChord.Runtime.View.Persistent.Music;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
 using UnityEngine;
@@ -157,7 +158,7 @@ namespace KillChord.Demo.End
         ///     ムービー再生から案内表示、タイトル復帰までを順に実行します。
         /// </summary>
         /// <param name="cancellationToken"> 演出を中断するためのトークンです。 </param>
-        private async Awaitable RunSequenceAsync(CancellationToken cancellationToken)
+        private async UniTask RunSequenceAsync(CancellationToken cancellationToken)
         {
             try
             {
@@ -201,7 +202,7 @@ namespace KillChord.Demo.End
         ///     ロード画面が閉じるまで待機します。
         /// </summary>
         /// <param name="cancellationToken"> キャンセル用のトークンです。 </param>
-        private async Awaitable WaitForLoadingScreenClosedAsync(CancellationToken cancellationToken)
+        private async UniTask WaitForLoadingScreenClosedAsync(CancellationToken cancellationToken)
         {
             if (_loadingScreenController == null)
             {
@@ -217,7 +218,7 @@ namespace KillChord.Demo.End
                     return;
                 }
 
-                await Awaitable.NextFrameAsync(cancellationToken);
+                await UniTask.NextFrame(cancellationToken);
             }
 
             Debug.LogWarning(
@@ -230,7 +231,7 @@ namespace KillChord.Demo.End
         ///     案内表示から一定時間後にBGMをフェードアウトさせます。
         /// </summary>
         /// <param name="cancellationToken"> キャンセル用のトークンです。 </param>
-        private async Awaitable FadeOutBgmAsync(CancellationToken cancellationToken)
+        private async UniTask FadeOutBgmAsync(CancellationToken cancellationToken)
         {
             try
             {
@@ -255,7 +256,7 @@ namespace KillChord.Demo.End
         ///     入力受付までの待ち時間を置いてから、攻撃入力が行われるまで待機します。
         /// </summary>
         /// <param name="cancellationToken"> キャンセル用のトークンです。 </param>
-        private async Awaitable WaitForAttackInputAsync(CancellationToken cancellationToken)
+        private async UniTask WaitForAttackInputAsync(CancellationToken cancellationToken)
         {
             await DelayUnscaledAsync(
                 _config.InputAcceptDelaySeconds,
@@ -268,7 +269,7 @@ namespace KillChord.Demo.End
             // スマホには攻撃ボタンが無いため、画面のタップでも受け付ける。
             while (!_isAttackRequested && !IsScreenTappedThisFrame())
             {
-                await Awaitable.NextFrameAsync(cancellationToken);
+                await UniTask.NextFrame(cancellationToken);
             }
 
             UnsubscribeAttackInput();
@@ -290,7 +291,7 @@ namespace KillChord.Demo.End
         /// </summary>
         /// <param name="cancellationToken"> 遷移を中断するためのトークンです。 </param>
         /// <returns> タイトルシーンへ遷移できた場合はtrueです。 </returns>
-        private async Awaitable<bool> ReturnToTitleAsync(CancellationToken cancellationToken)
+        private async UniTask<bool> ReturnToTitleAsync(CancellationToken cancellationToken)
         {
             if (_isTransitioning)
             {
@@ -375,14 +376,14 @@ namespace KillChord.Demo.End
         /// </summary>
         /// <param name="seconds"> 待機する秒数です。 </param>
         /// <param name="cancellationToken"> キャンセル用のトークンです。 </param>
-        private static async Awaitable DelayUnscaledAsync(
+        private static async UniTask DelayUnscaledAsync(
             float seconds,
             CancellationToken cancellationToken)
         {
             float elapsedSeconds = 0.0f;
             while (elapsedSeconds < seconds)
             {
-                await Awaitable.NextFrameAsync(cancellationToken);
+                await UniTask.NextFrame(cancellationToken);
                 elapsedSeconds += Time.unscaledDeltaTime;
             }
         }

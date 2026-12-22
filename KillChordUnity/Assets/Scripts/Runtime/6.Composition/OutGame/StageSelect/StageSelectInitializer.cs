@@ -24,6 +24,7 @@ using KillChord.Runtime.View.OutGame.SkillTree;
 using KillChord.Runtime.View.OutGame.StageSelect;
 using SymphonyFramework.ManuscriptModule;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -139,7 +140,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         /// </summary>
         /// <param name="cancellationToken"> キャンセルトークンです。 </param>
         /// <returns> 成功した場合はtrue。 </returns>
-        public override async Awaitable<bool> ResourceLoadAsync(CancellationToken cancellationToken)
+        public override async UniTask<bool> ResourceLoadAsync(CancellationToken cancellationToken)
         {
             // 初期化の中断とこのモジュールの破棄の、どちらでもロードを止める。
             using CancellationTokenSource linkedCts = CreateLinkedCancellationTokenSource(cancellationToken);
@@ -887,7 +888,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         /// <summary>
         ///     保存状態に応じたチュートリアルの自動処理を一つずつ実行します。
         /// </summary>
-        private async Awaitable ExecuteAutomaticTutorialFlowAsync()
+        private async UniTask ExecuteAutomaticTutorialFlowAsync()
         {
             if (_isAutomaticTutorialFlowStarted)
             {
@@ -898,7 +899,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             try
             {
                 // LoadingCompletedの他の購読者が旧セッションの後処理を終えてから次のロードを開始する。
-                await Awaitable.NextFrameAsync(_cts.Token);
+                await UniTask.NextFrame(_cts.Token);
                 if (!_isInitialized)
                 {
                     return;

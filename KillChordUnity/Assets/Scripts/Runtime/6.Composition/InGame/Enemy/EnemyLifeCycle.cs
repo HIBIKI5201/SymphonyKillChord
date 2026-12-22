@@ -29,6 +29,7 @@ using KillChord.Runtime.View.InGame.UI;
 using KillChord.Runtime.View.Persistent.Music;
 using KillChord.Runtime.Composition.Bootstrap;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -562,7 +563,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         /// <summary>
         ///     死亡演出を挟んでから完全な無効化処理を行う。
         /// </summary>
-        private async Awaitable DieAsync()
+        private async UniTask DieAsync()
         {
             if (_isDying)
             {

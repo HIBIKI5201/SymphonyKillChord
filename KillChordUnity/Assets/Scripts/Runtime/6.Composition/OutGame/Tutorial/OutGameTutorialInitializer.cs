@@ -5,6 +5,7 @@ using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.View.OutGame.Tutorial;
 using SymphonyFramework.ManuscriptModule;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -64,7 +65,7 @@ namespace KillChord.Runtime.Composition.OutGame.Tutorial
         /// </summary>
         /// <param name="cancellationToken"> キャンセルトークンです。 </param>
         /// <returns> ロードに成功した場合はtrueです。 </returns>
-        public override async Awaitable<bool> ResourceLoadAsync(
+        public override async UniTask<bool> ResourceLoadAsync(
             CancellationToken cancellationToken)
         {
             _loadedSaveData = Manuscript.IsLoaded<SaveData>()
@@ -200,7 +201,7 @@ namespace KillChord.Runtime.Composition.OutGame.Tutorial
         /// <summary>
         ///     ホームチュートリアルを開始し、実体の完了後に進行状態を保存します。
         /// </summary>
-        private async Awaitable StartHomeTutorialAsync()
+        private async UniTask StartHomeTutorialAsync()
         {
             // バトルのチュートリアルを終えていて、全体のチュートリアルが未完了のときだけ始める。
             if (!_isInitialized

@@ -7,6 +7,7 @@ using KillChord.Runtime.Utility.Identity;
 using KillChord.Runtime.View.InGame.UI;
 using KillChord.Runtime.Composition.Bootstrap;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
 using UnityEngine;
@@ -32,7 +33,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
         /// </summary>
         /// <param name="cancellationToken"> キャンセルトークン。 </param>
         /// <returns> 読み込みに成功した場合はtrue。 </returns>
-        public override async Awaitable<bool> ResourceLoadAsync(CancellationToken cancellationToken)
+        public override async UniTask<bool> ResourceLoadAsync(CancellationToken cancellationToken)
         {
             // 前回読み込んだ設定を解放してから読み込む。
             ReleaseLoadedConfig();
