@@ -8,6 +8,7 @@
         "ZString",
         "LitMotion",
         "Unity.TextMeshPro",
+        "UnityEngine.UI",
         "Unity.InputSystem",
         "SymphonyFramework"
     ],
