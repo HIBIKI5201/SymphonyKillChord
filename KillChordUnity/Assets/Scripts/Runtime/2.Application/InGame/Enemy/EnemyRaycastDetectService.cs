@@ -17,7 +17,7 @@ namespace KillChord.Runtime.Application.InGame.Enemy
         }
 
         /// <summary> 射線が通っているか </summary>
-        public bool CanRaycastHitTarget => _raycastDetectRepo.CanRaycastHitTarget;
+        public bool IsTargetHitByRaycast => _raycastDetectRepo.IsTargetHitByRaycast;
 
         /// <summary> 対象が攻撃範囲を出た時刻（秒）。予告の開始から一度も範囲に入っていなければnull。 </summary>
         public float? TargetExitTime => _raycastDetectRepo.TargetExitTime;

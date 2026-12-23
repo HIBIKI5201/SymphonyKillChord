@@ -42,7 +42,7 @@ namespace KillChord.Runtime.Application.OutGame.Screen
             }
             else
             {
-                transitionState.MoveTo(command.TargetScreenId, rule.KeepInHistory);
+                transitionState.MoveTo(command.TargetScreenId, rule.IsKeptInHistory);
             }
 
             bool hidePreviousScreen = rule.TransitionType == ScreenTransitionType.Replace ||

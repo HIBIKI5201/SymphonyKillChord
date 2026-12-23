@@ -293,34 +293,45 @@ namespace KillChord.Runtime.Composition.Persistent.SceneManagement
         /// </summary>
         private async void RecoveryRequestedHandler()
         {
-            if (_isRecovering || _recoveryView == null) { return; }
-            SceneTransitionController transition = _sceneTransitionController;
-            if (transition.PersistentLifetimeToken.IsCancellationRequested) { return; }
-            _isRecovering = true;
-            _recoveryView.SetBusy(true);
             try
             {
-                if (!await RecoverScenarioBattleToTitleAsync()
-                    && this != null && _recoveryView != null)
+                if (_isRecovering || _recoveryView == null) { return; }
+                SceneTransitionController transition = _sceneTransitionController;
+                if (transition.PersistentLifetimeToken.IsCancellationRequested) { return; }
+                _isRecovering = true;
+                _recoveryView.SetBusy(true);
+                try
                 {
-                    _recoveryView.ShowRecoveryFailed();
+                    if (!await RecoverScenarioBattleToTitleAsync()
+                        && this != null && _recoveryView != null)
+                    {
+                        _recoveryView.ShowRecoveryFailed();
+                    }
+                }
+                catch (OperationCanceledException) when (transition.PersistentLifetimeToken.IsCancellationRequested)
+                {
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception);
+                    if (this != null && _recoveryView != null) { _recoveryView.ShowRecoveryFailed(); }
+                }
+                finally
+                {
+                    if (this != null && !transition.PersistentLifetimeToken.IsCancellationRequested)
+                    {
+                        _isRecovering = false;
+                        if (_recoveryView != null) { _recoveryView.SetBusy(false); }
+                    }
                 }
             }
-            catch (OperationCanceledException) when (transition.PersistentLifetimeToken.IsCancellationRequested)
+            catch (OperationCanceledException)
             {
+                // 中断は正常系として扱う。
             }
-            catch (Exception exception)
+            catch (Exception unexpectedException)
             {
-                Debug.LogException(exception);
-                if (this != null && _recoveryView != null) { _recoveryView.ShowRecoveryFailed(); }
-            }
-            finally
-            {
-                if (this != null && !transition.PersistentLifetimeToken.IsCancellationRequested)
-                {
-                    _isRecovering = false;
-                    if (_recoveryView != null) { _recoveryView.SetBusy(false); }
-                }
+                Debug.LogException(unexpectedException);
             }
         }
 

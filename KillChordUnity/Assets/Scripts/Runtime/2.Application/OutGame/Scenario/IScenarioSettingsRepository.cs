@@ -23,9 +23,9 @@ namespace KillChord.Runtime.Application.OutGame.Scenario
         TimeSpan CloseDelayAfterComplete { get; }
 
         /// <summary> スキップしたときにすぐ閉じるかどうかです。 </summary>
-        bool SkipClosesImmediately { get; }
+        bool IsClosedImmediatelyOnSkip { get; }
 
         /// <summary> 最後のテキストで入力を待つかどうかです。 </summary>
-        bool WaitForInputOnLastText { get; }
+        bool IsInputAwaitedOnLastText { get; }
     }
 }

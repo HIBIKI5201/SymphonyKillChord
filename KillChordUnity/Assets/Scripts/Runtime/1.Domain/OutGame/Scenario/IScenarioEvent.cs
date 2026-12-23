@@ -7,7 +7,7 @@ namespace KillChord.Runtime.Domain.OutGame.Scenario
     /// </summary>
     public interface IScenarioEvent
     {
-        /// <summary> RequirePlayerAdvance を取得する。 </summary>
-        public bool RequirePlayerAdvance { get; }
+        /// <summary> IsPlayerAdvanceRequired を取得する。 </summary>
+        public bool IsPlayerAdvanceRequired { get; }
     }
 }

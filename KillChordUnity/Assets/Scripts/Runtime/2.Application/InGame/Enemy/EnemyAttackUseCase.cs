@@ -43,7 +43,7 @@ namespace KillChord.Runtime.Application.InGame.Enemy
 
             DevLog.Log($"[EnemyAttackUseCase] ExecuteAttack 開始 Attack={attackDefinition?.AttackName}");
 
-            if (_raycastDetector.CanRaycastHitTarget)
+            if (_raycastDetector.IsTargetHitByRaycast)
             {
                 AttackResult result = AttackExecutor.Execute(
                     attackDefinition, attacker, defender, false, attacker.BaseDamage);

@@ -21,7 +21,7 @@ namespace KillChord.Runtime.InfraStructure.OutGame.SkillTree
         /// <summary>
         ///     全ノードの解放で段階を開くか。trueの場合は <see cref="RequiredSkillNodeId"/> を使わない。
         /// </summary>
-        public bool RequiresAllNodesUnlocked => _requiresAllNodesUnlocked;
+        public bool IsAllNodesUnlockRequired => _requiresAllNodesUnlocked;
 
         [SerializeField, FormerlySerializedAs("PhaseIndex"), Tooltip("段階のインデックス。")]
         private int _phaseIndex;

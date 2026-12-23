@@ -603,51 +603,62 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
         /// </summary>
         private async void HandleStartGame()
         {
-            // 一度ゲーム開始処理が走った後は、二重に処理が走らないようにします。
-            if (_isSceneTransitioning || _sceneTransitionController.HasScenarioBattleSortie
-                || _sceneTransitionController.PersistentLifetimeToken.IsCancellationRequested) { return; }
-
-            if (!Partitura.TryGet(out SelectedBattleStageState selectedBattleStageState)
-                || !selectedBattleStageState.HasSelectedBattleStage
-                || string.IsNullOrWhiteSpace(selectedBattleStageState.InGameSceneName))
-            {
-                Debug.LogError(
-                    $"[{nameof(ScreenInitializer)}] 出撃対象のバトルステージが選択されていません。",
-                    this);
-                return;
-            }
-
-            string targetSceneName = selectedBattleStageState.InGameSceneName;
-            _isSceneTransitioning = true;
-            string currentSceneName = gameObject.scene.name;
             try
             {
-                bool success =
-                    await _sceneTransitionController
-                        .ChangeSceneKeepingLoadingWithPersistentLifetimeAsync(
-                            currentSceneName,
-                            targetSceneName);
+                // 一度ゲーム開始処理が走った後は、二重に処理が走らないようにします。
+                if (_isSceneTransitioning || _sceneTransitionController.HasScenarioBattleSortie
+                    || _sceneTransitionController.PersistentLifetimeToken.IsCancellationRequested) { return; }
 
-                if (success)
+                if (!Partitura.TryGet(out SelectedBattleStageState selectedBattleStageState)
+                    || !selectedBattleStageState.HasSelectedBattleStage
+                    || string.IsNullOrWhiteSpace(selectedBattleStageState.InGameSceneName))
                 {
+                    Debug.LogError(
+                        $"[{nameof(ScreenInitializer)}] 出撃対象のバトルステージが選択されていません。",
+                        this);
                     return;
                 }
 
-                if (this == null || _sceneTransitionController.PersistentLifetimeToken.IsCancellationRequested) { return; }
-                _isSceneTransitioning = false;
+                string targetSceneName = selectedBattleStageState.InGameSceneName;
+                _isSceneTransitioning = true;
+                string currentSceneName = gameObject.scene.name;
+                try
+                {
+                    bool success =
+                        await _sceneTransitionController
+                            .ChangeSceneKeepingLoadingWithPersistentLifetimeAsync(
+                                currentSceneName,
+                                targetSceneName);
 
-                Debug.LogError(
-                    $"[{nameof(ScreenInitializer)}] インゲームシーンへの遷移に失敗しました。 SceneName: {targetSceneName}",
-                    this);
+                    if (success)
+                    {
+                        return;
+                    }
+
+                    if (this == null || _sceneTransitionController.PersistentLifetimeToken.IsCancellationRequested) { return; }
+                    _isSceneTransitioning = false;
+
+                    Debug.LogError(
+                        $"[{nameof(ScreenInitializer)}] インゲームシーンへの遷移に失敗しました。 SceneName: {targetSceneName}",
+                        this);
+                }
+                catch (OperationCanceledException)
+                {
+                    if (this != null) { _isSceneTransitioning = false; }
+                }
+                catch (Exception exception)
+                {
+                    if (this != null) { _isSceneTransitioning = false; }
+                    Debug.LogException(exception);
+                }
             }
             catch (OperationCanceledException)
             {
-                if (this != null) { _isSceneTransitioning = false; }
+                // 中断は正常系として扱う。
             }
-            catch (Exception exception)
+            catch (Exception unexpectedException)
             {
-                if (this != null) { _isSceneTransitioning = false; }
-                Debug.LogException(exception);
+                Debug.LogException(unexpectedException);
             }
         }
 
@@ -664,60 +675,71 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
         /// </summary>
         private async void HandleReturnToTitleRequested()
         {
-            // 遷移中や、シナリオからの出撃中は受け付けない。
-            if (_isSceneTransitioning || _sceneTransitionController.HasScenarioBattleSortie
-                || _sceneTransitionController.PersistentLifetimeToken.IsCancellationRequested)
-            {
-                _outGameUIEvent.OnReturnToTitleRequestCompleted?.Invoke(false);
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(_titleSceneName))
-            {
-                Debug.LogError(
-                    $"[{nameof(ScreenInitializer)}] タイトルシーン名が設定されていません。",
-                    this);
-                _outGameUIEvent.OnReturnToTitleRequestCompleted?.Invoke(false);
-                return;
-            }
-
-            // 遷移中の状態にし、完了後も使う参照を控えておく。
-            _isSceneTransitioning = true;
-            string currentSceneName = gameObject.scene.name;
-            string titleSceneName = _titleSceneName;
-            OutGameUIEvent uiEvent = _outGameUIEvent;
-            SceneTransitionController transition = _sceneTransitionController;
-
-            // タイトルへ遷移し、成功したら完了を通知する。
             try
             {
-                bool success = await transition.ChangeSceneWithPersistentLifetimeAsync(
-                    currentSceneName, titleSceneName);
-                if (success)
+                // 遷移中や、シナリオからの出撃中は受け付けない。
+                if (_isSceneTransitioning || _sceneTransitionController.HasScenarioBattleSortie
+                    || _sceneTransitionController.PersistentLifetimeToken.IsCancellationRequested)
                 {
-                    if (!transition.PersistentLifetimeToken.IsCancellationRequested)
-                    {
-                        uiEvent.OnReturnToTitleRequestCompleted?.Invoke(true);
-                    }
+                    _outGameUIEvent.OnReturnToTitleRequestCompleted?.Invoke(false);
                     return;
                 }
 
-                Debug.LogError(
-                    $"[{nameof(ScreenInitializer)}] タイトル画面への遷移に失敗しました。 SceneName: {titleSceneName}");
+                if (string.IsNullOrWhiteSpace(_titleSceneName))
+                {
+                    Debug.LogError(
+                        $"[{nameof(ScreenInitializer)}] タイトルシーン名が設定されていません。",
+                        this);
+                    _outGameUIEvent.OnReturnToTitleRequestCompleted?.Invoke(false);
+                    return;
+                }
+
+                // 遷移中の状態にし、完了後も使う参照を控えておく。
+                _isSceneTransitioning = true;
+                string currentSceneName = gameObject.scene.name;
+                string titleSceneName = _titleSceneName;
+                OutGameUIEvent uiEvent = _outGameUIEvent;
+                SceneTransitionController transition = _sceneTransitionController;
+
+                // タイトルへ遷移し、成功したら完了を通知する。
+                try
+                {
+                    bool success = await transition.ChangeSceneWithPersistentLifetimeAsync(
+                        currentSceneName, titleSceneName);
+                    if (success)
+                    {
+                        if (!transition.PersistentLifetimeToken.IsCancellationRequested)
+                        {
+                            uiEvent.OnReturnToTitleRequestCompleted?.Invoke(true);
+                        }
+                        return;
+                    }
+
+                    Debug.LogError(
+                        $"[{nameof(ScreenInitializer)}] タイトル画面への遷移に失敗しました。 SceneName: {titleSceneName}");
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception);
+                }
+
+                // 失敗した場合は、破棄されていなければ再び操作できるように戻す。
+                if (this == null || transition.PersistentLifetimeToken.IsCancellationRequested) { return; }
+                _isSceneTransitioning = false;
+                uiEvent.OnReturnToTitleRequestCompleted?.Invoke(false);
             }
             catch (OperationCanceledException)
             {
-                return;
+                // 中断は正常系として扱う。
             }
-            catch (Exception exception)
+            catch (Exception unexpectedException)
             {
-                Debug.LogException(exception);
+                Debug.LogException(unexpectedException);
             }
-
-            // 失敗した場合は、破棄されていなければ再び操作できるように戻す。
-            if (this == null || transition.PersistentLifetimeToken.IsCancellationRequested) { return; }
-            _isSceneTransitioning = false;
-            uiEvent.OnReturnToTitleRequestCompleted?.Invoke(false);
         }
 
         /// <summary>

@@ -49,48 +49,59 @@ namespace KillChord.Runtime.Composition.OutGame
         /// </summary>
         private async void Start()
         {
-            // 常駐シーンの起動前に直接再生されたシーンは、起動時のシーン整理でアンロードされるため初期化しない。
-            if (!PersistentBootState.IsBootedThroughPersistentFlow)
-            {
-                DevLog.Log(
-                    $"[{nameof(OutGameSceneInitializer)}] 常駐シーンが未起動のため、アウトゲーム初期化を行いません。{gameObject.scene.name}");
-                return;
-            }
-
-            bool isSuccess = false;
-
             try
             {
-                _modules = CollectModules();
-                isSuccess = _modules == null
-                    || _modules.Count == 0
-                    || await _initializationCoordinator.InitializeAsync(
-                        _modules,
-                        null,
-                        destroyCancellationToken);
-
-                if (!isSuccess)
+                // 常駐シーンの起動前に直接再生されたシーンは、起動時のシーン整理でアンロードされるため初期化しない。
+                if (!PersistentBootState.IsBootedThroughPersistentFlow)
                 {
-                    Debug.LogError($"[{nameof(OutGameSceneInitializer)}] アウトゲーム初期化に失敗しました。", this);
+                    DevLog.Log(
+                        $"[{nameof(OutGameSceneInitializer)}] 常駐シーンが未起動のため、アウトゲーム初期化を行いません。{gameObject.scene.name}");
+                    return;
+                }
+
+                bool isSuccess = false;
+
+                try
+                {
+                    _modules = CollectModules();
+                    isSuccess = _modules == null
+                        || _modules.Count == 0
+                        || await _initializationCoordinator.InitializeAsync(
+                            _modules,
+                            null,
+                            destroyCancellationToken);
+
+                    if (!isSuccess)
+                    {
+                        Debug.LogError($"[{nameof(OutGameSceneInitializer)}] アウトゲーム初期化に失敗しました。", this);
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception, this);
+                }
+                finally
+                {
+                    if (this != null)
+                    {
+                        CompleteSceneInitialization(isSuccess);
+                        if (!isSuccess && !destroyCancellationToken.IsCancellationRequested)
+                        {
+                            ShowInitializationFailure();
+                        }
+                    }
                 }
             }
             catch (OperationCanceledException)
             {
+                // 中断は正常系として扱う。
             }
-            catch (Exception exception)
+            catch (Exception unexpectedException)
             {
-                Debug.LogException(exception, this);
-            }
-            finally
-            {
-                if (this != null)
-                {
-                    CompleteSceneInitialization(isSuccess);
-                    if (!isSuccess && !destroyCancellationToken.IsCancellationRequested)
-                    {
-                        ShowInitializationFailure();
-                    }
-                }
+                Debug.LogException(unexpectedException);
             }
         }
 
@@ -235,66 +246,77 @@ namespace KillChord.Runtime.Composition.OutGame
         /// </summary>
         private async void RecoveryRequestedHandler()
         {
-            if (_isRecovering)
-            {
-                return;
-            }
-
-            // 常駐側の専用失敗処理から Title の既存画面へ委ねるまでは、独自復帰を開始しません。
-            if (Partitura.TryGet(out SceneTransitionController owner)
-                && owner.HasScenarioBattleSortie) { return; }
-
-            // 初期化失敗を受け取った元のロード処理が終了するまでは、次のロードを開始しません。
-            if (Partitura.TryGet<ILoadingOperationExecutor>(out var executor)
-                && executor.IsSessionActive)
-            {
-                return;
-            }
-
-            CancellationToken lifetime = Partitura.TryGet(out SceneTransitionController lifetimeOwner)
-                ? lifetimeOwner.PersistentLifetimeToken : default;
-            if (lifetime.IsCancellationRequested) { return; }
-            _isRecovering = true;
-            _failureView.SetBusy(true);
             try
             {
-                SceneTransitionController transition = ServiceLookup.GetOrNull<SceneTransitionController>();
-                if (transition == null)
+                if (_isRecovering)
                 {
-                    Debug.LogError($"[{nameof(OutGameSceneInitializer)}] シーン遷移サービスが取得できませんでした。", this);
-                    _failureView.ShowRecoveryFailed();
                     return;
                 }
 
-                string currentSceneName = gameObject.scene.name;
-                // 復帰元の破棄後も、遷移先の初期化とロード画面の終了まで継続します。
-                bool success = currentSceneName == _titleSceneName
-                    ? await transition.ReloadSceneWithPersistentLifetimeAsync(currentSceneName)
-                    : await transition.ChangeSceneWithPersistentLifetimeAsync(currentSceneName, _titleSceneName);
+                // 常駐側の専用失敗処理から Title の既存画面へ委ねるまでは、独自復帰を開始しません。
+                if (Partitura.TryGet(out SceneTransitionController owner)
+                    && owner.HasScenarioBattleSortie) { return; }
 
-                if (!success && this != null)
+                // 初期化失敗を受け取った元のロード処理が終了するまでは、次のロードを開始しません。
+                if (Partitura.TryGet<ILoadingOperationExecutor>(out var executor)
+                    && executor.IsSessionActive)
                 {
-                    _failureView.ShowRecoveryFailed();
+                    return;
+                }
+
+                CancellationToken lifetime = Partitura.TryGet(out SceneTransitionController lifetimeOwner)
+                    ? lifetimeOwner.PersistentLifetimeToken : default;
+                if (lifetime.IsCancellationRequested) { return; }
+                _isRecovering = true;
+                _failureView.SetBusy(true);
+                try
+                {
+                    SceneTransitionController transition = ServiceLookup.GetOrNull<SceneTransitionController>();
+                    if (transition == null)
+                    {
+                        Debug.LogError($"[{nameof(OutGameSceneInitializer)}] シーン遷移サービスが取得できませんでした。", this);
+                        _failureView.ShowRecoveryFailed();
+                        return;
+                    }
+
+                    string currentSceneName = gameObject.scene.name;
+                    // 復帰元の破棄後も、遷移先の初期化とロード画面の終了まで継続します。
+                    bool success = currentSceneName == _titleSceneName
+                        ? await transition.ReloadSceneWithPersistentLifetimeAsync(currentSceneName)
+                        : await transition.ChangeSceneWithPersistentLifetimeAsync(currentSceneName, _titleSceneName);
+
+                    if (!success && this != null)
+                    {
+                        _failureView.ShowRecoveryFailed();
+                    }
+                }
+                catch (OperationCanceledException) when (lifetime.IsCancellationRequested)
+                {
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception);
+                    if (this != null)
+                    {
+                        _failureView.ShowRecoveryFailed();
+                    }
+                }
+                finally
+                {
+                    if (this != null && !lifetime.IsCancellationRequested)
+                    {
+                        _isRecovering = false;
+                        _failureView.SetBusy(false);
+                    }
                 }
             }
-            catch (OperationCanceledException) when (lifetime.IsCancellationRequested)
+            catch (OperationCanceledException)
             {
+                // 中断は正常系として扱う。
             }
-            catch (Exception exception)
+            catch (Exception unexpectedException)
             {
-                Debug.LogException(exception);
-                if (this != null)
-                {
-                    _failureView.ShowRecoveryFailed();
-                }
-            }
-            finally
-            {
-                if (this != null && !lifetime.IsCancellationRequested)
-                {
-                    _isRecovering = false;
-                    _failureView.SetBusy(false);
-                }
+                Debug.LogException(unexpectedException);
             }
         }
 

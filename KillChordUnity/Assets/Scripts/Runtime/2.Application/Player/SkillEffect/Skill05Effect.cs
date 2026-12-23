@@ -13,7 +13,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
     /// <summary>
     ///     スキルID 05 のスキル効果を実装するクラス。
     /// </summary>
-    public class Skill_05 : SkillBase
+    public class Skill05Effect : SkillBase
     {
         /// <summary>
         ///     HPを消費し、敵のHP単位に換算したダメージを与える。
@@ -46,7 +46,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
                 new Damage(consumedHealth.Value * PLAYER_DAMAGE_UNIT_MULTIPLIER),
                 applyAttackerModifiers: false,
                 applyWeaponDamageMultiplier: false,
-                applyJustDamageMultiplier: context.ApplyJustDamageMultiplier);
+                applyJustDamageMultiplier: context.IsJustDamageMultiplierApplied);
             result = result.WithFinalDamage(result.FinalDamage * damageMultiplier);
             result = DamageExecutor.Execute(
                 context.PlayerEntity, context.TargetEntity, result, DamageAttackType.Skill);

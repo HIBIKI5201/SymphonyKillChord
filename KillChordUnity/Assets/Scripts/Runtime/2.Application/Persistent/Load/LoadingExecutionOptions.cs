@@ -66,8 +66,8 @@ namespace KillChord.Runtime.Application.Persistent.Load
 
             StartProgress = startProgress;
             EndProgress = endProgress;
-            ReuseActiveSession = reuseActiveSession;
-            CompleteOnSuccess = completeOnSuccess;
+            IsActiveSessionReused = reuseActiveSession;
+            IsCompletedOnSuccess = completeOnSuccess;
             FromSceneName = fromSceneName;
             ToSceneName = toSceneName;
         }
@@ -85,12 +85,12 @@ namespace KillChord.Runtime.Application.Persistent.Load
         /// <summary>
         ///     実行中のロードセッションを引き継ぐかどうか。
         /// </summary>
-        public bool ReuseActiveSession { get; }
+        public bool IsActiveSessionReused { get; }
 
         /// <summary>
         ///     処理成功時にロード画面を閉じるかどうか。
         /// </summary>
-        public bool CompleteOnSuccess { get; }
+        public bool IsCompletedOnSuccess { get; }
 
         /// <summary> ロード画面の最低表示時間を決めるための遷移元のシーン名。不明な場合はnull。 </summary>
         public string FromSceneName { get; }
@@ -153,8 +153,8 @@ namespace KillChord.Runtime.Application.Persistent.Load
             return new LoadingExecutionOptions(
                 StartProgress,
                 EndProgress,
-                ReuseActiveSession,
-                CompleteOnSuccess,
+                IsActiveSessionReused,
+                IsCompletedOnSuccess,
                 fromSceneName,
                 toSceneName);
         }
@@ -168,8 +168,8 @@ namespace KillChord.Runtime.Application.Persistent.Load
         {
             return StartProgress.Equals(other.StartProgress)
                 && EndProgress.Equals(other.EndProgress)
-                && ReuseActiveSession == other.ReuseActiveSession
-                && CompleteOnSuccess == other.CompleteOnSuccess
+                && IsActiveSessionReused == other.IsActiveSessionReused
+                && IsCompletedOnSuccess == other.IsCompletedOnSuccess
                 && string.Equals(FromSceneName, other.FromSceneName, StringComparison.Ordinal)
                 && string.Equals(ToSceneName, other.ToSceneName, StringComparison.Ordinal);
         }
@@ -194,8 +194,8 @@ namespace KillChord.Runtime.Application.Persistent.Load
             return HashCode.Combine(
                 StartProgress,
                 EndProgress,
-                ReuseActiveSession,
-                CompleteOnSuccess,
+                IsActiveSessionReused,
+                IsCompletedOnSuccess,
                 FromSceneName,
                 ToSceneName);
         }

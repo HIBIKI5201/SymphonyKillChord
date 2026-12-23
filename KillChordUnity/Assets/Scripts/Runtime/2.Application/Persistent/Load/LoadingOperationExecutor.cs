@@ -53,9 +53,9 @@ namespace KillChord.Runtime.Application.Persistent.Load
             }
 
             // ロードセッションの作成。
-            ILoadingSession session = _sessionFactory.Begin(options.ReuseActiveSession);
+            ILoadingSession session = _sessionFactory.Begin(options.IsActiveSessionReused);
 
-            if (!options.ReuseActiveSession || _loadingTimeStamp == 0L)
+            if (!options.IsActiveSessionReused || _loadingTimeStamp == 0L)
             {
                 _loadingTimeStamp = Stopwatch.GetTimestamp();
                 _fromSceneName = options.FromSceneName;
@@ -96,7 +96,7 @@ namespace KillChord.Runtime.Application.Persistent.Load
 
                 progress.Report(1f);
 
-                if (options.CompleteOnSuccess)
+                if (options.IsCompletedOnSuccess)
                 {
                     await WaitForMinimumDisplayTimeAsync(cancellationToken);
 

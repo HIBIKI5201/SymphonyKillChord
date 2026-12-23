@@ -114,8 +114,8 @@ namespace KillChord.Runtime.Composition.InGame.Player
         /// <summary>
         ///     プレイヤー死亡をミッションへ通知します。
         /// </summary>
-        /// <param name="_"> 死亡したプレイヤーです。 </param>
-        private void HandlePlayerDied(CharacterEntity _)
+        /// <param name="player"> 死亡したプレイヤーです。 </param>
+        private void HandlePlayerDied(CharacterEntity player)
         {
             _missionEventController?.NotifyPlayerDead();
         }
@@ -141,8 +141,8 @@ namespace KillChord.Runtime.Composition.InGame.Player
         /// <summary>
         ///     プレイヤーの被弾を受け取り、リズムの入力履歴をタイムアウトと同じ扱いで破棄します。
         /// </summary>
-        /// <param name="_"> 実際に減ったHPです。 </param>
-        private void HandlePlayerDamageTaken(Damage _)
+        /// <param name="damage"> 実際に減ったHPです。 </param>
+        private void HandlePlayerDamageTaken(Damage damage)
         {
             _musicSyncService?.ForceRhythmTimeout();
         }

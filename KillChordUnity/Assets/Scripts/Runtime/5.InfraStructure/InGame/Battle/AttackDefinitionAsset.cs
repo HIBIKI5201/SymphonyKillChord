@@ -16,7 +16,7 @@ namespace KillChord.Runtime.InfraStructure.InGame.Battle
         /// <summary> 攻撃パイプラインアセットを取得する。 </summary>
         public AttackPipelineAsset AttackPipelineAsset => _attackPipelineAsset;
         /// <summary> ビートタイプを使用するかどうかを取得する。 </summary>
-        public bool UseBeatType => _useBeatType;
+        public bool IsBeatTypeUsed => _useBeatType;
         /// <summary> ビートタイプを取得する。 </summary>
         public int BeatType => _beatType;
         /// <summary> ジャストダメージ倍率を取得する。 </summary>

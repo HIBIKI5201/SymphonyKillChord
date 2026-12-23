@@ -203,7 +203,7 @@ namespace KillChord.Runtime.Composition.InGame.Bootstrap
         private List<IInGameInitializationModule> CollectModules()
         {
             return FindObjectsByType<InGameInitializationModuleBase>(FindObjectsInactive.Include)
-                .Where(module => module.isActiveAndEnabled || (module.IncludeWhenInactive && module.enabled))
+                .Where(module => module.isActiveAndEnabled || (module.IsIncludedWhenInactive && module.enabled))
                 .Cast<IInGameInitializationModule>()
                 .OrderBy(module => module.Order)
                 .ToList();

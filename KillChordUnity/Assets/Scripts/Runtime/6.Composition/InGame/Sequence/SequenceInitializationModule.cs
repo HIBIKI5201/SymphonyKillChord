@@ -401,40 +401,51 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
         /// <param name="reason"> 終了理由です。 </param>
         private async void HandleMissionFinished(MissionEndReason reason)
         {
-            if (_isEnding || _container?.SequenceDirector == null)
-            {
-                return;
-            }
-
-            _isEnding = true;
-
             try
             {
-                switch (reason)
+                if (_isEnding || _container?.SequenceDirector == null)
                 {
-                    case MissionEndReason.Clear:
-                        MissionEvaluationResult evaluationResult =
-                            _missionRuntimeService.BuildEvaluationResult();
+                    return;
+                }
 
-                        await SaveClearResultAsync(evaluationResult);
+                _isEnding = true;
 
-                        await _container.SequenceDirector.ClearAsync(
-                            evaluationResult,
-                            destroyCancellationToken);
-                        break;
+                try
+                {
+                    switch (reason)
+                    {
+                        case MissionEndReason.Clear:
+                            MissionEvaluationResult evaluationResult =
+                                _missionRuntimeService.BuildEvaluationResult();
 
-                    case MissionEndReason.Fail:
-                        await _container.SequenceDirector.GameOverAsync(
-                            destroyCancellationToken);
-                        break;
+                            await SaveClearResultAsync(evaluationResult);
+
+                            await _container.SequenceDirector.ClearAsync(
+                                evaluationResult,
+                                destroyCancellationToken);
+                            break;
+
+                        case MissionEndReason.Fail:
+                            await _container.SequenceDirector.GameOverAsync(
+                                destroyCancellationToken);
+                            break;
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception, this);
                 }
             }
             catch (OperationCanceledException)
             {
+                // 中断は正常系として扱う。
             }
-            catch (Exception exception)
+            catch (Exception unexpectedException)
             {
-                Debug.LogException(exception, this);
+                Debug.LogException(unexpectedException);
             }
         }
 

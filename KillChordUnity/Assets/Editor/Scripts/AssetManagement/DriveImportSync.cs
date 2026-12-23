@@ -38,214 +38,225 @@ namespace KillChord.Editor.AssetManagement
         [MenuItem(ToolConst.TOOLS_PATH + nameof(DriveImportSync) + "/Sync Now")]
         public static async void SyncNow()
         {
-            if (_isRunning)
-            {
-                EditorUtility.DisplayDialog(
-                    "Drive Import",
-                    "同期は既に実行中です。",
-                    "OK");
-
-                return;
-            }
-
-            _isRunning = true;
-            _cts = new CancellationTokenSource();
-            DriveImportSyncWindow.StartSync();
-            DriveImportSyncWindow.Log("同期開始");
-            var importedAssets = new HashSet<string>();
-            int totalUpdated = 0, totalSkipped = 0, totalFailed = 0;
-
             try
             {
-                // 認証情報と取得元フォルダが設定されているかを確認する。
-                var secrets = DriveImportSecrets.instance;
-                var settings = DriveImportSettings.instance;
-                var manifest = DriveImportManifest.instance;
-
-                string serviceAccountJsonKey = secrets.GetServiceAccountJsonKey();
-                if (string.IsNullOrEmpty(serviceAccountJsonKey))
+                if (_isRunning)
                 {
-                    const string msg =
-                        "[DriveImport] Service AccountのJSON鍵が未設定です。Project Settings > Drive Import で設定してください。";
-                    Debug.LogError($"[{nameof(DriveImportSync)}] {msg}");
-                    DriveImportSyncWindow.Error(msg);
+                    EditorUtility.DisplayDialog(
+                        "Drive Import",
+                        "同期は既に実行中です。",
+                        "OK");
+
                     return;
                 }
 
-                if (secrets.sourceFolders == null || secrets.sourceFolders.Count == 0)
-                {
-                    const string msg = "[DriveImport] 取得元フォルダが未設定です。Project Settings > Drive Import で追加してください。";
-                    Debug.LogError($"[{nameof(DriveImportSync)}] {msg}");
-                    DriveImportSyncWindow.Error(msg);
-                    return;
-                }
+                _isRunning = true;
+                _cts = new CancellationTokenSource();
+                DriveImportSyncWindow.StartSync();
+                DriveImportSyncWindow.Log("同期開始");
+                var importedAssets = new HashSet<string>();
+                int totalUpdated = 0, totalSkipped = 0, totalFailed = 0;
 
-                // Service Account の認証情報を取得する。
-                ServiceAccountCredential credential;
                 try
                 {
-                    credential = DriveAuthProvider.GetCredential(serviceAccountJsonKey);
-                }
-                catch (InvalidOperationException e)
-                {
-                    const string prefix = "[DriveImport]";
-                    Debug.LogError($"[{nameof(DriveImportSync)}] {prefix} 認証情報の取得に失敗しました: {e.Message}\n{e.StackTrace}");
-                    DriveImportSyncWindow.Error($"{prefix} 認証情報の取得に失敗しました: {e.Message}");
-                    return;
-                }
-                catch (Exception e)
-                {
-                    const string prefix = "[DriveImport]";
-                    Debug.LogError($"[{nameof(DriveImportSync)}] {prefix} 予期しないエラーで認証に失敗しました: {e.Message}\n{e.StackTrace}");
-                    DriveImportSyncWindow.Error($"{prefix} 予期しないエラーが発生しました: {e.Message}");
-                    return;
-                }
+                    // 認証情報と取得元フォルダが設定されているかを確認する。
+                    var secrets = DriveImportSecrets.instance;
+                    var settings = DriveImportSettings.instance;
+                    var manifest = DriveImportManifest.instance;
 
-                var projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
-                // 取得元フォルダごとに、ダウンロード対象のファイルを集める。
-                foreach (var sourceFolder in secrets.sourceFolders)
-                {
-                    if (string.IsNullOrEmpty(sourceFolder.folderId))
+                    string serviceAccountJsonKey = secrets.GetServiceAccountJsonKey();
+                    if (string.IsNullOrEmpty(serviceAccountJsonKey))
                     {
-                        const string msg = "[DriveImport] folderId未設定の項目をスキップしました。";
-
-                        Debug.LogWarning($"[{nameof(DriveImportSync)}] {msg}");
-                        DriveImportSyncWindow.Warning(msg);
-                        continue;
-                    }
-
-                    if (!IsValidDestination(sourceFolder.destinationPath))
-                    {
-                        var msg =
-                            $"[DriveImport] 配置先パスが不正です(Assets/配下を指定してください): {sourceFolder.destinationPath}";
-
+                        const string msg =
+                            "[DriveImport] Service AccountのJSON鍵が未設定です。Project Settings > Drive Import で設定してください。";
                         Debug.LogError($"[{nameof(DriveImportSync)}] {msg}");
                         DriveImportSyncWindow.Error(msg);
-                        continue;
+                        return;
                     }
 
-                    var destinationAbsRoot = Path.GetFullPath(Path.Combine(projectRoot, sourceFolder.destinationPath));
-                    var queue = new List<(DriveApiClient.DriveNode node, string absPath)>();
-                    DriveImportSyncWindow.Log(
-                        $"フォルダ取得 : {sourceFolder.destinationPath}");
+                    if (secrets.sourceFolders == null || secrets.sourceFolders.Count == 0)
+                    {
+                        const string msg = "[DriveImport] 取得元フォルダが未設定です。Project Settings > Drive Import で追加してください。";
+                        Debug.LogError($"[{nameof(DriveImportSync)}] {msg}");
+                        DriveImportSyncWindow.Error(msg);
+                        return;
+                    }
 
+                    // Service Account の認証情報を取得する。
+                    ServiceAccountCredential credential;
                     try
                     {
-                        await CollectFilesAsync(sourceFolder.folderId, destinationAbsRoot, settings, credential, queue, _cts.Token);
+                        credential = DriveAuthProvider.GetCredential(serviceAccountJsonKey);
                     }
-                    catch (OperationCanceledException)
+                    catch (InvalidOperationException e)
                     {
                         const string prefix = "[DriveImport]";
-                        Debug.LogWarning($"[{nameof(DriveImportSync)}] {prefix} 同期がキャンセルされました。");
-                        DriveImportSyncWindow.Warning($"{prefix} 同期がキャンセルされました。");
-                        break;
+                        Debug.LogError($"[{nameof(DriveImportSync)}] {prefix} 認証情報の取得に失敗しました: {e.Message}\n{e.StackTrace}");
+                        DriveImportSyncWindow.Error($"{prefix} 認証情報の取得に失敗しました: {e.Message}");
+                        return;
                     }
                     catch (Exception e)
                     {
                         const string prefix = "[DriveImport]";
-                        Debug.LogError($"[{nameof(DriveImportSync)}] {prefix} フォルダ取得中にエラーが発生しました: {e.Message}\n{e.StackTrace}");
-                        DriveImportSyncWindow.Error($"{prefix} フォルダ取得中にエラーが発生しました: {e.Message}");
-                        continue;
+                        Debug.LogError($"[{nameof(DriveImportSync)}] {prefix} 予期しないエラーで認証に失敗しました: {e.Message}\n{e.StackTrace}");
+                        DriveImportSyncWindow.Error($"{prefix} 予期しないエラーが発生しました: {e.Message}");
+                        return;
                     }
 
-                    DriveImportSyncWindow.Log($"取得対象 : {queue.Count}件");
-
-                    int total = queue.Count;
-                    int done = 0;
-
-                    // 前回から更新されていないファイルは飛ばし、それ以外をダウンロードする。
-                    foreach (var (node, absPath) in queue)
+                    var projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+                    // 取得元フォルダごとに、ダウンロード対象のファイルを集める。
+                    foreach (var sourceFolder in secrets.sourceFolders)
                     {
-                        done++;
-                        DriveImportSyncWindow.SetProgress(
-                            done,
-                            total,
-                            node.Name);
-
-                        if (manifest.TryGetModifiedTime(node.Id, out var lastModified)
-                            && lastModified == node.ModifiedTime
-                            && File.Exists(absPath))
+                        if (string.IsNullOrEmpty(sourceFolder.folderId))
                         {
-                            totalSkipped++;
-                            DriveImportSyncWindow.Warning(
-                                $"Skip : {node.Name}");
+                            const string msg = "[DriveImport] folderId未設定の項目をスキップしました。";
+
+                            Debug.LogWarning($"[{nameof(DriveImportSync)}] {msg}");
+                            DriveImportSyncWindow.Warning(msg);
                             continue;
                         }
 
+                        if (!IsValidDestination(sourceFolder.destinationPath))
+                        {
+                            var msg =
+                                $"[DriveImport] 配置先パスが不正です(Assets/配下を指定してください): {sourceFolder.destinationPath}";
+
+                            Debug.LogError($"[{nameof(DriveImportSync)}] {msg}");
+                            DriveImportSyncWindow.Error(msg);
+                            continue;
+                        }
+
+                        var destinationAbsRoot = Path.GetFullPath(Path.Combine(projectRoot, sourceFolder.destinationPath));
+                        var queue = new List<(DriveApiClient.DriveNode node, string absPath)>();
+                        DriveImportSyncWindow.Log(
+                            $"フォルダ取得 : {sourceFolder.destinationPath}");
+
                         try
                         {
-                            _cts.Token.ThrowIfCancellationRequested();
-                            await DriveApiClient.DownloadFileAsync(node.Id, credential, absPath, _cts.Token);
-                            manifest.SetModifiedTime(node.Id, node.ModifiedTime);
-                            string assetPath = FileUtil.GetProjectRelativePath(absPath);
-
-                            if (!string.IsNullOrEmpty(assetPath))
-                            {
-                                importedAssets.Add(assetPath.Replace('\\', '/'));
-                            }
-
-                            totalUpdated++;
-                            DriveImportSyncWindow.Log(
-                                $"Download : {node.Name}");
+                            await CollectFilesAsync(sourceFolder.folderId, destinationAbsRoot, settings, credential, queue, _cts.Token);
                         }
                         catch (OperationCanceledException)
                         {
                             const string prefix = "[DriveImport]";
-                            Debug.LogWarning($"[{nameof(DriveImportSync)}] {prefix} ダウンロード中断: {node.Name}");
-                            DriveImportSyncWindow.Warning($"{prefix} ダウンロード中断: {node.Name}");
-                            return;
+                            Debug.LogWarning($"[{nameof(DriveImportSync)}] {prefix} 同期がキャンセルされました。");
+                            DriveImportSyncWindow.Warning($"{prefix} 同期がキャンセルされました。");
+                            break;
                         }
                         catch (Exception e)
                         {
-                            totalFailed++;
                             const string prefix = "[DriveImport]";
-                            Debug.LogError($"[{nameof(DriveImportSync)}] {prefix} ダウンロード失敗 [{node.Name}]: {e.Message}\n{e.StackTrace}");
-                            DriveImportSyncWindow.Error($"{prefix} ダウンロード失敗 [{node.Name}]: {e.Message}");
+                            Debug.LogError($"[{nameof(DriveImportSync)}] {prefix} フォルダ取得中にエラーが発生しました: {e.Message}\n{e.StackTrace}");
+                            DriveImportSyncWindow.Error($"{prefix} フォルダ取得中にエラーが発生しました: {e.Message}");
+                            continue;
                         }
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                const string prefix = "[DriveImport]";
-                var msg = $"{prefix} 同期中に予期しないエラーが発生しました: {e.Message}";
-                Debug.LogError($"[{nameof(DriveImportSync)}] {msg}\n{e.StackTrace}");
-                DriveImportSyncWindow.Error(msg);
-            }
 
-            finally
-            {
-                // 同期の状態を戻し、ダウンロードしたアセットをまとめてインポートする。
-                _isRunning = false;
-                _cts?.Dispose();
-                _cts = null;
+                        DriveImportSyncWindow.Log($"取得対象 : {queue.Count}件");
 
-                DriveImportManifest.instance.Persist();
-                
-                if (importedAssets.Count > 0)
-                {
-                    AssetDatabase.StartAssetEditing();
-                    try
-                    {
-                        foreach (var assetPath in importedAssets)
+                        int total = queue.Count;
+                        int done = 0;
+
+                        // 前回から更新されていないファイルは飛ばし、それ以外をダウンロードする。
+                        foreach (var (node, absPath) in queue)
                         {
-                            AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceUpdate);
+                            done++;
+                            DriveImportSyncWindow.SetProgress(
+                                done,
+                                total,
+                                node.Name);
+
+                            if (manifest.TryGetModifiedTime(node.Id, out var lastModified)
+                                && lastModified == node.ModifiedTime
+                                && File.Exists(absPath))
+                            {
+                                totalSkipped++;
+                                DriveImportSyncWindow.Warning(
+                                    $"Skip : {node.Name}");
+                                continue;
+                            }
+
+                            try
+                            {
+                                _cts.Token.ThrowIfCancellationRequested();
+                                await DriveApiClient.DownloadFileAsync(node.Id, credential, absPath, _cts.Token);
+                                manifest.SetModifiedTime(node.Id, node.ModifiedTime);
+                                string assetPath = FileUtil.GetProjectRelativePath(absPath);
+
+                                if (!string.IsNullOrEmpty(assetPath))
+                                {
+                                    importedAssets.Add(assetPath.Replace('\\', '/'));
+                                }
+
+                                totalUpdated++;
+                                DriveImportSyncWindow.Log(
+                                    $"Download : {node.Name}");
+                            }
+                            catch (OperationCanceledException)
+                            {
+                                const string prefix = "[DriveImport]";
+                                Debug.LogWarning($"[{nameof(DriveImportSync)}] {prefix} ダウンロード中断: {node.Name}");
+                                DriveImportSyncWindow.Warning($"{prefix} ダウンロード中断: {node.Name}");
+                                return;
+                            }
+                            catch (Exception e)
+                            {
+                                totalFailed++;
+                                const string prefix = "[DriveImport]";
+                                Debug.LogError($"[{nameof(DriveImportSync)}] {prefix} ダウンロード失敗 [{node.Name}]: {e.Message}\n{e.StackTrace}");
+                                DriveImportSyncWindow.Error($"{prefix} ダウンロード失敗 [{node.Name}]: {e.Message}");
+                            }
                         }
                     }
-                    finally
-                    {
-                        AssetDatabase.StopAssetEditing();
-                    }
-                    
-                    AssetDatabase.Refresh();
+                }
+                catch (Exception e)
+                {
+                    const string prefix = "[DriveImport]";
+                    var msg = $"{prefix} 同期中に予期しないエラーが発生しました: {e.Message}";
+                    Debug.LogError($"[{nameof(DriveImportSync)}] {msg}\n{e.StackTrace}");
+                    DriveImportSyncWindow.Error(msg);
                 }
 
-                // 集計結果をウィンドウに出す。
-                DriveImportSyncWindow.Log("");
-                DriveImportSyncWindow.Log($"更新 : {totalUpdated}");
-                DriveImportSyncWindow.Log($"スキップ : {totalSkipped}");
-                DriveImportSyncWindow.Log($"失敗 : {totalFailed}");
-                DriveImportSyncWindow.Finish();
+                finally
+                {
+                    // 同期の状態を戻し、ダウンロードしたアセットをまとめてインポートする。
+                    _isRunning = false;
+                    _cts?.Dispose();
+                    _cts = null;
+
+                    DriveImportManifest.instance.Persist();
+
+                    if (importedAssets.Count > 0)
+                    {
+                        AssetDatabase.StartAssetEditing();
+                        try
+                        {
+                            foreach (var assetPath in importedAssets)
+                            {
+                                AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceUpdate);
+                            }
+                        }
+                        finally
+                        {
+                            AssetDatabase.StopAssetEditing();
+                        }
+
+                        AssetDatabase.Refresh();
+                    }
+
+                    // 集計結果をウィンドウに出す。
+                    DriveImportSyncWindow.Log("");
+                    DriveImportSyncWindow.Log($"更新 : {totalUpdated}");
+                    DriveImportSyncWindow.Log($"スキップ : {totalSkipped}");
+                    DriveImportSyncWindow.Log($"失敗 : {totalFailed}");
+                    DriveImportSyncWindow.Finish();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // 中断は正常系として扱う。
+            }
+            catch (Exception unexpectedException)
+            {
+                Debug.LogException(unexpectedException);
             }
         }
 

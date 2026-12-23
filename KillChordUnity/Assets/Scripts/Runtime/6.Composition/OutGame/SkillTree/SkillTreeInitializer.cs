@@ -770,7 +770,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
                 SkillNodePhaseBindData phaseBindData = _loadedSkillNodePhaseBindRepo.PhaseBindData[i];
                 string phaseName = phaseBindData.PhaseName;
                 VisualElement phaseRoot = _rootElement.Q(phaseName);
-                if (phaseBindData.RequiresAllNodesUnlocked)
+                if (phaseBindData.IsAllNodesUnlockRequired)
                 {
                     // 全ノードの解放で開く段階は、サービス生成後にまとめて判定する。
                     _allNodesUnlockedPhases.Add(phaseRoot);
@@ -1015,25 +1015,36 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
         /// </summary>
         private async void HandleUnlockSaveFailed()
         {
-            // 通知を表示できない場合は、コントローラー側のログだけに任せる。
-            if (!Partitura.TryGet(out EventNotificationView notificationView)
-                || notificationView == null
-                || notificationView.IsVisible
-                || !notificationView.isActiveAndEnabled)
-            {
-                return;
-            }
-
             try
             {
-                await notificationView.ShowAsync(SAVE_FAILED_NOTIFICATION_ENTRY, destroyCancellationToken);
+                // 通知を表示できない場合は、コントローラー側のログだけに任せる。
+                if (!Partitura.TryGet(out EventNotificationView notificationView)
+                    || notificationView == null
+                    || notificationView.IsVisible
+                    || !notificationView.isActiveAndEnabled)
+                {
+                    return;
+                }
+
+                try
+                {
+                    await notificationView.ShowAsync(SAVE_FAILED_NOTIFICATION_ENTRY, destroyCancellationToken);
+                }
+                catch (System.OperationCanceledException)
+                {
+                }
+                catch (System.Exception exception)
+                {
+                    Debug.LogException(exception, this);
+                }
             }
-            catch (System.OperationCanceledException)
+            catch (OperationCanceledException)
             {
+                // 中断は正常系として扱う。
             }
-            catch (System.Exception exception)
+            catch (Exception unexpectedException)
             {
-                Debug.LogException(exception, this);
+                Debug.LogException(unexpectedException);
             }
         }
 

@@ -23,7 +23,7 @@ namespace KillChord.Runtime.Domain.OutGame.Scenario
             PositionX = positionX;
             PositionY = positionY;
             Scale = scale <= 0f ? 1f : scale;
-            Visible = visible;
+            IsVisible = visible;
         }
 
         /// <summary> Slot を取得する。 </summary>
@@ -36,10 +36,10 @@ namespace KillChord.Runtime.Domain.OutGame.Scenario
         public float PositionY { get; }
         /// <summary> Scale を取得する。 </summary>
         public float Scale { get; }
-        /// <summary> Visible を取得する。 </summary>
-        public bool Visible { get; }
+        /// <summary> 表示するかどうかを取得する。 </summary>
+        public bool IsVisible { get; }
 
-        /// <summary> RequirePlayerAdvance を取得する。 </summary>
-        public bool RequirePlayerAdvance => false;
+        /// <summary> IsPlayerAdvanceRequired を取得する。 </summary>
+        public bool IsPlayerAdvanceRequired => false;
     }
 }

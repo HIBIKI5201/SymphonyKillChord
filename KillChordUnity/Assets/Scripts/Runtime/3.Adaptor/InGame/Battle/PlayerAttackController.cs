@@ -149,7 +149,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Battle
 
             bool hasTarget = TryUpdateCurrentTarget();
 
-            var normalAttackDamagePolicy = _skillController.TryExecuteSkill(BattleActionType.Attack, beatType, now, musicTime, isJustHit, _actionRestrictionState.CanUseSkill, out AttackRecoveryBeats? skillRecoveryBeats);
+            var normalAttackDamagePolicy = _skillController.TryExecuteSkill(BattleActionType.Attack, beatType, now, musicTime, isJustHit, _actionRestrictionState.IsSkillUsable, out AttackRecoveryBeats? skillRecoveryBeats);
 
             IAttackHitEffect[] pendingHitEffects = _pendingAttackEffectService.Consume();
 

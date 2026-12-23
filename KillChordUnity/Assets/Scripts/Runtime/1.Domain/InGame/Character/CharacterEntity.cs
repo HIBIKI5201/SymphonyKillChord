@@ -89,7 +89,7 @@ namespace KillChord.Runtime.Domain.InGame.Character
         public CriticalChance CriticalChance => _criticalChance;
 
         /// <inheritdoc />
-        public bool CanTakeDamage => !IsDead && !IsInvincible;
+        public bool IsDamageable => !IsDead && !IsInvincible;
 
         /// <inheritdoc />
         public float CurrentBarrier => _barrierEntity.CurrentValue;

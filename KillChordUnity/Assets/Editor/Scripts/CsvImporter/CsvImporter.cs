@@ -92,47 +92,58 @@ namespace KillChord.Editor
         /// </summary>
         private async void ExecuteImport()
         {
-            _isRunning = true;
-            _isSucceeded = false;
-            _resultMessage = string.Empty;
-
             try
             {
-                var entries = await FetchFileEntriesAsync();
-                if (entries == null)
+                _isRunning = true;
+                _isSucceeded = false;
+                _resultMessage = string.Empty;
+
+                try
                 {
-                    return;
-                }
+                    var entries = await FetchFileEntriesAsync();
+                    if (entries == null)
+                    {
+                        return;
+                    }
 
-                // 全ファイルの取得に成功してから書き込むことで、一部だけ更新される状態を避ける。
-                var downloads = await DownloadAllAsync(entries);
-                if (downloads == null)
+                    // 全ファイルの取得に成功してから書き込むことで、一部だけ更新される状態を避ける。
+                    var downloads = await DownloadAllAsync(entries);
+                    if (downloads == null)
+                    {
+                        return;
+                    }
+
+                    if (!ConfirmOverwrite(downloads))
+                    {
+                        _resultMessage = "キャンセルしました。";
+                        return;
+                    }
+
+                    WriteAll(downloads);
+
+                    _isSucceeded = true;
+                    _resultMessage = $"{downloads.Count} 件のインポートが完了しました。";
+                    Debug.Log($"[{nameof(CsvImporter)}] {_resultMessage}");
+                }
+                catch (Exception exception)
                 {
-                    return;
+                    _resultMessage = $"予期しないエラーが発生しました。\n{exception.Message}";
+                    Debug.LogError($"[{nameof(CsvImporter)}] {exception}");
                 }
-
-                if (!ConfirmOverwrite(downloads))
+                finally
                 {
-                    _resultMessage = "キャンセルしました。";
-                    return;
+                    EditorUtility.ClearProgressBar();
+                    _isRunning = false;
+                    Repaint();
                 }
-
-                WriteAll(downloads);
-
-                _isSucceeded = true;
-                _resultMessage = $"{downloads.Count} 件のインポートが完了しました。";
-                Debug.Log($"[{nameof(CsvImporter)}] {_resultMessage}");
             }
-            catch (Exception exception)
+            catch (OperationCanceledException)
             {
-                _resultMessage = $"予期しないエラーが発生しました。\n{exception.Message}";
-                Debug.LogError($"[{nameof(CsvImporter)}] {exception}");
+                // 中断は正常系として扱う。
             }
-            finally
+            catch (Exception unexpectedException)
             {
-                EditorUtility.ClearProgressBar();
-                _isRunning = false;
-                Repaint();
+                Debug.LogException(unexpectedException);
             }
         }
 

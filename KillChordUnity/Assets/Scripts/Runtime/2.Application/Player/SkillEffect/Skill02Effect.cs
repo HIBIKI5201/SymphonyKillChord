@@ -11,13 +11,13 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
     /// <summary>
     ///   スキルID 02 のスキル効果を実装するクラス。 
     /// </summary>
-    public class Skill_02 : SkillBase
+    public class Skill02Effect : SkillBase
     {
         /// <summary>
         ///     スキル効果を初期化します。
         /// </summary>
         /// <param name="effectService"> 攻撃実行サービス。 </param>
-        public Skill_02(PendingAttackEffectService effectService)
+        public Skill02Effect(PendingAttackEffectService effectService)
         {
             _pendingAttackEffectService = effectService ?? throw new ArgumentNullException(nameof(effectService));
         }
@@ -34,7 +34,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
             float durationSeconds = (float)context.EffectSpec.GetRequiredValue(
                 SkillEffectParameterId.DurationSeconds);
 
-            DevLog.Log($"[Skill_02] 発動: ダメージ増加率={increaseRate}, 効果時間={durationSeconds}秒");
+            DevLog.Log($"[Skill02Effect] 発動: ダメージ増加率={increaseRate}, 効果時間={durationSeconds}秒");
 
             // 攻撃ヒット時にダメージ増加効果を付与する処理を登録します。
             _pendingAttackEffectService.Register(

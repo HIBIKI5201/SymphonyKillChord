@@ -14,7 +14,7 @@ namespace KillChord.Runtime.View.InGame.Enemy.AIFacade
         public bool IsTargetInAttackRange => IsReady && _aiController.IsPlayerInAttackRange(transform.position, _target.position);
 
         /// <summary> 目標と自分の間に障害物がないか </summary>
-        public bool IsSightClearToAim => IsReady && _raycastDetectView.CanRaycastHitTarget;
+        public bool IsSightClearToAim => IsReady && _raycastDetectView.IsTargetHitByRaycast;
 
         /// <summary> 攻撃中であるか </summary>
         public bool IsAttacking => IsReady && _aiController.IsAttacking;

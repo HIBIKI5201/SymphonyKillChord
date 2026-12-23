@@ -704,87 +704,62 @@ namespace KillChord.Runtime.Composition.OutGame.Title
         /// </summary>
         private async void HandleDataResetButtonClicked()
         {
-            if (_isResettingSaveData)
-            {
-                return;
-            }
-
-            _isResettingSaveData = true;
-            ApplyInteractionEnabled(false);
-            // リセット前の音量設定と、言語・判定オフセットを保持する。
-            AudioSettingsData preservedAudioSettings = GetPreservedAudioSettings();
-            EnvironmentSettingsData preservedEnvironmentSettings = GetPreservedEnvironmentSettings();
-            bool canResumeInteraction = false;
-            bool resetSucceeded = false;
-            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
-            _resetCancellation = cancellation;
-            CancellationToken lifetimeToken = cancellation.Token;
-
             try
             {
-                await Manuscript.DeleteAsync<SaveData>();
-                lifetimeToken.ThrowIfCancellationRequested();
-
-                // セーブデータを消したら、前回のプレイの途中からは再開しない。
-                if (Partitura.TryGet(out IPlaySessionResumeProvider resumeProvider))
+                if (_isResettingSaveData)
                 {
-                    resumeProvider.DiscardResume();
-                }
-
-                // セーブデータをロードして、初期状態に戻す。
-                _loadedSaveData = await LoadSaveData();
-                lifetimeToken.ThrowIfCancellationRequested();
-                if (_loadedSaveData == null)
-                {
-                    Debug.LogError(
-                        $"[{nameof(TitleSceneInitializer)}] リセット後のセーブデータをロードできませんでした。",
-                        this);
                     return;
                 }
 
-                bool initialSkillLoadoutApplied = await ApplyInitialSkillLoadoutAsync();
-                lifetimeToken.ThrowIfCancellationRequested();
-                if (!initialSkillLoadoutApplied) { return; }
+                _isResettingSaveData = true;
+                ApplyInteractionEnabled(false);
+                // リセット前の音量設定と、言語・判定オフセットを保持する。
+                AudioSettingsData preservedAudioSettings = GetPreservedAudioSettings();
+                EnvironmentSettingsData preservedEnvironmentSettings = GetPreservedEnvironmentSettings();
+                bool canResumeInteraction = false;
+                bool resetSucceeded = false;
+                using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
+                _resetCancellation = cancellation;
+                CancellationToken lifetimeToken = cancellation.Token;
 
-                canResumeInteraction = ApplyStartDestination();
-                resetSucceeded = canResumeInteraction;
-                if (!canResumeInteraction)
-                {
-                    Debug.LogError(
-                        $"[{nameof(TitleSceneInitializer)}] リセット後の遷移先を設定できませんでした。",
-                        this);
-                }
-            }
-            catch (OperationCanceledException) when (lifetimeToken.IsCancellationRequested)
-            {
-                // タイトル終了後は初期データの表示反映や成功通知へ進みません。
-            }
-            catch (Exception exception)
-            {
-                Debug.LogException(exception, this);
-            }
-            finally
-            {
                 try
                 {
+                    await Manuscript.DeleteAsync<SaveData>();
                     lifetimeToken.ThrowIfCancellationRequested();
+
+                    // セーブデータを消したら、前回のプレイの途中からは再開しない。
+                    if (Partitura.TryGet(out IPlaySessionResumeProvider resumeProvider))
+                    {
+                        resumeProvider.DiscardResume();
+                    }
+
+                    // セーブデータをロードして、初期状態に戻す。
+                    _loadedSaveData = await LoadSaveData();
+                    lifetimeToken.ThrowIfCancellationRequested();
+                    if (_loadedSaveData == null)
+                    {
+                        Debug.LogError(
+                            $"[{nameof(TitleSceneInitializer)}] リセット後のセーブデータをロードできませんでした。",
+                            this);
+                        return;
+                    }
+
+                    bool initialSkillLoadoutApplied = await ApplyInitialSkillLoadoutAsync();
+                    lifetimeToken.ThrowIfCancellationRequested();
+                    if (!initialSkillLoadoutApplied) { return; }
+
+                    canResumeInteraction = ApplyStartDestination();
+                    resetSucceeded = canResumeInteraction;
                     if (!canResumeInteraction)
                     {
-                        canResumeInteraction = await TryRecoverStartDestinationAsync();
-                    }
-                    if (canResumeInteraction)
-                    {
-                        await ApplyPreservedSettingsAsync(preservedAudioSettings, preservedEnvironmentSettings);
-                    }
-                    lifetimeToken.ThrowIfCancellationRequested();
-                    if (resetSucceeded)
-                    {
-                        await _eventNotificationView.ShowAsync("ui.notification.save_reset", lifetimeToken);
+                        Debug.LogError(
+                            $"[{nameof(TitleSceneInitializer)}] リセット後の遷移先を設定できませんでした。",
+                            this);
                     }
                 }
                 catch (OperationCanceledException) when (lifetimeToken.IsCancellationRequested)
                 {
-                    // タイトル終了による取消しでは通知後の操作再開を行いません。
+                    // タイトル終了後は初期データの表示反映や成功通知へ進みません。
                 }
                 catch (Exception exception)
                 {
@@ -792,14 +767,50 @@ namespace KillChord.Runtime.Composition.OutGame.Title
                 }
                 finally
                 {
-                    _resetCancellation = null;
-                    _isResettingSaveData = false;
-                    if (this != null && _isInitialized && !lifetimeToken.IsCancellationRequested)
+                    try
                     {
-                        ApplyInteractionEnabled(canResumeInteraction
-                            && (_loadingScreenController == null || !_loadingScreenController.IsLoading));
+                        lifetimeToken.ThrowIfCancellationRequested();
+                        if (!canResumeInteraction)
+                        {
+                            canResumeInteraction = await TryRecoverStartDestinationAsync();
+                        }
+                        if (canResumeInteraction)
+                        {
+                            await ApplyPreservedSettingsAsync(preservedAudioSettings, preservedEnvironmentSettings);
+                        }
+                        lifetimeToken.ThrowIfCancellationRequested();
+                        if (resetSucceeded)
+                        {
+                            await _eventNotificationView.ShowAsync("ui.notification.save_reset", lifetimeToken);
+                        }
+                    }
+                    catch (OperationCanceledException) when (lifetimeToken.IsCancellationRequested)
+                    {
+                        // タイトル終了による取消しでは通知後の操作再開を行いません。
+                    }
+                    catch (Exception exception)
+                    {
+                        Debug.LogException(exception, this);
+                    }
+                    finally
+                    {
+                        _resetCancellation = null;
+                        _isResettingSaveData = false;
+                        if (this != null && _isInitialized && !lifetimeToken.IsCancellationRequested)
+                        {
+                            ApplyInteractionEnabled(canResumeInteraction
+                                && (_loadingScreenController == null || !_loadingScreenController.IsLoading));
+                        }
                     }
                 }
+            }
+            catch (OperationCanceledException)
+            {
+                // 中断は正常系として扱う。
+            }
+            catch (Exception unexpectedException)
+            {
+                Debug.LogException(unexpectedException);
             }
         }
 

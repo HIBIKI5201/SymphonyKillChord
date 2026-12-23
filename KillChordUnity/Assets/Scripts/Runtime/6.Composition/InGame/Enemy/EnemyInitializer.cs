@@ -264,7 +264,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             // ウェーブにボスがいないときは、シーンに表示したまま置いたボスを初期化し、ゲームの開始・終了の制御対象に加える。
             if (!_hasWaveBoss
                 && bossContainer != null
-                && bossContainer.WasInitiallyActive
+                && bossContainer.IsInitiallyActive
                 && bossContainer.InitializeBoss(targetSystemContainer.TargetSystemController, _enemyPools, _damageNumberPoolView, _damageEffectView))
             {
                 inGamePlayDirector?.AddGamePlayControllable(bossContainer.LifeCycle);

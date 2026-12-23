@@ -20,13 +20,13 @@ namespace KillChord.Runtime.Application.InGame.Battle
         {
             float resultDamage = context.Damage.Value;
 
-            if (context.ApplyWeaponDamageMultiplier)
+            if (context.IsWeaponDamageMultiplierApplied)
             {
                 resultDamage *= context.AttackDefinition.WeaponDamageMultiplier;
             }
 
             // スキル入力のJustボーナスを使うスキルは、Just倍率の代わりにJustの割合で効果が決まる。
-            if (context.IsJustHit && context.ApplyJustDamageMultiplier)
+            if (context.IsJustHit && context.IsJustDamageMultiplierApplied)
             {
                 resultDamage *= context.AttackDefinition.JustDamageMultiplier;
             }

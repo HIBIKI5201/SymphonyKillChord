@@ -31,7 +31,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
         public override int Order => 710;
 
         /// <summary> 非アクティブ状態でシーンに配置されていても初期化対象に含めるかどうかです。 </summary>
-        public override bool IncludeWhenInactive => true;
+        public override bool IsIncludedWhenInactive => true;
 
         /// <summary>
         ///     BossLifeCycle取得用のプロパティ。

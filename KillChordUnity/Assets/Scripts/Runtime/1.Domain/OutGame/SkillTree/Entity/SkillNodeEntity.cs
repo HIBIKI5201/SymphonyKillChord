@@ -47,7 +47,7 @@ namespace KillChord.Runtime.Domain.OutGame.SkillTree.Entity
             MaxLevel = maxLevel;
             IsUnlimitedLevel = isUnlimitedLevel;
             UnlockCostIncreasePerLevel = unlockCostIncreasePerLevel;
-            RequiresAllNodesUnlocked = requiresAllNodesUnlocked;
+            IsAllNodesUnlockRequired = requiresAllNodesUnlocked;
             RequiredClearedStageId = requiredClearedStageId;
         }
 
@@ -94,7 +94,7 @@ namespace KillChord.Runtime.Domain.OutGame.SkillTree.Entity
         ///     解放に、この条件を持たない全ノードの解放が必要か。
         ///     親ノードの解放に加えて求める条件。
         /// </summary>
-        public bool RequiresAllNodesUnlocked { get; }
+        public bool IsAllNodesUnlockRequired { get; }
 
         /// <summary>
         ///     解放に必要なクリア済みのステージ。値が0の場合は条件なし。

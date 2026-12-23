@@ -12,13 +12,13 @@ namespace KillChord.Runtime.Adaptor.InGame.Enemy
         /// </summary>
         public EnemyMoveInstruction(bool shouldMove, Vector3 destination, float moveSpeed)
         {
-            ShouldMove = shouldMove;
+            IsMoveRequired = shouldMove;
             Destination = destination;
             MoveSpeed = moveSpeed;
         }
 
         /// <summary> 移動すべきか </summary>
-        public bool ShouldMove { get; }
+        public bool IsMoveRequired { get; }
         /// <summary> 目的位置 </summary>
         public Vector3 Destination { get; }
         /// <summary> 移動速度 </summary>

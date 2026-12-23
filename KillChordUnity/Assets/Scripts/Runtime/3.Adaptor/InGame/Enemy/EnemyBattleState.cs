@@ -32,7 +32,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Enemy
             Attacker = attacker;
             Target = target;
             CurrentAttack = currentAttack;
-            FirstAttack = true;
+            IsFirstAttack = true;
             IsStunned = false;
             IsBattleAIActivated = true;
             IsDiscovered = !useDiscoverySystem;
@@ -52,7 +52,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Enemy
         /// <summary> 攻撃目標が攻撃可能な範囲に居るか </summary>
         public bool IsInAttackRange { get; private set; }
         /// <summary> 初回攻撃か </summary>
-        public bool FirstAttack { get; private set; }
+        public bool IsFirstAttack { get; private set; }
         /// <summary> 硬直中か </summary>
         public bool IsStunned { get; private set; }
         /// <summary> 戦闘 AI が有効か。 </summary>
@@ -104,7 +104,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Enemy
         /// <summary> 攻撃目標が攻撃範囲から出た </summary>
         public void ExitRange() => IsInAttackRange = false;
         /// <summary> 攻撃を実行した </summary>
-        public void AttackExcuted() => FirstAttack = false;
+        public void AttackExcuted() => IsFirstAttack = false;
         /// <summary> 硬直発生 </summary>
         public void Stunned() => IsStunned = true;
         /// <summary> 硬直から回復した </summary>
@@ -128,7 +128,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Enemy
             _shellIndicatorGeneration++;
             _activeShellIndicatorCount = 0;
             IsInAttackRange = false;
-            FirstAttack = true;
+            IsFirstAttack = true;
             IsStunned = false;
             IsBattleAIActivated = true;
             OverrideDestination = null;
