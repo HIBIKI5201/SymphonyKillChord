@@ -96,8 +96,8 @@ namespace KillChord.Runtime.Composition.OutGame.Setting
             // 既定値に戻す確認ダイアログの表示中は、戻る操作でダイアログだけを閉じる。
             _outGameUIEvent.OnShownSettingScreen += _settingMenuView.ShowMenu;
             _outGameUIEvent.OnShownSettingScreen += _settingResetConfirmationView.Hide;
-            _settingScreenView.TryNavigateBack = TryNavigateBack;
-            _settingMenuView.OnCancelEnvironmentChanges = _environmentSettingsView.CancelPendingChanges;
+            _settingScreenView.SetTryNavigateBack(TryNavigateBack);
+            _settingMenuView.SetOnCancelEnvironmentChanges(_environmentSettingsView.CancelPendingChanges);
             return true;
         }
 
@@ -118,12 +118,12 @@ namespace KillChord.Runtime.Composition.OutGame.Setting
 
             if (_settingScreenView != null)
             {
-                _settingScreenView.TryNavigateBack = null;
+                _settingScreenView.SetTryNavigateBack(null);
             }
 
             if (_settingMenuView != null)
             {
-                _settingMenuView.OnCancelEnvironmentChanges = null;
+                _settingMenuView.SetOnCancelEnvironmentChanges(null);
             }
 
             _settingResetConfirmationView?.Dispose();

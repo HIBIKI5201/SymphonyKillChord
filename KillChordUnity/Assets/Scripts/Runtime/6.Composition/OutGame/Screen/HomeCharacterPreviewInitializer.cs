@@ -81,7 +81,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
             if (_homeScreenView == null)
             {
                 _homeScreenView = homeScreenView;
-                _homeScreenView.VisibilityChanged += HandleHomeVisibilityChanged;
+                _homeScreenView.OnVisibilityChanged += HandleHomeVisibilityChanged;
             }
             HandleHomeVisibilityChanged(_homeScreenView.IsVisible);
             return true;
@@ -94,7 +94,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
         {
             if (_homeScreenView != null)
             {
-                _homeScreenView.VisibilityChanged -= HandleHomeVisibilityChanged;
+                _homeScreenView.OnVisibilityChanged -= HandleHomeVisibilityChanged;
                 _homeScreenView = null;
             }
 

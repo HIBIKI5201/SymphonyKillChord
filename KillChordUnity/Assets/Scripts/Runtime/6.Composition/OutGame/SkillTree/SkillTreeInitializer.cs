@@ -703,23 +703,20 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
             if (rootEntity == null)
             {
                 Debug.LogWarning(
-                    $"[{nameof(SkillTreeInitializer)}] 親を持たない起点ノードが見つかりません。"
-                    + " 初期フォーカスは戻るボタンへフォールバックします。");
+                    $"[{nameof(SkillTreeInitializer)}] 親を持たない起点ノードが見つかりません。 初期フォーカスは戻るボタンへフォールバックします。");
                 return;
             }
 
             if (rootCount > 1)
             {
                 Debug.LogWarning(
-                    $"[{nameof(SkillTreeInitializer)}] 親を持たない起点ノードが{rootCount}件あります。"
-                    + $" ノードID {rootEntity.SkillNodeIdVO.Id} を初期フォーカス先に採用しました。");
+                    $"[{nameof(SkillTreeInitializer)}] 親を持たない起点ノードが{rootCount}件あります。 ノードID {rootEntity.SkillNodeIdVO.Id} を初期フォーカス先に採用しました。");
             }
 
             if (!_navigationView.MarkInitialFocusNode(rootEntity.SkillNodeIdVO.Id))
             {
                 Debug.LogWarning(
-                    $"[{nameof(SkillTreeInitializer)}] 起点ノードの要素が取得できませんでした。"
-                    + $" ノードID: {rootEntity.SkillNodeIdVO.Id}");
+                    $"[{nameof(SkillTreeInitializer)}] 起点ノードの要素が取得できませんでした。 ノードID: {rootEntity.SkillNodeIdVO.Id}");
             }
         }
 

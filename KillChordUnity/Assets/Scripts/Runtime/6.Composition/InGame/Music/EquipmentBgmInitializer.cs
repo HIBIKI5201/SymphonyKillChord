@@ -46,7 +46,7 @@ namespace KillChord.Runtime.Composition.InGame.Music
             if (_labelTable == null)
             {
                 Debug.LogWarning(
-                    $"[{ModuleName}] {nameof(_labelTable)} が設定されていないため、通常BGMで再生します。",
+                    $"[{nameof(EquipmentBgmInitializer)}] [{ModuleName}] {nameof(_labelTable)} が設定されていないため、通常BGMで再生します。",
                     this);
                 return true;
             }
@@ -60,8 +60,7 @@ namespace KillChord.Runtime.Composition.InGame.Music
             if (!table.HasOriginalLabel)
             {
                 Debug.LogWarning(
-                    $"[{ModuleName}] 対応表の原曲ラベルが未設定です。原曲の位置に空ラベルが送られるため、" +
-                    $"{_labelTable.name} を確認してください。",
+                    $"[{nameof(EquipmentBgmInitializer)}] [{ModuleName}] 対応表の原曲ラベルが未設定です。原曲の位置に空ラベルが送られるため、{_labelTable.name} を確認してください。",
                     this);
             }
 
@@ -74,8 +73,7 @@ namespace KillChord.Runtime.Composition.InGame.Music
                 // 対応が無いスキルは並びから除外されるため、装備数と小節構成が食い違う。
                 // 設定漏れに気付けるよう明示的に警告する。
                 Debug.LogWarning(
-                    $"[{ModuleName}] セレクターラベルが未登録のスキルがあります。" +
-                    $"該当スキルは切り替え対象から除外されます。対象: [{DescribeSkills(unmappedSkillIds)}]",
+                    $"[{nameof(EquipmentBgmInitializer)}] [{ModuleName}] セレクターラベルが未登録のスキルがあります。該当スキルは切り替え対象から除外されます。対象: [{DescribeSkills(unmappedSkillIds)}]",
                     this);
             }
 
@@ -219,13 +217,13 @@ namespace KillChord.Runtime.Composition.InGame.Music
 
             if (!Partitura.TryGet(out musicPlayer))
             {
-                Debug.LogWarning($"[{ModuleName}] {nameof(MusicPlayer)} が未登録のため、BGM切り替えを行いません。", this);
+                Debug.LogWarning($"[{nameof(EquipmentBgmInitializer)}] [{ModuleName}] {nameof(MusicPlayer)} が未登録のため、BGM切り替えを行いません。", this);
                 return false;
             }
 
             if (!Partitura.TryGet(out musicSyncState))
             {
-                Debug.LogWarning($"[{ModuleName}] {nameof(MusicSyncState)} が未登録のため、BGM切り替えを行いません。", this);
+                Debug.LogWarning($"[{nameof(EquipmentBgmInitializer)}] [{ModuleName}] {nameof(MusicSyncState)} が未登録のため、BGM切り替えを行いません。", this);
                 return false;
             }
 

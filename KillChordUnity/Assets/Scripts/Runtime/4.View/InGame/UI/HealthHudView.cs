@@ -40,7 +40,7 @@ namespace KillChord.Runtime.View.InGame.UI
                 || _currentHealthText == null
                 || _maxHealthText == null)
             {
-                Debug.LogError("[HealthHudView] UIの参照が失っています。", this);
+                Debug.LogError($"[{nameof(HealthHudView)}] UIの参照が失っています。", this);
             }
         }
 

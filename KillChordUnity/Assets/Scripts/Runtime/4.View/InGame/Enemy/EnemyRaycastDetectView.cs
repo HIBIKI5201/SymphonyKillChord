@@ -37,13 +37,13 @@ namespace KillChord.Runtime.View.InGame.Enemy
 
             if (targetTransform == null)
             {
-                Debug.LogError("[EnemyRaycastDetectView] Target transform is null.");
+                Debug.LogError($"[{nameof(EnemyRaycastDetectView)}] Target transform is null.");
                 return;
             }
 
             if (!targetTransform.TryGetComponent(out _targetCollider))
             {
-                Debug.LogError("[EnemyRaycastDetectView] Target collider is missing.");
+                Debug.LogError($"[{nameof(EnemyRaycastDetectView)}] Target collider is missing.");
                 return;
             }
 
@@ -272,13 +272,13 @@ namespace KillChord.Runtime.View.InGame.Enemy
         {
             if (_attackWarningDecal == null)
             {
-                Debug.LogWarning("[EnemyRaycastDetectView] Attack warning decal is not assigned. Warning display is disabled.", this);
+                Debug.LogWarning($"[{nameof(EnemyRaycastDetectView)}] Attack warning decal is not assigned. Warning display is disabled.", this);
                 return;
             }
 
             if (_attackWarningDecal.material == null)
             {
-                Debug.LogWarning("[EnemyRaycastDetectView] Attack warning decal material is not assigned. Warning display is disabled.", this);
+                Debug.LogWarning($"[{nameof(EnemyRaycastDetectView)}] Attack warning decal material is not assigned. Warning display is disabled.", this);
                 _attackWarningDecal.enabled = false;
                 return;
             }

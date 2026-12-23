@@ -135,8 +135,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
             if (stageResultContainer.Presenter == null)
             {
                 Debug.LogError(
-                    $"[{nameof(SequenceInitializationModule)}] "
-                    + $"{nameof(StageResultModuleContainer.Presenter)} が初期化されていません。",
+                    $"[{nameof(SequenceInitializationModule)}] {nameof(StageResultModuleContainer.Presenter)} が初期化されていません。",
                     this);
                 return false;
             }
@@ -144,8 +143,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
             if (stageResultContainer.Controller == null)
             {
                 Debug.LogError(
-                    $"[{nameof(SequenceInitializationModule)}] "
-                    + $"{nameof(StageResultModuleContainer.Controller)} が初期化されていません。",
+                    $"[{nameof(SequenceInitializationModule)}] {nameof(StageResultModuleContainer.Controller)} が初期化されていません。",
                     this);
                 return false;
             }
@@ -153,8 +151,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
             if (playerContainer.PlayerView == null)
             {
                 Debug.LogError(
-                    $"[{nameof(SequenceInitializationModule)}] "
-                    + $"{nameof(PlayerModuleContainer.PlayerView)} が初期化されていません。",
+                    $"[{nameof(SequenceInitializationModule)}] {nameof(PlayerModuleContainer.PlayerView)} が初期化されていません。",
                     this);
                 return false;
             }
@@ -197,8 +194,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
             if (_missionRuntimeService == null)
             {
                 Debug.LogError(
-                    $"[{nameof(SequenceInitializationModule)}] "
-                    + $"{nameof(MissionRuntimeService)} が初期化されていません。",
+                    $"[{nameof(SequenceInitializationModule)}] {nameof(MissionRuntimeService)} が初期化されていません。",
                     this);
                 return false;
             }
@@ -206,8 +202,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
             if (!Partitura.TryGet(out _selectedBattleStageState))
             {
                 Debug.LogError(
-                    $"[{nameof(SequenceInitializationModule)}] "
-                    + "ステージ選択状態を取得できませんでした。",
+                    $"[{nameof(SequenceInitializationModule)}] ステージ選択状態を取得できませんでした。",
                     this);
                 return false;
             }
@@ -282,7 +277,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
                 return;
             }
 
-            _loadingScreenController.LoadingCompleted += HandleLoadingCompleted;
+            _loadingScreenController.OnLoadingCompleted += HandleLoadingCompleted;
             _isWaitingForLoadingCompleted = true;
         }
 
@@ -341,8 +336,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
             }
 
             Debug.LogError(
-                $"[{nameof(SequenceInitializationModule)}] "
-                + "ステージロードに失敗したため、OutGameへ戻ります。",
+                $"[{nameof(SequenceInitializationModule)}] ステージロードに失敗したため、OutGameへ戻ります。",
                 this);
 
             try
@@ -360,8 +354,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
                 _stageStartFadeView.HideImmediate();
 
                 Debug.LogError(
-                    $"[{nameof(SequenceInitializationModule)}] "
-                    + "ロード失敗後のOutGame遷移にも失敗しました。",
+                    $"[{nameof(SequenceInitializationModule)}] ロード失敗後のOutGame遷移にも失敗しました。",
                     this);
             }
             catch (Exception exception)
@@ -382,7 +375,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
                 return;
             }
 
-            _loadingScreenController.LoadingCompleted -= HandleLoadingCompleted;
+            _loadingScreenController.OnLoadingCompleted -= HandleLoadingCompleted;
             _isWaitingForLoadingCompleted = false;
         }
 

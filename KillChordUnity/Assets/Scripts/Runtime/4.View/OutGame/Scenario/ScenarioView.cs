@@ -71,32 +71,32 @@ namespace KillChord.Runtime.View.OutGame.Scenario
 
         // CanvasGroup.alpha が 0 だと配下がカリングされ、ignoreParentGroups の
         // テキストも消える。実質不可視だがカリングは避けられる最小値。
-        private const float MinCanvasAlpha = 0.004f;
+        private const float MIN_CANVAS_ALPHA = 0.004f;
         // 黒フェードが「完全に暗転した」とみなす alpha のしきい値。
-        private const float FullyOpaqueThreshold = 0.99f;
-        private const string SlotLeft = "Left";
-        private const string SlotCenter = "Center";
-        private const string SlotRight = "Right";
-        private const string PortraitObjectLeft = "PortraitLeft";
-        private const string PortraitObjectCenter = "PortraitCenter";
-        private const string PortraitObjectRight = "PortraitRight";
-        private const string TargetCanvas = "Canvas";
-        private const string TargetBackground = "Background";
-        private const string TargetPortraitLeft = "PortraitLeft";
-        private const string TargetPortraitCenter = "PortraitCenter";
-        private const string TargetPortraitRight = "PortraitRight";
-        private const string TargetText = "Text";
-        private const string BlackOverlayObject = "BlackOverlay";
-        private const string LayerPortrait = "Portrait";
-        private const string LayerEffect = "Effect";
+        private const float FULLY_OPAQUE_THRESHOLD = 0.99f;
+        private const string SLOT_LEFT = "Left";
+        private const string SLOT_CENTER = "Center";
+        private const string SLOT_RIGHT = "Right";
+        private const string PORTRAIT_OBJECT_LEFT = "PortraitLeft";
+        private const string PORTRAIT_OBJECT_CENTER = "PortraitCenter";
+        private const string PORTRAIT_OBJECT_RIGHT = "PortraitRight";
+        private const string TARGET_CANVAS = "Canvas";
+        private const string TARGET_BACKGROUND = "Background";
+        private const string TARGET_PORTRAIT_LEFT = "PortraitLeft";
+        private const string TARGET_PORTRAIT_CENTER = "PortraitCenter";
+        private const string TARGET_PORTRAIT_RIGHT = "PortraitRight";
+        private const string TARGET_TEXT = "Text";
+        private const string BLACK_OVERLAY_OBJECT = "BlackOverlay";
+        private const string LAYER_PORTRAIT = "Portrait";
+        private const string LAYER_EFFECT = "Effect";
 
         // 並び順が未指定のときに使う既定の背面→前面順（レイヤー名）。
         private static readonly string[] DEFAULT_LAYER_ORDER =
         {
-            TargetBackground,
-            LayerPortrait,
-            LayerEffect,
-            TargetText,
+            TARGET_BACKGROUND,
+            LAYER_PORTRAIT,
+            LAYER_EFFECT,
+            TARGET_TEXT,
         };
 
         private static readonly Vector2 PORTRAIT_LEFT_DEFAULT_POSITION = new(-420f, -120f);
@@ -280,7 +280,7 @@ namespace KillChord.Runtime.View.OutGame.Scenario
         {
             if (request.Target == ScenarioFadeTarget.Black
                 && request.Mode == ScenarioFadeMode.Alpha
-                && request.End >= FullyOpaqueThreshold)
+                && request.End >= FULLY_OPAQUE_THRESHOLD)
             {
                 _viewModel?.ClearText();
             }
@@ -352,7 +352,7 @@ namespace KillChord.Runtime.View.OutGame.Scenario
         /// </summary>
         private void InputLayerOrder(string target, int order)
         {
-            if (string.Equals(target, TargetCanvas, System.StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(target, TARGET_CANVAS, System.StringComparison.OrdinalIgnoreCase))
             {
                 Canvas canvas = GetComponent<Canvas>();
                 if (canvas == null)
@@ -450,7 +450,7 @@ namespace KillChord.Runtime.View.OutGame.Scenario
                 return;
             }
 
-            group.alpha = floorAlpha ? Mathf.Max(alpha, MinCanvasAlpha) : Mathf.Clamp01(alpha);
+            group.alpha = floorAlpha ? Mathf.Max(alpha, MIN_CANVAS_ALPHA) : Mathf.Clamp01(alpha);
         }
 
         /// <summary>
@@ -522,17 +522,17 @@ namespace KillChord.Runtime.View.OutGame.Scenario
 
             if (target == ScenarioFadeTarget.PortraitLeft)
             {
-                return EnsurePortraitCanvasGroup(SlotLeft);
+                return EnsurePortraitCanvasGroup(SLOT_LEFT);
             }
 
             if (target == ScenarioFadeTarget.PortraitCenter)
             {
-                return EnsurePortraitCanvasGroup(SlotCenter);
+                return EnsurePortraitCanvasGroup(SLOT_CENTER);
             }
 
             if (target == ScenarioFadeTarget.PortraitRight)
             {
-                return EnsurePortraitCanvasGroup(SlotRight);
+                return EnsurePortraitCanvasGroup(SLOT_RIGHT);
             }
 
             if (target == ScenarioFadeTarget.Text)
@@ -557,9 +557,9 @@ namespace KillChord.Runtime.View.OutGame.Scenario
             EnsurePortraitSlots();
             string slot = target switch
             {
-                ScenarioFadeTarget.PortraitLeft => SlotLeft,
-                ScenarioFadeTarget.PortraitCenter => SlotCenter,
-                ScenarioFadeTarget.PortraitRight => SlotRight,
+                ScenarioFadeTarget.PortraitLeft => SLOT_LEFT,
+                ScenarioFadeTarget.PortraitCenter => SLOT_CENTER,
+                ScenarioFadeTarget.PortraitRight => SLOT_RIGHT,
                 _ => null,
             };
 
@@ -618,9 +618,9 @@ namespace KillChord.Runtime.View.OutGame.Scenario
                 _textBoxImage.sprite = _defaultTextBoxSprite;
             }
 
-            ResetPortraitSlot(SlotLeft, PORTRAIT_LEFT_DEFAULT_POSITION);
-            ResetPortraitSlot(SlotCenter, PORTRAIT_CENTER_DEFAULT_POSITION);
-            ResetPortraitSlot(SlotRight, PORTRAIT_RIGHT_DEFAULT_POSITION);
+            ResetPortraitSlot(SLOT_LEFT, PORTRAIT_LEFT_DEFAULT_POSITION);
+            ResetPortraitSlot(SLOT_CENTER, PORTRAIT_CENTER_DEFAULT_POSITION);
+            ResetPortraitSlot(SLOT_RIGHT, PORTRAIT_RIGHT_DEFAULT_POSITION);
         }
 
         /// <summary>
@@ -768,11 +768,11 @@ namespace KillChord.Runtime.View.OutGame.Scenario
                     return null;
                 }
 
-                Transform existing = root.Find(BlackOverlayObject);
+                Transform existing = root.Find(BLACK_OVERLAY_OBJECT);
                 GameObject go = existing != null
                     ? existing.gameObject
                     : new GameObject(
-                        BlackOverlayObject,
+                        BLACK_OVERLAY_OBJECT,
                         typeof(RectTransform),
                         typeof(CanvasRenderer),
                         typeof(Image),
@@ -823,27 +823,27 @@ namespace KillChord.Runtime.View.OutGame.Scenario
         /// </summary>
         private void BringLayerToFront(string layer)
         {
-            if (string.Equals(layer, TargetBackground, System.StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(layer, TARGET_BACKGROUND, System.StringComparison.OrdinalIgnoreCase))
             {
                 if (_backgroundImage != null)
                 {
                     _backgroundImage.transform.SetAsLastSibling();
                 }
             }
-            else if (string.Equals(layer, LayerPortrait, System.StringComparison.OrdinalIgnoreCase))
+            else if (string.Equals(layer, LAYER_PORTRAIT, System.StringComparison.OrdinalIgnoreCase))
             {
-                BringPortraitToFront(SlotLeft);
-                BringPortraitToFront(SlotCenter);
-                BringPortraitToFront(SlotRight);
+                BringPortraitToFront(SLOT_LEFT);
+                BringPortraitToFront(SLOT_CENTER);
+                BringPortraitToFront(SLOT_RIGHT);
             }
-            else if (string.Equals(layer, TargetText, System.StringComparison.OrdinalIgnoreCase))
+            else if (string.Equals(layer, TARGET_TEXT, System.StringComparison.OrdinalIgnoreCase))
             {
                 if (_dialogueRoot != null)
                 {
                     _dialogueRoot.SetAsLastSibling();
                 }
             }
-            else if (string.Equals(layer, LayerEffect, System.StringComparison.OrdinalIgnoreCase))
+            else if (string.Equals(layer, LAYER_EFFECT, System.StringComparison.OrdinalIgnoreCase))
             {
                 if (_blackOverlay != null)
                 {
@@ -868,9 +868,9 @@ namespace KillChord.Runtime.View.OutGame.Scenario
         /// </summary>
         private void EnsurePortraitSlots()
         {
-            EnsurePortraitSlot(SlotLeft, PortraitObjectLeft, PORTRAIT_LEFT_DEFAULT_POSITION);
-            EnsurePortraitSlot(SlotCenter, PortraitObjectCenter, PORTRAIT_CENTER_DEFAULT_POSITION);
-            EnsurePortraitSlot(SlotRight, PortraitObjectRight, PORTRAIT_RIGHT_DEFAULT_POSITION);
+            EnsurePortraitSlot(SLOT_LEFT, PORTRAIT_OBJECT_LEFT, PORTRAIT_LEFT_DEFAULT_POSITION);
+            EnsurePortraitSlot(SLOT_CENTER, PORTRAIT_OBJECT_CENTER, PORTRAIT_CENTER_DEFAULT_POSITION);
+            EnsurePortraitSlot(SLOT_RIGHT, PORTRAIT_OBJECT_RIGHT, PORTRAIT_RIGHT_DEFAULT_POSITION);
             ApplyPortraitSizeToExistingSlots();
             // 立ち絵生成で重なり順が変わるため、優先度順へ並べ直す。
             ApplyLayerOrder();
@@ -891,9 +891,9 @@ namespace KillChord.Runtime.View.OutGame.Scenario
             _portraitBySlot.Remove(slot);
             ScenarioFadeTarget? target = slot switch
             {
-                SlotLeft => ScenarioFadeTarget.PortraitLeft,
-                SlotCenter => ScenarioFadeTarget.PortraitCenter,
-                SlotRight => ScenarioFadeTarget.PortraitRight,
+                SLOT_LEFT => ScenarioFadeTarget.PortraitLeft,
+                SLOT_CENTER => ScenarioFadeTarget.PortraitCenter,
+                SLOT_RIGHT => ScenarioFadeTarget.PortraitRight,
                 _ => null,
             };
             if (target.HasValue)
@@ -974,27 +974,27 @@ namespace KillChord.Runtime.View.OutGame.Scenario
         private RectTransform ResolveLayerTargetRect(string target)
         {
             EnsurePortraitSlots();
-            if (string.Equals(target, TargetBackground, System.StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(target, TARGET_BACKGROUND, System.StringComparison.OrdinalIgnoreCase))
             {
                 return _backgroundImage != null ? _backgroundImage.rectTransform : null;
             }
 
-            if (string.Equals(target, TargetPortraitLeft, System.StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(target, TARGET_PORTRAIT_LEFT, System.StringComparison.OrdinalIgnoreCase))
             {
-                return GetPortraitRect(SlotLeft);
+                return GetPortraitRect(SLOT_LEFT);
             }
 
-            if (string.Equals(target, TargetPortraitCenter, System.StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(target, TARGET_PORTRAIT_CENTER, System.StringComparison.OrdinalIgnoreCase))
             {
-                return GetPortraitRect(SlotCenter);
+                return GetPortraitRect(SLOT_CENTER);
             }
 
-            if (string.Equals(target, TargetPortraitRight, System.StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(target, TARGET_PORTRAIT_RIGHT, System.StringComparison.OrdinalIgnoreCase))
             {
-                return GetPortraitRect(SlotRight);
+                return GetPortraitRect(SLOT_RIGHT);
             }
 
-            if (string.Equals(target, TargetText, System.StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(target, TARGET_TEXT, System.StringComparison.OrdinalIgnoreCase))
             {
                 return _dialogueRoot != null ? _dialogueRoot : _chat != null ? _chat.rectTransform : null;
             }
@@ -1217,7 +1217,7 @@ namespace KillChord.Runtime.View.OutGame.Scenario
             /// <summary> フェードの対象が設定されているか。 </summary>
             public bool IsValid => _group != null || _portraitImage != null;
             /// <summary> 再生中のフェードのモーション。 </summary>
-            public MotionHandle Handle { get; set; }
+            internal MotionHandle Handle { get; set; }
 
             /// <summary>
             ///     フェードの値を対象に反映する。

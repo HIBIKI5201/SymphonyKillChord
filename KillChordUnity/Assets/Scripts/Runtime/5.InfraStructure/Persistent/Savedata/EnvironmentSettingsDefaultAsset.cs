@@ -93,8 +93,11 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
         [SerializeField, FormerlySerializedAs("_qualityLevel"), Tooltip("初回起動時に適用するPC向けの画質プリセットのレベル")]
         private int _pcQualityLevel = DEFAULT_PC_QUALITY_LEVEL;
 
+        // モバイルのビルドだけで読むため、PC のビルドでは未使用の警告を抑える。
+#pragma warning disable CS0414
         [SerializeField, Tooltip("初回起動時に適用するモバイル（Android・iOS）向けの画質プリセットのレベル")]
         private int _mobileQualityLevel = DEFAULT_MOBILE_QUALITY_LEVEL;
+#pragma warning restore CS0414
 
         [SerializeField, Tooltip("初回起動時に適用する画面の明るさ（0～10）")]
         private int _brightness = EnvironmentSettingsData.DEFAULT_BRIGHTNESS;

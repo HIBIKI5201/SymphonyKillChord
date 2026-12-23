@@ -36,7 +36,7 @@ namespace KillChord.Runtime.Application.InGame.Enemy.Boss
         {
             if (attackDefinition == null)
             {
-                Debug.LogError("[EnemyTripleShotAttackUseCase] attackDefinition is null");
+                Debug.LogError($"[{nameof(EnemyTripleShotAttackUseCase)}] attackDefinition is null");
                 return;
             }
 

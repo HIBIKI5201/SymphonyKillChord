@@ -5,10 +5,10 @@ namespace KillChord.Runtime.View.Persistent.Input
     /// </summary>
     public static class InputMapNames
     {
-        public const string Common = "Common";
-        public const string InGame = "InGame";
-        public const string OutGame = "OutGame";
-        public const string Scenario = "Scenario";
+        public const string COMMON = "Common";
+        public const string IN_GAME = "InGame";
+        public const string OUT_GAME = "OutGame";
+        public const string SCENARIO = "Scenario";
         public const string UI = "UI";
     }
 }

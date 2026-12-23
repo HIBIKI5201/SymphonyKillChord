@@ -259,7 +259,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.SkillTree
             }
             catch (Exception exception)
             {
-                Debug.LogError($"[SkillTreeController] スキル解放データ保存失敗: {exception}");
+                Debug.LogError($"[{nameof(SkillTreeController)}] スキル解放データ保存失敗: {exception}");
                 OnUnlockSaveFailed?.Invoke();
             }
         }
@@ -278,7 +278,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.SkillTree
             if (_skillTreeStatusEntity.CurrentPoints < _costToUnlock) return;
             if (_nodesOnPath == null || _nodesOnPath.Count == 0)
             {
-                Debug.LogError($"[SkillTreeController] 解放対象ノードの取得に失敗しました。");
+                Debug.LogError($"[{nameof(SkillTreeController)}] 解放対象ノードの取得に失敗しました。");
                 return;
             }
 

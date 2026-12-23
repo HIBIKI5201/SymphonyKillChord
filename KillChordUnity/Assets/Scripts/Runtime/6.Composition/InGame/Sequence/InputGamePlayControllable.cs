@@ -25,7 +25,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
                 return;
             }
 
-            inputComposition.GetInputMapController.EnableCommonWith(InputMapNames.InGame);
+            inputComposition.GetInputMapController.EnableCommonWith(InputMapNames.IN_GAME);
         }
 
         /// <summary>
@@ -41,7 +41,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
             }
 
             // ゲームプレイ停止時は、Common(設定やポーズ)のみを有効化して他のマップは無効化する。
-            inputComposition.GetInputMapController.EnableOnly(InputMapNames.Common);
+            inputComposition.GetInputMapController.EnableOnly(InputMapNames.COMMON);
         }
 
         /// <summary>
@@ -59,7 +59,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
 
             if (_inputComposition == null)
             {
-                Debug.LogError("[InputGamePlayControllable] InputComposition の取得に失敗しました。", this);
+                Debug.LogError($"[{nameof(InputGamePlayControllable)}] InputComposition の取得に失敗しました。", this);
             }
 
             return _inputComposition;

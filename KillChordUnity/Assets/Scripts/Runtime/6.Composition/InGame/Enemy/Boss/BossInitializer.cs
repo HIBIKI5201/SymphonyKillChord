@@ -95,7 +95,6 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
         private IMusicSyncService _musicSyncService;
         private TargetSystemController _targetingSystem;
         private EnemyPools _enemyPools;
-        private bool _initialized = false;
         private bool _isModuleRegistered;
         private BossModuleContainer _moduleContainer;
 
@@ -167,7 +166,6 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
                 damageNumberPoolView,
                 damageEffectView,
                 null);
-            _initialized = true;
             return true;
         }
     }

@@ -158,7 +158,7 @@ namespace KillChord.Editor.AutoBuilder
             // プロファイルが無い場合や、現在のプロファイルを取得できない場合は中止する。
             if (profiles == null || profiles.Length == 0)
             {
-                Debug.LogError("Build Profiles are not set.");
+                Debug.LogError($"[{nameof(AutoBuildExecuter)}] Build Profiles are not set.");
                 ExitIfBatchMode(isBatchMode, exitCode: 1);
                 return;
             }
@@ -313,8 +313,7 @@ namespace KillChord.Editor.AutoBuilder
             }
 
             Debug.LogWarning(
-                $"[{nameof(AutoBuildExecuter)}] ビルドプロファイル復元時のドメインリロードでコンソールがクリアされたため、" +
-                $"直前の自動ビルドで記録されたログを再出力します。({replay.Entries.Length}件)");
+                $"[{nameof(AutoBuildExecuter)}] ビルドプロファイル復元時のドメインリロードでコンソールがクリアされたため、直前の自動ビルドで記録されたログを再出力します。({replay.Entries.Length}件)");
 
             // 記録していたログをコンソールへ出し直す。
             foreach (CapturedLogEntry entry in replay.Entries)
@@ -323,7 +322,7 @@ namespace KillChord.Editor.AutoBuilder
                     ? entry.Message
                     : $"{entry.Message}\n{entry.StackTrace}";
 
-                Debug.LogError(formatted);
+                Debug.LogError($"[{nameof(AutoBuildExecuter)}] {formatted}");
             }
 
             string resultMessage = replay.HasFailure
@@ -559,8 +558,7 @@ namespace KillChord.Editor.AutoBuilder
                         if (executePlayerBuildWaitStopwatch.Elapsed.TotalSeconds > EXTENDED_EDITOR_READY_TIMEOUT_SECONDS)
                         {
                             Debug.LogError(
-                                $"[{nameof(AutoBuildExecuter)}] BuildPlayer wait timeout exceeded {EXTENDED_EDITOR_READY_TIMEOUT_SECONDS}s : {profile.name}. " +
-                                $"isCompiling={EditorApplication.isCompiling}, isUpdating={EditorApplication.isUpdating}");
+                                $"[{nameof(AutoBuildExecuter)}] BuildPlayer wait timeout exceeded {EXTENDED_EDITOR_READY_TIMEOUT_SECONDS}s : {profile.name}. isCompiling={EditorApplication.isCompiling}, isUpdating={EditorApplication.isUpdating}");
 
                             NextSession(true);
                             return;

@@ -48,7 +48,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         {
             int targetIndex = GetInputMapIndex(inputMapId);
             Array.Clear(_requestedMaps, 0, _requestedMaps.Length);
-            _requestedMaps[GetInputMapIndex(InputMapNames.Common)] = true;
+            _requestedMaps[GetInputMapIndex(InputMapNames.COMMON)] = true;
             _requestedMaps[targetIndex] = true;
             ApplyRequestedMaps();
         }
@@ -131,10 +131,10 @@ namespace KillChord.Runtime.View.Persistent.Input
         {
             return inputMapId switch
             {
-                InputMapNames.Common => 0,
-                InputMapNames.InGame => 1,
-                InputMapNames.OutGame => 2,
-                InputMapNames.Scenario => 3,
+                InputMapNames.COMMON => 0,
+                InputMapNames.IN_GAME => 1,
+                InputMapNames.OUT_GAME => 2,
+                InputMapNames.SCENARIO => 3,
                 _ => throw new ArgumentOutOfRangeException(nameof(inputMapId), inputMapId, "不明なゲーム用入力マップです。")
             };
         }

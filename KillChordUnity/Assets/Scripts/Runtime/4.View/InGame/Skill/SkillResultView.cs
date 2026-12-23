@@ -43,7 +43,7 @@ namespace KillChord.Runtime.View.InGame.Skill
         {
             if (_skillIdText == null || _skillPatternText == null)
             {
-                Debug.LogError("[SkillResultView] TMP_Text が未設定です。", this);
+                Debug.LogError($"[{nameof(SkillResultView)}] TMP_Text が未設定です。", this);
                 enabled = false;
             }
         }

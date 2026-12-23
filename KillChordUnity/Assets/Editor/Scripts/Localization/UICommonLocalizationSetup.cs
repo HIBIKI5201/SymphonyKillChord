@@ -15,14 +15,14 @@ namespace KillChord.Editor.Localization
     public static class UICommonLocalizationSetup
     {
         /// <summary> UI共通テキストのString Table Collection名です。 </summary>
-        public const string UICommonTableName = "UICommon";
+        public const string UI_COMMON_TABLE_NAME = "UICommon";
 
         private const string LOCALIZATION_ROOT = "Assets/Localization";
         private const string LOCALES_DIRECTORY = LOCALIZATION_ROOT + "/Locales";
         private const string TABLES_DIRECTORY = LOCALIZATION_ROOT + "/Tables";
 
-        private static readonly string[] LocaleCodes = { "ja", "en" };
-        private static readonly UIEntryDefinition[] UIEntryDefinitions =
+        private static readonly string[] LOCALE_CODES = { "ja", "en" };
+        private static readonly UIEntryDefinition[] UI_ENTRY_DEFINITIONS =
         {
             new("ui.title.menu.data_reset", "データリセット", "Reset Data"),
             new("ui.title.menu.credit", "クレジット", "Credits"),
@@ -136,7 +136,7 @@ namespace KillChord.Editor.Localization
 
             Debug.Log(
                 $"[{nameof(UICommonLocalizationSetup)}] セットアップが完了しました。"
-                + $" ロケール: {string.Join(", ", LocaleCodes)}、UI共通テキスト: {registeredEntryCount}件。");
+                + $" ロケール: {string.Join(", ", LOCALE_CODES)}、UI共通テキスト: {registeredEntryCount}件。");
         }
 
         /// <summary>
@@ -145,8 +145,8 @@ namespace KillChord.Editor.Localization
         /// <returns> UI共通テキストのテーブルで使用するロケール一覧です。 </returns>
         private static IReadOnlyList<Locale> EnsureLocales()
         {
-            var locales = new List<Locale>(LocaleCodes.Length);
-            foreach (string localeCode in LocaleCodes)
+            var locales = new List<Locale>(LOCALE_CODES.Length);
+            foreach (string localeCode in LOCALE_CODES)
             {
                 Locale locale = LocalizationEditorSettings.GetLocale(localeCode);
                 if (locale == null)
@@ -172,17 +172,17 @@ namespace KillChord.Editor.Localization
         {
             // テーブルコレクションが無ければ作成する。
             StringTableCollection collection = LocalizationEditorSettings.GetStringTableCollection(
-                UICommonTableName);
+                UI_COMMON_TABLE_NAME);
             if (collection == null)
             {
                 collection = LocalizationEditorSettings.CreateStringTableCollection(
-                    UICommonTableName,
+                    UI_COMMON_TABLE_NAME,
                     TABLES_DIRECTORY,
                     locales.ToList());
             }
 
             // 各キーについて、空のロケールだけ既定の文言を入れる。入力済みの文言は上書きしない。
-            foreach (UIEntryDefinition definition in UIEntryDefinitions)
+            foreach (UIEntryDefinition definition in UI_ENTRY_DEFINITIONS)
             {
                 SharedTableData.SharedTableEntry sharedEntry = collection.SharedData.GetEntry(definition.Key)
                     ?? collection.SharedData.AddKey(definition.Key);
@@ -212,7 +212,7 @@ namespace KillChord.Editor.Localization
             EditorUtility.SetDirty(collection);
             EditorUtility.SetDirty(collection.SharedData);
             LocalizationEditorSettings.EditorEvents.RaiseCollectionModified(null, collection);
-            return UIEntryDefinitions.Length;
+            return UI_ENTRY_DEFINITIONS.Length;
         }
 
         /// <summary>

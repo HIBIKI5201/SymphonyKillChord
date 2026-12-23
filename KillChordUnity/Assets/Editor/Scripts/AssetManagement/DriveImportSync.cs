@@ -17,17 +17,17 @@ namespace KillChord.Editor.AssetManagement
     /// </summary>
     internal static class DriveImportSync
     {
-        private static bool isRunning;
-        private static CancellationTokenSource cts;
+        private static bool _isRunning;
+        private static CancellationTokenSource _cts;
 
         /// <summary>
         ///     実行中の同期をキャンセルする。
         /// </summary>
         public static void Cancel()
         {
-            if (isRunning && cts != null)
+            if (_isRunning && _cts != null)
             {
-                cts.Cancel();
+                _cts.Cancel();
             }
         }
 
@@ -38,7 +38,7 @@ namespace KillChord.Editor.AssetManagement
         [MenuItem(ToolConst.TOOLS_PATH + nameof(DriveImportSync) + "/Sync Now")]
         public static async void SyncNow()
         {
-            if (isRunning)
+            if (_isRunning)
             {
                 EditorUtility.DisplayDialog(
                     "Drive Import",
@@ -48,8 +48,8 @@ namespace KillChord.Editor.AssetManagement
                 return;
             }
 
-            isRunning = true;
-            cts = new CancellationTokenSource();
+            _isRunning = true;
+            _cts = new CancellationTokenSource();
             DriveImportSyncWindow.StartSync();
             DriveImportSyncWindow.Log("同期開始");
             var importedAssets = new HashSet<string>();
@@ -67,7 +67,7 @@ namespace KillChord.Editor.AssetManagement
                 {
                     const string msg =
                         "[DriveImport] Service AccountのJSON鍵が未設定です。Project Settings > Drive Import で設定してください。";
-                    Debug.LogError(msg);
+                    Debug.LogError($"[{nameof(DriveImportSync)}] {msg}");
                     DriveImportSyncWindow.Error(msg);
                     return;
                 }
@@ -75,7 +75,7 @@ namespace KillChord.Editor.AssetManagement
                 if (secrets.sourceFolders == null || secrets.sourceFolders.Count == 0)
                 {
                     const string msg = "[DriveImport] 取得元フォルダが未設定です。Project Settings > Drive Import で追加してください。";
-                    Debug.LogError(msg);
+                    Debug.LogError($"[{nameof(DriveImportSync)}] {msg}");
                     DriveImportSyncWindow.Error(msg);
                     return;
                 }
@@ -89,14 +89,14 @@ namespace KillChord.Editor.AssetManagement
                 catch (InvalidOperationException e)
                 {
                     const string prefix = "[DriveImport]";
-                    Debug.LogError($"{prefix} 認証情報の取得に失敗しました: {e.Message}\n{e.StackTrace}");
+                    Debug.LogError($"[{nameof(DriveImportSync)}] {prefix} 認証情報の取得に失敗しました: {e.Message}\n{e.StackTrace}");
                     DriveImportSyncWindow.Error($"{prefix} 認証情報の取得に失敗しました: {e.Message}");
                     return;
                 }
                 catch (Exception e)
                 {
                     const string prefix = "[DriveImport]";
-                    Debug.LogError($"{prefix} 予期しないエラーで認証に失敗しました: {e.Message}\n{e.StackTrace}");
+                    Debug.LogError($"[{nameof(DriveImportSync)}] {prefix} 予期しないエラーで認証に失敗しました: {e.Message}\n{e.StackTrace}");
                     DriveImportSyncWindow.Error($"{prefix} 予期しないエラーが発生しました: {e.Message}");
                     return;
                 }
@@ -109,7 +109,7 @@ namespace KillChord.Editor.AssetManagement
                     {
                         const string msg = "[DriveImport] folderId未設定の項目をスキップしました。";
 
-                        Debug.LogWarning(msg);
+                        Debug.LogWarning($"[{nameof(DriveImportSync)}] {msg}");
                         DriveImportSyncWindow.Warning(msg);
                         continue;
                     }
@@ -119,7 +119,7 @@ namespace KillChord.Editor.AssetManagement
                         var msg =
                             $"[DriveImport] 配置先パスが不正です(Assets/配下を指定してください): {sourceFolder.destinationPath}";
 
-                        Debug.LogError(msg);
+                        Debug.LogError($"[{nameof(DriveImportSync)}] {msg}");
                         DriveImportSyncWindow.Error(msg);
                         continue;
                     }
@@ -131,19 +131,19 @@ namespace KillChord.Editor.AssetManagement
 
                     try
                     {
-                        await CollectFilesAsync(sourceFolder.folderId, destinationAbsRoot, settings, credential, queue, cts.Token);
+                        await CollectFilesAsync(sourceFolder.folderId, destinationAbsRoot, settings, credential, queue, _cts.Token);
                     }
                     catch (OperationCanceledException)
                     {
                         const string prefix = "[DriveImport]";
-                        Debug.LogWarning($"{prefix} 同期がキャンセルされました。");
+                        Debug.LogWarning($"[{nameof(DriveImportSync)}] {prefix} 同期がキャンセルされました。");
                         DriveImportSyncWindow.Warning($"{prefix} 同期がキャンセルされました。");
                         break;
                     }
                     catch (Exception e)
                     {
                         const string prefix = "[DriveImport]";
-                        Debug.LogError($"{prefix} フォルダ取得中にエラーが発生しました: {e.Message}\n{e.StackTrace}");
+                        Debug.LogError($"[{nameof(DriveImportSync)}] {prefix} フォルダ取得中にエラーが発生しました: {e.Message}\n{e.StackTrace}");
                         DriveImportSyncWindow.Error($"{prefix} フォルダ取得中にエラーが発生しました: {e.Message}");
                         continue;
                     }
@@ -174,8 +174,8 @@ namespace KillChord.Editor.AssetManagement
 
                         try
                         {
-                            cts.Token.ThrowIfCancellationRequested();
-                            await DriveApiClient.DownloadFileAsync(node.Id, credential, absPath, cts.Token);
+                            _cts.Token.ThrowIfCancellationRequested();
+                            await DriveApiClient.DownloadFileAsync(node.Id, credential, absPath, _cts.Token);
                             manifest.SetModifiedTime(node.Id, node.ModifiedTime);
                             string assetPath = FileUtil.GetProjectRelativePath(absPath);
 
@@ -191,7 +191,7 @@ namespace KillChord.Editor.AssetManagement
                         catch (OperationCanceledException)
                         {
                             const string prefix = "[DriveImport]";
-                            Debug.LogWarning($"{prefix} ダウンロード中断: {node.Name}");
+                            Debug.LogWarning($"[{nameof(DriveImportSync)}] {prefix} ダウンロード中断: {node.Name}");
                             DriveImportSyncWindow.Warning($"{prefix} ダウンロード中断: {node.Name}");
                             return;
                         }
@@ -199,7 +199,7 @@ namespace KillChord.Editor.AssetManagement
                         {
                             totalFailed++;
                             const string prefix = "[DriveImport]";
-                            Debug.LogError($"{prefix} ダウンロード失敗 [{node.Name}]: {e.Message}\n{e.StackTrace}");
+                            Debug.LogError($"[{nameof(DriveImportSync)}] {prefix} ダウンロード失敗 [{node.Name}]: {e.Message}\n{e.StackTrace}");
                             DriveImportSyncWindow.Error($"{prefix} ダウンロード失敗 [{node.Name}]: {e.Message}");
                         }
                     }
@@ -209,16 +209,16 @@ namespace KillChord.Editor.AssetManagement
             {
                 const string prefix = "[DriveImport]";
                 var msg = $"{prefix} 同期中に予期しないエラーが発生しました: {e.Message}";
-                Debug.LogError($"{msg}\n{e.StackTrace}");
+                Debug.LogError($"[{nameof(DriveImportSync)}] {msg}\n{e.StackTrace}");
                 DriveImportSyncWindow.Error(msg);
             }
 
             finally
             {
                 // 同期の状態を戻し、ダウンロードしたアセットをまとめてインポートする。
-                isRunning = false;
-                cts?.Dispose();
-                cts = null;
+                _isRunning = false;
+                _cts?.Dispose();
+                _cts = null;
 
                 DriveImportManifest.instance.Persist();
                 
@@ -300,8 +300,7 @@ namespace KillChord.Editor.AssetManagement
                     if (IsScriptFile(node.Name))
                     {
                         Debug.LogWarning(
-                            $"[{nameof(DriveImportSync)}] Driveにスクリプトが置かれているため同期しません。" +
-                            $"コードはリポジトリで管理してください。File: {node.Name}, Folder: {localFolderAbsPath}");
+                            $"[{nameof(DriveImportSync)}] Driveにスクリプトが置かれているため同期しません。コードはリポジトリで管理してください。File: {node.Name}, Folder: {localFolderAbsPath}");
                         continue;
                     }
 
@@ -408,7 +407,7 @@ namespace KillChord.Editor.AssetManagement
                 }
                 catch (ArgumentException e)
                 {
-                    Debug.LogWarning($"[DriveImport] 無効なパターンをスキップしました: {p.pattern} ({e.Message})");
+                    Debug.LogWarning($"[{nameof(DriveImportSync)}] 無効なパターンをスキップしました: {p.pattern} ({e.Message})");
                 }
             }
 

@@ -41,17 +41,17 @@ namespace KillChord.Runtime.Adaptor.Persistent.Load
         /// <summary>
         ///     ロード画面を表示するときに通知するイベント。
         /// </summary>
-        public event Action LoadingStarted;
+        public event Action OnLoadingStarted;
 
         /// <summary>
         ///     ロード進捗が変更されたときに通知するイベント。
         /// </summary>
-        public event Action<float> LoadingProgressChanged;
+        public event Action<float> OnLoadingProgressChanged;
 
         /// <summary>
         ///     ロード処理が終了したときに通知するイベント。
         /// </summary>
-        public event Action<bool> LoadingCompleted;
+        public event Action<bool> OnLoadingCompleted;
 
         /// <summary>
         ///     正常終了の前に、ロード画面の上を暗転させ始めるときに通知するイベント。
@@ -94,8 +94,8 @@ namespace KillChord.Runtime.Adaptor.Persistent.Load
             _activeSession = new LoadingSession(this);
             _currentProgress = 0f;
 
-            LoadingStarted?.Invoke();
-            LoadingProgressChanged?.Invoke(_currentProgress);
+            OnLoadingStarted?.Invoke();
+            OnLoadingProgressChanged?.Invoke(_currentProgress);
 
             return _activeSession;
         }
@@ -140,7 +140,7 @@ namespace KillChord.Runtime.Adaptor.Persistent.Load
             }
 
             _currentProgress = clampedProgress;
-            LoadingProgressChanged?.Invoke(_currentProgress);
+            OnLoadingProgressChanged?.Invoke(_currentProgress);
         }
 
         /// <summary>
@@ -160,11 +160,11 @@ namespace KillChord.Runtime.Adaptor.Persistent.Load
             if (success)
             {
                 _currentProgress = 1f;
-                LoadingProgressChanged?.Invoke(1f);
+                OnLoadingProgressChanged?.Invoke(1f);
             }
 
             _activeSession = null;
-            LoadingCompleted?.Invoke(success);
+            OnLoadingCompleted?.Invoke(success);
         }
 
         /// <summary>

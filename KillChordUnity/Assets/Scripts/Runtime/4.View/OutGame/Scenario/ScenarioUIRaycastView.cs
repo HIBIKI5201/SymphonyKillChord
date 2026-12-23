@@ -47,7 +47,7 @@ namespace KillChord.Runtime.View.OutGame.Scenario
 
             for (int i = 0; i < _results.Count; i++)
             {
-                if (_results[i].gameObject.CompareTag(ScenarioIgnoreTag))
+                if (_results[i].gameObject.CompareTag(SCENARIO_IGNORE_TAG))
                 {
                     return true;
                 }
@@ -56,7 +56,7 @@ namespace KillChord.Runtime.View.OutGame.Scenario
             return false;
         }
 
-        private const string ScenarioIgnoreTag = "ScenarioIgnore";
+        private const string SCENARIO_IGNORE_TAG = "ScenarioIgnore";
         private readonly List<RaycastResult> _results = new();
     }
 }

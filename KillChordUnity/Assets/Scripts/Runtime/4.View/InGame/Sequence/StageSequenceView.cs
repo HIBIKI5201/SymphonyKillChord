@@ -24,7 +24,7 @@ namespace KillChord.Runtime.View.InGame.Sequence
 
             if (_stageStartDirector == null)
             {
-                Debug.LogWarning("PlayableDirectorが設定されていません。");
+                Debug.LogWarning($"[{nameof(StageSequenceView)}] PlayableDirectorが設定されていません。");
 
                 onCompleted?.Invoke();
                 return;
@@ -167,7 +167,7 @@ namespace KillChord.Runtime.View.InGame.Sequence
         {
             if (director == null)
             {
-                Debug.LogWarning("PlayableDirectorが設定されていません。");
+                Debug.LogWarning($"[{nameof(StageSequenceView)}] PlayableDirectorが設定されていません。");
                 return;
             }
 

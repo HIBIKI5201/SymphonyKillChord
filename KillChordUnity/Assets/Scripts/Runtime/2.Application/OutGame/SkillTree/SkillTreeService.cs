@@ -58,7 +58,7 @@ namespace KillChord.Runtime.Application.OutGame.SkillTree
 
             if (!_skillNodeEntityDict.TryGetValue(nodeId, out SkillNodeEntity node))
             {
-                Debug.LogWarning($"[SkillTreeService] ノードID {nodeId} が見つかりません。");
+                Debug.LogWarning($"[{nameof(SkillTreeService)}] ノードID {nodeId} が見つかりません。");
                 return -1;
             }
             // 強化上限に達している場合は支払うコストがないため探索終了する。

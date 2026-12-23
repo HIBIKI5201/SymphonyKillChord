@@ -122,8 +122,7 @@ namespace KillChord.Runtime.View.InGame.Sequence
             if (_config == null)
             {
                 Debug.LogError(
-                    $"[{nameof(StageStartFadeView)}] "
-                    + $"{nameof(_config)} が設定されていません。",
+                    $"[{nameof(StageStartFadeView)}] {nameof(_config)} が設定されていません。",
                     this);
                 return false;
             }
@@ -131,8 +130,7 @@ namespace KillChord.Runtime.View.InGame.Sequence
             if (_canvasGroup == null)
             {
                 Debug.LogError(
-                    $"[{nameof(StageStartFadeView)}] "
-                    + $"{nameof(_canvasGroup)} が設定されていません。",
+                    $"[{nameof(StageStartFadeView)}] {nameof(_canvasGroup)} が設定されていません。",
                     this);
                 return false;
             }

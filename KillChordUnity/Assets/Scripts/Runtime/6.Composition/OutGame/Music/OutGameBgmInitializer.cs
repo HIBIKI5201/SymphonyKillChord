@@ -45,8 +45,7 @@ namespace KillChord.Runtime.Composition.OutGame.Music
                 || moduleContainer?.CuePlayer == null)
             {
                 Debug.LogError(
-                    $"[{nameof(OutGameBgmInitializer)}] " +
-                    $"{nameof(MusicPlayerModuleContainer)}を取得できませんでした。",
+                    $"[{nameof(OutGameBgmInitializer)}] {nameof(MusicPlayerModuleContainer)}を取得できませんでした。",
                     this);
                 return false;
             }

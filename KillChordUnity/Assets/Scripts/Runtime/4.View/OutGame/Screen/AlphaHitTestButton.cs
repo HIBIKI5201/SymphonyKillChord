@@ -11,8 +11,11 @@ namespace KillChord.Runtime.View.OutGame.Screen
     public partial class AlphaHitTestButton : Button
     {
         /// <summary> 当たり判定とみなすアルファ値の閾値です。 </summary>
+        // UxmlAttribute はUI Builderから値を設定するためにpublic setを必要とする。
+#pragma warning disable SKC0004
         [UxmlAttribute]
         public float AlphaThreshold { get; set; } = DEFAULT_ALPHA_THRESHOLD;
+#pragma warning restore SKC0004
 
         /// <summary>
         ///     背景画像のアルファ値を参照して、指定座標が不透明ピクセル上にあるかどうかを判定します。

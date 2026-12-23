@@ -26,7 +26,7 @@ namespace KillChord.Runtime.View.OutGame.Navigation
         public const string INITIAL_FOCUS_CLASS_NAME = "initial-focus";
 
         /// <summary> ナビゲーション可能な要素のフォーカスを入力状態に合わせるコールバックです。 </summary>
-        private static readonly EventCallback<FocusEvent> s_navigableFocusCallback = HandleNavigableFocus;
+        private static readonly EventCallback<FocusEvent> NAVIGABLE_FOCUS_CALLBACK = HandleNavigableFocus;
 
         /// <summary>
         ///     ナビゲーション可能な要素がフォーカスを得たことを入力状態の管理へ伝えます。
@@ -124,7 +124,7 @@ namespace KillChord.Runtime.View.OutGame.Navigation
 
             // ポインター操作中のフォーカスは :hover と装飾が重なるため、共通の仕組みで外す。
             // 同じデリゲートの二重登録は UI Toolkit 側で無視される。
-            element.RegisterCallback(s_navigableFocusCallback);
+            element.RegisterCallback(NAVIGABLE_FOCUS_CALLBACK);
             return element;
         }
 

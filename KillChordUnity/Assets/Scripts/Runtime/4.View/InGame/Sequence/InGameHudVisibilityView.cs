@@ -24,7 +24,7 @@ namespace KillChord.Runtime.View.InGame.Sequence
         {
             if (_hudCanvases == null || _hudCanvases.Length == 0)
             {
-                Debug.LogWarning($"{nameof(InGameHudVisibilityView)}: 表示を切り替えるCanvasが設定されていません。", this);
+                Debug.LogWarning($"[{nameof(InGameHudVisibilityView)}] 表示を切り替えるCanvasが設定されていません。", this);
             }
         }
 

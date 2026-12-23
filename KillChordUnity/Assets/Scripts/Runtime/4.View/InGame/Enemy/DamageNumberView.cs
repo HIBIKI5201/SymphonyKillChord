@@ -27,7 +27,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
 
             if (_damageText == null)
             {
-                Debug.LogError("[DamageNumberView] TMP_Text が未設定です。", this);
+                Debug.LogError($"[{nameof(DamageNumberView)}] TMP_Text が未設定です。", this);
                 Complete();
                 return;
             }
@@ -94,7 +94,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
 
             if (style == null)
             {
-                Debug.LogError($"[DamageNumberView] ダメージ種類 {type} に対応するスタイルが設定されていません。", this);
+                Debug.LogError($"[{nameof(DamageNumberView)}] ダメージ種類 {type} に対応するスタイルが設定されていません。", this);
                 HideBackground();
                 return;
             }
@@ -197,7 +197,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
                     break;
 
                 default:
-                    Debug.LogError($"[DamageNumberView] 不正な ExitType が設定されています。: {_exitType}", this);
+                    Debug.LogError($"[{nameof(DamageNumberView)}] 不正な ExitType が設定されています。: {_exitType}", this);
                     break;
             }
         }

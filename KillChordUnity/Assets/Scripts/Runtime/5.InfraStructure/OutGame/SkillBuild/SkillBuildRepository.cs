@@ -232,7 +232,7 @@ namespace KillChord.Runtime.InfraStructure.OutGame.SkillBuild
 
                 if (!_skillRepository.TryGetSkill(new SkillId(skillId), out var skillData))
                 {
-                    Debug.LogWarning($"スキル ID '{skillId}' に対応する SkillTemplate が見つかりませんでした。");
+                    Debug.LogWarning($"[{nameof(SkillBuildRepository)}] スキル ID '{skillId}' に対応する SkillTemplate が見つかりませんでした。");
                     _equippedSkills.Add(default);
                     continue;
                 }

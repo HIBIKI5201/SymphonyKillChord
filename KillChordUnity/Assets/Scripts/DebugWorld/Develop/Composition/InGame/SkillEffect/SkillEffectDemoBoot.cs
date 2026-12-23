@@ -154,7 +154,7 @@ namespace KillChord.Develop.Composition.InGame.SkillEffect
         private List<IInGameInitializationModule> ResolveModules()
         {
             IEnumerable<InGameInitializationModuleBase> sourceModules = _collectsModulesInScene
-                ? FindObjectsByType<InGameInitializationModuleBase>(FindObjectsSortMode.None)
+                ? FindObjectsByType<InGameInitializationModuleBase>()
                 : _modules ?? Array.Empty<InGameInitializationModuleBase>();
 
             return sourceModules

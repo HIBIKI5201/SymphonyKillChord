@@ -95,8 +95,8 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
 
             if (!_isLoadingSubscribed)
             {
-                _loadingScreenController.LoadingStarted += HandleLoadingStarted;
-                _loadingScreenController.LoadingCompleted += HandleLoadingCompleted;
+                _loadingScreenController.OnLoadingStarted += HandleLoadingStarted;
+                _loadingScreenController.OnLoadingCompleted += HandleLoadingCompleted;
                 _isLoadingSubscribed = true;
             }
 
@@ -110,8 +110,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
                 else
                 {
                     Debug.LogWarning(
-                        $"[{nameof(ScreenInitializer)}] PlayerInputViewを取得できませんでした。"
-                        + "コントローラーのOptionボタンでの設定画面表示は無効になります。",
+                        $"[{nameof(ScreenInitializer)}] PlayerInputViewを取得できませんでした。コントローラーのOptionボタンでの設定画面表示は無効になります。",
                         this);
                 }
             }
@@ -126,7 +125,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
             // ホーム画面初回表示時点でOutGame入力マップ(Submit/Cancel)を有効化する。
             // 出撃/シナリオ復帰時のみ有効化されていたため、それらを経由しない初回起動時は
             // コントローラー/キーボードのCancel(Bボタン/Esc)が機能しなかった。
-            inputComposition.GetInputMapController.EnableCommonWith(InputMapNames.OutGame);
+            inputComposition.GetInputMapController.EnableCommonWith(InputMapNames.OUT_GAME);
 
             ApplyInteractionEnabled(!_loadingScreenController.IsLoading);
             if (!Manuscript.IsLoaded<SaveData>()
@@ -216,8 +215,8 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
         {
             if (_isLoadingSubscribed && _loadingScreenController != null)
             {
-                _loadingScreenController.LoadingStarted -= HandleLoadingStarted;
-                _loadingScreenController.LoadingCompleted -= HandleLoadingCompleted;
+                _loadingScreenController.OnLoadingStarted -= HandleLoadingStarted;
+                _loadingScreenController.OnLoadingCompleted -= HandleLoadingCompleted;
             }
 
             _isLoadingSubscribed = false;
@@ -638,9 +637,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
                 _isSceneTransitioning = false;
 
                 Debug.LogError(
-                    $"[{nameof(ScreenInitializer)}] " +
-                    "インゲームシーンへの遷移に失敗しました。" +
-                    $" SceneName: {targetSceneName}",
+                    $"[{nameof(ScreenInitializer)}] インゲームシーンへの遷移に失敗しました。 SceneName: {targetSceneName}",
                     this);
             }
             catch (OperationCanceledException)
@@ -706,8 +703,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
                 }
 
                 Debug.LogError(
-                    $"[{nameof(ScreenInitializer)}] タイトル画面への遷移に失敗しました。"
-                    + $" SceneName: {titleSceneName}");
+                    $"[{nameof(ScreenInitializer)}] タイトル画面への遷移に失敗しました。 SceneName: {titleSceneName}");
             }
             catch (OperationCanceledException)
             {

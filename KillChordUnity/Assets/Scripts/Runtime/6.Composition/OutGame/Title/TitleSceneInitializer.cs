@@ -151,14 +151,14 @@ namespace KillChord.Runtime.Composition.OutGame.Title
         {
             if (_uiDocument == null)
             {
-                Debug.LogError($"{nameof(TitleSceneInitializer)}: UI Document が設定されていません。");
+                Debug.LogError($"[{nameof(TitleSceneInitializer)}] UI Document が設定されていません。");
                 return false;
             }
 
             var root = _uiDocument.rootVisualElement;
             if (root == null)
             {
-                Debug.LogError($"{nameof(TitleSceneInitializer)}: Root VisualElement が null です。");
+                Debug.LogError($"[{nameof(TitleSceneInitializer)}] Root VisualElement が null です。");
                 return false;
             }
 
@@ -182,7 +182,7 @@ namespace KillChord.Runtime.Composition.OutGame.Title
 
             if (!Partitura.TryGet(out _outGameUIEvent))
             {
-                Debug.LogError($"{nameof(TitleSceneInitializer)}: OutGameUIEvent が Partitura に登録されていません。");
+                Debug.LogError($"[{nameof(TitleSceneInitializer)}] OutGameUIEvent が Partitura に登録されていません。");
                 return false;
             }
 
@@ -192,7 +192,7 @@ namespace KillChord.Runtime.Composition.OutGame.Title
                     out _audioSettingsContainer,
                     out _environmentSettingsContainer))
             {
-                Debug.LogError($"{nameof(TitleSceneInitializer)}: Partitura から必要なインスタンスを取得できませんでした。");
+                Debug.LogError($"[{nameof(TitleSceneInitializer)}] Partitura から必要なインスタンスを取得できませんでした。");
                 return false;
             }
 
@@ -209,19 +209,19 @@ namespace KillChord.Runtime.Composition.OutGame.Title
             var creditRoot = root.Q<VisualElement>(CREDIT_SCREEN_NAME);
             if (titleRoot == null)
             {
-                Debug.LogError($"{nameof(TitleSceneInitializer)}: タイトル画面のルート VisualElement が見つかりません。{TITLE_SCREEN_NAME}");
+                Debug.LogError($"[{nameof(TitleSceneInitializer)}] タイトル画面のルート VisualElement が見つかりません。{TITLE_SCREEN_NAME}");
                 return false;
             }
 
             if (menuRoot == null)
             {
-                Debug.LogError($"{nameof(TitleSceneInitializer)}: メニュー画面のルート VisualElement が見つかりません。{MENU_SCREEN_NAME}");
+                Debug.LogError($"[{nameof(TitleSceneInitializer)}] メニュー画面のルート VisualElement が見つかりません。{MENU_SCREEN_NAME}");
                 return false;
             }
 
             if (creditRoot == null)
             {
-                Debug.LogError($"{nameof(TitleSceneInitializer)}: クレジット画面のルート VisualElement が見つかりません。{CREDIT_SCREEN_NAME}");
+                Debug.LogError($"[{nameof(TitleSceneInitializer)}] クレジット画面のルート VisualElement が見つかりません。{CREDIT_SCREEN_NAME}");
                 return false;
             }
 
@@ -246,8 +246,7 @@ namespace KillChord.Runtime.Composition.OutGame.Title
             else
             {
                 Debug.LogWarning(
-                    $"{nameof(TitleSceneInitializer)}: PlayerInputView が Partitura に登録されていません。"
-                    + " Optionsボタンでのオプション表示は無効になります。");
+                    $"[{nameof(TitleSceneInitializer)}] PlayerInputView が Partitura に登録されていません。 Optionsボタンでのオプション表示は無効になります。");
             }
 
             CreditScreenView creditScreenView = new(creditRoot, _outGameUIEvent, creditNavgationScope);
@@ -317,8 +316,8 @@ namespace KillChord.Runtime.Composition.OutGame.Title
 
             if (!_isLoadingSubscribed)
             {
-                _loadingScreenController.LoadingStarted += HandleLoadingStarted;
-                _loadingScreenController.LoadingCompleted += HandleLoadingCompleted;
+                _loadingScreenController.OnLoadingStarted += HandleLoadingStarted;
+                _loadingScreenController.OnLoadingCompleted += HandleLoadingCompleted;
                 _isLoadingSubscribed = true;
             }
 
@@ -502,8 +501,8 @@ namespace KillChord.Runtime.Composition.OutGame.Title
         {
             if (_isLoadingSubscribed && _loadingScreenController != null)
             {
-                _loadingScreenController.LoadingStarted -= HandleLoadingStarted;
-                _loadingScreenController.LoadingCompleted -= HandleLoadingCompleted;
+                _loadingScreenController.OnLoadingStarted -= HandleLoadingStarted;
+                _loadingScreenController.OnLoadingCompleted -= HandleLoadingCompleted;
             }
 
             _isLoadingSubscribed = false;
@@ -528,19 +527,19 @@ namespace KillChord.Runtime.Composition.OutGame.Title
 
             if (!Partitura.TryGet(out sceneTransitionController))
             {
-                Debug.LogError($"{nameof(TitleSceneInitializer)}: SceneTransitionController が Partitura に登録されていません。");
+                Debug.LogError($"[{nameof(TitleSceneInitializer)}] SceneTransitionController が Partitura に登録されていません。");
                 return false;
             }
 
             if (!Partitura.TryGet(out audioSettingsContainer))
             {
-                Debug.LogError($"{nameof(TitleSceneInitializer)}: AudioSettingsModuleContainer が Partitura に登録されていません。");
+                Debug.LogError($"[{nameof(TitleSceneInitializer)}] AudioSettingsModuleContainer が Partitura に登録されていません。");
                 return false;
             }
 
             if (!Partitura.TryGet(out environmentSettingsContainer))
             {
-                Debug.LogError($"{nameof(TitleSceneInitializer)}: EnvironmentSettingsModuleContainer が Partitura に登録されていません。");
+                Debug.LogError($"[{nameof(TitleSceneInitializer)}] EnvironmentSettingsModuleContainer が Partitura に登録されていません。");
                 return false;
             }
 
@@ -1070,7 +1069,7 @@ namespace KillChord.Runtime.Composition.OutGame.Title
             }
             catch (Exception ex)
             {
-                Debug.LogError($"{nameof(TitleSceneInitializer)}: 引き継ぐ設定の再保存中にエラーが発生しました。{ex.Message}");
+                Debug.LogError($"[{nameof(TitleSceneInitializer)}] 引き継ぐ設定の再保存中にエラーが発生しました。{ex.Message}");
             }
         }
 
@@ -1095,7 +1094,7 @@ namespace KillChord.Runtime.Composition.OutGame.Title
             }
             catch (Exception ex)
             {
-                Debug.LogError($"{nameof(TitleSceneInitializer)}: セーブデータのロード中にエラーが発生しました。{ex.Message}");
+                Debug.LogError($"[{nameof(TitleSceneInitializer)}] セーブデータのロード中にエラーが発生しました。{ex.Message}");
                 return null;
             }
         }

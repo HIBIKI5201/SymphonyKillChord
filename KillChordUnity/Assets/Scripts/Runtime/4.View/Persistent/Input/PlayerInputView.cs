@@ -338,7 +338,7 @@ namespace KillChord.Runtime.View.Persistent.Input
 
             if (action == null)
             {
-                Debug.LogError($"Unsupported actionId: {actionId}");
+                Debug.LogError($"[{nameof(PlayerInputView)}] Unsupported actionId: {actionId}");
                 return;
             }
 
@@ -494,7 +494,7 @@ namespace KillChord.Runtime.View.Persistent.Input
             }
             else
             {
-                Debug.LogError("PlayerInputコンポーネントが見つかりませんでした。");
+                Debug.LogError($"[{nameof(PlayerInputView)}] PlayerInputコンポーネントが見つかりませんでした。");
                 return;
             }
 
@@ -553,21 +553,21 @@ namespace KillChord.Runtime.View.Persistent.Input
         {
             InputActionAsset actions = _playerInput.actions;
 
-            _optionAction = actions.FindAction($"{InputMapNames.Common}/{OPTION_ACTION_NAME}", true);
-            _submitAction = actions.FindAction($"{InputMapNames.OutGame}/{SUBMIT_ACTION_NAME}", true);
-            _cancelAction = actions.FindAction($"{InputMapNames.OutGame}/{CANCEL_ACTION_NAME}", true);
-            _dodgeAction = actions.FindAction($"{InputMapNames.InGame}/{DODGE_ACTION_NAME}", true);
-            _attackAction = actions.FindAction($"{InputMapNames.InGame}/{ATTACK_ACTION_NAME}", true);
-            _moveAction = actions.FindAction($"{InputMapNames.InGame}/{MOVE_ACTION_NAME}", true);
-            _lookAction = actions.FindAction($"{InputMapNames.InGame}/{LOOK_ACTION_NAME}", true);
-            _lockOnAction = actions.FindAction($"{InputMapNames.InGame}/{LOCK_ON_ACTION_NAME}", true);
-            _lockOnSelectAction = actions.FindAction($"{InputMapNames.InGame}/{LOCK_ON_SELECT_ACTION_NAME}", true);
-            _scenarioAdvanceAction = actions.FindAction($"{InputMapNames.Scenario}/{SCENARIO_ADVANCE_ACTION_NAME}", true);
-            _scenarioFastForwardAction = actions.FindAction($"{InputMapNames.Scenario}/{SCENARIO_FAST_FORWARD_ACTION_NAME}", true);
-            _scenarioPauseAction = actions.FindAction($"{InputMapNames.Scenario}/{SCENARIO_PAUSE_ACTION_NAME}", true);
-            _scenarioSkipAction = actions.FindAction($"{InputMapNames.Scenario}/{SCENARIO_SKIP_ACTION_NAME}", true);
-            _scenarioAutoAction = actions.FindAction($"{InputMapNames.Scenario}/{SCENARIO_AUTO_ACTION_NAME}", true);
-            _scenarioHideUIAction = actions.FindAction($"{InputMapNames.Scenario}/{SCENARIO_HIDE_UI_ACTION_NAME}", true);
+            _optionAction = actions.FindAction($"{InputMapNames.COMMON}/{OPTION_ACTION_NAME}", true);
+            _submitAction = actions.FindAction($"{InputMapNames.OUT_GAME}/{SUBMIT_ACTION_NAME}", true);
+            _cancelAction = actions.FindAction($"{InputMapNames.OUT_GAME}/{CANCEL_ACTION_NAME}", true);
+            _dodgeAction = actions.FindAction($"{InputMapNames.IN_GAME}/{DODGE_ACTION_NAME}", true);
+            _attackAction = actions.FindAction($"{InputMapNames.IN_GAME}/{ATTACK_ACTION_NAME}", true);
+            _moveAction = actions.FindAction($"{InputMapNames.IN_GAME}/{MOVE_ACTION_NAME}", true);
+            _lookAction = actions.FindAction($"{InputMapNames.IN_GAME}/{LOOK_ACTION_NAME}", true);
+            _lockOnAction = actions.FindAction($"{InputMapNames.IN_GAME}/{LOCK_ON_ACTION_NAME}", true);
+            _lockOnSelectAction = actions.FindAction($"{InputMapNames.IN_GAME}/{LOCK_ON_SELECT_ACTION_NAME}", true);
+            _scenarioAdvanceAction = actions.FindAction($"{InputMapNames.SCENARIO}/{SCENARIO_ADVANCE_ACTION_NAME}", true);
+            _scenarioFastForwardAction = actions.FindAction($"{InputMapNames.SCENARIO}/{SCENARIO_FAST_FORWARD_ACTION_NAME}", true);
+            _scenarioPauseAction = actions.FindAction($"{InputMapNames.SCENARIO}/{SCENARIO_PAUSE_ACTION_NAME}", true);
+            _scenarioSkipAction = actions.FindAction($"{InputMapNames.SCENARIO}/{SCENARIO_SKIP_ACTION_NAME}", true);
+            _scenarioAutoAction = actions.FindAction($"{InputMapNames.SCENARIO}/{SCENARIO_AUTO_ACTION_NAME}", true);
+            _scenarioHideUIAction = actions.FindAction($"{InputMapNames.SCENARIO}/{SCENARIO_HIDE_UI_ACTION_NAME}", true);
         }
 
         /// <summary>

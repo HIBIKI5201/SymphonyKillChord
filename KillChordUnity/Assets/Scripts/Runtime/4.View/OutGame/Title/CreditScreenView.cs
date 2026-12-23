@@ -150,13 +150,13 @@ namespace KillChord.Runtime.View.OutGame.Title
         ///     役職補足に含まれていれば、その補足全体の代わりに行のグループキーとして使う部門名。
         ///     (例: 「背景リードデザイナー」は「背景」キーとして、同じ「背景」の人と同じ行にまとまる)
         /// </summary>
-        private static readonly string[] DetailGroupKeywords = { "キャラクター", "背景", "武器" };
+        private static readonly string[] DETAIL_GROUP_KEYWORDS = { "キャラクター", "背景", "武器" };
 
         /// <summary>
         ///     部門名からは自動判定できないが同じ行にまとめたい、役職と役職補足の組み合わせ。
         ///     キー: (ベース役職, 役職補足) → まとめる行のグループキー。
         /// </summary>
-        private static readonly Dictionary<(string Role, string Detail), string> ManualRowGroupOverrides = new()
+        private static readonly Dictionary<(string Role, string Detail), string> MANUAL_ROW_GROUP_OVERRIDES = new()
         {
             [("プログラマー", "テクニカルアーティスト")] = "テクニカルアーティスト・ウェブデザイナー",
             [("プログラマー", "ウェブデザイナー")] = "テクニカルアーティスト・ウェブデザイナー",
@@ -193,14 +193,14 @@ namespace KillChord.Runtime.View.OutGame.Title
             if (rootElement == null)
             {
 #if UNITY_EDITOR
-                Debug.LogError($"{nameof(CreditScreenView)}: Root VisualElementがnullです。");
+                Debug.LogError($"[{nameof(CreditScreenView)}] Root VisualElementがnullです。");
 #endif
                 return;
             }
             if (hierarchicalNavigationScope == null)
             {
 #if UNITY_EDITOR
-                Debug.LogError($"{nameof(CreditScreenView)}: HierarchicalNavigationScopeがnullです。");
+                Debug.LogError($"[{nameof(CreditScreenView)}] HierarchicalNavigationScopeがnullです。");
 #endif
             }
 
@@ -451,8 +451,8 @@ namespace KillChord.Runtime.View.OutGame.Title
 
         /// <summary>
         ///     役職補足を行分けのためのグループキーへ変換します。
-        ///     まず<see cref="ManualRowGroupOverrides"/>の手動指定を確認し、無ければ
-        ///     既知の部門名(<see cref="DetailGroupKeywords"/>)を含むかどうかで判定し、
+        ///     まず<see cref="MANUAL_ROW_GROUP_OVERRIDES"/>の手動指定を確認し、無ければ
+        ///     既知の部門名(<see cref="DETAIL_GROUP_KEYWORDS"/>)を含むかどうかで判定し、
         ///     それにも該当しなければ補足文字列そのものをキーにします。
         /// </summary>
         /// <param name="role"> ベース役職名です。 </param>
@@ -460,12 +460,12 @@ namespace KillChord.Runtime.View.OutGame.Title
         /// <returns> 行のグループキーです。 </returns>
         private static string GetDetailGroupKey(string role, string roleDetail)
         {
-            if (ManualRowGroupOverrides.TryGetValue((role, roleDetail), out string overrideKey))
+            if (MANUAL_ROW_GROUP_OVERRIDES.TryGetValue((role, roleDetail), out string overrideKey))
             {
                 return overrideKey;
             }
 
-            foreach (string keyword in DetailGroupKeywords)
+            foreach (string keyword in DETAIL_GROUP_KEYWORDS)
             {
                 if (roleDetail.Contains(keyword, StringComparison.Ordinal))
                 {

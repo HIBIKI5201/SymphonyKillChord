@@ -47,8 +47,7 @@ namespace KillChord.Editor.Credits
             if (errors.Count > 0)
             {
                 Debug.LogError(
-                    $"[{nameof(CreditJsonPostprocessor)}] {CreditJsonValidator.CREDIT_JSON_PATH} に問題があります。\n- "
-                    + string.Join("\n- ", errors));
+                    $"[{nameof(CreditJsonPostprocessor)}] {CreditJsonValidator.CREDIT_JSON_PATH} に問題があります。\n- {string.Join("\n- ", errors)}");
             }
         }
     }

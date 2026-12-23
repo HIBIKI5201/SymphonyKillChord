@@ -59,7 +59,7 @@ namespace KillChord.Editor.SourceDataProvider.Core
                 return "IDが未設定です。";
             }
 
-            SpawnPositionPair[] allPairs = FindObjectsByType<SpawnPositionPair>(FindObjectsSortMode.None);
+            SpawnPositionPair[] allPairs = FindObjectsByType<SpawnPositionPair>();
             int duplicateCount = 0;
             for (int i = 0; i < allPairs.Length; i++)
             {

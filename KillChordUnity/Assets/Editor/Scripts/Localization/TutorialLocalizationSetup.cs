@@ -17,15 +17,15 @@ namespace KillChord.Editor.Localization
     public static class TutorialLocalizationSetup
     {
         /// <summary> チュートリアル字幕のString Table Collection名です。 </summary>
-        public const string TutorialSubtitlesTableName = "TutorialSubtitles";
+        public const string TUTORIAL_SUBTITLES_TABLE_NAME = "TutorialSubtitles";
 
         private const string LOCALIZATION_ROOT = "Assets/Localization";
         private const string LOCALES_DIRECTORY = LOCALIZATION_ROOT + "/Locales";
         private const string TABLES_DIRECTORY = LOCALIZATION_ROOT + "/Tables";
         private const string SETTINGS_PATH = LOCALIZATION_ROOT + "/LocalizationSettings.asset";
 
-        private static readonly string[] LocaleCodes = { "ja", "en" };
-        private static readonly SubtitleDefinition[] SubtitleDefinitions =
+        private static readonly string[] LOCALE_CODES = { "ja", "en" };
+        private static readonly SubtitleDefinition[] SUBTITLE_DEFINITIONS =
         {
             new(
                 "triad.tutorial.01",
@@ -94,7 +94,7 @@ namespace KillChord.Editor.Localization
 
             Debug.Log(
                 $"[{nameof(TutorialLocalizationSetup)}] セットアップが完了しました。"
-                + $" ロケール: {string.Join(", ", LocaleCodes)}、字幕: {registeredSubtitleCount}件。");
+                + $" ロケール: {string.Join(", ", LOCALE_CODES)}、字幕: {registeredSubtitleCount}件。");
         }
 
         /// <summary>
@@ -135,8 +135,8 @@ namespace KillChord.Editor.Localization
         /// <returns> チュートリアルのテーブルで使用するロケール一覧です。 </returns>
         private static IReadOnlyList<Locale> EnsureLocales()
         {
-            var locales = new List<Locale>(LocaleCodes.Length);
-            foreach (string localeCode in LocaleCodes)
+            var locales = new List<Locale>(LOCALE_CODES.Length);
+            foreach (string localeCode in LOCALE_CODES)
             {
                 Locale locale = LocalizationEditorSettings.GetLocale(localeCode);
                 if (locale == null)
@@ -185,17 +185,17 @@ namespace KillChord.Editor.Localization
         {
             // テーブルコレクションが無ければ作成する。
             StringTableCollection collection = LocalizationEditorSettings.GetStringTableCollection(
-                TutorialSubtitlesTableName);
+                TUTORIAL_SUBTITLES_TABLE_NAME);
             if (collection == null)
             {
                 collection = LocalizationEditorSettings.CreateStringTableCollection(
-                    TutorialSubtitlesTableName,
+                    TUTORIAL_SUBTITLES_TABLE_NAME,
                     TABLES_DIRECTORY,
                     locales.ToList());
             }
 
             // 各キーについて、空のロケールだけ既定の文言を入れる。入力済みの文言は上書きしない。
-            foreach (SubtitleDefinition definition in SubtitleDefinitions)
+            foreach (SubtitleDefinition definition in SUBTITLE_DEFINITIONS)
             {
                 SharedTableData.SharedTableEntry sharedEntry = collection.SharedData.GetEntry(definition.Key)
                     ?? collection.SharedData.AddKey(definition.Key);
@@ -226,7 +226,7 @@ namespace KillChord.Editor.Localization
             EditorUtility.SetDirty(collection);
             EditorUtility.SetDirty(collection.SharedData);
             LocalizationEditorSettings.EditorEvents.RaiseCollectionModified(null, collection);
-            return SubtitleDefinitions.Length;
+            return SUBTITLE_DEFINITIONS.Length;
         }
 
         /// <summary>

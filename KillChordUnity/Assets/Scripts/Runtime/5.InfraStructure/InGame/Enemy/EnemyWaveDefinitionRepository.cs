@@ -96,8 +96,7 @@ namespace KillChord.Runtime.InfraStructure.InGame.Enemy
             if (id.Value == 0)
             {
                 Debug.LogWarning(
-                    $"[{nameof(EnemyWaveDefinitionRepository)}] 敵Wave定義IDが未設定です。"
-                    + $" Asset: {entry.name}",
+                    $"[{nameof(EnemyWaveDefinitionRepository)}] 敵Wave定義IDが未設定です。 Asset: {entry.name}",
                     this);
                 return false;
             }

@@ -53,7 +53,7 @@ namespace KillChord.Runtime.Composition.Persistent.SceneManagement
             {
                 input.GetInputMapController.DisableAll();
             }
-            foreach (UIDocument document in FindObjectsByType<UIDocument>(FindObjectsSortMode.None))
+            foreach (UIDocument document in FindObjectsByType<UIDocument>())
             {
                 if (Array.IndexOf(ownedScenes, document.gameObject.scene.name) >= 0) { document.enabled = false; }
             }
@@ -87,8 +87,7 @@ namespace KillChord.Runtime.Composition.Persistent.SceneManagement
                     || !Partitura.TryGet<ISceneInitializationReadiness>(out var existingReadiness))
                 {
                     Debug.LogError(
-                        $"[{nameof(SceneTransitionInitializer)}] " +
-                        "既存のシーン遷移サービス登録が不完全です。",
+                        $"[{nameof(SceneTransitionInitializer)}] 既存のシーン遷移サービス登録が不完全です。",
                         this);
                     return false;
                 }
@@ -140,8 +139,7 @@ namespace KillChord.Runtime.Composition.Persistent.SceneManagement
             if (_loadingScreenView == null)
             {
                 Debug.LogError(
-                    $"[{nameof(SceneTransitionInitializer)}] " +
-                    $"{nameof(_loadingScreenView)}が設定されていません。",
+                    $"[{nameof(SceneTransitionInitializer)}] {nameof(_loadingScreenView)}が設定されていません。",
                     this);
             }
             else
@@ -360,7 +358,7 @@ namespace KillChord.Runtime.Composition.Persistent.SceneManagement
                 for (int frame = 0; frame < _sceneInitializationTimeoutFrameCount; frame++)
                 {
                     transition.PersistentLifetimeToken.ThrowIfCancellationRequested();
-                    foreach (OutGameInitializationFailureView view in FindObjectsByType<OutGameInitializationFailureView>(FindObjectsSortMode.None))
+                    foreach (OutGameInitializationFailureView view in FindObjectsByType<OutGameInitializationFailureView>())
                     {
                         if (view.isActiveAndEnabled && view.gameObject.scene.name == RECOVERY_TITLE_SCENE_NAME)
                         {

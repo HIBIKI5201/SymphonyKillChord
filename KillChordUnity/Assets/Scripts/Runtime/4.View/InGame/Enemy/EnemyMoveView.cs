@@ -370,9 +370,6 @@ namespace KillChord.Runtime.View.InGame.Enemy
         [SerializeField, Min(0.01f), Tooltip("音楽同期が使えない場合の足音SE再生間隔です。")]
         private float _footstepInterval;
 
-        [SerializeField, Tooltip("攻撃構えのanimationString")]
-        private string _attackAttackReservedAnimation = "Enemy_AttackReserved";
-
         [SerializeField, Tooltip("武器アイテムビューです。")]
         private WeaponItemView _weaponItemView;
 

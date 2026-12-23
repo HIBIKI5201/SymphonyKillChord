@@ -3,8 +3,6 @@ using UnityEngine;
 
 namespace KillChord.Runtime.View.InGame.Reticle
 {
-    using Camera = UnityEngine.Camera;
-
     /// <summary>
     ///     Camera を用いてワールド座標をスクリーン座標へ投影する <see cref="IScreenProjector"/> 実装。
     ///     カメラ背後および画面外の対象は投影対象外とする。
@@ -15,7 +13,7 @@ namespace KillChord.Runtime.View.InGame.Reticle
         ///     投影に使用するカメラを受け取って初期化する。
         /// </summary>
         /// <param name="camera"> 投影に使用するカメラ。 </param>
-        public CameraScreenProjector(Camera camera)
+        public CameraScreenProjector(UnityEngine.Camera camera)
         {
             _camera = camera;
         }
@@ -56,6 +54,6 @@ namespace KillChord.Runtime.View.InGame.Reticle
             return true;
         }
 
-        private readonly Camera _camera;
+        private readonly UnityEngine.Camera _camera;
     }
 }

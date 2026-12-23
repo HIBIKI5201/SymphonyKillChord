@@ -433,9 +433,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Battle
             }
 
             Debug.LogWarning(
-                $"[{nameof(PlayerAttackController)}] 前回の多段ヒットが完了する前に次の攻撃が実行されました。" +
-                $"残り{_pendingHitCount}ヒットを破棄します。" +
-                $"攻撃定義 '{nextAttackDefinition.AttackName}' のヒット間隔が攻撃硬直より長くないか確認してください。");
+                $"[{nameof(PlayerAttackController)}] 前回の多段ヒットが完了する前に次の攻撃が実行されました。残り{_pendingHitCount}ヒットを破棄します。攻撃定義 '{nextAttackDefinition.AttackName}' のヒット間隔が攻撃硬直より長くないか確認してください。");
 
             ClearPendingHits();
         }
@@ -491,7 +489,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Battle
             }
             catch (InvalidOperationException ex)
             {
-                Debug.LogWarning(ex.Message);
+                Debug.LogWarning($"[{nameof(PlayerAttackController)}] {ex.Message}");
                 return null;
             }
         }

@@ -37,7 +37,7 @@ namespace KillChord.Runtime.Application.InGame.Enemy
         {
             if (attackDefinition == null)
             {
-                Debug.LogError("[EnemyAttackUseCase] attackDefinition is null");
+                Debug.LogError($"[{nameof(EnemyAttackUseCase)}] attackDefinition is null");
                 return;
             }
 

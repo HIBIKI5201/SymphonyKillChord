@@ -10,38 +10,38 @@ namespace KillChord.Editor.AssetManagement
     internal sealed class DriveImportSyncWindow : EditorWindow
     {
         /// <summary> 進捗表示ウィンドウ。 </summary>
-        private static DriveImportSyncWindow window;
+        private static DriveImportSyncWindow _window;
 
         /// <summary> ログ入力数の上限。超過時は古い入力から削除される。 </summary>
-        private const int MaxLogEntries = 300;
+        private const int MAX_LOG_ENTRIES = 300;
         /// <summary> ログエントリのリスト。 </summary>
-        private readonly List<LogEntry> logs = new();
+        private readonly List<LogEntry> _logs = new();
 
         /// <summary> スクロール位置。 </summary>
-        private Vector2 scroll;
+        private Vector2 _scroll;
 
         /// <summary> 同期ステータス文字列 (待機中/同期中/完了)。 </summary>
-        private string status = "待機中";
+        private string _status = "待機中";
         /// <summary> 現在処理中のファイル名。 </summary>
-        private string current = "";
+        private string _current = "";
 
         /// <summary> 現在処理済みファイル数。 </summary>
-        private int currentCount;
+        private int _currentCount;
         /// <summary> 総処理対象ファイル数。 </summary>
-        private int totalCount;
+        private int _totalCount;
         
         /// <summary> 同期実行中であるかを示すフラグ。 </summary>
-        private bool isRunning;
+        private bool _isRunning;
         /// <summary> 次の OnGUI で自動スクロール下へ移動させるか。 </summary>
-        private bool scrollToBottom;
+        private bool _scrollToBottom;
 
         /// <summary>
         ///     ログ表示用のウィンドウを開く。
         /// </summary>
         private static void Open()
         {
-            window = GetWindow<DriveImportSyncWindow>("Drive Import");
-            window.minSize = new Vector2(600, 400);
+            _window = GetWindow<DriveImportSyncWindow>("Drive Import");
+            _window.minSize = new Vector2(600, 400);
         }
 
         /// <summary>
@@ -51,12 +51,12 @@ namespace KillChord.Editor.AssetManagement
         {
             Open();
 
-            window.status = "同期中";
-            window.current = "";
-            window.currentCount = 0;
-            window.totalCount = 0;
-            window.Repaint();
-            window.isRunning = true;
+            _window._status = "同期中";
+            _window._current = "";
+            _window._currentCount = 0;
+            _window._totalCount = 0;
+            _window.Repaint();
+            _window._isRunning = true;
         }
 
         /// <summary>
@@ -64,12 +64,12 @@ namespace KillChord.Editor.AssetManagement
         /// </summary>
         public static void Finish()
         {
-            if (window == null)
+            if (_window == null)
                 return;
 
-            window.status = "完了";
-            window.Repaint();
-            window.isRunning = false;
+            _window._status = "完了";
+            _window.Repaint();
+            _window._isRunning = false;
         }
 
         /// <summary>
@@ -80,14 +80,14 @@ namespace KillChord.Editor.AssetManagement
         /// <param name="file"> 現在処理中のファイル名。 </param>
         public static void SetProgress(int current, int total, string file)
         {
-            if (window == null) return;
+            if (_window == null) return;
             EditorApplication.delayCall += () =>
             {
-                if (window == null) return;
-                window.currentCount = current;
-                window.totalCount = total;
-                window.current = file;
-                window.Repaint();
+                if (_window == null) return;
+                _window._currentCount = current;
+                _window._totalCount = total;
+                _window._current = file;
+                _window.Repaint();
             };
         }
 
@@ -106,7 +106,7 @@ namespace KillChord.Editor.AssetManagement
         /// <param name="message"> ログメッセージ。 </param>
         private static void AddLog(LogType type, string message)
         {
-            if (window == null)
+            if (_window == null)
             {
                 FallbackToConsoleLog(type, message);
                 return;
@@ -114,20 +114,20 @@ namespace KillChord.Editor.AssetManagement
             
             EditorApplication.delayCall += () =>
             {
-                if (window == null)
+                if (_window == null)
                 {
                     FallbackToConsoleLog(type, message);
                     return;
                 }
-                window.logs.Add(new LogEntry(type, message));
-                if (window.logs.Count > MaxLogEntries)
+                _window._logs.Add(new LogEntry(type, message));
+                if (_window._logs.Count > MAX_LOG_ENTRIES)
                 {
-                    window.logs.RemoveAt(0);
+                    _window._logs.RemoveAt(0);
                 }
 
-                window.scrollToBottom = true;
+                _window._scrollToBottom = true;
 
-                window.Repaint();
+                _window.Repaint();
             };
         }
 
@@ -144,10 +144,10 @@ namespace KillChord.Editor.AssetManagement
                     Debug.Log(message);
                     break;
                 case LogType.Warning:
-                    Debug.LogWarning(message);
+                    Debug.LogWarning($"[{nameof(DriveImportSyncWindow)}] {message}");
                     break;
                 case LogType.Error:
-                    Debug.LogError(message);
+                    Debug.LogError($"[{nameof(DriveImportSyncWindow)}] {message}");
                     break;
             }
         }
@@ -159,29 +159,29 @@ namespace KillChord.Editor.AssetManagement
         {
             // 状態と進捗バーを描画する。
             EditorGUILayout.LabelField("状態", EditorStyles.boldLabel);
-            EditorGUILayout.LabelField(status);
+            EditorGUILayout.LabelField(_status);
 
             EditorGUILayout.Space();
             Rect rect = GUILayoutUtility.GetRect(1, 20);
 
             EditorGUI.ProgressBar(
                 rect,
-                totalCount == 0 ? 0f : (float)currentCount / totalCount,
-                $"{currentCount}/{totalCount}");
+                _totalCount == 0 ? 0f : (float)_currentCount / _totalCount,
+                $"{_currentCount}/{_totalCount}");
 
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("現在処理中", EditorStyles.boldLabel);
-            EditorGUILayout.LabelField(string.IsNullOrEmpty(current) ? "-" : current);
+            EditorGUILayout.LabelField(string.IsNullOrEmpty(_current) ? "-" : _current);
 
             EditorGUILayout.Space();
             // ログを描画する。情報以外は HelpBox で目立たせる。
             EditorGUILayout.LabelField("ログ", EditorStyles.boldLabel);
 
-            scroll = EditorGUILayout.BeginScrollView(
-                scroll,
+            _scroll = EditorGUILayout.BeginScrollView(
+                _scroll,
                 GUILayout.ExpandHeight(true));
 
-            foreach (var entry in logs)
+            foreach (var entry in _logs)
             {
                 if (entry.Type == LogType.Info)
                 {
@@ -197,23 +197,23 @@ namespace KillChord.Editor.AssetManagement
             EditorGUILayout.EndScrollView();
 
             // 新しいログが追加されたら一番下までスクロールする。
-            if (scrollToBottom)
+            if (_scrollToBottom)
             {
-                scroll.y = float.MaxValue;
-                scrollToBottom = false;
+                _scroll.y = float.MaxValue;
+                _scrollToBottom = false;
             }
 
             // 実行中はキャンセルだけ、停止中は閉じるだけを押せるようにする。
             EditorGUILayout.BeginHorizontal();
 
-            EditorGUI.BeginDisabledGroup(!isRunning);
+            EditorGUI.BeginDisabledGroup(!_isRunning);
             if (GUILayout.Button("Cancel"))
             {
                 DriveImportSync.Cancel();
             }
             EditorGUI.EndDisabledGroup();
 
-            EditorGUI.BeginDisabledGroup(isRunning);
+            EditorGUI.BeginDisabledGroup(_isRunning);
             if (GUILayout.Button("Close"))
             {
                 Close();
@@ -228,9 +228,9 @@ namespace KillChord.Editor.AssetManagement
         /// </summary>
         private void OnDestroy()
         {
-            if (window == this)
+            if (_window == this)
             {
-                window = null;
+                _window = null;
             }
         }
 

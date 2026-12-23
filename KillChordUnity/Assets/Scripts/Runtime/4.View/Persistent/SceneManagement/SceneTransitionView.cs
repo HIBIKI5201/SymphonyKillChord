@@ -35,7 +35,7 @@ namespace KillChord.Runtime.View.Persistent.SceneManagement
 
                 if (!success)
                 {
-                    Debug.LogError($"シーン遷移失敗: {_fromSceneName} -> {_toSceneName}");
+                    Debug.LogError($"[{nameof(SceneTransitionView)}] シーン遷移失敗: {_fromSceneName} -> {_toSceneName}");
                 }
                 else
                 {

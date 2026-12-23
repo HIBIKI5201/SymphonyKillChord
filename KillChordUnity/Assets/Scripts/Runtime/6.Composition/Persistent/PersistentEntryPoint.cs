@@ -139,9 +139,7 @@ namespace KillChord.Runtime.Composition.Persistent
             if (controller == null)
             {
                 Debug.LogError(
-                    $"[{nameof(PersistentEntryPoint)}] " +
-                    $"{nameof(SceneTransitionController)}が取得できません。" +
-                    $"{nameof(SceneTransitionInitializer)}の初期化順を確認してください。",
+                    $"[{nameof(PersistentEntryPoint)}] {nameof(SceneTransitionController)}が取得できません。{nameof(SceneTransitionInitializer)}の初期化順を確認してください。",
                     this);
                 return;
             }
@@ -227,7 +225,7 @@ namespace KillChord.Runtime.Composition.Persistent
         {
             UnityEngine.SceneManagement.Scene currentScene = gameObject.scene;
 
-            return FindObjectsByType<PersistentInitializationModuleBase>(FindObjectsSortMode.None)
+            return FindObjectsByType<PersistentInitializationModuleBase>()
                 .Where(module => module.isActiveAndEnabled && module.gameObject.scene == currentScene)
                 .Cast<IPersistentInitializationModule>()
                 .OrderBy(module => module.Order)
@@ -244,8 +242,7 @@ namespace KillChord.Runtime.Composition.Persistent
             if (readiness == null)
             {
                 Debug.LogError(
-                    $"[{nameof(PersistentEntryPoint)}] " +
-                    $"{nameof(ISceneInitializationReadiness)}が取得できません。",
+                    $"[{nameof(PersistentEntryPoint)}] {nameof(ISceneInitializationReadiness)}が取得できません。",
                     this);
                 return;
             }

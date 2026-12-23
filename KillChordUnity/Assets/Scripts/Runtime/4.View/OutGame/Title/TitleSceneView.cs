@@ -179,7 +179,7 @@ namespace KillChord.Runtime.View.OutGame.Title
             if (_touchArea == null)
             {
 #if UNITY_EDITOR
-                Debug.LogError($"{nameof(TitleSceneView)}: タッチエリアがnullです。");
+                Debug.LogError($"[{nameof(TitleSceneView)}] タッチエリアがnullです。");
 #endif
                 return;
             }
@@ -204,7 +204,7 @@ namespace KillChord.Runtime.View.OutGame.Title
             if (_touchArea == null)
             {
 #if UNITY_EDITOR
-                Debug.LogError($"{nameof(TitleSceneView)}: タッチエリアがnullです。");
+                Debug.LogError($"[{nameof(TitleSceneView)}] タッチエリアがnullです。");
 #endif
                 return;
             }
@@ -289,8 +289,7 @@ namespace KillChord.Runtime.View.OutGame.Title
             {
 #if UNITY_EDITOR
                 Debug.LogWarning(
-                    $"[{nameof(TitleSceneView)}] "
-                    + $"{_currentSceneName} -> {_targetSceneName} への遷移がキャンセルされました。 {operationCanceledException}");
+                    $"[{nameof(TitleSceneView)}] {_currentSceneName} -> {_targetSceneName} への遷移がキャンセルされました。 {operationCanceledException}");
 #endif
                 RestoreStartInteraction();
                 return;
@@ -315,8 +314,7 @@ namespace KillChord.Runtime.View.OutGame.Title
             {
                 RestoreStartInteraction();
                 Debug.LogError(
-                    $"[{nameof(TitleSceneView)}] "
-                    + $"{_currentSceneName} -> {_targetSceneName} への遷移に失敗しました。");
+                    $"[{nameof(TitleSceneView)}] {_currentSceneName} -> {_targetSceneName} への遷移に失敗しました。");
             }
         }
 

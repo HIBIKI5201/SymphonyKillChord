@@ -38,7 +38,7 @@ namespace KillChord.Editor.Build
             bool isDevelopmentBuild = (report.summary.options & BuildOptions.Development) != 0;
             if (isDevelopmentBuild)
             {
-                Debug.LogWarning(message);
+                Debug.LogWarning($"[{nameof(DataIDBuildValidator)}] {message}");
                 return;
             }
 
@@ -70,7 +70,7 @@ namespace KillChord.Editor.Build
             }
 
             string errorMessage = CreateErrorMessage(issues);
-            Debug.LogError(errorMessage);
+            Debug.LogError($"[{nameof(DataIDBuildValidator)}] {errorMessage}");
             EditorUtility.DisplayDialog(
                 "DataID Build Validation",
                 $"DataIDの不整合が{issues.Count}件あります。詳細はConsoleを確認してください。",

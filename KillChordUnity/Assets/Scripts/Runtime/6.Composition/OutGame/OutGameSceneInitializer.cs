@@ -151,7 +151,7 @@ namespace KillChord.Runtime.Composition.OutGame
         {
             UnityEngine.SceneManagement.Scene currentScene = gameObject.scene;
             OutGameInitializationModuleBase[] foundModules =
-                FindObjectsByType<OutGameInitializationModuleBase>(FindObjectsSortMode.None);
+                FindObjectsByType<OutGameInitializationModuleBase>();
             List<IOutGameInitializationModule> modules = new(foundModules.Length);
 
             for (int i = 0; i < foundModules.Length; i++)
@@ -192,8 +192,7 @@ namespace KillChord.Runtime.Composition.OutGame
             if (readiness == null)
             {
                 Debug.LogError(
-                    $"[{nameof(OutGameSceneInitializer)}] " +
-                    $"{nameof(ISceneInitializationReadiness)}が取得できません。",
+                    $"[{nameof(OutGameSceneInitializer)}] {nameof(ISceneInitializationReadiness)}が取得できません。",
                     this);
                 return;
             }
@@ -206,7 +205,7 @@ namespace KillChord.Runtime.Composition.OutGame
         /// </summary>
         private void ShowInitializationFailure()
         {
-            UIDocument[] documents = FindObjectsByType<UIDocument>(FindObjectsSortMode.None);
+            UIDocument[] documents = FindObjectsByType<UIDocument>();
             foreach (UIDocument document in documents)
             {
                 if (document.gameObject.scene == gameObject.scene)

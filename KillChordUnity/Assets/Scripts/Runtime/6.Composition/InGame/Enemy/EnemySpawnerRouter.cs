@@ -47,8 +47,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             if (!_repository.TryGetDefinition(enemyDefinitionId, out EnemyDefinitionAsset definition))
             {
                 Debug.LogError(
-                    $"[{nameof(EnemySpawnerRouter)}] 敵定義IDに対応するデータが見つかりません。"
-                    + $" Id: {enemyDefinitionId.Value}");
+                    $"[{nameof(EnemySpawnerRouter)}] 敵定義IDに対応するデータが見つかりません。 Id: {enemyDefinitionId.Value}");
                 return;
             }
 

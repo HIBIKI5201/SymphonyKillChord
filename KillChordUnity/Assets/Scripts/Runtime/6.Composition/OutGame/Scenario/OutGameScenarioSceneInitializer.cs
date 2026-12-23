@@ -97,7 +97,7 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
         {
             UnityEngine.SceneManagement.Scene currentScene = gameObject.scene;
             OutGameInitializationModuleBase[] foundModules =
-                FindObjectsByType<OutGameInitializationModuleBase>(FindObjectsSortMode.None);
+                FindObjectsByType<OutGameInitializationModuleBase>();
             List<IOutGameInitializationModule> modules = new(foundModules.Length);
 
             for (int i = 0; i < foundModules.Length; i++)
@@ -138,8 +138,7 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
             if (readiness == null)
             {
                 Debug.LogError(
-                    $"[{nameof(OutGameScenarioSceneInitializer)}] " +
-                    $"{nameof(ISceneInitializationReadiness)}が取得できません。",
+                    $"[{nameof(OutGameScenarioSceneInitializer)}] {nameof(ISceneInitializationReadiness)}が取得できません。",
                     this);
                 return;
             }

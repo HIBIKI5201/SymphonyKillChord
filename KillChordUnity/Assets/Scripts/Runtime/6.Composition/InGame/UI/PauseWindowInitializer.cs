@@ -276,7 +276,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
         {
             if (_battlePauseController.IsPaused)
             {
-                _inputMapController?.EnableOnly(InputMapNames.Common);
+                _inputMapController?.EnableOnly(InputMapNames.COMMON);
             }
         }
 

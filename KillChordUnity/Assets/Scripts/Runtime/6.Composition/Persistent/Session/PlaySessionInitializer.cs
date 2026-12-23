@@ -368,8 +368,7 @@ namespace KillChord.Runtime.Composition.Persistent.Session
 
                 default:
                     Debug.LogWarning(
-                        $"[{nameof(PlaySessionInitializer)}] 再開地点とステージの種類が一致しないため、途中復帰しません。" +
-                        $" Scene: {_sessionData.Scene}, StageId: {_sessionData.StageId}",
+                        $"[{nameof(PlaySessionInitializer)}] 再開地点とステージの種類が一致しないため、途中復帰しません。 Scene: {_sessionData.Scene}, StageId: {_sessionData.StageId}",
                         this);
                     return;
             }

@@ -86,7 +86,7 @@ namespace KillChord.Demo.End
         public override bool Ready()
         {
             // 案内が出るまでは操作を受け付けない。
-            _inputComposition.GetInputMapController.EnableOnly(InputMapNames.Common);
+            _inputComposition.GetInputMapController.EnableOnly(InputMapNames.COMMON);
             _sequenceCancellationTokenSource?.Cancel();
             _sequenceCancellationTokenSource?.Dispose();
             _sequenceCancellationTokenSource =
@@ -331,7 +331,7 @@ namespace KillChord.Demo.End
                 return;
             }
 
-            _inputComposition.GetInputMapController.EnableCommonWith(InputMapNames.InGame);
+            _inputComposition.GetInputMapController.EnableCommonWith(InputMapNames.IN_GAME);
             _playerInputView.OnAttackInput += HandleAttackInput;
             _isAttackSubscribed = true;
         }

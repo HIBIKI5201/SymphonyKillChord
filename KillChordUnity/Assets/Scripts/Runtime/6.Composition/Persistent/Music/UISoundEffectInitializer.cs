@@ -70,8 +70,7 @@ namespace KillChord.Runtime.Composition.Persistent.Music
             if (!Partitura.Register(_moduleContainer, LifetimeEnum.Persistent))
             {
                 Debug.LogError(
-                    $"[{nameof(UISoundEffectInitializer)}] " +
-                    $"{nameof(UISoundEffectModuleContainer)}を登録できませんでした。",
+                    $"[{nameof(UISoundEffectInitializer)}] {nameof(UISoundEffectModuleContainer)}を登録できませんでした。",
                     this);
                 _player = null;
                 _moduleContainer = null;
