@@ -19,7 +19,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Target
         {
             if (entity == null)
             {
-                Debug.LogError("entity が null です。");
+                Debug.LogError($"[{nameof(TargetEntityRegistry)}] entity が null です。");
                 return;
             }
 

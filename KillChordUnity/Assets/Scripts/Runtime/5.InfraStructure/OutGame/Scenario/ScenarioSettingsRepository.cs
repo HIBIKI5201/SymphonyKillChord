@@ -26,10 +26,10 @@ namespace KillChord.Runtime.InfraStructure.OutGame.Scenario
         public TimeSpan CloseDelayAfterComplete => ToTimeSpan(_asset != null ? _asset.CloseDelayAfterCompleteSec : 3f);
         /// <summary> オート送りで次の行へ進むまでの待ち時間。 </summary>
         public TimeSpan AutoAdvanceDelay => ToTimeSpan(_asset != null ? _asset.AutoAdvanceDelaySec : 2f);
-        /// <summary> SkipClosesImmediately を取得する。 </summary>
-        public bool SkipClosesImmediately => _asset == null || _asset.SkipClosesImmediately;
-        /// <summary> WaitForInputOnLastText を取得する。 </summary>
-        public bool WaitForInputOnLastText => _asset != null && _asset.WaitForInputOnLastText;
+        /// <summary> IsClosedImmediatelyOnSkip を取得する。 </summary>
+        public bool IsClosedImmediatelyOnSkip => _asset == null || _asset.IsClosedImmediatelyOnSkip;
+        /// <summary> IsInputAwaitedOnLastText を取得する。 </summary>
+        public bool IsInputAwaitedOnLastText => _asset != null && _asset.IsInputAwaitedOnLastText;
 
         /// <summary>
         /// 秒指定を TimeSpan へ変換する。

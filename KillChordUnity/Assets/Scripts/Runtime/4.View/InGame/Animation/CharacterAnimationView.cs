@@ -122,7 +122,7 @@ namespace KillChord.Runtime.View.InGame.Animation
             }
 
             int index = request.Index;
-            bool shouldSkipEnterBlend = request.SkipEnterBlendOnSameClip
+            bool shouldSkipEnterBlend = request.IsEnterBlendSkippedOnSameClip
                 && HasActiveOverlay()
                 && _overlayIndex == index;
             _playableController.PlayOneShot(index);
@@ -133,8 +133,8 @@ namespace KillChord.Runtime.View.InGame.Animation
                 : request.EnterBlendDurationSeconds;
             _overlayExitBlendDuration = request.ExitBlendDurationSeconds;
             _overlayElapsedBaseTime = 0f;
-            _shouldNotifyDodgeEnded = request.ShouldNotifyDodgeEnded;
-            _canCancelOverlayByMovement = request.CanCancelByMovement;
+            _shouldNotifyDodgeEnded = request.IsDodgeEndNotified;
+            _canCancelOverlayByMovement = request.IsCancelableByMovement;
             _hasNotifiedOneShotEnded = false;
             ResetOverlayCancellation();
         }

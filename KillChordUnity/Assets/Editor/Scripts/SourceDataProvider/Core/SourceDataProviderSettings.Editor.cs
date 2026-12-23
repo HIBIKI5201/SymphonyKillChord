@@ -162,10 +162,10 @@ namespace KillChord.Editor.SourceDataProvider.Core
         [SerializeField, Tooltip("データアセット内のcollection設定一覧です。")]
         private List<SourceCollectionMapping> _sourceCollectionMappings = new();
 
-        [SerializeField, HideInInspector]
+        [SerializeField, HideInInspector, Tooltip("リポジトリの対応表です。Inspectorには表示しません。")]
         private List<RepositoryMapping> _repositoryMappings = CreateDefaultMappings();
 
-        [SerializeField, HideInInspector]
+        [SerializeField, HideInInspector, Tooltip("既定値で初期化済みかどうかです。")]
         private bool _isInitialized;
 
         /// <summary>

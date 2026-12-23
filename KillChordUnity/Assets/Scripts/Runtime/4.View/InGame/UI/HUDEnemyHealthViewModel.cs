@@ -5,8 +5,6 @@ using UnityEngine;
 
 namespace KillChord.Runtime.View.InGame.UI
 {
-    using Camera = UnityEngine.Camera;
-
     /// <summary>
     ///     ロックオンHUDの表示値を保持し、Viewへ公開する。
     /// </summary>
@@ -16,7 +14,7 @@ namespace KillChord.Runtime.View.InGame.UI
         ///     HUDの位置計算に使うカメラを受け取って生成する。
         /// </summary>
         /// <param name="camera"> 敵の位置をスクリーン座標へ変換するカメラ。 </param>
-        public HUDEnemyHealthViewModel(Camera camera)
+        public HUDEnemyHealthViewModel(UnityEngine.Camera camera)
         {
             _camera = camera;
             if (_camera == null)
@@ -69,7 +67,7 @@ namespace KillChord.Runtime.View.InGame.UI
             }
         }
 
-        private readonly Camera _camera;
+        private readonly UnityEngine.Camera _camera;
         private readonly ReactiveProperty<float> _healthRatio = new();
         private readonly ReactiveProperty<LockOnDisplayState> _displayState = new();
         private readonly ReactiveProperty<Vector2> _uiPosition = new();

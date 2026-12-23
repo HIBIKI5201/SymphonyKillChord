@@ -21,13 +21,13 @@ namespace KillChord.Runtime.Composition.InGame.Mission
         /// <inheritdoc />
         public void EnterScenarioInputMode()
         {
-            _inputMapController.EnableCommonWith(InputMapNames.Scenario);
+            _inputMapController.EnableCommonWith(InputMapNames.SCENARIO);
         }
 
         /// <inheritdoc />
         public void ExitScenarioInputMode()
         {
-            _inputMapController.EnableCommonWith(InputMapNames.InGame);
+            _inputMapController.EnableCommonWith(InputMapNames.IN_GAME);
         }
 
         private readonly UnityInputMapController _inputMapController;

@@ -202,8 +202,8 @@ namespace KillChord.Runtime.Composition.InGame.Bootstrap
         /// <returns> 実行対象モジュール一覧です。 </returns>
         private List<IInGameInitializationModule> CollectModules()
         {
-            return FindObjectsByType<InGameInitializationModuleBase>(FindObjectsInactive.Include, FindObjectsSortMode.None)
-                .Where(module => module.isActiveAndEnabled || (module.IncludeWhenInactive && module.enabled))
+            return FindObjectsByType<InGameInitializationModuleBase>(FindObjectsInactive.Include)
+                .Where(module => module.isActiveAndEnabled || (module.IsIncludedWhenInactive && module.enabled))
                 .Cast<IInGameInitializationModule>()
                 .OrderBy(module => module.Order)
                 .ToList();

@@ -13,13 +13,13 @@ namespace KillChord.Runtime.Domain.InGame.Enemy
         /// </summary>
         public EnemyMoveDecision(bool shouldMove, Vector3 destination, float speed)
         {
-            ShouldMove = shouldMove;
+            IsMoveRequired = shouldMove;
             Destination = destination;
             Speed = speed;
         }
 
         /// <summary> 移動すべきか </summary>
-        public bool ShouldMove { get; }
+        public bool IsMoveRequired { get; }
         /// <summary> 目的位置 </summary>
         public Vector3 Destination { get; }
         /// <summary> 移動速度 </summary>

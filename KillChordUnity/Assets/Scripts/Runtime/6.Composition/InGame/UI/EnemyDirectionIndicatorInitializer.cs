@@ -14,8 +14,6 @@ using UnityEngine;
 
 namespace KillChord.Runtime.Composition.InGame.UI
 {
-    using UnityCamera = UnityEngine.Camera;
-
     /// <summary>
     ///     敵方向表示の生成とTarget、Player、Cameraへの依存解決を行う。
     /// </summary>
@@ -95,7 +93,7 @@ namespace KillChord.Runtime.Composition.InGame.UI
                     ServiceLookup.GetOrNull<TargetSystemModuleContainer>();
                 PlayerModuleContainer playerContainer =
                     ServiceLookup.GetOrNull<PlayerModuleContainer>();
-                UnityCamera mainCamera = ServiceLookup.GetOrNull<SceneDependencyModuleContainer>()?.MainCamera;
+                UnityEngine.Camera mainCamera = ServiceLookup.GetOrNull<SceneDependencyModuleContainer>()?.MainCamera;
 
                 if (targetContainer?.TargetSystemViewModel == null
                     || playerContainer?.PlayerView == null

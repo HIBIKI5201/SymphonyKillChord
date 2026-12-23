@@ -195,7 +195,7 @@ namespace KillChord.Demo.End
         {
             Scene currentScene = gameObject.scene;
             OutGameInitializationModuleBase[] foundModules =
-                FindObjectsByType<OutGameInitializationModuleBase>(FindObjectsSortMode.None);
+                FindObjectsByType<OutGameInitializationModuleBase>();
             List<IOutGameInitializationModule> modules = new(foundModules.Length);
 
             for (int i = 0; i < foundModules.Length; i++)

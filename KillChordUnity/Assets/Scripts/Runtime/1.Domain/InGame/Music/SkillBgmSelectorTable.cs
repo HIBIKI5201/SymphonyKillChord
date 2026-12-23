@@ -15,7 +15,7 @@ namespace KillChord.Runtime.Domain.InGame.Music
         public SkillBgmSelectorTable(string originalLabel, IReadOnlyDictionary<int, string> skillLabels)
         {
             _originalLabel = originalLabel ?? string.Empty;
-            _skillLabels = skillLabels ?? EmptySkillLabels;
+            _skillLabels = skillLabels ?? EMPTY_SKILL_LABELS;
         }
 
         /// <summary> 原曲のセレクターラベルを取得する。 </summary>
@@ -54,7 +54,7 @@ namespace KillChord.Runtime.Domain.InGame.Music
             IReadOnlyList<int> equippedSkillIds,
             out IReadOnlyList<int> unmappedSkillIds)
         {
-            unmappedSkillIds = EmptySkillIds;
+            unmappedSkillIds = EMPTY_SKILL_IDS;
 
             if (equippedSkillIds == null || equippedSkillIds.Count == 0)
             {
@@ -85,8 +85,8 @@ namespace KillChord.Runtime.Domain.InGame.Music
             return BgmSelectorSequence.Build(_originalLabel, skillLabels);
         }
 
-        private static readonly IReadOnlyDictionary<int, string> EmptySkillLabels = new Dictionary<int, string>();
-        private static readonly IReadOnlyList<int> EmptySkillIds = new List<int>();
+        private static readonly IReadOnlyDictionary<int, string> EMPTY_SKILL_LABELS = new Dictionary<int, string>();
+        private static readonly IReadOnlyList<int> EMPTY_SKILL_IDS = new List<int>();
 
         private readonly string _originalLabel;
         private readonly IReadOnlyDictionary<int, string> _skillLabels;

@@ -1,5 +1,6 @@
 using KillChord.Runtime.Adaptor.InGame.Enemy;
 using UnityEngine;
+using UnityEngine.Serialization;
 using KillChord.Runtime.Adaptor.InGame.Enemy.Boss;
 
 namespace KillChord.Runtime.View.InGame.Enemy
@@ -24,19 +25,19 @@ namespace KillChord.Runtime.View.InGame.Enemy
             // 3本分の照準線と、対象のコライダーがあるかを確認する。
             if (_lineRenderers == null || _lineRenderers.Length != AIM_LINE_COUNT)
             {
-                Debug.LogError($"[TripleShotRaycastDetectView] LineRendererの数が不正:{_lineRenderers?.Length.ToString() ?? "null"}.");
+                Debug.LogError($"[{nameof(TripleShotRaycastDetectView)}] LineRendererの数が不正:{_lineRenderers?.Length.ToString() ?? "null"}.");
                 return;
             }
 
             if (targetTransform == null)
             {
-                Debug.LogError("[TripleShotRaycastDetectView] Target transform is null.");
+                Debug.LogError($"[{nameof(TripleShotRaycastDetectView)}] Target transform is null.");
                 return;
             }
 
             if (!targetTransform.TryGetComponent(out _targetCollider))
             {
-                Debug.LogError("[TripleShotRaycastDetectView] Target collider is missing.");
+                Debug.LogError($"[{nameof(TripleShotRaycastDetectView)}] Target collider is missing.");
                 return;
             }
 
@@ -58,7 +59,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
         /// <summary>
         ///     現在の敵位置からの攻撃レイがターゲットに届くかを返します。
         /// </summary>
-        public bool CanRaycastHitTarget => CheckCurrentAttackRaycastHitTarget();
+        public bool IsTargetHitByRaycast => CheckCurrentAttackRaycastHitTarget();
 
         /// <summary> 対象が攻撃範囲を出た時刻（秒）。予告の開始から一度も範囲に入っていなければnull。 </summary>
         public float? TargetExitTime => _rangeExitTracker.GetExitTime(Time.time);
@@ -123,8 +124,8 @@ namespace KillChord.Runtime.View.InGame.Enemy
         private int _resultArraySize = 8;
         [SerializeField, Tooltip("Layers that block or receive the enemy attack ray.")]
         private LayerMask _hitLayers;
-        [SerializeField, Tooltip("振り角の角度")]
-        private float SpreadAngleDegrees = 45f;
+        [SerializeField, FormerlySerializedAs("SpreadAngleDegrees"), Tooltip("振り角の角度")]
+        private float _spreadAngleDegrees = 45f;
         [SerializeField, Tooltip("各攻撃の警告ライン用LineRenderer")]
         private LineRenderer[] _lineRenderers;
 
@@ -158,11 +159,11 @@ namespace KillChord.Runtime.View.InGame.Enemy
         {
             if (!IsReadyForRaycast())
             {
-                Debug.LogError("[TripleShotRaycastDetectView] Raycast is not initialized.");
+                Debug.LogError($"[{nameof(TripleShotRaycastDetectView)}] Raycast is not initialized.");
                 return false;
             }
 
-            int hitCount = CastAndGetHitCount(sourcePosition, -SpreadAngleDegrees);
+            int hitCount = CastAndGetHitCount(sourcePosition, -_spreadAngleDegrees);
             if (hitCount > 0)
             {
                 RaycastHit hit = FindClosestHit(hitCount);
@@ -182,7 +183,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
                 }
             }
 
-            hitCount = CastAndGetHitCount(sourcePosition, SpreadAngleDegrees);
+            hitCount = CastAndGetHitCount(sourcePosition, _spreadAngleDegrees);
             if (hitCount > 0)
             {
                 RaycastHit hit = FindClosestHit(hitCount);
@@ -289,7 +290,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
             _lineRenderers[AIM_LINE_INDEX_LEFT].enabled = true;
             SetLineEmissionColor(AIM_LINE_INDEX_LEFT, _currentLineColor);
             _lineRenderers[AIM_LINE_INDEX_LEFT].SetPosition(0, ray.origin);
-            _lineRenderers[AIM_LINE_INDEX_LEFT].SetPosition(1, ray.origin + (Quaternion.Euler(0, -SpreadAngleDegrees, 0) * ray.direction) * _attackRange);
+            _lineRenderers[AIM_LINE_INDEX_LEFT].SetPosition(1, ray.origin + (Quaternion.Euler(0, -_spreadAngleDegrees, 0) * ray.direction) * _attackRange);
 
             _lineRenderers[AIM_LINE_INDEX_CENTER].enabled = true;
             SetLineEmissionColor(AIM_LINE_INDEX_CENTER, _currentLineColor);
@@ -299,7 +300,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
             _lineRenderers[AIM_LINE_INDEX_RIGHT].enabled = true;
             SetLineEmissionColor(AIM_LINE_INDEX_RIGHT, _currentLineColor);
             _lineRenderers[AIM_LINE_INDEX_RIGHT].SetPosition(0, ray.origin);
-            _lineRenderers[AIM_LINE_INDEX_RIGHT].SetPosition(1, ray.origin + (Quaternion.Euler(0, SpreadAngleDegrees, 0) * ray.direction) * _attackRange);
+            _lineRenderers[AIM_LINE_INDEX_RIGHT].SetPosition(1, ray.origin + (Quaternion.Euler(0, _spreadAngleDegrees, 0) * ray.direction) * _attackRange);
         }
 
         /// <summary>

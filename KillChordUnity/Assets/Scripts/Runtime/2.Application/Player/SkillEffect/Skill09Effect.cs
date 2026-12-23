@@ -11,12 +11,12 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
     /// <summary>
     ///     スキルID 09 のスキル効果を実装するクラス。 
     /// </summary>
-    public class Skill_09 : SkillBase
+    public class Skill09Effect : SkillBase
     {
         /// <summary>
         ///     プレイヤーからの範囲判定を指定して生成する。
         /// </summary>
-        public Skill_09(IPlayerTargetRangeQuery rangeQuery)
+        public Skill09Effect(IPlayerTargetRangeQuery rangeQuery)
         {
             _rangeQuery = rangeQuery ?? throw new ArgumentNullException(nameof(rangeQuery));
         }

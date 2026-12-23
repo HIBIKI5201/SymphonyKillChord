@@ -93,8 +93,8 @@ namespace KillChord.Runtime.Composition.Persistent.Input
 
             if (!_isLoadingSubscribed)
             {
-                _loadingScreenController.LoadingStarted += HandleLoadingStarted;
-                _loadingScreenController.LoadingCompleted += HandleLoadingCompleted;
+                _loadingScreenController.OnLoadingStarted += HandleLoadingStarted;
+                _loadingScreenController.OnLoadingCompleted += HandleLoadingCompleted;
                 _isLoadingSubscribed = true;
             }
 
@@ -244,8 +244,8 @@ namespace KillChord.Runtime.Composition.Persistent.Input
         {
             if (_isLoadingSubscribed && _loadingScreenController != null)
             {
-                _loadingScreenController.LoadingStarted -= HandleLoadingStarted;
-                _loadingScreenController.LoadingCompleted -= HandleLoadingCompleted;
+                _loadingScreenController.OnLoadingStarted -= HandleLoadingStarted;
+                _loadingScreenController.OnLoadingCompleted -= HandleLoadingCompleted;
             }
 
             _isLoadingSubscribed = false;
@@ -300,10 +300,10 @@ namespace KillChord.Runtime.Composition.Persistent.Input
         {
             InputActionAsset actions = _playerInput.actions;
 
-            InputActionMap commonMap = actions.FindActionMap(InputMapNames.Common, true);
-            InputActionMap inGameMap = actions.FindActionMap(InputMapNames.InGame, true);
-            InputActionMap outGameMap = actions.FindActionMap(InputMapNames.OutGame, true);
-            InputActionMap scenarioMap = actions.FindActionMap(InputMapNames.Scenario, true);
+            InputActionMap commonMap = actions.FindActionMap(InputMapNames.COMMON, true);
+            InputActionMap inGameMap = actions.FindActionMap(InputMapNames.IN_GAME, true);
+            InputActionMap outGameMap = actions.FindActionMap(InputMapNames.OUT_GAME, true);
+            InputActionMap scenarioMap = actions.FindActionMap(InputMapNames.SCENARIO, true);
 
             InputActionMap uiMap = actions.FindActionMap(InputMapNames.UI, true);
 

@@ -35,7 +35,7 @@ namespace KillChord.Runtime.Domain.Player
             TargetEntities = targetEntities;
             EffectSpec = effectSpec;
             IsJustHit = isJustHit;
-            ApplyJustDamageMultiplier = applyJustDamageMultiplier;
+            IsJustDamageMultiplierApplied = applyJustDamageMultiplier;
         }
 
         /// <summary> 被スキル者です。 </summary>
@@ -57,6 +57,6 @@ namespace KillChord.Runtime.Domain.Player
         public bool IsJustHit { get; }
 
         /// <summary> ジャスト入力時のダメージ倍率を適用するかどうか。スキル入力のJustボーナスを使うときはfalseです。 </summary>
-        public bool ApplyJustDamageMultiplier { get; }
+        public bool IsJustDamageMultiplierApplied { get; }
     }
 }

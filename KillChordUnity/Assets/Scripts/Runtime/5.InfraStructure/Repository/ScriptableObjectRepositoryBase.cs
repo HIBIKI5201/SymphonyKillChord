@@ -89,7 +89,7 @@ namespace KillChord.Runtime.InfraStructure.Repository
                 if (entry == null)
                 {
                     // 空の要素はデータの設定漏れのため、黙って飛ばさずに知らせる。
-                    Debug.LogError($"[{GetType().Name}] {i} 番目の要素が未設定です。", this);
+                    Debug.LogError($"[{nameof(ScriptableObjectRepositoryBase<TId, TValue, TEntry>)}] [{GetType().Name}] {i} 番目の要素が未設定です。", this);
                     continue;
                 }
 
@@ -98,7 +98,7 @@ namespace KillChord.Runtime.InfraStructure.Repository
                 if (EqualityComparer<TId>.Default.Equals(id, default))
                 {
                     // IDが未設定（0）のままでは検索できないため、登録しない。
-                    Debug.LogError($"[{GetType().Name}] IDが未設定です。Asset: {entry.name}", this);
+                    Debug.LogError($"[{nameof(ScriptableObjectRepositoryBase<TId, TValue, TEntry>)}] [{GetType().Name}] IDが未設定です。Asset: {entry.name}", this);
                     continue;
                 }
 
@@ -106,7 +106,7 @@ namespace KillChord.Runtime.InfraStructure.Repository
                 {
                     // 後から来た要素で上書きしないよう、先の要素を残してエラーを出す。
                     Debug.LogError(
-                        $"[{GetType().Name}] IDが重複しています。Id: {id}, Asset: {entry.name}", this);
+                        $"[{nameof(ScriptableObjectRepositoryBase<TId, TValue, TEntry>)}] [{GetType().Name}] IDが重複しています。Id: {id}, Asset: {entry.name}", this);
                     continue;
                 }
 

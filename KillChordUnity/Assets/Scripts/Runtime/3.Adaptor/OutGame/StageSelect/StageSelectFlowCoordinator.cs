@@ -248,8 +248,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
                 {
 #if UNITY_EDITOR
                     UnityEngine.Debug.LogError(
-                        $"[{nameof(StageSelectFlowCoordinator)}] 自動遷移に循環があります。" +
-                        $"StageId: {currentStageDefinition.StageId.Value}");
+                        $"[{nameof(StageSelectFlowCoordinator)}] 自動遷移に循環があります。StageId: {currentStageDefinition.StageId.Value}");
 #endif
                     _pendingNodeTransitionState.Clear();
                     return;
@@ -349,8 +348,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.StageSelect
                 && _lockPolicy.IsStageLocked(pendingNodeTransition.TargetStageDefinition.StageId))
             {
                 UnityEngine.Debug.LogWarning(
-                    $"[{nameof(StageSelectFlowCoordinator)}] 範囲制限中のステージへの自動遷移をブロックしました。"
-                    + $"StageId: {pendingNodeTransition.TargetStageDefinition.StageId.Value}");
+                    $"[{nameof(StageSelectFlowCoordinator)}] 範囲制限中のステージへの自動遷移をブロックしました。StageId: {pendingNodeTransition.TargetStageDefinition.StageId.Value}");
                 return false;
             }
 

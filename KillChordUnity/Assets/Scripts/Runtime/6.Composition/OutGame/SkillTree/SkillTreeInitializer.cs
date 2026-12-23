@@ -703,23 +703,20 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
             if (rootEntity == null)
             {
                 Debug.LogWarning(
-                    $"[{nameof(SkillTreeInitializer)}] 親を持たない起点ノードが見つかりません。"
-                    + " 初期フォーカスは戻るボタンへフォールバックします。");
+                    $"[{nameof(SkillTreeInitializer)}] 親を持たない起点ノードが見つかりません。 初期フォーカスは戻るボタンへフォールバックします。");
                 return;
             }
 
             if (rootCount > 1)
             {
                 Debug.LogWarning(
-                    $"[{nameof(SkillTreeInitializer)}] 親を持たない起点ノードが{rootCount}件あります。"
-                    + $" ノードID {rootEntity.SkillNodeIdVO.Id} を初期フォーカス先に採用しました。");
+                    $"[{nameof(SkillTreeInitializer)}] 親を持たない起点ノードが{rootCount}件あります。 ノードID {rootEntity.SkillNodeIdVO.Id} を初期フォーカス先に採用しました。");
             }
 
             if (!_navigationView.MarkInitialFocusNode(rootEntity.SkillNodeIdVO.Id))
             {
                 Debug.LogWarning(
-                    $"[{nameof(SkillTreeInitializer)}] 起点ノードの要素が取得できませんでした。"
-                    + $" ノードID: {rootEntity.SkillNodeIdVO.Id}");
+                    $"[{nameof(SkillTreeInitializer)}] 起点ノードの要素が取得できませんでした。 ノードID: {rootEntity.SkillNodeIdVO.Id}");
             }
         }
 
@@ -773,7 +770,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
                 SkillNodePhaseBindData phaseBindData = _loadedSkillNodePhaseBindRepo.PhaseBindData[i];
                 string phaseName = phaseBindData.PhaseName;
                 VisualElement phaseRoot = _rootElement.Q(phaseName);
-                if (phaseBindData.RequiresAllNodesUnlocked)
+                if (phaseBindData.IsAllNodesUnlockRequired)
                 {
                     // 全ノードの解放で開く段階は、サービス生成後にまとめて判定する。
                     _allNodesUnlockedPhases.Add(phaseRoot);
@@ -1018,25 +1015,36 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
         /// </summary>
         private async void HandleUnlockSaveFailed()
         {
-            // 通知を表示できない場合は、コントローラー側のログだけに任せる。
-            if (!Partitura.TryGet(out EventNotificationView notificationView)
-                || notificationView == null
-                || notificationView.IsVisible
-                || !notificationView.isActiveAndEnabled)
-            {
-                return;
-            }
-
             try
             {
-                await notificationView.ShowAsync(SAVE_FAILED_NOTIFICATION_ENTRY, destroyCancellationToken);
+                // 通知を表示できない場合は、コントローラー側のログだけに任せる。
+                if (!Partitura.TryGet(out EventNotificationView notificationView)
+                    || notificationView == null
+                    || notificationView.IsVisible
+                    || !notificationView.isActiveAndEnabled)
+                {
+                    return;
+                }
+
+                try
+                {
+                    await notificationView.ShowAsync(SAVE_FAILED_NOTIFICATION_ENTRY, destroyCancellationToken);
+                }
+                catch (System.OperationCanceledException)
+                {
+                }
+                catch (System.Exception exception)
+                {
+                    Debug.LogException(exception, this);
+                }
             }
-            catch (System.OperationCanceledException)
+            catch (OperationCanceledException)
             {
+                // 中断は正常系として扱う。
             }
-            catch (System.Exception exception)
+            catch (Exception unexpectedException)
             {
-                Debug.LogException(exception, this);
+                Debug.LogException(unexpectedException);
             }
         }
 

@@ -32,7 +32,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
             _handle = LSequence.Create()
                     .Join(LMotion.Create(1f, 0f, _flashDuration)
                         .WithEase(Ease.Linear)
-                        .BindToMaterialPropertyBlockFloat(_deathEffectRenderers, FlashEffectPropertyId))
+                        .BindToMaterialPropertyBlockFloat(_deathEffectRenderers, FLASH_EFFECT_PROPERTY_ID))
 
                     .Join(LMotion.Punch.Create(0f, 1f, _punchDuration)
                         .WithFrequency(Random.Range(9, 18))
@@ -45,7 +45,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
 
                     .Join(LMotion.Create(1f, 0f, _deathEffectDuration)
                         .WithEase(Ease.Linear)
-                        .BindToMaterialPropertyBlockFloat(_deathEffectRenderers, DeathEffectPropertyId))
+                        .BindToMaterialPropertyBlockFloat(_deathEffectRenderers, DEATH_EFFECT_PROPERTY_ID))
 
                     .Join(LMotion.Create(Vector3.up * -0.5f, Vector3.up * 0.1f, _deathEffectDuration)
                         .WithEase(Ease.OutQuad)
@@ -106,11 +106,11 @@ namespace KillChord.Runtime.View.InGame.Enemy
         {
             if (_deathEffectRenderers == null || _deathEffectRenderers.Length == 0)
             {
-                Debug.LogError($"{nameof(EnemyDestroyEffectView)}: _deathEffectRenderersが未アタッチです. 死亡エフェクトが再生できません", this);
+                Debug.LogError($"[{nameof(EnemyDestroyEffectView)}] _deathEffectRenderersが未アタッチです. 死亡エフェクトが再生できません", this);
             }
             if (_deathSwampGameObject == null)
             {
-                Debug.LogError($"{nameof(EnemyDestroyEffectView)}: _deathSwampGameObjectが未アタッチです. 死亡エフェクトが再生できません", this);
+                Debug.LogError($"[{nameof(EnemyDestroyEffectView)}] _deathSwampGameObjectが未アタッチです. 死亡エフェクトが再生できません", this);
             }
         }
 
@@ -123,7 +123,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
         }
 
         private MotionHandle _handle;
-        private static readonly int DeathEffectPropertyId = Shader.PropertyToID("_DeathEffectAmount");
-        private static readonly int FlashEffectPropertyId = Shader.PropertyToID("_FlashEffect");
+        private static readonly int DEATH_EFFECT_PROPERTY_ID = Shader.PropertyToID("_DeathEffectAmount");
+        private static readonly int FLASH_EFFECT_PROPERTY_ID = Shader.PropertyToID("_FlashEffect");
     }
 }

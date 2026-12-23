@@ -91,7 +91,7 @@ namespace KillChord.Runtime.InfraStructure.OutGame.SkillBuild
 
                 if (!_skillRepository.TryGetSkill(new SkillId(skillId), out var skillData))
                 {
-                    Debug.LogWarning($"SkillRepository からスキル ID {skillId} の SkillTemplate を取得できませんでした。");
+                    Debug.LogWarning($"[{nameof(OwnedSkillRepository)}] SkillRepository からスキル ID {skillId} の SkillTemplate を取得できませんでした。");
                     continue;
                 }
 

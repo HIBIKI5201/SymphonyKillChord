@@ -31,7 +31,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
             }
             if (_voiceSource == null)
             {
-                Debug.LogWarning($"[PlayVoiceStepEntryActionExecutor] ボイス再生用のVoiceSourceがNULLのため、ボイスを再生しません。");
+                Debug.LogWarning($"[{nameof(PlayVoiceStepEntryActionExecutor)}] ボイス再生用のVoiceSourceがNULLのため、ボイスを再生しません。");
                 return;
             }
             _voiceSource.Play(((PlayVoiceStepEntryAction)entryAction).VoiceCueName);

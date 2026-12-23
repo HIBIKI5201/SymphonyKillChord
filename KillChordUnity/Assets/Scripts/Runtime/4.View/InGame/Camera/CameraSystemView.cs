@@ -257,8 +257,11 @@ namespace KillChord.Runtime.View.InGame.Camera
         [SerializeField, Tooltip("コントローラーのカメラ感度")]
         private int _gamepadLookSensitivity = 20;
 
+        // モバイルのビルドだけで読むため、PC のビルドでは未使用の警告を抑える。
+#pragma warning disable CS0414
         [SerializeField, Tooltip("モバイルのカメラ感度")]
         private int _mobileLookSensitivity = 10;
+#pragma warning restore CS0414
 
         [SerializeField, Tooltip("敵を撃破した時のカメラシェイク設定")]
         private CameraShakeConfig _enemyDefeatedShakeConfig;

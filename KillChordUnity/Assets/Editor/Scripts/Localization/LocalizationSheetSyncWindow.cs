@@ -107,23 +107,34 @@ namespace KillChord.Editor.Localization
         /// </summary>
         private async void ExecuteSync()
         {
-            _isRunning = true;
-            _resultMessage = string.Empty;
-
             try
             {
-                (_isSucceeded, _resultMessage) = await LocalizationSheetSync.SyncAsync(ConfirmApply);
+                _isRunning = true;
+                _resultMessage = string.Empty;
+
+                try
+                {
+                    (_isSucceeded, _resultMessage) = await LocalizationSheetSync.SyncAsync(ConfirmApply);
+                }
+                catch (Exception exception) when (!(exception is OperationCanceledException))
+                {
+                    _isSucceeded = false;
+                    _resultMessage = $"予期しないエラーが発生しました。\n{exception.Message}";
+                    Debug.LogException(exception);
+                }
+                finally
+                {
+                    _isRunning = false;
+                    Repaint();
+                }
             }
-            catch (Exception exception) when (!(exception is OperationCanceledException))
+            catch (OperationCanceledException)
             {
-                _isSucceeded = false;
-                _resultMessage = $"予期しないエラーが発生しました。\n{exception.Message}";
-                Debug.LogException(exception);
+                // 中断は正常系として扱う。
             }
-            finally
+            catch (Exception unexpectedException)
             {
-                _isRunning = false;
-                Repaint();
+                Debug.LogException(unexpectedException);
             }
         }
 

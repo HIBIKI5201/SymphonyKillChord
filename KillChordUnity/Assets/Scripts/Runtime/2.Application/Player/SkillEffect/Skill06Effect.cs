@@ -7,7 +7,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
     /// <summary>
     ///     スキルID 06 のスキル効果を実装するクラス。
     /// </summary>
-    public class Skill_06 : SkillBase
+    public class Skill06Effect : SkillBase
     {
         /// <summary>
         ///     スキル効果を実行します。

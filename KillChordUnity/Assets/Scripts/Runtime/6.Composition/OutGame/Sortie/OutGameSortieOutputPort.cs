@@ -66,11 +66,11 @@ namespace KillChord.Runtime.Composition.OutGame.Sortie
 
             if (isActive)
             {
-                _inputComposition.GetInputMapController.EnableCommonWith(InputMapNames.OutGame);
+                _inputComposition.GetInputMapController.EnableCommonWith(InputMapNames.OUT_GAME);
                 return;
             }
 
-            _inputComposition.GetInputMapController.EnableCommonWith(InputMapNames.Scenario);
+            _inputComposition.GetInputMapController.EnableCommonWith(InputMapNames.SCENARIO);
         }
 
         /// <summary>

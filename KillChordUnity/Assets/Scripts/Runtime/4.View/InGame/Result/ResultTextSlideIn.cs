@@ -80,7 +80,7 @@ namespace KillChord.Runtime.View.InGame.Result
         private void HandlePreRenderText(TMP_TextInfo info)
         {
             Vector3 offset = Vector3.left * (_setting.Distance * (1f - _progress));
-            float alpha = _setting.UseFade ? Mathf.Clamp01(_progress) : 1f;
+            float alpha = _setting.IsFadeUsed ? Mathf.Clamp01(_progress) : 1f;
             for (int index = 0; index < info.characterCount; index++)
             {
                 TMP_CharacterInfo character = info.characterInfo[index];

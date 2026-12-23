@@ -320,14 +320,14 @@ namespace KillChord.Runtime.Composition.InGame.Player
         {
             if (_player == null)
             {
-                Debug.LogError($"{nameof(PlayerView)} がNullです", this);
+                Debug.LogError($"[{nameof(PlayerInitializer)}] {nameof(PlayerView)} がNullです", this);
                 return;
             }
 
             _inGameHudInitializer = ServiceLookup.GetOrNull<InGameHudInitializer>();
             if (_inGameHudInitializer == null)
             {
-                Debug.LogError($"{nameof(InGameHudInitializer)} が見つかりません。シーン内に配置されていることを確認してください。", this);
+                Debug.LogError($"[{nameof(PlayerInitializer)}] {nameof(InGameHudInitializer)} が見つかりません。シーン内に配置されていることを確認してください。", this);
                 return;
             }
 
@@ -336,14 +336,14 @@ namespace KillChord.Runtime.Composition.InGame.Player
             MusicSyncModuleContainer musicSyncContainer = ServiceLookup.GetOrNull<MusicSyncModuleContainer>();
             if (musicSyncContainer == null)
             {
-                Debug.LogError($"{nameof(MusicSyncModuleContainer)} が見つかりません。", this);
+                Debug.LogError($"[{nameof(PlayerInitializer)}] {nameof(MusicSyncModuleContainer)} が見つかりません。", this);
                 return;
             }
 
             MusicSyncState musicSyncState = musicSyncContainer.MusicSyncState;
             if (musicSyncState == null)
             {
-                Debug.LogError($"{nameof(MusicSyncState)} が見つかりません。ServiceLocatorに登録されているか確認してください。", this);
+                Debug.LogError($"[{nameof(PlayerInitializer)}] {nameof(MusicSyncState)} が見つかりません。ServiceLocatorに登録されているか確認してください。", this);
                 return;
             }
 
@@ -361,14 +361,14 @@ namespace KillChord.Runtime.Composition.InGame.Player
             TargetSystemModuleContainer targetSystemContainer = ServiceLookup.GetOrNull<TargetSystemModuleContainer>();
             if (targetSystemContainer == null || targetSystemContainer.TargetSystemController == null)
             {
-                Debug.LogError($"{nameof(TargetSystemModuleContainer)} が見つかりません。", this);
+                Debug.LogError($"[{nameof(PlayerInitializer)}] {nameof(TargetSystemModuleContainer)} が見つかりません。", this);
                 return;
             }
 
             IMusicSyncService musicSyncService = musicSyncContainer.MusicSyncService;
             if (musicSyncService == null)
             {
-                Debug.LogError($"{nameof(IMusicSyncService)} が見つかりません。MusicSyncInitializerが先に実行されているか確認してください。", this);
+                Debug.LogError($"[{nameof(PlayerInitializer)}] {nameof(IMusicSyncService)} が見つかりません。MusicSyncInitializerが先に実行されているか確認してください。", this);
                 return;
             }
 

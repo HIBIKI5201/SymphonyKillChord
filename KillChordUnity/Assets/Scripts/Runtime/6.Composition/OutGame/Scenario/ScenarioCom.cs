@@ -237,7 +237,7 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
 
             // 入力を初期化し、シナリオの入力を有効にしてから再生を始める。
             _scenarioInputView.Initialize(_inputController, _inputComposition.GetInputView, _viewModel);
-            _inputComposition.GetInputMapController.EnableCommonWith(InputMapNames.Scenario);
+            _inputComposition.GetInputMapController.EnableCommonWith(InputMapNames.SCENARIO);
             _isShuttingDown = false;
             int runGeneration = ++_runGeneration;
             _ = RunScenarioAsync(runGeneration);
@@ -447,7 +447,7 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
         private Task<bool> ReturnToCustomSceneAsync(string scenarioSceneName, string returnSceneName)
         {
             // シナリオ専用の入力を解除してから帰還先シーンへ切り替える。
-            _inputComposition.GetInputMapController.EnableCommonWith(InputMapNames.OutGame);
+            _inputComposition.GetInputMapController.EnableCommonWith(InputMapNames.OUT_GAME);
             return _sceneTransitionController.ChangeSceneWithPersistentLifetimeAsync(
                 scenarioSceneName,
                 returnSceneName);
@@ -469,7 +469,7 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
             }
 
             // ScenarioのShutdownより前に、ロード抑止解除後の入力マップをOutGameへ予約する。
-            _inputComposition.GetInputMapController.EnableCommonWith(InputMapNames.OutGame);
+            _inputComposition.GetInputMapController.EnableCommonWith(InputMapNames.OUT_GAME);
             return await _sceneTransitionController.UnloadWithPersistentLifetimeAsync(
                 scenarioSceneName);
         }

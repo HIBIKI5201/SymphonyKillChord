@@ -496,7 +496,7 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
 
             if (_skillBuildScreen == null)
             {
-                Debug.LogError($"SkillElementDragAndDropManipulator: スキルビルド画面のルート要素 '{SKILL_BUILD_ROOT_NAME}' が見つかりません。ドラッグ&ドロップ操作が正しく機能しない可能性があります。");
+                Debug.LogError($"[{nameof(SkillElementDragAndDropManipulator)}] SkillElementDragAndDropManipulator: スキルビルド画面のルート要素 '{SKILL_BUILD_ROOT_NAME}' が見つかりません。ドラッグ&ドロップ操作が正しく機能しない可能性があります。");
             }
         }
 

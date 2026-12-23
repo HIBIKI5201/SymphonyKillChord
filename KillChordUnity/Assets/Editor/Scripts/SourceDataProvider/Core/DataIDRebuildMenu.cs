@@ -185,8 +185,7 @@ namespace KillChord.Editor.SourceDataProvider.Core
                 if (collectionAttribute == null)
                 {
                     Debug.LogError(
-                        $"[{nameof(DataIDRebuildMenu)}] SourceDataCollection属性がありません。"
-                        + $" Asset: {assetPath}, Property: {iterator.propertyPath}",
+                        $"[{nameof(DataIDRebuildMenu)}] SourceDataCollection属性がありません。 Asset: {assetPath}, Property: {iterator.propertyPath}",
                         target);
                     continue;
                 }
@@ -260,10 +259,10 @@ namespace KillChord.Editor.SourceDataProvider.Core
         private sealed class RebuildContext
         {
             /// <summary> 検査したDataID数です。 </summary>
-            public int ScannedCount { get; set; }
+            internal int ScannedCount { get; set; }
 
             /// <summary> 更新したDataID数です。 </summary>
-            public int UpdatedCount { get; set; }
+            internal int UpdatedCount { get; set; }
 
             /// <summary>
             ///     IDを記録して同一カテゴリ内の衝突を検査します。
@@ -295,8 +294,7 @@ namespace KillChord.Editor.SourceDataProvider.Core
                     && !string.Equals(registeredId, id, StringComparison.Ordinal))
                 {
                     Debug.LogError(
-                        $"[{nameof(DataIDRebuildMenu)}] DataIDのハッシュ衝突を検出しました。"
-                        + $" Category: {category}, Id: {registeredId}, Other: {id}, Asset: {assetPath}",
+                        $"[{nameof(DataIDRebuildMenu)}] DataIDのハッシュ衝突を検出しました。 Category: {category}, Id: {registeredId}, Other: {id}, Asset: {assetPath}",
                         context);
                     return;
                 }

@@ -42,41 +42,52 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
         /// </summary>
         private async void Start()
         {
-            // 常駐シーンの起動前に直接再生されたシーンは、起動時のシーン整理でアンロードされるため初期化しない。
-            if (!PersistentBootState.IsBootedThroughPersistentFlow)
-            {
-                DevLog.Log(
-                    $"[{nameof(OutGameScenarioSceneInitializer)}] 常駐シーンが未起動のため、シナリオ初期化を行いません。{gameObject.scene.name}");
-                return;
-            }
-
-            bool isSuccess = false;
-
             try
             {
-                _modules = CollectModules();
-                isSuccess = _modules == null
-                    || _modules.Count == 0
-                    || await _initializationCoordinator.InitializeAsync(
-                        _modules,
-                        null,
-                        destroyCancellationToken);
-
-                if (!isSuccess)
+                // 常駐シーンの起動前に直接再生されたシーンは、起動時のシーン整理でアンロードされるため初期化しない。
+                if (!PersistentBootState.IsBootedThroughPersistentFlow)
                 {
-                    Debug.LogError($"[{nameof(OutGameScenarioSceneInitializer)}] シナリオシーン初期化に失敗しました。", this);
+                    DevLog.Log(
+                        $"[{nameof(OutGameScenarioSceneInitializer)}] 常駐シーンが未起動のため、シナリオ初期化を行いません。{gameObject.scene.name}");
+                    return;
+                }
+
+                bool isSuccess = false;
+
+                try
+                {
+                    _modules = CollectModules();
+                    isSuccess = _modules == null
+                        || _modules.Count == 0
+                        || await _initializationCoordinator.InitializeAsync(
+                            _modules,
+                            null,
+                            destroyCancellationToken);
+
+                    if (!isSuccess)
+                    {
+                        Debug.LogError($"[{nameof(OutGameScenarioSceneInitializer)}] シナリオシーン初期化に失敗しました。", this);
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception, this);
+                }
+                finally
+                {
+                    CompleteSceneInitialization(isSuccess);
                 }
             }
             catch (OperationCanceledException)
             {
+                // 中断は正常系として扱う。
             }
-            catch (Exception exception)
+            catch (Exception unexpectedException)
             {
-                Debug.LogException(exception, this);
-            }
-            finally
-            {
-                CompleteSceneInitialization(isSuccess);
+                Debug.LogException(unexpectedException);
             }
         }
 
@@ -97,7 +108,7 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
         {
             UnityEngine.SceneManagement.Scene currentScene = gameObject.scene;
             OutGameInitializationModuleBase[] foundModules =
-                FindObjectsByType<OutGameInitializationModuleBase>(FindObjectsSortMode.None);
+                FindObjectsByType<OutGameInitializationModuleBase>();
             List<IOutGameInitializationModule> modules = new(foundModules.Length);
 
             for (int i = 0; i < foundModules.Length; i++)
@@ -138,8 +149,7 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
             if (readiness == null)
             {
                 Debug.LogError(
-                    $"[{nameof(OutGameScenarioSceneInitializer)}] " +
-                    $"{nameof(ISceneInitializationReadiness)}が取得できません。",
+                    $"[{nameof(OutGameScenarioSceneInitializer)}] {nameof(ISceneInitializationReadiness)}が取得できません。",
                     this);
                 return;
             }

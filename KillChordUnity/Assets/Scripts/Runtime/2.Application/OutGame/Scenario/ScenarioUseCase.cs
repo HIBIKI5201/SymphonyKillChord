@@ -63,8 +63,8 @@ namespace KillChord.Runtime.Application.OutGame.Scenario
                     token.ThrowIfCancellationRequested();
 
                     bool isLastEvent = i == data.Events.Count - 1;
-                    bool shouldWaitForAdvance = e.RequirePlayerAdvance
-                        && (!isLastEvent || _settingsRepository.WaitForInputOnLastText);
+                    bool shouldWaitForAdvance = e.IsPlayerAdvanceRequired
+                        && (!isLastEvent || _settingsRepository.IsInputAwaitedOnLastText);
                     using CancellationTokenSource advanceSource =
                         CancellationTokenSource.CreateLinkedTokenSource(token);
                     // 表示完了と待機開始の隙間で入力を失わないよう、現在行の受付を先に開く。

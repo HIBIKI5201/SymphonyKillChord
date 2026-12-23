@@ -99,7 +99,7 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
             _scrollView.contentViewport.RegisterCallback<GeometryChangedEvent>(HandleViewportGeometryChanged);
             _scrollView.RegisterCallback<FocusInEvent>(HandleNodeFocusIn);
             _dragManipulator = new ScrollViewDragManipulator(_scrollView, ScrollDragAxis.Horizontal);
-            _dragManipulator.DragStarted += HandleDragStarted;
+            _dragManipulator.OnDragStarted += HandleDragStarted;
             UpdateVerticalAlignment(_scrollView.contentViewport.resolvedStyle.height);
             _scrollView.schedule.Execute(UpdateVerticalAlignmentAfterLayout);
             _scrollView.schedule.Execute(() =>
@@ -449,7 +449,7 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
 
             if (_dragManipulator != null)
             {
-                _dragManipulator.DragStarted -= HandleDragStarted;
+                _dragManipulator.OnDragStarted -= HandleDragStarted;
                 _dragManipulator.target = null;
                 _dragManipulator = null;
             }

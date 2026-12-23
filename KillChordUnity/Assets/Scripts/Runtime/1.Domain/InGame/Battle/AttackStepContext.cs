@@ -95,10 +95,10 @@ namespace KillChord.Runtime.Domain.InGame.Battle
         public float? CriticalDamageMultiplierOverride => _criticalDamageMultiplierOverride;
 
         /// <summary> 武器のダメージ倍率を適用するかを取得する。 </summary>
-        public bool ApplyWeaponDamageMultiplier => _applyWeaponDamageMultiplier;
+        public bool IsWeaponDamageMultiplierApplied => _applyWeaponDamageMultiplier;
 
         /// <summary> ジャスト入力時のダメージ倍率を適用するかを取得する。 </summary>
-        public bool ApplyJustDamageMultiplier => _applyJustDamageMultiplier;
+        public bool IsJustDamageMultiplierApplied => _applyJustDamageMultiplier;
 
         private readonly AttackDefinition _attackDefinition;
         private readonly Damage _damage;

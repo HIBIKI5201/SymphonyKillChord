@@ -117,7 +117,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
                 isScenarioPauseStarted = _battlePauseController.BeginScenarioPause();
                 if (!isScenarioPauseStarted)
                 {
-                    Debug.LogError($"[MissionScenarioController] ポーズできなかったため、シナリオを開始しません。");
+                    Debug.LogError($"[{nameof(MissionScenarioController)}] ポーズできなかったため、シナリオを開始しません。");
                     _isPlaybackInProgress = false;
                     return;
                 }

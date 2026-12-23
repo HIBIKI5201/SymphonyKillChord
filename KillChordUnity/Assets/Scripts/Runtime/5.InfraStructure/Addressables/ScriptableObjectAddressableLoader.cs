@@ -301,13 +301,13 @@ namespace KillChord.Runtime.InfraStructure.Addressables
             public AsyncOperationHandle Handle { get; }
 
             /// <summary> 完了を待っている呼び出しの数です。 </summary>
-            public int PendingCount { get; set; }
+            internal int PendingCount { get; set; }
 
             /// <summary> 一度でも呼び出し元へアセットを渡した場合はtrue。以後は明示的な解放まで持ち続けます。 </summary>
-            public bool HasDelivered { get; set; }
+            internal bool HasDelivered { get; set; }
 
             /// <summary> 解放済みの場合はtrue。 </summary>
-            public bool IsReleased { get; set; }
+            internal bool IsReleased { get; set; }
         }
     }
 }

@@ -65,7 +65,7 @@ namespace KillChord.Editor.Build
             }
 
             string errorMessage = CreateErrorMessage(errors);
-            Debug.LogError(errorMessage);
+            Debug.LogError($"[{nameof(FontBuildValidator)}] {errorMessage}");
             EditorUtility.DisplayDialog("Font Build Validation", errorMessage, "OK");
         }
 

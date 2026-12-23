@@ -41,7 +41,7 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
         {
             if (!_videoClips.ContainsKey(nodeId))
             {
-                Debug.LogWarning("[PreviewVideoScreenView] このスキルには動画がありません。");
+                Debug.LogWarning($"[{nameof(PreviewVideoScreenView)}] このスキルには動画がありません。");
                 return;
             }
             _player.clip = _videoClips[nodeId];

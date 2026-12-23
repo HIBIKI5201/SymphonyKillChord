@@ -168,8 +168,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                         ? _missionDefinitionRepositoryKey
                         : _enemyWaveDefinitionRepositoryKey;
                 Debug.LogError(
-                    $"[{nameof(StageSelectInitializer)}] ステージ選択リソースのロードに失敗しました。"
-                        + $" Key: {failedKey} / {exception}",
+                    $"[{nameof(StageSelectInitializer)}] ステージ選択リソースのロードに失敗しました。 Key: {failedKey} / {exception}",
                     this);
                 ReleaseLoadedResources();
                 return false;
@@ -180,10 +179,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                 || _loadedEnemyWaveDefinitionRepository == null)
             {
                 Debug.LogError(
-                    $"[{nameof(StageSelectInitializer)}] ステージ選択リソースを解決できませんでした。"
-                        + $" {nameof(StageTreeAsset)}: {_stageTreeAssetKey},"
-                        + $" {nameof(MissionDefinitionRepository)}: {_missionDefinitionRepositoryKey},"
-                        + $" {nameof(EnemyWaveDefinitionRepository)}: {_enemyWaveDefinitionRepositoryKey}",
+                    $"[{nameof(StageSelectInitializer)}] ステージ選択リソースを解決できませんでした。 {nameof(StageTreeAsset)}: {_stageTreeAssetKey}, {nameof(MissionDefinitionRepository)}: {_missionDefinitionRepositoryKey}, {nameof(EnemyWaveDefinitionRepository)}: {_enemyWaveDefinitionRepositoryKey}",
                     this);
                 ReleaseLoadedResources();
                 return false;
@@ -286,9 +282,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                 _hasForcedSortiePreparationFailed = true;
                 _failedForcedSortieStageId = stageId;
                 Debug.LogError(
-                    $"[{nameof(StageSelectInitializer)}] 強制出撃のミッションまたはシーン設定が不正です。 " +
-                    $"StageId: {stageId.Value}, MissionId: {battleStage.MissionId.Value}, " +
-                    $"BattleSceneName: {battleStage.BattleSceneName}, ReturnSceneName: {_currentSceneName}",
+                    $"[{nameof(StageSelectInitializer)}] 強制出撃のミッションまたはシーン設定が不正です。 StageId: {stageId.Value}, MissionId: {battleStage.MissionId.Value}, BattleSceneName: {battleStage.BattleSceneName}, ReturnSceneName: {_currentSceneName}",
                     this);
                 return false;
             }
@@ -426,8 +420,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             catch (System.InvalidOperationException exception)
             {
                 Debug.LogWarning(
-                    $"[{nameof(StageSelectInitializer)}] 発動コマンドの配色設定の構築に失敗しました。"
-                        + $" 発動コマンド表示なしで続行します。{exception.Message}",
+                    $"[{nameof(StageSelectInitializer)}] 発動コマンドの配色設定の構築に失敗しました。 発動コマンド表示なしで続行します。{exception.Message}",
                     this);
                 return null;
             }
@@ -526,33 +519,44 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         /// </summary>
         private async void HandleSortieRequested()
         {
-            if (_flowCoordinator == null || _flowCoordinator.IsSortieBlocked()) { return; }
-
             try
             {
-                if (!_stageSelectController.TryGetSortieInfo(out StageDefinition stageDefinition))
-                {
-                    return;
-                }
+                if (_flowCoordinator == null || _flowCoordinator.IsSortieBlocked()) { return; }
 
-                // 表示切替中に残っている以前の選択からは出撃させない。
-                if (_isForcedSortieMode && !stageDefinition.StageId.Equals(_forcedStageId))
+                try
                 {
-                    return;
-                }
+                    if (!_stageSelectController.TryGetSortieInfo(out StageDefinition stageDefinition))
+                    {
+                        return;
+                    }
 
-                await _flowCoordinator.RequestSortieAsync(
-                    stageDefinition,
-                    _detailScreenView,
-                    _detailScreenView.HideImmediately,
-                    _cts.Token);
+                    // 表示切替中に残っている以前の選択からは出撃させない。
+                    if (_isForcedSortieMode && !stageDefinition.StageId.Equals(_forcedStageId))
+                    {
+                        return;
+                    }
+
+                    await _flowCoordinator.RequestSortieAsync(
+                        stageDefinition,
+                        _detailScreenView,
+                        _detailScreenView.HideImmediately,
+                        _cts.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception);
+                }
             }
             catch (OperationCanceledException)
             {
+                // 中断は正常系として扱う。
             }
-            catch (Exception exception)
+            catch (Exception unexpectedException)
             {
-                Debug.LogException(exception);
+                Debug.LogException(unexpectedException);
             }
         }
 
@@ -715,8 +719,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                 if (rootCount > 1)
                 {
                     Debug.LogWarning(
-                        $"[{nameof(StageSelectInitializer)}] 起点ステージが{rootCount}個あります。" +
-                        "作戦画面の左端に複数配置します。",
+                        $"[{nameof(StageSelectInitializer)}] 起点ステージが{rootCount}個あります。作戦画面の左端に複数配置します。",
                         this);
                 }
 #endif
@@ -847,7 +850,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                 return;
             }
 
-            _loadingScreenController.LoadingCompleted += HandleLoadingCompleted;
+            _loadingScreenController.OnLoadingCompleted += HandleLoadingCompleted;
             _isWaitingForLoadingCompleted = true;
 
             // 状態確認とイベント購読の間にロードが完了した場合にも開始を取りこぼさない。
@@ -881,7 +884,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                 return;
             }
 
-            _loadingScreenController.LoadingCompleted -= HandleLoadingCompleted;
+            _loadingScreenController.OnLoadingCompleted -= HandleLoadingCompleted;
             _isWaitingForLoadingCompleted = false;
         }
 
@@ -898,7 +901,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             _isAutomaticTutorialFlowStarted = true;
             try
             {
-                // LoadingCompletedの他の購読者が旧セッションの後処理を終えてから次のロードを開始する。
+                // OnLoadingCompletedの他の購読者が旧セッションの後処理を終えてから次のロードを開始する。
                 await UniTask.NextFrame(_cts.Token);
                 if (!_isInitialized)
                 {

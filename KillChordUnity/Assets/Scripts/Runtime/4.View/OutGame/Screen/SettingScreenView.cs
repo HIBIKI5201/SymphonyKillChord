@@ -50,8 +50,7 @@ namespace KillChord.Runtime.View.OutGame.Screen
             if (_playerInputView == null)
             {
                 UnityEngine.Debug.LogWarning(
-                    $"[{nameof(SettingScreenView)}] PlayerInputViewを取得できませんでした。"
-                    + "コントローラー/キーボードのCancel入力での設定画面操作は無効になります。");
+                    $"[{nameof(SettingScreenView)}] PlayerInputViewを取得できませんでした。コントローラー/キーボードのCancel入力での設定画面操作は無効になります。");
             }
 
             RegisterButtonCallback();
@@ -63,7 +62,16 @@ namespace KillChord.Runtime.View.OutGame.Screen
         ///     サブパネル表示中のキャンセル操作を横取りする処理です。
         ///     trueを返した場合、設定画面は閉じずにこの処理の結果に委ねます。
         /// </summary>
-        public Func<bool> TryNavigateBack { get; set; }
+        public Func<bool> TryNavigateBack { get; private set; }
+
+        /// <summary>
+        ///     サブパネル表示中のキャンセル操作を横取りする処理を設定する。
+        /// </summary>
+        /// <param name="tryNavigateBack"> 横取りする処理です。nullで解除します。 </param>
+        public void SetTryNavigateBack(Func<bool> tryNavigateBack)
+        {
+            TryNavigateBack = tryNavigateBack;
+        }
 
         /// <summary>
         ///     確認状態を初期化し、ウィンドウを左からスライドインさせつつ設定画面を表示する。

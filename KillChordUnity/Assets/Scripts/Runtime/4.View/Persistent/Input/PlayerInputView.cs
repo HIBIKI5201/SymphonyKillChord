@@ -71,7 +71,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnOption(InputAction.CallbackContext context)
         {
-            if (!CanNotifyInput)
+            if (!IsInputNotifiable)
             {
                 return;
             }
@@ -87,7 +87,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnSubmit(InputAction.CallbackContext context)
         {
-            if (!CanNotifyInput)
+            if (!IsInputNotifiable)
             {
                 return;
             }
@@ -103,7 +103,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnCancel(InputAction.CallbackContext context)
         {
-            if (!CanNotifyInput)
+            if (!IsInputNotifiable)
             {
                 return;
             }
@@ -119,7 +119,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnDodge(InputAction.CallbackContext context)
         {
-            if (!CanNotifyInput)
+            if (!IsInputNotifiable)
             {
                 return;
             }
@@ -135,7 +135,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnAttack(InputAction.CallbackContext context)
         {
-            if (!CanNotifyInput)
+            if (!IsInputNotifiable)
             {
                 return;
             }
@@ -151,7 +151,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnMove(InputAction.CallbackContext context)
         {
-            if (!CanNotifyInput)
+            if (!IsInputNotifiable)
             {
                 return;
             }
@@ -167,7 +167,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnLook(InputAction.CallbackContext context)
         {
-            if (!CanNotifyInput)
+            if (!IsInputNotifiable)
             {
                 return;
             }
@@ -191,7 +191,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnLockOn(InputAction.CallbackContext context)
         {
-            if (!CanNotifyInput)
+            if (!IsInputNotifiable)
             {
                 return;
             }
@@ -209,7 +209,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// <param name="context"> Input System のコールバックコンテキスト。 </param>
         public void OnLockOnSelect(InputAction.CallbackContext context)
         {
-            if (!CanNotifyInput)
+            if (!IsInputNotifiable)
             {
                 return;
             }
@@ -225,7 +225,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnScenarioAdvance(InputAction.CallbackContext context)
         {
-            if (!CanNotifyInput)
+            if (!IsInputNotifiable)
             {
                 return;
             }
@@ -241,7 +241,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnScenarioFastForward(InputAction.CallbackContext context)
         {
-            if (!CanNotifyInput)
+            if (!IsInputNotifiable)
             {
                 return;
             }
@@ -257,7 +257,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnScenarioPause(InputAction.CallbackContext context)
         {
-            if (!CanNotifyInput)
+            if (!IsInputNotifiable)
             {
                 return;
             }
@@ -273,7 +273,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnScenarioSkip(InputAction.CallbackContext context)
         {
-            if (!CanNotifyInput)
+            if (!IsInputNotifiable)
             {
                 return;
             }
@@ -289,7 +289,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnScenarioAuto(InputAction.CallbackContext context)
         {
-            if (!CanNotifyInput)
+            if (!IsInputNotifiable)
             {
                 return;
             }
@@ -305,7 +305,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnScenarioHideUI(InputAction.CallbackContext context)
         {
-            if (!CanNotifyInput)
+            if (!IsInputNotifiable)
             {
                 return;
             }
@@ -321,7 +321,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnMobileButton(InputActionKind actionId, InputActionPhase phase, float value)
         {
-            if (!CanNotifyInput)
+            if (!IsInputNotifiable)
             {
                 return;
             }
@@ -338,7 +338,7 @@ namespace KillChord.Runtime.View.Persistent.Input
 
             if (action == null)
             {
-                Debug.LogError($"Unsupported actionId: {actionId}");
+                Debug.LogError($"[{nameof(PlayerInputView)}] Unsupported actionId: {actionId}");
                 return;
             }
 
@@ -353,7 +353,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnMobileMove(InputActionPhase phase, Vector2 value)
         {
-            if (!CanNotifyInput)
+            if (!IsInputNotifiable)
             {
                 return;
             }
@@ -369,7 +369,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// </summary>
         public void OnMobileLook(InputActionPhase phase, Vector2 value)
         {
-            if (!CanNotifyInput)
+            if (!IsInputNotifiable)
             {
                 return;
             }
@@ -386,7 +386,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// <param name="direction"> 仮想スティック上のフリック方向。 </param>
         public void OnMobileDodgeFlick(in Vector2 direction)
         {
-            if (!CanNotifyInput)
+            if (!IsInputNotifiable)
             {
                 return;
             }
@@ -406,7 +406,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// <param name="direction"> 左右方向を表す入力値。 </param>
         public void OnMobileLockOnSelect(float direction)
         {
-            if (!CanNotifyInput)
+            if (!IsInputNotifiable)
             {
                 return;
             }
@@ -453,7 +453,7 @@ namespace KillChord.Runtime.View.Persistent.Input
         private const string SCENARIO_HIDE_UI_ACTION_NAME = "HideUI";
 
         /// <summary> 入力を通知できるかどうか。時刻の取得元が渡される前（起動直後）の入力は、受け取る側の準備もできていないため通知しない。 </summary>
-        private bool CanNotifyInput => _isInputEnabled && _timestampProvider != null;
+        private bool IsInputNotifiable => _isInputEnabled && _timestampProvider != null;
 
         private bool _isInputEnabled = true;
         private InputSystemUIInputModule _uiInputModule;
@@ -494,7 +494,7 @@ namespace KillChord.Runtime.View.Persistent.Input
             }
             else
             {
-                Debug.LogError("PlayerInputコンポーネントが見つかりませんでした。");
+                Debug.LogError($"[{nameof(PlayerInputView)}] PlayerInputコンポーネントが見つかりませんでした。");
                 return;
             }
 
@@ -553,21 +553,21 @@ namespace KillChord.Runtime.View.Persistent.Input
         {
             InputActionAsset actions = _playerInput.actions;
 
-            _optionAction = actions.FindAction($"{InputMapNames.Common}/{OPTION_ACTION_NAME}", true);
-            _submitAction = actions.FindAction($"{InputMapNames.OutGame}/{SUBMIT_ACTION_NAME}", true);
-            _cancelAction = actions.FindAction($"{InputMapNames.OutGame}/{CANCEL_ACTION_NAME}", true);
-            _dodgeAction = actions.FindAction($"{InputMapNames.InGame}/{DODGE_ACTION_NAME}", true);
-            _attackAction = actions.FindAction($"{InputMapNames.InGame}/{ATTACK_ACTION_NAME}", true);
-            _moveAction = actions.FindAction($"{InputMapNames.InGame}/{MOVE_ACTION_NAME}", true);
-            _lookAction = actions.FindAction($"{InputMapNames.InGame}/{LOOK_ACTION_NAME}", true);
-            _lockOnAction = actions.FindAction($"{InputMapNames.InGame}/{LOCK_ON_ACTION_NAME}", true);
-            _lockOnSelectAction = actions.FindAction($"{InputMapNames.InGame}/{LOCK_ON_SELECT_ACTION_NAME}", true);
-            _scenarioAdvanceAction = actions.FindAction($"{InputMapNames.Scenario}/{SCENARIO_ADVANCE_ACTION_NAME}", true);
-            _scenarioFastForwardAction = actions.FindAction($"{InputMapNames.Scenario}/{SCENARIO_FAST_FORWARD_ACTION_NAME}", true);
-            _scenarioPauseAction = actions.FindAction($"{InputMapNames.Scenario}/{SCENARIO_PAUSE_ACTION_NAME}", true);
-            _scenarioSkipAction = actions.FindAction($"{InputMapNames.Scenario}/{SCENARIO_SKIP_ACTION_NAME}", true);
-            _scenarioAutoAction = actions.FindAction($"{InputMapNames.Scenario}/{SCENARIO_AUTO_ACTION_NAME}", true);
-            _scenarioHideUIAction = actions.FindAction($"{InputMapNames.Scenario}/{SCENARIO_HIDE_UI_ACTION_NAME}", true);
+            _optionAction = actions.FindAction($"{InputMapNames.COMMON}/{OPTION_ACTION_NAME}", true);
+            _submitAction = actions.FindAction($"{InputMapNames.OUT_GAME}/{SUBMIT_ACTION_NAME}", true);
+            _cancelAction = actions.FindAction($"{InputMapNames.OUT_GAME}/{CANCEL_ACTION_NAME}", true);
+            _dodgeAction = actions.FindAction($"{InputMapNames.IN_GAME}/{DODGE_ACTION_NAME}", true);
+            _attackAction = actions.FindAction($"{InputMapNames.IN_GAME}/{ATTACK_ACTION_NAME}", true);
+            _moveAction = actions.FindAction($"{InputMapNames.IN_GAME}/{MOVE_ACTION_NAME}", true);
+            _lookAction = actions.FindAction($"{InputMapNames.IN_GAME}/{LOOK_ACTION_NAME}", true);
+            _lockOnAction = actions.FindAction($"{InputMapNames.IN_GAME}/{LOCK_ON_ACTION_NAME}", true);
+            _lockOnSelectAction = actions.FindAction($"{InputMapNames.IN_GAME}/{LOCK_ON_SELECT_ACTION_NAME}", true);
+            _scenarioAdvanceAction = actions.FindAction($"{InputMapNames.SCENARIO}/{SCENARIO_ADVANCE_ACTION_NAME}", true);
+            _scenarioFastForwardAction = actions.FindAction($"{InputMapNames.SCENARIO}/{SCENARIO_FAST_FORWARD_ACTION_NAME}", true);
+            _scenarioPauseAction = actions.FindAction($"{InputMapNames.SCENARIO}/{SCENARIO_PAUSE_ACTION_NAME}", true);
+            _scenarioSkipAction = actions.FindAction($"{InputMapNames.SCENARIO}/{SCENARIO_SKIP_ACTION_NAME}", true);
+            _scenarioAutoAction = actions.FindAction($"{InputMapNames.SCENARIO}/{SCENARIO_AUTO_ACTION_NAME}", true);
+            _scenarioHideUIAction = actions.FindAction($"{InputMapNames.SCENARIO}/{SCENARIO_HIDE_UI_ACTION_NAME}", true);
         }
 
         /// <summary>

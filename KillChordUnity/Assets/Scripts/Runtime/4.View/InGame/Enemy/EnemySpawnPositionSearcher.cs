@@ -62,7 +62,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
             if (IsUsableFallback(candidates))
             {
                 Debug.LogWarning(
-                    "[EnemySpawnPositionSearcher] 敵生成位置取得が失敗したため、既定位置で敵を生成します。");
+                    $"[{nameof(EnemySpawnPositionSearcher)}] 敵生成位置取得が失敗したため、既定位置で敵を生成します。");
                 return _defaultPositionPair;
             }
 

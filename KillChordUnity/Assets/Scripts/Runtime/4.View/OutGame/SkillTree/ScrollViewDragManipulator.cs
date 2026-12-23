@@ -6,18 +6,6 @@ using PointerType = UnityEngine.UIElements.PointerType;
 namespace KillChord.Runtime.View.OutGame.SkillTree
 {
     /// <summary>
-    ///     ドラッグスクロールの対象方向。
-    /// </summary>
-    public enum ScrollDragAxis
-    {
-        /// <summary> 縦方向のみをドラッグでスクロールする。 </summary>
-        Vertical,
-
-        /// <summary> 横方向のみをドラッグでスクロールする。 </summary>
-        Horizontal,
-    }
-
-    /// <summary>
     ///     ScrollView を、左クリックホールド中のマウス移動でドラッグスクロールできるようにするマニピュレータ。
     ///     ボタンなどのクリック可能な子要素上から操作を始めても、移動量が閾値を超えるまではクリックとして扱う。
     /// </summary>
@@ -73,7 +61,7 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
         /// <summary>
         ///     ドラッグが確定した瞬間(移動量が閾値を超えた瞬間)に発火する。
         /// </summary>
-        public event Action DragStarted;
+        public event Action OnDragStarted;
 
         private readonly ScrollView _scrollView;
         private readonly ScrollDragAxis _axis;
@@ -142,7 +130,7 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
                 }
 
                 _isDragging = true;
-                DragStarted?.Invoke();
+                OnDragStarted?.Invoke();
 
                 // ここで初めてキャプチャすることで、閾値未満の操作はノード側のクリックとして残す。
                 target.CapturePointer(evt.pointerId);

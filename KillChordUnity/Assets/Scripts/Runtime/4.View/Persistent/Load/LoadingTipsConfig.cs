@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace KillChord.Runtime.View.Persistent.Load
 {
@@ -15,15 +16,15 @@ namespace KillChord.Runtime.View.Persistent.Load
         /// <returns> ランダムに選ばれたTips。Tipsが1件も存在しない場合はデフォルト値。 </returns>
         public LoadingTip GetRandomTip()
         {
-            if (tips == null || tips.Length == 0)
+            if (_tips == null || _tips.Length == 0)
             {
                 return default;
             }
 
-            return tips[Random.Range(0, tips.Length)];
+            return _tips[Random.Range(0, _tips.Length)];
         }
 
-        [SerializeField, Tooltip("ロード画面にランダムに表示されるTips")]
-        private LoadingTip[] tips;
+        [SerializeField, FormerlySerializedAs("tips"), Tooltip("ロード画面にランダムに表示されるTips")]
+        private LoadingTip[] _tips;
     }
 }

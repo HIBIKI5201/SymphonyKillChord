@@ -33,7 +33,7 @@ namespace KillChord.Runtime.Domain.OutGame.Scenario
         /// <summary> Triggers を取得する。 </summary>
         public IReadOnlyList<TextTimingTrigger> Triggers { get; }
 
-        /// <summary> RequirePlayerAdvance を取得する。 </summary>
-        public bool RequirePlayerAdvance => true;
+        /// <summary> IsPlayerAdvanceRequired を取得する。 </summary>
+        public bool IsPlayerAdvanceRequired => true;
     }
 }

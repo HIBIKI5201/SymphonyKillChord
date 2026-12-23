@@ -13,13 +13,13 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
     ///     スキルID 13 のスキル効果を実装するクラス。
     ///     発動後、一定間隔で連撃を適用する。
     /// </summary>
-    public class Skill_13 : SkillBase
+    public class Skill13Effect : SkillBase
     {
         /// <summary>
         ///     連撃の予約先を受け取って初期化する。
         /// </summary>
         /// <param name="hitScheduler"> 連撃を時間差で適用するスケジューラです。 </param>
-        public Skill_13(SkillHitScheduler hitScheduler)
+        public Skill13Effect(SkillHitScheduler hitScheduler)
         {
             _hitScheduler = hitScheduler;
         }
@@ -48,7 +48,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
             CharacterEntity playerEntity = context.PlayerEntity;
             CharacterEntity targetEntity = context.TargetEntity;
             bool isJustHit = context.IsJustHit;
-            bool applyJustDamageMultiplier = context.ApplyJustDamageMultiplier;
+            bool applyJustDamageMultiplier = context.IsJustDamageMultiplierApplied;
 
             // ダメージのタイミングはマスタデータが持ち、エフェクトの生成可否には依存させない。
             _hitScheduler.Schedule(
@@ -110,7 +110,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
                 result,
                 DamageAttackType.Skill);
 
-            DevLog.Log($"[Skill_13] 発動　{hitIndex}ヒット目" +
+            DevLog.Log($"[Skill13Effect] 発動　{hitIndex}ヒット目" +
                 $"[FinalDamage: {result.FinalDamage}" +
                 $" AppliedDamage: {result.AppliedDamage}," +
                 $"IsCritical: {result.IsCritical}]");

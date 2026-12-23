@@ -174,8 +174,7 @@ namespace KillChord.Runtime.Application.Persistent.Savedata
             catch (Exception exception)
             {
                 Debug.LogError(
-                    $"[{nameof(StageProgressSaveDataService)}] ステージクリア報酬の付与または保存に失敗しました。"
-                    + $" StageId: {stageId.Value} / {exception}");
+                    $"[{nameof(StageProgressSaveDataService)}] ステージクリア報酬の付与または保存に失敗しました。 StageId: {stageId.Value} / {exception}");
                 throw;
             }
 

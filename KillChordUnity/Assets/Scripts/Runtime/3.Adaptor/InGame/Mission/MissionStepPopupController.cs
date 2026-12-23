@@ -17,7 +17,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
     public sealed class MissionStepPopupController : IDisposable
     {
         /// <summary> ポップアップ表示時に入力を無効化する秒数のデフォルト値です。 </summary>
-        public const float DefaultInputSuppressionDuration = 1.5f;
+        public const float DEFAULT_INPUT_SUPPRESSION_DURATION = 1.5f;
 
         /// <summary>
         ///     Missionの目標ステップと説明ポップアップ表示を結合します。
@@ -34,7 +34,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
             ObjectiveSequenceClearCondition objectiveSequence,
             IMissionStepPopupView popupView,
             PlayerInputSuppressionState inputSuppressionState = null,
-            float inputSuppressionDuration = DefaultInputSuppressionDuration)
+            float inputSuppressionDuration = DEFAULT_INPUT_SUPPRESSION_DURATION)
         {
             _missionRuntimeService = missionRuntimeService
                 ?? throw new ArgumentNullException(nameof(missionRuntimeService));

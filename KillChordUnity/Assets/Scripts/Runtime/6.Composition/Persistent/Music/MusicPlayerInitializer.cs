@@ -43,8 +43,7 @@ namespace KillChord.Runtime.Composition.Persistent.Music
             if (!Partitura.Register(_moduleContainer, LifetimeEnum.Persistent))
             {
                 Debug.LogError(
-                    $"[{nameof(MusicPlayerInitializer)}] " +
-                    $"{nameof(MusicPlayerModuleContainer)}を登録できませんでした。",
+                    $"[{nameof(MusicPlayerInitializer)}] {nameof(MusicPlayerModuleContainer)}を登録できませんでした。",
                     this);
                 Partitura.Unregister<MusicPlayer>();
                 _moduleContainer = null;

@@ -83,8 +83,7 @@ namespace KillChord.Runtime.Composition.OutGame.Tutorial
             if (!Partitura.TryGet(out _outGameUIEvent))
             {
                 Debug.LogError(
-                    $"[{nameof(OutGameTutorialInitializer)}] "
-                    + $"{nameof(OutGameUIEvent)}を取得できませんでした。",
+                    $"[{nameof(OutGameTutorialInitializer)}] {nameof(OutGameUIEvent)}を取得できませんでした。",
                     this);
                 return false;
             }
@@ -187,7 +186,7 @@ namespace KillChord.Runtime.Composition.OutGame.Tutorial
                 return;
             }
 
-            _loadingScreenController.LoadingCompleted += HandleLoadingCompleted;
+            _loadingScreenController.OnLoadingCompleted += HandleLoadingCompleted;
             _isWaitingForLoadingCompleted = true;
 
             // 状態確認とイベント購読の間にロードが完了した場合にも開始を取りこぼさない。
@@ -276,8 +275,7 @@ namespace KillChord.Runtime.Composition.OutGame.Tutorial
                     if (target == null)
                     {
                         Debug.LogWarning(
-                            $"[{nameof(OutGameTutorialInitializer)}] "
-                            + $"チュートリアル対象 {step.TargetElementName} が見つかりませんでした。",
+                            $"[{nameof(OutGameTutorialInitializer)}] チュートリアル対象 {step.TargetElementName} が見つかりませんでした。",
                             this);
                         continue;
                     }
@@ -315,7 +313,7 @@ namespace KillChord.Runtime.Composition.OutGame.Tutorial
                 return;
             }
 
-            _loadingScreenController.LoadingCompleted -= HandleLoadingCompleted;
+            _loadingScreenController.OnLoadingCompleted -= HandleLoadingCompleted;
             _isWaitingForLoadingCompleted = false;
         }
 

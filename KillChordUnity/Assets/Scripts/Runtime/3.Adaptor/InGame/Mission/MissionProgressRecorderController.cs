@@ -187,8 +187,8 @@ namespace KillChord.Runtime.Adaptor.InGame.Mission
         ///     プレイヤーの無敵は回避中だけなので、攻撃を無効にした回数がそのままジャスト回避の回数になります。
         ///     連撃を続けて避けた場合は、当たった攻撃の数だけ増えます。
         /// </summary>
-        /// <param name="_"> 無効にした攻撃のダメージです。 </param>
-        private void HandleJustDodged(Damage _)
+        /// <param name="avoidedDamage"> 無効にした攻撃のダメージです。 </param>
+        private void HandleJustDodged(Damage avoidedDamage)
         {
             _missionProgress.IncrementCombo();
             _comboHudPresenter.Present(_missionProgress.ComboCount.Value);

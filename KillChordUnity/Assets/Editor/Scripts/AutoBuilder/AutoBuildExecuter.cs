@@ -158,7 +158,7 @@ namespace KillChord.Editor.AutoBuilder
             // プロファイルが無い場合や、現在のプロファイルを取得できない場合は中止する。
             if (profiles == null || profiles.Length == 0)
             {
-                Debug.LogError("Build Profiles are not set.");
+                Debug.LogError($"[{nameof(AutoBuildExecuter)}] Build Profiles are not set.");
                 ExitIfBatchMode(isBatchMode, exitCode: 1);
                 return;
             }
@@ -313,8 +313,7 @@ namespace KillChord.Editor.AutoBuilder
             }
 
             Debug.LogWarning(
-                $"[{nameof(AutoBuildExecuter)}] ビルドプロファイル復元時のドメインリロードでコンソールがクリアされたため、" +
-                $"直前の自動ビルドで記録されたログを再出力します。({replay.Entries.Length}件)");
+                $"[{nameof(AutoBuildExecuter)}] ビルドプロファイル復元時のドメインリロードでコンソールがクリアされたため、直前の自動ビルドで記録されたログを再出力します。({replay.Entries.Length}件)");
 
             // 記録していたログをコンソールへ出し直す。
             foreach (CapturedLogEntry entry in replay.Entries)
@@ -323,7 +322,7 @@ namespace KillChord.Editor.AutoBuilder
                     ? entry.Message
                     : $"{entry.Message}\n{entry.StackTrace}";
 
-                Debug.LogError(formatted);
+                Debug.LogError($"[{nameof(AutoBuildExecuter)}] {formatted}");
             }
 
             string resultMessage = replay.HasFailure
@@ -360,21 +359,32 @@ namespace KillChord.Editor.AutoBuilder
         /// </summary>
         private static async void Resume()
         {
-            LogDebug("自動ビルドの再開準備（遅延実行）を開始");
-            EditorApplication.delayCall -= Resume;
-
-            await Awaitable.NextFrameAsync();
-
-            BuildSession session = BuildSession.LoadSession();
-
-            if (!session.Running)
+            try
             {
-                EditorUtility.ClearProgressBar();
-                return;
-            }
+                LogDebug("自動ビルドの再開準備（遅延実行）を開始");
+                EditorApplication.delayCall -= Resume;
 
-            ShowBuildProgress(session, "ビルド環境の更新を待機しています。");
-            EditorApplication.delayCall += ResumeBuild;
+                await Awaitable.NextFrameAsync();
+
+                BuildSession session = BuildSession.LoadSession();
+
+                if (!session.Running)
+                {
+                    EditorUtility.ClearProgressBar();
+                    return;
+                }
+
+                ShowBuildProgress(session, "ビルド環境の更新を待機しています。");
+                EditorApplication.delayCall += ResumeBuild;
+            }
+            catch (OperationCanceledException)
+            {
+                // 中断は正常系として扱う。
+            }
+            catch (Exception unexpectedException)
+            {
+                Debug.LogException(unexpectedException);
+            }
         }
 
         /// <summary>
@@ -408,52 +418,63 @@ namespace KillChord.Editor.AutoBuilder
         /// </summary>
         private static async void ExecuteBuild()
         {
-            LogDebug("現在のビルドプロファイル実行準備を開始");
-            EditorApplication.delayCall -= ExecuteBuild;
-
-            await WaitForEditorReady();
-            LogDebug("エディタの準備完了。ビルド処理を開始します");
-
-            BuildSession session = BuildSession.LoadSession();
-
-            // 同じプロファイルのやり直し回数を数える。
-            if (!session.Running)
-            {
-                return;
-            }
-
-            session.CurrentProfileAttemptCount++;
-            BuildSession.SaveSession(session);
-
-            // 上限を超えたプロファイルは失敗として飛ばし、次のプロファイルへ進む。
-            if (session.CurrentProfileAttemptCount > MAX_PROFILE_ATTEMPT_COUNT)
-            {
-                string guid = session.CurrentIndex < session.ProfileGuids.Length
-                    ? session.ProfileGuids[session.CurrentIndex]
-                    : string.Empty;
-
-                Debug.LogError(
-                    $"[{nameof(AutoBuildExecuter)}] やり直し回数の上限（{MAX_PROFILE_ATTEMPT_COUNT}回）に達したため、このプロファイルをスキップします。GUID: {guid}");
-
-                session.CurrentIndex++;
-                session.CurrentProfileAttemptCount = 0;
-                session.HasFailure = true;
-                BuildSession.SaveSession(session);
-
-                EditorApplication.delayCall += ResumeBuild;
-                return;
-            }
-
-            // ビルドを実行する。例外が出た場合はセッションを失敗として終える。
             try
             {
-                await ExecuteBuildAsync(session);
+                LogDebug("現在のビルドプロファイル実行準備を開始");
+                EditorApplication.delayCall -= ExecuteBuild;
+
+                await WaitForEditorReady();
+                LogDebug("エディタの準備完了。ビルド処理を開始します");
+
+                BuildSession session = BuildSession.LoadSession();
+
+                // 同じプロファイルのやり直し回数を数える。
+                if (!session.Running)
+                {
+                    return;
+                }
+
+                session.CurrentProfileAttemptCount++;
+                BuildSession.SaveSession(session);
+
+                // 上限を超えたプロファイルは失敗として飛ばし、次のプロファイルへ進む。
+                if (session.CurrentProfileAttemptCount > MAX_PROFILE_ATTEMPT_COUNT)
+                {
+                    string guid = session.CurrentIndex < session.ProfileGuids.Length
+                        ? session.ProfileGuids[session.CurrentIndex]
+                        : string.Empty;
+
+                    Debug.LogError(
+                        $"[{nameof(AutoBuildExecuter)}] やり直し回数の上限（{MAX_PROFILE_ATTEMPT_COUNT}回）に達したため、このプロファイルをスキップします。GUID: {guid}");
+
+                    session.CurrentIndex++;
+                    session.CurrentProfileAttemptCount = 0;
+                    session.HasFailure = true;
+                    BuildSession.SaveSession(session);
+
+                    EditorApplication.delayCall += ResumeBuild;
+                    return;
+                }
+
+                // ビルドを実行する。例外が出た場合はセッションを失敗として終える。
+                try
+                {
+                    await ExecuteBuildAsync(session);
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception);
+                    session.HasFailure = true;
+                    FinishBuildSession(session);
+                }
             }
-            catch (Exception exception)
+            catch (OperationCanceledException)
             {
-                Debug.LogException(exception);
-                session.HasFailure = true;
-                FinishBuildSession(session);
+                // 中断は正常系として扱う。
+            }
+            catch (Exception unexpectedException)
+            {
+                Debug.LogException(unexpectedException);
             }
         }
 
@@ -559,8 +580,7 @@ namespace KillChord.Editor.AutoBuilder
                         if (executePlayerBuildWaitStopwatch.Elapsed.TotalSeconds > EXTENDED_EDITOR_READY_TIMEOUT_SECONDS)
                         {
                             Debug.LogError(
-                                $"[{nameof(AutoBuildExecuter)}] BuildPlayer wait timeout exceeded {EXTENDED_EDITOR_READY_TIMEOUT_SECONDS}s : {profile.name}. " +
-                                $"isCompiling={EditorApplication.isCompiling}, isUpdating={EditorApplication.isUpdating}");
+                                $"[{nameof(AutoBuildExecuter)}] BuildPlayer wait timeout exceeded {EXTENDED_EDITOR_READY_TIMEOUT_SECONDS}s : {profile.name}. isCompiling={EditorApplication.isCompiling}, isUpdating={EditorApplication.isUpdating}");
 
                             NextSession(true);
                             return;

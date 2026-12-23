@@ -78,8 +78,7 @@ namespace KillChord.Editor.SourceDataProvider.Core
         {
             // シーンを開き、SpawnPositionPair を集める。
             Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
-            SpawnPositionPair[] pairs = UnityEngine.Object.FindObjectsByType<SpawnPositionPair>(
-                FindObjectsSortMode.None);
+            SpawnPositionPair[] pairs = UnityEngine.Object.FindObjectsByType<SpawnPositionPair>();
             if (pairs.Length == 0)
             {
                 return;
@@ -100,8 +99,7 @@ namespace KillChord.Editor.SourceDataProvider.Core
                 if (!IsUniqueInScene(pairs, pair, candidateId))
                 {
                     Debug.LogError(
-                        $"[{nameof(SpawnPositionPairIndexMigrationMenu)}] "
-                        + $"GameObject名が重複しているため移行できません。Scene: {scenePath}, Name: {candidateId}",
+                        $"[{nameof(SpawnPositionPairIndexMigrationMenu)}] GameObject名が重複しているため移行できません。Scene: {scenePath}, Name: {candidateId}",
                         pair);
                     errorCount++;
                     continue;

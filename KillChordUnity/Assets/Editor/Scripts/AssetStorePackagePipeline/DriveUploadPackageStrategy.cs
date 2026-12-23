@@ -27,7 +27,7 @@ namespace KillChord.Editor.AssetStorePackagePipeline
         public override string DisplayName => "Upload To Google Drive";
 
         /// <summary> アップロードに必要なアクセス権限。 </summary>
-        private static readonly string[] Scopes =
+        private static readonly string[] SCOPES =
         {
             DriveAuthProvider.SCOPE_FILE
         };
@@ -62,7 +62,7 @@ namespace KillChord.Editor.AssetStorePackagePipeline
             }
 
             ServiceAccountCredential credential =
-                DriveAuthProvider.GetCredential(DriveImportSecrets.instance.GetServiceAccountJsonKey(), Scopes);
+                DriveAuthProvider.GetCredential(DriveImportSecrets.instance.GetServiceAccountJsonKey(), SCOPES);
 
             foreach (string target in targets)
             {

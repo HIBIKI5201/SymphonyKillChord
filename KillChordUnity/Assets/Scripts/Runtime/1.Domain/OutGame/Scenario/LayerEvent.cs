@@ -21,7 +21,7 @@ namespace KillChord.Runtime.Domain.OutGame.Scenario
         /// <summary> Order を取得する。 </summary>
         public int Order { get; }
 
-        /// <summary> RequirePlayerAdvance を取得する。 </summary>
-        public bool RequirePlayerAdvance => false;
+        /// <summary> IsPlayerAdvanceRequired を取得する。 </summary>
+        public bool IsPlayerAdvanceRequired => false;
     }
 }

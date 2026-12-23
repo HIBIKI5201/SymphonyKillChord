@@ -59,8 +59,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
             if (_hasSpawnStarted || amount > 1)
             {
                 Debug.LogError(
-                    $"[{nameof(BossWaveSpawner)}] ボスは1ステージに1体だけ出現できます。"
-                    + $" 敵ID: {enemyDefinitionId}, 生成数: {amount}");
+                    $"[{nameof(BossWaveSpawner)}] ボスは1ステージに1体だけ出現できます。 敵ID: {enemyDefinitionId}, 生成数: {amount}");
                 if (_hasSpawnStarted)
                 {
                     return;

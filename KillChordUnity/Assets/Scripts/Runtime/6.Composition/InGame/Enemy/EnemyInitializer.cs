@@ -115,8 +115,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                     out _loadedStageEffectCatalog))
             {
                 Debug.LogError(
-                    $"[{nameof(EnemyInitializer)}] 敵Wave定義IDに対応するデータが見つかりません。"
-                    + $" Id: {enemyWaveDefinitionId.Value}",
+                    $"[{nameof(EnemyInitializer)}] 敵Wave定義IDに対応するデータが見つかりません。 Id: {enemyWaveDefinitionId.Value}",
                     this);
                 return false;
             }
@@ -198,7 +197,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             EnemyWaveSetup.PrewarmPools(_loadedEnemyWaves, _loadedEnemyDefinitionRepository, _enemyPools);
 
             // 敵の生成位置はシーンに置かれているため、Composition層で集めてViewへ渡す。
-            SpawnPositionPair[] spawnPositionPairs = FindObjectsByType<SpawnPositionPair>(FindObjectsSortMode.None);
+            SpawnPositionPair[] spawnPositionPairs = FindObjectsByType<SpawnPositionPair>();
             if (spawnPositionPairs.Length < 1)
             {
                 Debug.LogError($"[{nameof(EnemyInitializer)}] 敵の生成位置（{nameof(SpawnPositionPair)}）がシーンに見つかりません。", this);
@@ -265,7 +264,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             // ウェーブにボスがいないときは、シーンに表示したまま置いたボスを初期化し、ゲームの開始・終了の制御対象に加える。
             if (!_hasWaveBoss
                 && bossContainer != null
-                && bossContainer.WasInitiallyActive
+                && bossContainer.IsInitiallyActive
                 && bossContainer.InitializeBoss(targetSystemContainer.TargetSystemController, _enemyPools, _damageNumberPoolView, _damageEffectView))
             {
                 inGamePlayDirector?.AddGamePlayControllable(bossContainer.LifeCycle);
@@ -283,14 +282,14 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             MusicSyncModuleContainer musicSyncContainer = ServiceLookup.GetOrNull<MusicSyncModuleContainer>();
             if (musicSyncContainer == null || musicSyncContainer.MusicSyncService == null)
             {
-                Debug.LogError("MusicSyncInitializerが見つかりません。", this);
+                Debug.LogError($"[{nameof(EnemyInitializer)}] MusicSyncInitializerが見つかりません。", this);
                 return;
             }
             _musicSyncService = musicSyncContainer.MusicSyncService;
 
             if (musicSyncContainer.MusicSyncState == null)
             {
-                Debug.LogError("MusicSyncViewが見つかりません。", this);
+                Debug.LogError($"[{nameof(EnemyInitializer)}] MusicSyncViewが見つかりません。", this);
                 return;
             }
             _musicSyncState = musicSyncContainer.MusicSyncState;
@@ -300,7 +299,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             _playerView = playerModuleContainer?.PlayerView;
             if (_playerEntity == null || _playerView == null)
             {
-                Debug.LogError("Playerモジュールの取得に失敗しました。", this);
+                Debug.LogError($"[{nameof(EnemyInitializer)}] Playerモジュールの取得に失敗しました。", this);
                 return;
             }
             _enemyPools = enemyPools;
@@ -321,7 +320,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         {
             if (!_initialized)
             {
-                Debug.LogError("[EnemyInitializer] 初期化が行われていません。", this);
+                Debug.LogError($"[{nameof(EnemyInitializer)}] 初期化が行われていません。", this);
                 return;
             }
 

@@ -18,7 +18,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Player
         }
 
         /// <summary> スキル発動できるか。 </summary>
-        public bool CanUseSkill => _skillRestriction != null && _skillRestriction.Count == 0;
+        public bool IsSkillUsable => _skillRestriction != null && _skillRestriction.Count == 0;
 
         /// <summary>
         ///     理由を指定してプレイヤーのスキル発動を制限する。

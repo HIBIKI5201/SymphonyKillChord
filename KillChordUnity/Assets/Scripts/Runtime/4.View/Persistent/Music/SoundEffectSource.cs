@@ -143,7 +143,7 @@ namespace KillChord.Runtime.View.Persistent.Music
                 return true;
             }
 
-            Debug.LogError("[SoundEffectSource] CriAtomSource is not assigned.", this);
+            Debug.LogError($"[{nameof(SoundEffectSource)}] CriAtomSource is not assigned.", this);
             return false;
         }
 

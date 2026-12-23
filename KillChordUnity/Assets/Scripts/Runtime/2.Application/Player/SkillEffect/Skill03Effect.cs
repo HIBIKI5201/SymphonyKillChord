@@ -13,7 +13,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
     /// <summary>
     ///     スキルID 03 のスキル効果を実装するクラス。
     /// </summary>
-    public class Skill_03 : SkillBase
+    public class Skill03Effect : SkillBase
     {
         /// <summary>
         ///     スキル効果を実行します。
@@ -77,7 +77,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
             result = result.WithFinalDamage(result.FinalDamage * damageMultiplier);
             result = DamageExecutor.Execute(attacker, defender, result, DamageAttackType.Skill);
 
-            DevLog.Log($"[Skill_03] 発動。" +
+            DevLog.Log($"[Skill03Effect] 発動。" +
                 $"Target: {defender}" +
                 $"Secondary: {isSecondaryTarget}");
         }

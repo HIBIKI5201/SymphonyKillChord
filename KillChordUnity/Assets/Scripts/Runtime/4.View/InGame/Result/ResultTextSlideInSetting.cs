@@ -26,7 +26,7 @@ namespace KillChord.Runtime.View.InGame.Result
         public Ease Ease => _ease;
 
         /// <summary> スライドインに合わせてフェードインするかどうか。 </summary>
-        public bool UseFade => _useFade;
+        public bool IsFadeUsed => _useFade;
 
         [SerializeField, Tooltip("テキストのスライドイン演出を再生するか。")]
         private bool _isEnabled = true;

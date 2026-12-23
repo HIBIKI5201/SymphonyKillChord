@@ -59,7 +59,7 @@ namespace KillChord.Editor.Addressables
             }
 
             string errorMessage = CreateErrorMessage(errors);
-            Debug.LogError(errorMessage);
+            Debug.LogError($"[{nameof(AddressableStoreBuildValidator)}] {errorMessage}");
             EditorUtility.DisplayDialog("Addressables Store Build Validation", errorMessage, "OK");
         }
 

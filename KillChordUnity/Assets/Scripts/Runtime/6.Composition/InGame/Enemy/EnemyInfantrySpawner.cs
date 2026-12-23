@@ -226,8 +226,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                             ? "全候補"
                             : string.Join(", ", candidateSpawnPointHashes);
                         Debug.LogWarning(
-                            $"[{nameof(EnemyInfantrySpawner)}] 生成枠を保持して再試行します。"
-                            + $" 敵ID: {enemyDefinitionId}, 候補ID: {candidateIds}, 失敗回数: {failedAttempts}, 原因: {failureReason}",
+                            $"[{nameof(EnemyInfantrySpawner)}] 生成枠を保持して再試行します。 敵ID: {enemyDefinitionId}, 候補ID: {candidateIds}, 失敗回数: {failedAttempts}, 原因: {failureReason}",
                             this);
                     }
 

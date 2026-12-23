@@ -30,13 +30,13 @@ namespace KillChord.Runtime.InfraStructure.OutGame.SkillTree
         {
             if (_skillNodes == null || _skillNodes.Length <= 0)
             {
-                Debug.LogError($"[SkillNodeDataRepository] スキルノード情報リポジトリーが空です。");
+                Debug.LogError($"[{nameof(SkillNodeDataRepository)}] スキルノード情報リポジトリーが空です。");
                 return null;
             }
 
             if (!TryFind(id, out SkillNodeData node))
             {
-                Debug.LogError($"[SkillNodeDataRepository] 指定されてスキルノードIDが見つかりません。");
+                Debug.LogError($"[{nameof(SkillNodeDataRepository)}] 指定されてスキルノードIDが見つかりません。");
                 return null;
             }
 

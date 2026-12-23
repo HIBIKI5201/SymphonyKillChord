@@ -17,7 +17,7 @@ namespace KillChord.Runtime.Application.OutGame.Screen
         {
             ScreenToHideId = screenToHideId;
             ScreenToShowId = screenToShowId;
-            ClearHistory = clearHistory;
+            IsHistoryCleared = clearHistory;
         }
 
         /// <summary> 非表示対象画面 ID を取得します。 </summary>
@@ -27,6 +27,6 @@ namespace KillChord.Runtime.Application.OutGame.Screen
         public ScreenId ScreenToShowId { get; }
 
         /// <summary> 履歴クリアを伴うかどうかを取得します。 </summary>
-        public bool ClearHistory { get; }
+        public bool IsHistoryCleared { get; }
     }
 }

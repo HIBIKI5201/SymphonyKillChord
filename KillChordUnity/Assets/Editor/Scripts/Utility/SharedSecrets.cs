@@ -110,9 +110,7 @@ namespace KillChord.Editor.Utility
 
             if (_warnedLegacyKeys.Add(key))
             {
-                Debug.LogWarning($"[{nameof(SharedSecrets)}] {key} を移行前の設定から読み込みました。" +
-                    $"{settingsLocation} の「共通ファイルへ移す」で " +
-                    $"{RELATIVE_PATH} へ移してください。");
+                Debug.LogWarning($"[{nameof(SharedSecrets)}] {key} を移行前の設定から読み込みました。{settingsLocation} の「共通ファイルへ移す」で {RELATIVE_PATH} へ移してください。");
             }
 
             return legacyValue;
@@ -181,8 +179,7 @@ namespace KillChord.Editor.Utility
                 if (!_hasWarnedLegacyFile)
                 {
                     _hasWarnedLegacyFile = true;
-                    Debug.LogWarning($"[{nameof(SharedSecrets)}] 移行前の秘密設定ファイルを読み込みました: {path}\n" +
-                        $"Unity を閉じて Setup.bat を実行すると、リポジトリのルートの {RELATIVE_PATH} へ移します。");
+                    Debug.LogWarning($"[{nameof(SharedSecrets)}] 移行前の秘密設定ファイルを読み込みました: {path}\nUnity を閉じて Setup.bat を実行すると、リポジトリのルートの {RELATIVE_PATH} へ移します。");
                 }
             }
 

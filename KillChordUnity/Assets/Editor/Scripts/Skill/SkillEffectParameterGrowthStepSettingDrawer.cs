@@ -57,9 +57,7 @@ namespace KillChord.Editor.Skill
                 // 既存アセットを初めて開いた場合など、まれに新規追加と誤判定される可能性がある。
                 // その場合に成長値0の意図的な設定が上書きされていないか気付けるよう警告を出す。
                 Debug.LogWarning(
-                    $"[{nameof(SkillEffectParameterGrowthStepSettingDrawer)}] "
-                    + $"新規追加と判定した成長ステップ(インデックス{elementIndex})に既定の成長値({defaultValue})を自動設定しました。"
-                    + "成長値0を意図的に設定していた既存の要素だった場合は、Undo(Ctrl+Z)で戻すか、再度0を入力してください。",
+                    $"[{nameof(SkillEffectParameterGrowthStepSettingDrawer)}] 新規追加と判定した成長ステップ(インデックス{elementIndex})に既定の成長値({defaultValue})を自動設定しました。成長値0を意図的に設定していた既存の要素だった場合は、Undo(Ctrl+Z)で戻すか、再度0を入力してください。",
                     property.serializedObject.targetObject);
             }
 
@@ -109,8 +107,8 @@ namespace KillChord.Editor.Skill
             }
 
             string key = property.serializedObject.targetObject.GetEntityId() + "|" + arrayPropertyPath;
-            LastKnownArraySizes.TryGetValue(key, out int previousSize);
-            LastKnownArraySizes[key] = currentSize;
+            LAST_KNOWN_ARRAY_SIZES.TryGetValue(key, out int previousSize);
+            LAST_KNOWN_ARRAY_SIZES[key] = currentSize;
             return currentSize > previousSize;
         }
 
@@ -146,6 +144,6 @@ namespace KillChord.Editor.Skill
         private static readonly GUIContent GROWTH_VALUE_LABEL = new("成長値");
 
         /// <summary> 配列(オブジェクトインスタンスID+配列プロパティパス)ごとに、直近確認した配列サイズを保持します。 </summary>
-        private static readonly Dictionary<string, int> LastKnownArraySizes = new();
+        private static readonly Dictionary<string, int> LAST_KNOWN_ARRAY_SIZES = new();
     }
 }

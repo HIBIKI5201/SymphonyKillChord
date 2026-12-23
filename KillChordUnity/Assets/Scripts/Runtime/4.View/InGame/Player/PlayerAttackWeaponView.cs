@@ -21,14 +21,14 @@ namespace KillChord.Runtime.View.InGame.Player
             if (!TryGetDefinition(beatType, out PlayerAttackWeaponConfig definition))
             {
                 HideAllWeaponsImmediate();
-                Debug.LogError($"BeatType {beatType} に対応する武器設定が見つかりませんでした。", this);
+                Debug.LogError($"[{nameof(PlayerAttackWeaponView)}] BeatType {beatType} に対応する武器設定が見つかりませんでした。", this);
                 return;
             }
 
             if (definition.WeaponItem == null)
             {
                 HideAllWeaponsImmediate();
-                Debug.LogError($"BeatType {beatType} の武器Viewが未設定です。", this);
+                Debug.LogError($"[{nameof(PlayerAttackWeaponView)}] BeatType {beatType} の武器Viewが未設定です。", this);
                 return;
             }
 

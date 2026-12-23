@@ -52,8 +52,7 @@ namespace KillChord.Editor.AutoBuilder
                 || !TryResolveModes(buildMode, out AutoBuildMode[] modes))
             {
                 Debug.LogError(
-                    $"[{nameof(AutoBuilder)}] Failed to export build profiles. " +
-                    $"Variant: '{gameDataVariant}', BuildMode: '{buildMode}', OutputPath: '{outputPath}'");
+                    $"[{nameof(AutoBuilder)}] Failed to export build profiles. Variant: '{gameDataVariant}', BuildMode: '{buildMode}', OutputPath: '{outputPath}'");
                 AutoBuildExecuter.ExitIfBatchMode(forceBatchMode: true, exitCode: 1);
                 return;
             }
@@ -323,8 +322,7 @@ namespace KillChord.Editor.AutoBuilder
                 if (!isMatched)
                 {
                     Debug.LogWarning(
-                        $"[{nameof(AutoBuilder)}] Requested profile not found in variant '{variant}' / " +
-                        $"buildMode '{buildMode ?? "All"}': {requestedName}");
+                        $"[{nameof(AutoBuilder)}] Requested profile not found in variant '{variant}' / buildMode '{buildMode ?? "All"}': {requestedName}");
                 }
             }
 
@@ -364,8 +362,7 @@ namespace KillChord.Editor.AutoBuilder
                 string exhibitionNote = isExhibitionProfile ? " with " + EXHIBITION_DEFINE : string.Empty;
                 string steamDemoNote = isSteamDemoProfile ? " with " + STEAM_DEMO_DEFINE : string.Empty;
                 Debug.LogError(
-                    $"[{nameof(AutoBuilder)}] {profile.name} is registered in the {variant} slot, " +
-                    $"but its scripting defines indicate {profileDataVariant}{exhibitionNote}{steamDemoNote}.");
+                    $"[{nameof(AutoBuilder)}] {profile.name} is registered in the {variant} slot, but its scripting defines indicate {profileDataVariant}{exhibitionNote}{steamDemoNote}.");
                 isValid = false;
             }
 

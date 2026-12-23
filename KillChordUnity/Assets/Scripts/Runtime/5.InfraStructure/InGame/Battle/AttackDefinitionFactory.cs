@@ -46,7 +46,7 @@ namespace KillChord.Runtime.InfraStructure.InGame.Battle
             );
 
             // 拍の種類を使う場合は、有効な値かを確認する。
-            int? beatType = data.UseBeatType ? (int?)data.BeatType : null;
+            int? beatType = data.IsBeatTypeUsed ? (int?)data.BeatType : null;
 
             BeatType? resolvedBeatType = null;
             if (beatType.HasValue)

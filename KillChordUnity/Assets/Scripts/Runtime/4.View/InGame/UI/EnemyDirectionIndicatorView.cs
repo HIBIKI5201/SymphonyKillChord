@@ -6,8 +6,6 @@ using UnityEngine.Rendering;
 
 namespace KillChord.Runtime.View.InGame.UI
 {
-    using Camera = UnityEngine.Camera;
-
     /// <summary>
     ///     プレイヤーの任意の位置で画面外の敵方向を3Dマーカーとして描画する。
     /// </summary>
@@ -31,7 +29,7 @@ namespace KillChord.Runtime.View.InGame.UI
         /// <param name="fadeDuration"> 表示・非表示のフェード時間。 </param>
         /// <returns> 初期化に成功した場合はtrue。 </returns>
         public bool Initialize(
-            Camera camera,
+            UnityEngine.Camera camera,
             int capacity,
             in Vector3 positionOffset,
             Ease fadeEase,
@@ -151,7 +149,7 @@ namespace KillChord.Runtime.View.InGame.UI
         [SerializeField, Tooltip("1つの敵方向表示に使用する3DマーカーPrefab。")]
         private GameObject _indicatorPrefab;
 
-        private Camera _camera;
+        private UnityEngine.Camera _camera;
         private EnemyDirectionIndicatorSlot[] _slots;
         private Plane[] _frustumPlanes;
         private float _fadeDuration;
@@ -196,7 +194,7 @@ namespace KillChord.Runtime.View.InGame.UI
         /// <param name="fadeDuration"> 表示・非表示のフェード時間。 </param>
         /// <returns> 初期化可能な場合はtrue。 </returns>
         private bool ValidateReferences(
-            Camera camera,
+            UnityEngine.Camera camera,
             int capacity,
             float fadeDuration)
         {

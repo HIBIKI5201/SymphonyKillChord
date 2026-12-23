@@ -11,7 +11,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
     /// <summary>
     ///     スキルID 10 のスキル効果を実装するクラス。 
     /// </summary>
-    public class Skill_10 : SkillBase
+    public class Skill10Effect : SkillBase
     {
         /// <summary>
         ///     プレイヤーに、一定回数の被弾ダメージを軽減するバフを付与する。
@@ -33,7 +33,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
                     hitCount,
                     reapplyPolicy));
 
-            DevLog.Log($"[Skill_10]発動。減少率: {reductionRate}, ヒット回数: {hitCount}");
+            DevLog.Log($"[Skill10Effect]発動。減少率: {reductionRate}, ヒット回数: {hitCount}");
         }
 
         /// <summary>
@@ -50,7 +50,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
             }
 
             throw new InvalidOperationException(
-                $"{nameof(Skill_10)}では" +
+                $"{nameof(Skill10Effect)}では" +
                 $"{StatusEffectReapplyPolicy.Replace}または" +
                 $"{StatusEffectReapplyPolicy.Ignore}を指定してください。");
         }

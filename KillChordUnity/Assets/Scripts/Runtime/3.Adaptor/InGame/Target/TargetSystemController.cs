@@ -32,7 +32,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Target
         {
             if (targetable == null)
             {
-                Debug.LogError("targetable が null です。");
+                Debug.LogError($"[{nameof(TargetSystemController)}] targetable が null です。");
                 return;
             }
 
