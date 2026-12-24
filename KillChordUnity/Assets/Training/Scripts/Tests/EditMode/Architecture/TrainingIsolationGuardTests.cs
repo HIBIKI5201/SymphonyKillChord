@@ -254,6 +254,7 @@ namespace KillChord.Training.Tests.EditMode.Architecture
             "SymphonyFramework.Editor",
             "Unity.TextMeshPro",
             "Unity.InputSystem",
+            "UnityEngine.UI",
             "UnityEngine.TestRunner",
             "UnityEditor.TestRunner",
         };

@@ -128,75 +128,56 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             _missionEventController = missionModuleContainer?.MissionEventController;
             _attackControllerGenerator = attackControllerGenerator;
             _releaseCallback = releaseCallback;
+            _navMeshView = new EnemyNavMeshView(_navMeshAgent);
+            _deathSequenceView = new EnemyDeathSequenceView(_destroyEffectView);
 
             // ジャスト回避の判定とスローモーションはプレイヤーと共有する。
             Partitura.TryGet(out PlayerModuleContainer playerModuleContainer);
 
-            // 敵射線判定
-            EnemyRaycastDetectController raycastController = new EnemyRaycastDetectController(_raycastView);
-            EnemyRaycastDetectService raycastDetectService = new EnemyRaycastDetectService(raycastController);
-
-            // 攻撃位置探索
-            NearestAttackPositionSearchController attackPositionSearchController = new NearestAttackPositionSearchController(_attackPositionSearchView);
-            NearestAttackPositionSearchService attackPositionSearchService = new NearestAttackPositionSearchService(attackPositionSearchController);
-
-            // 障害物探索
-            ObstacleSearchController obstacleSearchController = new ObstacleSearchController(_obstacleSearchView);
-            ObstacleSearchService obstacleSearchService = new ObstacleSearchService(obstacleSearchController);
-
             // Domain生成
             EnemyMoveSpec spec = EnemyFactory.CreateEnemyMoveSpec(_loadedMoveData);
             EnemyAttackMusicSpec attackMusicSpec = EnemyFactory.CreateEnemyAttackMusicSpec(_loadedEncounterMusicData, _loadedBattleMusicData);
-            // 攻撃後行動はマスターデータを優先し、未設定の場合はプレハブの値を使う。
-            EnemyPostAttackBehaviorSpec postAttackBehaviorSpec = _loadedPostAttackBehaviorData != null
-                ? _loadedPostAttackBehaviorData.ToSpec()
-                : new EnemyPostAttackBehaviorSpec(
-                    _postAttackStayWeight,
-                    _postAttackRegroupWeight,
-                    _postAttackObstacleWeight,
-                    _regroupDistanceMin,
-                    _regroupDistanceMax,
-                    _obstacleApproachRatio,
-                    _overrideArrivalThreshold);
-
+            EnemyPostAttackBehaviorSpec postAttackBehaviorSpec = ResolvePostAttackBehaviorSpec();
             AttackDefinition attackDefinition = _enemyEntity.CombatSpec.GetAttackDifinition(_attackIndex);
 
             // Adaptor
             IMusicActionScheduler musicActionScheduler = new MusicSchedulerAdaptor(musicSyncState, musicSyncService);
 
-            // UseCase
-            EnemyMoveUseCase useCase = new EnemyMoveUseCase(spec, raycastDetectService, attackPositionSearchService);
-            EnemyAttackReservationUseCase attackReservationUsecase = new EnemyAttackReservationUseCase(attackMusicSpec, musicActionScheduler);
-            EnemyAttackUseCase attackUsecase = new EnemyAttackUseCase(raycastDetectService, playerModuleContainer?.JustDodgeJudge);
-            EnemyPostAttackBehaviorUseCase postAttackBehaviorUsecase = new EnemyPostAttackBehaviorUseCase(postAttackBehaviorSpec);
-            _attackReservationUsecase = attackReservationUsecase;
-
-
-            EnemyBattleState battleState = new EnemyBattleState(_enemyEntity, targetEntity, attackDefinition, _useDiscoverySystem, _shellDetonateSpecs);
-            _battleState = battleState;
-
-            // AttackController生成用コンテキスト
-            EnemyAttackControllerContext attackControllerContext = new EnemyAttackControllerContext(attackUsecase, null, battleState, _shellSpawner);
-
-            // Controller
-            IEnemyAttackController attackController = _attackControllerGenerator.Generate(attackControllerContext);
-            EnemyAIController aiController = new EnemyAIController(useCase, attackReservationUsecase, battleState, _enemyStateFacade, attackController, postAttackBehaviorUsecase, obstacleSearchService, battleAiRegistry);
-            _aiController = aiController;
-
-            IHealthHudViewModel viewModel = new HealthHudViewModel(_enemyEntity.CurrentHealth.Value, _enemyEntity.MaxHealth.Value);
-            // HP Presenter
-            var healthHudPresenter = new EnemyHealthHudPresenter(_enemyEntity, _enemyEntity.Id, viewModel, _healthView);
-            _healthHudPresenter = healthHudPresenter;
-            _enemyHealthHudPresenter = healthHudPresenter;
-
-            _enemyHealthHudPresenter.OnDamaged += _view.PlayDamageFeedback;
-
-            CharacterEntity enemyEntity = _enemyEntity;
-            _targetable = new TransformTargetable(
-                _enemyEntity.Id,
+            EnemyWiringAssembler wiringAssembler = new EnemyWiringAssembler();
+            var wiring = wiringAssembler.Build(
+                _enemyEntity,
+                targetEntity,
                 _targetTransform,
                 GetComponent<Collider>(),
-                () => enemyEntity.CurrentHealth.Value);
+                spec,
+                attackMusicSpec,
+                postAttackBehaviorSpec,
+                attackDefinition,
+                _useDiscoverySystem,
+                _shellDetonateSpecs,
+                musicActionScheduler,
+                playerModuleContainer?.JustDodgeJudge,
+                _shellSpawner,
+                _attackControllerGenerator,
+                _raycastView,
+                _attackPositionSearchView,
+                _obstacleSearchView,
+                _enemyStateFacade,
+                battleAiRegistry,
+                _healthView);
+
+            EnemyAIController aiController = wiring.AiController;
+            EnemyBattleState battleState = wiring.BattleState;
+            _attackReservationUsecase = wiring.AttackReservationUsecase;
+            _aiController = aiController;
+            _battleState = battleState;
+            EnemyHealthHudPresenter healthHudPresenter = wiring.HealthHudPresenter;
+            _healthHudPresenter = healthHudPresenter;
+            _enemyHealthHudPresenter = healthHudPresenter;
+            _targetable = wiring.Targetable;
+            IHealthHudViewModel viewModel = wiring.ViewModel;
+
+            _enemyHealthHudPresenter.OnDamaged += _view.PlayDamageFeedback;
 
             // View接続
             // プレイヤーがいない場面ではスローをかけない。
@@ -353,7 +334,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         {
             // コンポーネント無効化
             _behaviorGraphAgent.enabled = false;
-            _navMeshAgent.enabled = false;
+            _navMeshView.Disable();
             _attackPositionSearchView.enabled = false;
             SetDyingCollidersEnabled(true);
             _view.Deactivate();
@@ -384,10 +365,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                 _behaviorGraphAgent.Restart();
             }
 
-            if (_navMeshAgent != null && _navMeshAgent.enabled)
-            {
-                _navMeshAgent.isStopped = false;
-            }
+            _navMeshView.Resume();
 
             _enemyBattleAIFacade?.StartGameplay();
             _view?.StartGameplay();
@@ -408,13 +386,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                 _behaviorGraphAgent.enabled = false;
             }
 
-            if (_navMeshAgent != null && _navMeshAgent.enabled && _navMeshAgent.isOnNavMesh)
-            {
-                _navMeshAgent.isStopped = true;
-                _navMeshAgent.ResetPath();
-                _navMeshAgent.velocity = Vector3.zero;
-                _navMeshAgent.updateRotation = false;
-            }
+            _navMeshView.Stop();
 
             _enemyBattleAIFacade?.StopGameplay();
             _view?.StopGameplay();
@@ -436,6 +408,24 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             return _musicSyncState.GetNormalizedApproach(
                 _attackReservationUsecase.AttackExecutionTime,
                 WARNING_LEAD_BEAT_COUNT);
+        }
+
+        /// <summary>
+        ///     攻撃後行動の仕様を解決する。敵定義のマスターデータを優先し、未設定の場合はプレハブの値を使う。
+        /// </summary>
+        /// <returns> 攻撃後行動の仕様です。 </returns>
+        private EnemyPostAttackBehaviorSpec ResolvePostAttackBehaviorSpec()
+        {
+            return _loadedPostAttackBehaviorData != null
+                ? _loadedPostAttackBehaviorData.ToSpec()
+                : new EnemyPostAttackBehaviorSpec(
+                    _postAttackStayWeight,
+                    _postAttackRegroupWeight,
+                    _postAttackObstacleWeight,
+                    _regroupDistanceMin,
+                    _regroupDistanceMax,
+                    _obstacleApproachRatio,
+                    _overrideArrivalThreshold);
         }
 
         /// <summary> 警告デカールの進捗を0から1へ変化させる区間の長さ（拍）。 </summary>
@@ -506,6 +496,8 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         private IEnemyAttackControllerGenerator _attackControllerGenerator;
         private EnemyAIController _aiController;
         private EnemyAttackReservationUseCase _attackReservationUsecase;
+        private EnemyNavMeshView _navMeshView;
+        private EnemyDeathSequenceView _deathSequenceView;
         private IHealthHudPresenter _healthHudPresenter;
         private EnemyHealthHudPresenter _enemyHealthHudPresenter;
         private EnemyBattleState _battleState;
@@ -547,7 +539,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                 return false;
             }
 
-            _navMeshAgent.isStopped = false;
+            _navMeshView.Resume();
             return true;
         }
 
@@ -558,30 +550,14 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         /// <returns>NavMesh上へ配置できた場合はtrue。</returns>
         private bool EnableNavMeshAgentAt(Vector3 position)
         {
-            if (_navMeshAgent == null)
+            bool isPlaced = _navMeshView.EnableAt(transform, position);
+            if (!isPlaced)
             {
-                return false;
+                Debug.LogWarning(
+                    $"[{nameof(EnemyLifeCycle)}] NavMesh上に配置できなかったため入場を中止します。 位置: {position}", this);
             }
 
-            // NavMeshAgentは有効化した瞬間のTransform位置でNavMeshへの接地を試み、
-            // 離れているとエージェント生成に失敗して以降のWarpも効かなくなる。
-            // 有効化より先にTransformを移す順序を崩さないこと。
-            transform.position = position;
-            _navMeshAgent.enabled = true;
-
-            if (_navMeshAgent.isOnNavMesh)
-            {
-                return true;
-            }
-
-            if (_navMeshAgent.Warp(position))
-            {
-                return true;
-            }
-
-            Debug.LogWarning(
-                $"[{nameof(EnemyLifeCycle)}] NavMesh上に配置できなかったため入場を中止します。 位置: {position}", this);
-            return false;
+            return isPlaced;
         }
 
         /// <summary>
@@ -598,7 +574,12 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             BeginDying();
             try
             {
-                await PlayDeathAnimationAsync();
+                await _deathSequenceView.PlayAsync(
+                    _characterAnimationContext,
+                    _deathAnimationKey,
+                    _destroyAniamtionKey,
+                    _deathAnimationFallbackSeconds,
+                    destroyCancellationToken);
                 Deactivate();
                 // Waveの切り替えは、死亡演出が終わってから行う。
                 _waveSpawnerState.NotifyEnemyRemoved();
@@ -639,13 +620,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                 _behaviorGraphAgent.enabled = false;
             }
 
-            if (_navMeshAgent != null && _navMeshAgent.enabled && _navMeshAgent.isOnNavMesh)
-            {
-                _navMeshAgent.isStopped = true;
-                _navMeshAgent.ResetPath();
-                _navMeshAgent.velocity = Vector3.zero;
-                _navMeshAgent.updateRotation = false;
-            }
+            _navMeshView.Stop();
 
             if (_attackPositionSearchView != null)
             {
@@ -657,52 +632,6 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
             _battleAIRegistry?.Unregister(_aiController);
             _invincibilityRegistry?.Unregister(_enemyEntity);
             SetDyingCollidersEnabled(false);
-        }
-
-        /// <summary>
-        ///     死亡アニメーションを再生し、再生時間分待機する。
-        /// </summary>
-        private async ValueTask PlayDeathAnimationAsync()
-        {
-            //TODO 拡張性をもたせた設計にする。
-            float waitSeconds = _deathAnimationFallbackSeconds;
-
-            if (_characterAnimationContext != null
-                && _characterAnimationContext.Signal.TryRequestOneShot(_deathAnimationKey, out float deathDuration))
-            {
-                waitSeconds = deathDuration;
-                _characterAnimationContext.ViewModel.SetVelocity(Vector2.zero);
-            }
-
-            if (waitSeconds > 0f)
-            {
-                //TODO ボイス処理を追加する。
-                await UniTask.Delay(TimeSpan.FromSeconds(waitSeconds), cancellationToken: destroyCancellationToken);
-            }
-
-
-            waitSeconds = 0f;
-            if (_characterAnimationContext != null
-                && _characterAnimationContext.Signal.TryRequestOneShot(_destroyAniamtionKey, out float destroyDuration))
-            {
-                waitSeconds = destroyDuration;
-            }
-
-
-            await PlayDeathMaterialEffectAsync();
-        }
-
-        /// <summary>
-        ///     死体消滅演出を再生する。演出Viewが未設定の場合は何もしない。
-        /// </summary>
-        private ValueTask PlayDeathMaterialEffectAsync()
-        {
-            if (_destroyEffectView == null)
-            {
-                return default;
-            }
-
-            return _destroyEffectView.PlayDeathMaterialEffectAsync();
         }
 
         /// <summary>
@@ -735,18 +664,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                 _attackPositionSearchView.enabled = false;
             }
 
-            if (_navMeshAgent != null
-                && _navMeshAgent.enabled)
-            {
-                if (_navMeshAgent.isOnNavMesh)
-                {
-                    _navMeshAgent.isStopped = true;
-                    _navMeshAgent.ResetPath();
-                    _navMeshAgent.velocity = Vector3.zero;
-                }
-
-                _navMeshAgent.enabled = false;
-            }
+            _navMeshView.StopAndDisable();
 
             gameObject.SetActive(false);
             _releaseCallback?.Invoke(this);
