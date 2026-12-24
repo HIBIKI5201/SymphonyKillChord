@@ -1,0 +1,28 @@
+name: "[CI/CD] Third Party Notices Check"
+
+# third-party-notices.md と、ゲーム内のクレジットが読む JSON の素材がそろっているかを調べる。
+# 片方にだけ項目がある、または権利者が違うと失敗する。
+on:
+  pull_request:
+    paths:
+      - 'third-party-notices.md'
+      - 'KillChordUnity/Assets/StreamingAssets/Credits/third-party-notices.json'
+      - 'KillChordConductor/Tools/notices/**'
+      - '.github/workflows/ThirdPartyNoticesCheck.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test the checker
+        run: python -m unittest discover -s KillChordConductor/Tools/notices -p 'test_*.py'
+      - name: Compare the notices
+        run: python KillChordConductor/Tools/notices/check_third_party_notices.py
