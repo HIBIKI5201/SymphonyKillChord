@@ -54,7 +54,7 @@ MonoBehaviour:
       _growthValue: 1.2
     - _growthType: 1
       _growthValue: 1.2
-  _levelUpCosts: 0100000001000000020000000200000003000000
+  _levelUpCosts: 01000000010000000200000002000000030000000300000004000000040000000500000005000000
   _skillType: 02000000
   _level: 0
   _cooldownNumerator: 2

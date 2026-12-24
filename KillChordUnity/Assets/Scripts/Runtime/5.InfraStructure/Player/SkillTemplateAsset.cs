@@ -108,7 +108,7 @@ namespace KillChord.Runtime.InfraStructure.Player
         private SkillEffectParameterGrowthSetting[] _effectParameterGrowths = Array.Empty<SkillEffectParameterGrowthSetting>();
 
         [SerializeField, Min(0), Tooltip("レベルアップ1回ごとの改造Pのコストです。先頭が基準レベルから1つ上げるときのコストで、件数がレベルアップできる回数(上限)になります。空の場合は成長ステップの件数が上限になり、コストは1回1です。")]
-        private int[] _levelUpCosts = { 1, 1, 2, 2, 3 };
+        private int[] _levelUpCosts = { 1, 1, 2, 2, 3, 3, 4, 4, 5, 5 };
 
         [SerializeField, Tooltip("スキルの種類です。")]
         private SkillType[] _skillType;
