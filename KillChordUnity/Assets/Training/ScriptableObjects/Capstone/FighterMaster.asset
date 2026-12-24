@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ca693b48b394683864ebe46c5e2f67c, type: 3}
+  m_Name: FighterMaster
+  m_EditorClassIdentifier: KillChord.Training.Capstone.Infrastructure::KillChord.Training.Capstone.Infrastructure.CharacterMasterAsset
+  _kind: 0
+  _health: 100
+  _defence: 20
+  _moveSpeed: 5
+  _attackPower: 20
+  _attackRange: 2
+  _attackSpeed: 2
+  _criticalChance: 20
+  _criticalDamage: 2
