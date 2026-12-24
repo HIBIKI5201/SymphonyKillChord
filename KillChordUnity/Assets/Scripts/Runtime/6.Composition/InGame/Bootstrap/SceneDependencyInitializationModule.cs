@@ -4,6 +4,7 @@ using KillChord.Runtime.View.Persistent.Input;
 using KillChord.Runtime.View.Persistent.Music;
 using KillChord.Runtime.Composition.Bootstrap;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System.Threading;
 using UnityEngine;
 
@@ -26,7 +27,7 @@ namespace KillChord.Runtime.Composition.InGame.Bootstrap
         /// </summary>
         /// <param name="cancellationToken"> キャンセルトークンです。 </param>
         /// <returns> 成功した場合はtrue。 </returns>
-        public override async Awaitable<bool> ResourceLoadAsync(CancellationToken cancellationToken)
+        public override async UniTask<bool> ResourceLoadAsync(CancellationToken cancellationToken)
         {
             // 常駐サービスの登録を待つ。期限超過はfalse、キャンセルは例外として伝播する。
             (bool isStageSceneLocated, IStageSceneInstance stageSceneInstance) =

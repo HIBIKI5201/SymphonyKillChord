@@ -16,6 +16,7 @@ using KillChord.Runtime.View.OutGame.Navigation;
 using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.View.OutGame.StageSelect;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -329,7 +330,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         }
 
         /// <summary> 保存状態に応じたチュートリアルの自動処理を一つずつ実行します。 </summary>
-        private async Awaitable ExecuteAutomaticTutorialFlowAsync()
+        private async UniTask ExecuteAutomaticTutorialFlowAsync()
         {
             if (_isAutomaticTutorialFlowStarted)
             {
@@ -340,7 +341,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             {
                 // LoadingCompletedの他の購読者が旧セッションの後処理を終えてから次のロードを開始する。
                 CancellationToken cancellationToken = _cancellationTokenProvider();
-                await Awaitable.NextFrameAsync(cancellationToken);
+                await UniTask.NextFrame(cancellationToken);
                 if (!_isInitializedProvider())
                 {
                     return;
