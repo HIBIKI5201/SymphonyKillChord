@@ -1,0 +1,14 @@
+{
+  "name": "Steam",
+  "used_by": [
+    ".github/workflows/SteamUpload.yml"
+  ],
+  "protection_rules": [],
+  "deployment_branch_policy": null,
+  "can_admins_bypass": true,
+  "variables": {},
+  "secrets": {
+    "STEAM_USERNAME": "ビルドのアップロード専用の Steam アカウント名",
+    "STEAM_CONFIG_VDF": "そのアカウントで steamcmd にログインした後の config/config.vdf を base64 にしたもの（失効したら作り直す）"
+  }
+}

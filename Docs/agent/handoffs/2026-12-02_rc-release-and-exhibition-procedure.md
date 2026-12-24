@@ -15,7 +15,7 @@
 
 ## 2. 候補タグ（RC）の固定とビルド手順
 1. **RC タグの発行**:
-   - GitHub Actions の `[Release] Create RC Tag`（`.github/workflows/CreateReleaseCandidate.yml`）を手動実行し、`version`（例: `v4.2.0-rc.1`）、`ref`（対象ブランチ/SHA）、`platforms`（`Windows,Android`）、`note` を指定する。
+   - GitHub Actions の `[Git] Create RC Tag`（`.github/workflows/CreateReleaseCandidate.yml`）を手動実行し、`version`（例: `v4.2.0-rc.1`）、`ref`（対象ブランチ/SHA）、`platforms`（`Windows,Android`）、`note` を指定する。
    - ワークフローが本体 SHA、`KillChordUnity/Assets/AssetStoreTools` サブモジュール SHA、`ProjectVersion.txt` の Unity 版、`packages-lock.json` の SHA-256 を記録した注釈付きタグを作成する。
 2. **ビルド入力の固定確認**:
    - 外部 Drive ZIP を使う期間中は、`AutoBuildAndRelease` 変数の `GDRIVE_ASSET_EXPECTED_SHA256` に採用 ZIP の SHA-256 を設定し、同一入力を強制する。
