@@ -51,6 +51,20 @@ namespace KillChord.Tests.EditMode.Camera
         }
 
         /// <summary>
+        ///     追従速度の倍率が大きいほど、対象との角度差が速く縮まることを検証します。
+        /// </summary>
+        [Test]
+        public void LockOn_追従速度の倍率で回転の速さが変わる()
+        {
+            float slowGap = GetYawGapAfterUpdate(0.2f);
+            float defaultGap = GetYawGapAfterUpdate(1f);
+            float fastGap = GetYawGapAfterUpdate(2f);
+
+            Assert.That(slowGap, Is.GreaterThan(defaultGap));
+            Assert.That(defaultGap, Is.GreaterThan(fastGap));
+        }
+
+        /// <summary>
         ///     優先度の高いシェイクの間は、画角の演出を始めないことを検証します。
         /// </summary>
         [TestCase(0, true)]
@@ -82,5 +96,21 @@ namespace KillChord.Tests.EditMode.Camera
         private CameraConfig _config;
         private CameraLockOnRotationCalculator _calculator;
         private CameraFovPunchCalculator _fovPunch;
+
+        /// <summary>
+        ///     対象から90度外れた向きから1フレーム回転させ、残った角度差を求めます。
+        /// </summary>
+        /// <param name="settingSpeedScale"> 設定画面の追従速度による倍率です。 </param>
+        /// <returns> 目標の回転との角度差です。 </returns>
+        private float GetYawGapAfterUpdate(float settingSpeedScale)
+        {
+            Vector3 targetPosition = new Vector3(0f, 0f, 5f);
+            Quaternion start = Quaternion.Euler(0f, 90f, 0f);
+            _calculator.TryGetTargetRotation(Vector3.zero, targetPosition, start, out Quaternion goal);
+            Quaternion rotation = start;
+            CameraUpdateContext context = new CameraUpdateContext(Vector3.zero, Vector2.zero, Vector2.zero, 0.02f);
+            _calculator.Update(ref rotation, context, targetPosition, settingSpeedScale);
+            return Quaternion.Angle(rotation, goal);
+        }
     }
 }

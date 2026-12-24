@@ -32,7 +32,7 @@ namespace KillChord.Editor.AIDebugPlay
                 ("unlockedSkillIds", copy.SkillUnlock.UnlockedSkillIds),
                 ("unlockedSkillNodeIds", copy.SkillUnlock.UnlockedSkillNodeIds),
                 ("tutorialPhase", copy.Tutorial.Phase.ToString()), ("clearedStages", stages),
-                ("audio", Object(("bgm", copy.AudioSettings.BgmVolume),
+                ("audio", Object(("master", copy.AudioSettings.MasterVolume), ("bgm", copy.AudioSettings.BgmVolume),
                     ("soundEffect", copy.AudioSettings.SoundEffectVolume), ("voice", copy.AudioSettings.VoiceVolume))));
         }
     }

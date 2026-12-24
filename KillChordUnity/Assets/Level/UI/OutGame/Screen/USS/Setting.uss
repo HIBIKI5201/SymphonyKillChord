@@ -171,6 +171,12 @@
     color: white;
 }
 
+/* 長い見出しを、スライダーに重ねず2行で見せる。 */
+.setting-row-label--compact {
+    font-size: 18px;
+    white-space: normal;
+}
+
 .setting-control-row {
     flex-grow: 1;
     flex-direction: row;

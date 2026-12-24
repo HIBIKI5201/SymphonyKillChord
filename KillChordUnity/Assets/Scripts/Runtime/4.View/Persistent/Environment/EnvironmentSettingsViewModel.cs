@@ -27,6 +27,8 @@ namespace KillChord.Runtime.View.Persistent.Environment
             _rhythmOffsetSeconds = new ReactiveProperty<float>();
             _cameraSensitivity = new ReactiveProperty<int>();
             _cameraSensitivityScale = new ReactiveProperty<float>(1f);
+            _manualLockOnFollowSpeed = new ReactiveProperty<int>();
+            _manualLockOnFollowSpeedScale = new ReactiveProperty<float>(1f);
             _cameraInvertModeLabel = new ReactiveProperty<string>(string.Empty);
             _isCameraInvertVertical = new ReactiveProperty<bool>();
             _isCameraInvertHorizontal = new ReactiveProperty<bool>();
@@ -75,6 +77,12 @@ namespace KillChord.Runtime.View.Persistent.Environment
         /// <summary> カメラ入力へ掛ける感度の倍率。 </summary>
         public ReadOnlyReactiveProperty<float> CameraSensitivityScale => _cameraSensitivityScale;
 
+        /// <summary> マニュアルロックオン時の追従速度（1～10）。 </summary>
+        public ReadOnlyReactiveProperty<int> ManualLockOnFollowSpeed => _manualLockOnFollowSpeed;
+
+        /// <summary> マニュアルロックオン中のカメラ回転へ掛ける速さの倍率。 </summary>
+        public ReadOnlyReactiveProperty<float> ManualLockOnFollowSpeedScale => _manualLockOnFollowSpeedScale;
+
         /// <summary> カメラ操作の反転方向の表示ラベル。 </summary>
         public ReadOnlyReactiveProperty<string> CameraInvertModeLabel => _cameraInvertModeLabel;
 
@@ -114,6 +122,8 @@ namespace KillChord.Runtime.View.Persistent.Environment
             _rhythmOffsetSeconds.Value = dto.RhythmOffsetSeconds;
             _cameraSensitivity.Value = dto.CameraSensitivity;
             _cameraSensitivityScale.Value = dto.CameraSensitivityScale;
+            _manualLockOnFollowSpeed.Value = dto.ManualLockOnFollowSpeed;
+            _manualLockOnFollowSpeedScale.Value = dto.ManualLockOnFollowSpeedScale;
             _cameraInvertModeLabel.Value = dto.CameraInvertModeLabel;
             _isCameraInvertVertical.Value = dto.IsCameraInvertVertical;
             _isCameraInvertHorizontal.Value = dto.IsCameraInvertHorizontal;
@@ -141,6 +151,8 @@ namespace KillChord.Runtime.View.Persistent.Environment
             _rhythmOffsetSeconds.Dispose();
             _cameraSensitivity.Dispose();
             _cameraSensitivityScale.Dispose();
+            _manualLockOnFollowSpeed.Dispose();
+            _manualLockOnFollowSpeedScale.Dispose();
             _cameraInvertModeLabel.Dispose();
             _isCameraInvertVertical.Dispose();
             _isCameraInvertHorizontal.Dispose();
@@ -163,6 +175,8 @@ namespace KillChord.Runtime.View.Persistent.Environment
         private readonly ReactiveProperty<float> _rhythmOffsetSeconds;
         private readonly ReactiveProperty<int> _cameraSensitivity;
         private readonly ReactiveProperty<float> _cameraSensitivityScale;
+        private readonly ReactiveProperty<int> _manualLockOnFollowSpeed;
+        private readonly ReactiveProperty<float> _manualLockOnFollowSpeedScale;
         private readonly ReactiveProperty<string> _cameraInvertModeLabel;
         private readonly ReactiveProperty<bool> _isCameraInvertVertical;
         private readonly ReactiveProperty<bool> _isCameraInvertHorizontal;

@@ -7,6 +7,9 @@ namespace KillChord.Runtime.Adaptor.Persistent.Music
     /// </summary>
     public interface IAudioSettingsViewModel
     {
+        /// <summary> 全体の音量。 </summary>
+        ReadOnlyReactiveProperty<int> MasterVolume { get; }
+
         /// <summary> BGM音量。 </summary>
         ReadOnlyReactiveProperty<int> BgmVolume { get; }
 

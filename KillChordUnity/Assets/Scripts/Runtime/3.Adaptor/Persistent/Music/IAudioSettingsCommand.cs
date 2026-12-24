@@ -6,6 +6,12 @@ namespace KillChord.Runtime.Adaptor.Persistent.Music
     public interface IAudioSettingsCommand
     {
         /// <summary>
+        ///     全体の音量を設定する。
+        /// </summary>
+        /// <param name="volume"> 設定する音量。 </param>
+        void SetMasterVolume(int volume);
+
+        /// <summary>
         ///     BGM音量を設定する。
         /// </summary>
         /// <param name="volume"> 設定する音量。 </param>
