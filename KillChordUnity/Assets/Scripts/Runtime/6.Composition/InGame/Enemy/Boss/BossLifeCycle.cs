@@ -139,6 +139,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
             MissionModuleContainer missionModuleContainer = ServiceLookup.GetOrNull<MissionModuleContainer>();
             _missionEventController = missionModuleContainer?.MissionEventController;
             _releaseCallback = releaseCallback;
+            _navMeshView = new EnemyNavMeshView(_navMeshAgent);
 
             // 敵射線判定
             EnemyRaycastDetectController raycastController = new EnemyRaycastDetectController(_raycastView);
@@ -274,8 +275,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
             // コンポーネント有効化
             _view.Activate();
             _attackPositionSearchView.enabled = true;
-            _navMeshAgent.enabled = true;
-            _navMeshAgent.Warp(position);
+            _navMeshView.EnableAndWarp(position);
             _behaviorGraphAgent.enabled = true;
             _behaviorGraphAgent.Restart();
             gameObject.SetActive(true);
@@ -288,7 +288,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
         {
             // コンポーネント無効化
             _behaviorGraphAgent.enabled = false;
-            _navMeshAgent.enabled = false;
+            _navMeshView.Disable();
             _attackPositionSearchView.enabled = false;
             _view.Deactivate();
 
@@ -322,10 +322,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
                 _behaviorGraphAgent.Restart();
             }
 
-            if (_navMeshAgent != null && _navMeshAgent.enabled)
-            {
-                _navMeshAgent.isStopped = false;
-            }
+            _navMeshView.Resume();
 
             _bossBattleAIFacade?.StartGameplay();
             _view?.StartGameplay();
@@ -346,13 +343,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
                 _behaviorGraphAgent.enabled = false;
             }
 
-            if (_navMeshAgent != null && _navMeshAgent.enabled && _navMeshAgent.isOnNavMesh)
-            {
-                _navMeshAgent.isStopped = true;
-                _navMeshAgent.ResetPath();
-                _navMeshAgent.velocity = Vector3.zero;
-                _navMeshAgent.updateRotation = false;
-            }
+            _navMeshView.Stop();
 
             _bossBattleAIFacade?.StopGameplay();
             _view?.StopGameplay();
@@ -393,6 +384,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
         private CharacterEntity _enemyEntity;
         private BossAIController _aiController;
         private AttackReservationUseCase _reservationUsecase;
+        private EnemyNavMeshView _navMeshView;
         private IHealthHudPresenter _healthHudPresenter;
         private EnemyBattleState _aiBattleState;
         private readonly List<EnemyBattleState> _patternBattleStates = new();

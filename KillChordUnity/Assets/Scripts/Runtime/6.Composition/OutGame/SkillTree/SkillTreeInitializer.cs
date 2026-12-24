@@ -11,6 +11,7 @@ using KillChord.Runtime.InfraStructure.OutGame.StageSelect;
 using KillChord.Runtime.View.InGame.Skill.SkillUI;
 using SymphonyFramework.ManuscriptModule;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
 using System.Threading;
 using UnityEngine;
@@ -97,7 +98,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
         /// </summary>
         /// <param name="cancellationToken"> キャンセルトークンです。 </param>
         /// <returns> 成功した場合はtrue。 </returns>
-        public override async Awaitable<bool> ResourceLoadAsync(CancellationToken cancellationToken)
+        public override async UniTask<bool> ResourceLoadAsync(CancellationToken cancellationToken)
         {
             // 初期化の中断とこのモジュールの破棄の、どちらでもロードを止める。
             using CancellationTokenSource linkedCts = CreateLinkedCancellationTokenSource(cancellationToken);
