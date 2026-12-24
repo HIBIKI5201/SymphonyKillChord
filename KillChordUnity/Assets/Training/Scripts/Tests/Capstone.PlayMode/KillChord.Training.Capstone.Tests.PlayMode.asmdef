@@ -10,6 +10,7 @@
         "KillChord.Training.Capstone.Infrastructure",
         "KillChord.Training.Capstone.Composition",
         "UniTask",
+        "UnityEngine.UI",
         "SymphonyFramework",
         "SymphonyFramework.Enum",
         "UnityEngine.TestRunner",
