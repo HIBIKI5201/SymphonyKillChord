@@ -93,7 +93,7 @@ namespace KillChord.Training.Capstone.Tests.PlayMode
         /// <typeparam name="T"> 探す型。 </typeparam>
         /// <param name="scene"> 探すシーン。 </param>
         /// <returns> 見つかったコンポーネント。 </returns>
-        private static T Find<T>(Scene scene) where T : Component
+        private static T Find<T>(Scene scene) where T : UnityEngine.Component
         {
             return scene.GetRootGameObjects()
                 .SelectMany(root => root.GetComponentsInChildren<T>(true))
