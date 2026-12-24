@@ -6,7 +6,7 @@
 namespace skc::conductor::cli
 {
     /// <summary>CLI の版。</summary>
-    inline constexpr const char* CONDUCTOR_VERSION = "1.2.0";
+    inline constexpr const char* CONDUCTOR_VERSION = "1.2.1";
 
     /// <summary>
     ///     CLI のコマンドを動かす。

@@ -275,9 +275,19 @@ function Get-LegacyLeftovers {
     return $names
 }
 
+# Unity は開いている間だけ UnityLockfile を掴む。強制終了などで残っただけのファイルは、使用中と数えない。
+function Test-FileInUse([string]$Path) {
+    if (-not (Test-Path -LiteralPath $Path)) { return $false }
+    try {
+        [IO.File]::Open($Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::None).Dispose()
+        return $false
+    }
+    catch { return $true }
+}
+
 $leftovers = @(Get-LegacyLeftovers)
-$unityRunning = (Test-Path -LiteralPath (Join-Path $RepoRoot 'Temp\UnityLockfile')) -or
-    (Test-Path -LiteralPath (Join-Path $UnityProject 'Temp\UnityLockfile'))
+$unityRunning = (Test-FileInUse (Join-Path $RepoRoot 'Temp\UnityLockfile')) -or
+    (Test-FileInUse (Join-Path $UnityProject 'Temp\UnityLockfile'))
 $runnerRunning = [bool](Get-Process -Name 'Runner.Listener', 'Runner.Worker' -ErrorAction SilentlyContinue)
 
 if ($leftovers.Count -eq 0) {
@@ -290,7 +300,7 @@ elseif ($Check) {
     Add-Result '構成変更の移行' 'Error' "古い場所に残っています（$($leftovers -join ', ')）。Unity を閉じて Setup.bat を実行すると、移して片付けます。"
 }
 elseif ($unityRunning) {
-    Add-Result '構成変更の移行' 'Error' 'Unity が開いています（Temp\UnityLockfile があります）。Unity を閉じてから、もう一度実行してください。'
+    Add-Result '構成変更の移行' 'Error' 'Unity が開いています（Temp\UnityLockfile が使われています）。Unity を閉じてから、もう一度実行してください。'
 }
 elseif ($runnerRunning -and (Test-HasItems (Join-Path $RepoRoot 'BuildRunner'))) {
     Add-Result '構成変更の移行' 'Error' 'ビルドランナーが動いています。ランナーのウィンドウを閉じてから、もう一度実行してください。'

@@ -324,6 +324,20 @@ namespace skc::conductor::cli
         return isFound;
     }
 
+    bool IsLockFileInUse(const std::filesystem::path& path)
+    {
+        // 共有を許さずに開くと、ほかのプロセスが開いている間は失敗する。
+        HANDLE file = CreateFileW(path.c_str(), GENERIC_READ, 0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (file != INVALID_HANDLE_VALUE)
+        {
+            CloseHandle(file);
+            return false;
+        }
+
+        DWORD error = GetLastError();
+        return error != ERROR_FILE_NOT_FOUND && error != ERROR_PATH_NOT_FOUND;
+    }
+
     std::string ScriptPathForThisOs(const ScriptEntry& entry)
     {
         return entry.WindowsPath;

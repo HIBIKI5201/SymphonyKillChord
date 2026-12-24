@@ -390,7 +390,7 @@ namespace skc::conductor::cli
                     + " 件あります。コミットするか片付けてから外してください。", state.Changes });
             }
 
-            if (state.IsInstalled && !entry.LockFile.empty() && IsFile(root / Utf8ToPath(entry.LockFile)))
+            if (state.IsInstalled && !entry.LockFile.empty() && IsLockFileInUse(root / Utf8ToPath(entry.LockFile)))
             {
                 result.Blockers.push_back({ entry.Id, "in_use", "「" + entry.Name + "」を開いているアプリがあります。閉じてからもう一度試してください（閉じているのに出るときは、"
                     + entry.LockFile + " を消してください）。", {} });

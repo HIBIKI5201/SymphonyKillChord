@@ -51,7 +51,7 @@ namespace skc::conductor
         /// <summary>はじめから入れるのを勧める役職。</summary>
         std::vector<std::string> RecommendedRoles;
 
-        /// <summary>あれば使用中とみなすファイル（Unity の UnityLockfile など）。無ければ空。</summary>
+        /// <summary>アプリが開いている間だけ掴むファイル（Unity の UnityLockfile など）。無ければ空。</summary>
         std::string LockFile;
 
         /// <summary>動いていれば使用中とみなすプログラム名（拡張子なし）。</summary>
