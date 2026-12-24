@@ -33,7 +33,7 @@ namespace KillChord.Runtime.Composition.InGame.Mission
         ///     ログ出力時のコンテキストを指定して初期化します。
         /// </summary>
         /// <param name="context"> ログのコンテキストとなるコンポーネントです。 </param>
-        public MissionClassifierAssembler(Component context)
+        public MissionClassifierAssembler(UnityEngine.Component context)
         {
             _context = context;
         }
@@ -393,7 +393,7 @@ namespace KillChord.Runtime.Composition.InGame.Mission
             return false;
         }
 
-        private readonly Component _context;
+        private readonly UnityEngine.Component _context;
         private RhythmClockState _rhythmClockState;
         private IAttackActionClassifier _attackActionClassifier;
     }
