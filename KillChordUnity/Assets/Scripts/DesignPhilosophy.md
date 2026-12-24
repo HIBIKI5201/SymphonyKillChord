@@ -1,4 +1,4 @@
-> 正本は Notion（プロジェクト ドキュメント）の「設計思想」。本ファイルはその写し（同期コピー）であり、差分・矛盾時は Notion（PD）を正とする。
+> 正本はNotion(PD)「設計思想」。本ファイルは写し。差分時はPD優先。
 
 # 開発環境
 
@@ -28,13 +28,13 @@ Unityエディタ用ソースコード。
 
 置き場所は[クラス責務](DesignClassRoles.md#開発環境の置き場所)を参照。
 
-# **基底概念**
+# 基底概念
 
 - 大規模に拡張性のあるシステムであること
 - 仕様の変更に柔軟であること
 - 大人数での開発に対応できること
 
-## **指向**
+## 指向
 
 - クリーンアーキテクチャ
 - ドメイン駆動設計
@@ -44,14 +44,13 @@ Unityエディタ用ソースコード。
 - クエリ・コマンド原則
 - MVVM
 
-# **アーキテクチャ**
+# アーキテクチャ
 
-基礎概念はクリーンアーキテクチャ。 副次概念はドメイン駆動設計。
+基礎概念はクリーンアーキテクチャ。副次概念はドメイン駆動設計。
 
 ## 依存性
 
-ただしUnityフレームワークへの依存は許容する。 
-ただしUnityライフサイクルへの依存は抑える。
+Unityフレームワークへの依存は許容し、ライフサイクルへの依存は抑える。
 
 つまりピュア層で
 
@@ -82,43 +81,41 @@ Unityエディタ用ソースコード。
 
 `Container` が他モジュールへ公開してよいのは Adaptor 窓口・契約インターフェースのみとし、`Initializer` 自身の露出を禁止する。
 
-## **各レイヤーの説明**
+## 各レイヤーの説明
 
 !image.png
 
-### **Domain**
+### Domain
 
-データ層。ピュアクラス。 参照レイヤーはなし。
+データ層。ピュアクラス。参照レイヤーはなし。
 
-ロジックで使用するデータの保存層。 データに関するロジックを持つ。
+ロジックで使用するデータの保存層。データに関するロジックを持つ。
 
-### **Application**
+### Application
 
-処理層。ピュアクラス。 参照レイヤーはDomain。
+処理層。ピュアクラス。参照レイヤーはDomain。
 
 Domainを操作してロジックを処理する。
 
-### **Adaptor**
+### Adaptor
 
-伝達層。ピュアクラス。 参照レイヤーはDomain/Application。
+伝達層。ピュアクラス。参照レイヤーはDomain/Application。
 
-Applicationの処理を呼び出したり、Domainのデータを他のApplicationへ橋渡しする。 View層へデータを受け渡すViewからの入力をApplicationに受け渡す。
+Applicationを呼び出し、Domainのデータを他ApplicationやView層へ橋渡しする。View入力をApplicationへ渡し、ViewへはViewModelで渡す。
 
-Viewへの受け渡しはViewModelを使用する。
+### View
 
-### **View**
+表示層。Unityフレームワーク。参照レイヤーはAdaptor。
 
-表示層。Unityフレームワーク。 参照レイヤーはAdaptor。
+GameObjectやレンダリングを操作し、入力をAdaptorへ渡す。
 
-ゲームオブジェクトやレンダリングの操作を行う。 入力を受け取ってAdaptorに受け渡す。
-
-### **InfraStructure**
+### InfraStructure
 
 データ転送層。Unityフレームワーク。参照レイヤーはDomain、Application、View。
 
 ScriptableObjectやDataBaseを使用して取得する実装を行う。
 
-### **Composition**
+### Composition
 
 初期化層。Unityフレームワーク/ピュアクラスのハイブリッド。参照レイヤーはDomain/Application/Adaptor/View/InfraStructure。
 
