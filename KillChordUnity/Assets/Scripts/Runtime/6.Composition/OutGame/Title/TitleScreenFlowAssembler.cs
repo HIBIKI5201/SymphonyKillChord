@@ -1,3 +1,4 @@
+using KillChord.Runtime.Adaptor.Persistent.SceneManagement;
 using KillChord.Runtime.Adaptor.OutGame.Screen;
 using KillChord.Runtime.Adaptor.OutGame.Title;
 using KillChord.Runtime.Application.OutGame.Screen;
@@ -32,7 +33,7 @@ namespace KillChord.Runtime.Composition.OutGame.Title
         private const string CREDIT_SCREEN_NAME = "CreditContainer";
         private const string KEY_VISUAL_NAME = "KeyVisual";
 
-        private readonly Component _host;
+        private readonly UnityEngine.Component _host;
         private readonly Func<bool> _isResettingSaveDataProvider;
         private readonly Action _onDataResetButtonClicked;
 
@@ -61,7 +62,7 @@ namespace KillChord.Runtime.Composition.OutGame.Title
 
         /// <summary> Unityオブジェクトのホストと、セーブデータリセット中の判定・ボタン押下時の処理を受け取って初期化する。 </summary>
         public TitleScreenFlowAssembler(
-            Component host,
+            UnityEngine.Component host,
             Func<bool> isResettingSaveDataProvider,
             Action onDataResetButtonClicked)
         {
