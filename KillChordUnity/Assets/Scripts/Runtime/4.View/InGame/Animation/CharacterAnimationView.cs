@@ -18,15 +18,18 @@ namespace KillChord.Runtime.View.InGame.Animation
         /// <param name="clips"> 再生対象のアニメーションクリップ一覧。 </param>
         /// <param name="musicSyncState"> BPM参照元。 </param>
         /// <param name="justSlowMotionViewModel"> ジャスト成立時のスローモーションの再生倍率の参照元。未指定ならスローをかけない。 </param>
+        /// <param name="isAttackSlowMotionExcluded"> 攻撃の構えと攻撃のクリップにスローをかけないならtrue。攻撃判定が曲の拍で決まる敵に使う。 </param>
         public void Initialize(
             CharacterAnimationViewContext context,
             AnimationClip[] clips,
             MusicSyncState musicSyncState,
-            JustSlowMotionViewModel justSlowMotionViewModel = null)
+            JustSlowMotionViewModel justSlowMotionViewModel = null,
+            bool isAttackSlowMotionExcluded = false)
         {
             _context = context;
             _musicSyncState = musicSyncState;
             _justSlowMotionViewModel = justSlowMotionViewModel;
+            _isAttackSlowMotionExcluded = isAttackSlowMotionExcluded;
             _locomotionCalculator = new CharacterAnimationLocomotionCalculator();
             _oneShotTimingCalculator = new CharacterAnimationOneShotTimingCalculator();
             _weights = clips != null
@@ -90,6 +93,14 @@ namespace KillChord.Runtime.View.InGame.Animation
                 ? _justSlowMotionViewModel.GetCurrentPlaybackScale()
                 : 1f;
             _playableController.SetAnimationSpeed(_locomotionCalculator.AnimationSpeed * slowMotionScale);
+            if (_isAttackSlowMotionExcluded)
+            {
+                // 攻撃判定は曲の拍で決まりスローの影響を受けないため、構えと攻撃の動きも曲の速さのまま再生する。
+                _playableController.SetClipSpeed(
+                    (int)CharacterAnimationClipType.Reserved, _locomotionCalculator.AnimationSpeed);
+                _playableController.SetClipSpeed(
+                    (int)CharacterAnimationClipType.Attack, _locomotionCalculator.AnimationSpeed);
+            }
             for (int i = 0; i < _weights.Length; i++)
             {
                 _playableController.SetWeight(i, _weights[i]);
@@ -230,6 +241,7 @@ namespace KillChord.Runtime.View.InGame.Animation
         private JustSlowMotionViewModel _justSlowMotionViewModel;
         private float[] _weights;
         private bool _isInitialized;
+        private bool _isAttackSlowMotionExcluded;
         private float _overlayBaseDuration;
         private float _overlayEnterBlendDuration;
         private float _overlayExitBlendDuration;
