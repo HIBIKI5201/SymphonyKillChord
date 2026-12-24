@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using KillChord.Editor.Utility;
 using UnityEditor;
 using UnityEditor.Localization;
 using UnityEngine;
@@ -24,7 +25,7 @@ namespace KillChord.Editor.Localization
         ///     チュートリアル説明ポップアップのString Tableを作成または更新します。
         ///     入力済みの文言は上書きしません。
         /// </summary>
-        [MenuItem("KillChord/Localization/チュートリアルポップアップ用テーブルをセットアップ")]
+        [MenuItem(ToolConst.TOOLS_PATH + "Localization/チュートリアルポップアップ用テーブルをセットアップ")]
         public static void Setup()
         {
             List<Locale> locales = LocalizationEditorSettings.GetLocales()

@@ -19,7 +19,11 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
     /// <summary>
     ///     ボスの初期化モジュール。
     ///     依存（音楽同期・プレイヤー・ターゲット管理）を集めて
-    ///     BossLifeCycle を Initialize → Activate → StartGameplay する。
+    ///     BossLifeCycle を初期化できるようにし、BossModuleContainer として公開する。
+    ///     <para>
+    ///         本編のボス戦で使う。EnemyInitializer と BossWaveSpawner が BossModuleContainer を取得して
+    ///         ボスを初期化・出現させるため、Boss.prefab から外さない。
+    ///     </para>
     /// </summary>
     [AddComponentMenu("KillChord/Initializer/Enemy/BossInitializer")]
     public class BossInitializer : InGameInitializationModuleBase

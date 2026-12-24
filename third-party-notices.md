@@ -2,9 +2,11 @@
 
 このプロジェクトでは、以下のサードパーティ素材を使用しています。
 
-ゲーム内のクレジット「使用アセット」タブは、この内容をまとめた `KillChordUnity/Assets/StreamingAssets/Credits/third-party-notices.json` を表示する。素材を足したときは両方を更新する。
+ゲーム内のクレジット「使用アセット」タブは、この内容をまとめた `KillChordUnity/Assets/StreamingAssets/Credits/third-party-notices.json` を表示する。素材を足したときは両方を更新する。名前と権利者がそろっているかは `python KillChordConductor/Tools/notices/check_third_party_notices.py` で確かめる（PR でも検査する）。名前は、全角の括弧より前の部分で比べる。
 
-## Google Fonts — Material Symbols / Material Icons
+ゲームに載せない素材は「載せていないもの」の節にだけ書く。この節は照合の対象にしない。
+
+## Material Symbols / Material Icons（Google Fonts）
 
 - **提供元**: Google
 - **ライセンス**: Apache License, Version 2.0
@@ -62,7 +64,7 @@ This software uses "CRIWARE (TM)" by CRI Middleware Co., Ltd.
 | BitonicPixelSorter | Copyright (c) 2020 ruccho | https://github.com/ruccho/BitonicPixelSorter |
 | UnityChanSpringBone | Copyright (c) 2018 Unity Technologies | https://github.com/unity3d-jp/UnityChanSpringBone |
 | Steamworks.NET（Windows ビルドだけに含まれる） | Copyright (c) 2013-2022 Riley Labrecque | https://github.com/rlabrecque/Steamworks.NET |
-| Microsoft.Bcl.AsyncInterfaces、Microsoft.Bcl.TimeProvider、System.ComponentModel.Annotations、System.Runtime.CompilerServices.Unsafe、System.Threading.Channels（R3 の依存） | Copyright (c) .NET Foundation and Contributors | https://github.com/dotnet/runtime |
+| .NET ライブラリ（R3 の依存。Microsoft.Bcl.AsyncInterfaces、Microsoft.Bcl.TimeProvider、System.ComponentModel.Annotations、System.Runtime.CompilerServices.Unsafe、System.Threading.Channels） | Copyright (c) .NET Foundation and Contributors | https://github.com/dotnet/runtime |
 
 ```
 MIT License

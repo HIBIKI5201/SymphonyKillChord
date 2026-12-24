@@ -1,4 +1,4 @@
-name: "[Release] Create RC Tag"
+name: "[Git] Create RC Tag"
 
 # 公開候補（vX.Y.Z-rc.N）の注釈付きタグを作成し、対象コミット・サブモジュール・Unity版・プラットフォームを記録して固定する（#2418 P4）。
 on:

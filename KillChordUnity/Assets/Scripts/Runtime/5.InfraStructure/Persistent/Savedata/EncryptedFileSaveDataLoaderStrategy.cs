@@ -29,7 +29,9 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
         /// <summary> 暗号化ファイルを復号してJSONを返す。無い場合は移行前の平文データを返す。 </summary>
         protected override Awaitable<string> LoadJsonAsync(Type dataType, CancellationToken token)
         {
-            return SymphonyFramework.Utility.Awaitable.FromTask(LoadJsonFromFileAsync(dataType, token), token);
+            return SymphonyFramework.Utility.Awaitable.FromTask(
+                SaveFileAccessGate.ReadAsync(GetFilePath(dataType), () => LoadJsonFromFileAsync(dataType, token), token),
+                token);
         }
 
         /// <summary> JSONを暗号化し、一時ファイル経由で保存する。 </summary>
@@ -42,12 +44,17 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
         protected override Awaitable DeleteCoreAsync(Type dataType, CancellationToken token)
         {
             string filePath = GetFilePath(dataType);
-            DeleteIfExists(filePath);
-            DeleteIfExists(filePath + BACKUP_SUFFIX);
-
-            DeleteLegacyData(dataType);
-            NewerVersionTypes.Remove(dataType);
-            return SymphonyFramework.Utility.Awaitable.Completed();
+            Task deleteTask = SaveFileAccessGate.DeleteAsync(
+                filePath,
+                () =>
+                {
+                    DeleteIfExists(filePath);
+                    DeleteIfExists(filePath + BACKUP_SUFFIX);
+                    DeleteLegacyData(dataType);
+                    NewerVersionTypes.Remove(dataType);
+                },
+                token);
+            return SymphonyFramework.Utility.Awaitable.FromTask(deleteTask, token);
         }
 
         /// <summary> セーブデータをJSONへ変換する。 </summary>
@@ -239,19 +246,8 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
 
             string payload = SaveDataPayloadFormat.Wrap(json);
             byte[] encryptedBytes = SaveDataCrypto.Encrypt(Encoding.UTF8.GetBytes(payload));
-            string tempPath = filePath + ".tmp";
-            await File.WriteAllBytesAsync(tempPath, encryptedBytes, token);
-
-            // 削除してから移動すると、その間に異常終了した場合セーブデータが失われる。
-            // 既存ファイルがある場合は原子的に置換し、置き換える前のファイルを予備として残す。
-            if (File.Exists(filePath))
-            {
-                File.Replace(tempPath, filePath, filePath + BACKUP_SUFFIX);
-            }
-            else
-            {
-                File.Move(tempPath, filePath);
-            }
+            // 同じファイルへの保存が重なると File.Replace が失敗するため、ファイルごとに順番に書く。
+            await SaveFileAccessGate.WriteAsync(filePath, filePath + BACKUP_SUFFIX, encryptedBytes, token);
 
             // 暗号化ファイルへ移せたので、以前のローダーの平文データを消す。
             DeleteLegacyData(dataType);

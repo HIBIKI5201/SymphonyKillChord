@@ -288,7 +288,8 @@ jobs:
       player_version: ${{ steps.resolve_version.outputs.player_version }}
       is_rc: ${{ steps.resolve_version.outputs.is_rc }}
     env:
-      AUTO_BUILD_VARIANT: ${{ vars.BUILD_VARIANT }}
+      # AUTO_BUILD_VARIANT が未登録の間だけ、旧名の BUILD_VARIANT を使う。
+      AUTO_BUILD_VARIANT: ${{ vars.AUTO_BUILD_VARIANT || vars.BUILD_VARIANT }}
       MACOS_RUNNER_ENABLED: ${{ vars.MACOS_RUNNER_ENABLED }}
 
     steps:

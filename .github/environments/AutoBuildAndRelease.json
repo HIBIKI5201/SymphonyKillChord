@@ -7,8 +7,8 @@
   "deployment_branch_policy": null,
   "can_admins_bypass": true,
   "variables": {
-    "AUTO_BUILD_VARIANT": "自動ビルド時のバリアント（demo / release / exhibition）",
-    "BUILD_VARIANT": "旧表記のビルドバリアント変数（AUTO_BUILD_VARIANT へ移行）",
+    "AUTO_BUILD_VARIANT": "自動ビルド時のバリアント（demo / release / exhibition / steamdemo）。2026-12-24 時点では未登録で、BUILD_VARIANT の値が使われる",
+    "BUILD_VARIANT": "旧名。AUTO_BUILD_VARIANT が未登録のときだけ使う。AUTO_BUILD_VARIANT を登録したら削除してよい",
     "GDRIVE_ASSET_SEARCH_QUERY": "Google Drive 外部 ZIP 検索クエリ",
     "GDRIVE_ASSET_EXPECTED_SHA256": "外部 ZIP の期待 SHA-256（指定時は不一致でビルド停止）",
     "SKIP_GDRIVE_ASSET_ZIP": "true のとき Google Drive 外部 ZIP 展開をスキップしサブモジュール正本のみ使用",

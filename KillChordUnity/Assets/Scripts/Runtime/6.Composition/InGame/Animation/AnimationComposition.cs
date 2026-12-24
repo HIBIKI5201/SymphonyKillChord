@@ -21,12 +21,14 @@ namespace KillChord.Runtime.Composition.InGame.Animation
         /// <param name="config"> キャラクター共通のアニメーション設定。 </param>
         /// <param name="musicSyncState"> BPM参照元。 </param>
         /// <param name="justSlowMotionViewModel"> ジャストのスローモーションの再生倍率の参照元。未指定ならスローをかけない。 </param>
+        /// <param name="isAttackSlowMotionExcluded"> 攻撃の構えと攻撃のクリップにスローをかけないならtrueです。 </param>
         /// <returns> 初期化済みのView側依存群。 </returns>
         public ICharacterAnimationViewContext Init(
             CharacterAnimationView view,
             CharacterAnimationCatalogConfig config,
             MusicSyncState musicSyncState,
-            JustSlowMotionViewModel justSlowMotionViewModel = null)
+            JustSlowMotionViewModel justSlowMotionViewModel = null,
+            bool isAttackSlowMotionExcluded = false)
         {
             return InitInternal(
                 view,
@@ -34,6 +36,7 @@ namespace KillChord.Runtime.Composition.InGame.Animation
                 musicSyncState,
                 null,
                 justSlowMotionViewModel,
+                isAttackSlowMotionExcluded,
                 (playbackMap, animationSpeedProvider, timingCalculator) =>
                     new CharacterAnimationSignal(
                         playbackMap,
@@ -63,6 +66,7 @@ namespace KillChord.Runtime.Composition.InGame.Animation
                 musicSyncState,
                 playerAttackConfig,
                 justSlowMotionViewModel,
+                false,
                 (playbackMap, animationSpeedProvider, timingCalculator) =>
                     new PlayerCharacterAnimationSignal(
                         playbackMap,
@@ -78,6 +82,7 @@ namespace KillChord.Runtime.Composition.InGame.Animation
         /// <param name="musicSyncState"> BPM参照元。 </param>
         /// <param name="playerAttackConfig"> プレイヤー攻撃アニメーション設定。 </param>
         /// <param name="justSlowMotionViewModel"> ジャストのスローモーションの再生倍率の参照元です。 </param>
+        /// <param name="isAttackSlowMotionExcluded"> 攻撃の構えと攻撃のクリップにスローをかけないならtrueです。 </param>
         /// <param name="signalFactory"> Signal生成処理です。 </param>
         /// <returns> 初期化済みのView側依存群。 </returns>
         private ICharacterAnimationViewContext InitInternal(
@@ -86,6 +91,7 @@ namespace KillChord.Runtime.Composition.InGame.Animation
             MusicSyncState musicSyncState,
             PlayerAttackAnimationConfig playerAttackConfig,
             JustSlowMotionViewModel justSlowMotionViewModel,
+            bool isAttackSlowMotionExcluded,
             Func<
                 CharacterAnimationPlaybackMap,
                 Func<float>,
@@ -220,7 +226,12 @@ namespace KillChord.Runtime.Composition.InGame.Animation
                 timingCalculator);
             CharacterAnimationViewContext context = new CharacterAnimationViewContext(viewModel, signal);
 
-            view.Initialize(context, combinedClips.ToArray(), musicSyncState, justSlowMotionViewModel);
+            view.Initialize(
+                context,
+                combinedClips.ToArray(),
+                musicSyncState,
+                justSlowMotionViewModel,
+                isAttackSlowMotionExcluded);
             return context;
         }
 

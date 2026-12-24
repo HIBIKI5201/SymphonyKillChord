@@ -51,7 +51,7 @@ CG-010 クラス・構造体のメンバーは次の順に並べる。
 - CG-026 メソッド内の処理には適宜コメントを付ける
 - CG-027 SerializeField属性を使用するフィールドには、TooltipAttributeでの説明を付ける。説明は日本語で書く
 ```csharp
-[SerializeField, Tooltip("研究ポイント")]
+[SerializeField, Tooltip("解放ポイント")]
 private int _researchPoint;
 ```
 - CG-028 クラスにもサマリーを付ける
@@ -113,6 +113,7 @@ public bool Complete()
 - CG-060 1ファイルが400行、1メソッドが60行を超えたら、責務を分けて分割することを検討する
 - CG-061 他のオブジェクトのメンバーを3段以上たどらない（`a.B.C.D` のような呼び出し）。必要な値は引数やメソッドで受け取る
 - CG-062 値の変化を通知するときは、C# の event より R3 の ReactiveProperty を優先する。トゥイーンは手書きせず LitMotion を使う
+- CG-063 `async void` は、Unityのイベント関数やイベントハンドラなど、戻り値を `void` にしなければならない場合だけ使う。その場合は本体全体を `try` / `catch` で囲み、`OperationCanceledException` 以外の例外を `Debug.LogException` で出す（Roslyn アナライザの SKC0016 で検査する）
 
 ## UnityAPI
 
@@ -139,9 +140,3 @@ public sealed class EnemyView : MonoBehaviour
 Debug.LogError($"[{nameof(IngameComposition)}] バトルステージが選択されていません。", this);
 ```
 - CG-081 この形式に従っていない古いログ（特に 5.InfraStructure と 4.View の一部）は、見つけても修正を必須としない。新しく書くログは必ず CG-080 の形式にする
-
-## Notion に未記載の規則
-
-Roslyn アナライザ（SKC0016）で検査している規則。Notion の「コード規定」へ追記するまで、ここに残す。
-
-- `async void` は、Unityのイベント関数やイベントハンドラなど戻り値を `void` にしなければならない場合だけ使う。その場合は本体全体を `try`/`catch` で囲み、`OperationCanceledException` 以外の例外を `Debug.LogException` で出す。それ以外の非同期メソッドは `UniTask` / `UniTask<T>`（段階移行中の既存 API は `Task` / `Awaitable`）を返す
