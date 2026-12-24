@@ -33,7 +33,7 @@ namespace KillChord.Editor.TicketSystem
             // キャッシュを空にしてから取得する。
             if (CachedTicketDataSingleton.instance == null)
             {
-                Debug.LogError("CachedTicketDataSingletonのインスタンスがありません。");
+                Debug.LogError($"[{nameof(TicketSystemWebClient)}] CachedTicketDataSingletonのインスタンスがありません。");
                 return;
             }
 
@@ -42,20 +42,20 @@ namespace KillChord.Editor.TicketSystem
             // 設定と URL を検証する。URL は HTTPS のみ受け付ける。
             if (TicketSystemSettings.instance == null)
             {
-                Debug.LogError("TicketSystemSettingsのインスタンスがありません。");
+                Debug.LogError($"[{nameof(TicketSystemWebClient)}] TicketSystemSettingsのインスタンスがありません。");
                 return;
             }
 
             var url = TicketSystemSettings.instance.GasUrl;
             if (string.IsNullOrEmpty(url))
             {
-                Debug.LogError("GASのURLが指定されていません。[Edit > ProjectSettings > TicketSystem]からURLを設定してください。");
+                Debug.LogError($"[{nameof(TicketSystemWebClient)}] GASのURLが指定されていません。[Edit > ProjectSettings > TicketSystem]からURLを設定してください。");
                 return;
             }
 
             if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
             {
-                Debug.LogError("無効なGAS URLです。URLは有効なHTTPS形式である必要があります。");
+                Debug.LogError($"[{nameof(TicketSystemWebClient)}] 無効なGAS URLです。URLは有効なHTTPS形式である必要があります。");
                 return;
             }
 
@@ -70,20 +70,20 @@ namespace KillChord.Editor.TicketSystem
                 var wrapper = JsonUtility.FromJson<TicketListWrapper>(json);
                 if (wrapper?.items == null)
                 {
-                    Debug.LogError("JSONのパースに失敗しました。レスポンスが正しい形式ではありません。");
+                    Debug.LogError($"[{nameof(TicketSystemWebClient)}] JSONのパースに失敗しました。レスポンスが正しい形式ではありません。");
                     return;
                 }
 
                 if (wrapper.items.Count == 0)
                 {
-                    Debug.LogWarning("取得したチケットはありませんでした。");
+                    Debug.LogWarning($"[{nameof(TicketSystemWebClient)}] 取得したチケットはありませんでした。");
                 }
 
                 CachedTicketDataSingleton.instance.Set(wrapper.items);
             }
             else
             {
-                Debug.LogError($"チケットの取得に失敗しました。HTTPエラーコード: {request.responseCode}");
+                Debug.LogError($"[{nameof(TicketSystemWebClient)}] チケットの取得に失敗しました。HTTPエラーコード: {request.responseCode}");
             }
         }
 
@@ -98,7 +98,7 @@ namespace KillChord.Editor.TicketSystem
             if (string.IsNullOrEmpty(currentUserName))
             {
                 Debug.LogWarning(
-                    "ユーザー名が設定されていません。チケットを作成する前に、[Edit > ProjectSettings > TicketSystem]からユーザー名を設定してください。");
+                    $"[{nameof(TicketSystemWebClient)}] ユーザー名が設定されていません。チケットを作成する前に、[Edit > ProjectSettings > TicketSystem]からユーザー名を設定してください。");
                 return;
             }
 
@@ -124,7 +124,7 @@ namespace KillChord.Editor.TicketSystem
             if (string.IsNullOrEmpty(currentUserName))
             {
                 Debug.LogWarning(
-                    "ユーザー名が設定されていません。チケットを作成する前に、[Edit > ProjectSettings > TicketSystem]からユーザー名を設定してください。");
+                    $"[{nameof(TicketSystemWebClient)}] ユーザー名が設定されていません。チケットを作成する前に、[Edit > ProjectSettings > TicketSystem]からユーザー名を設定してください。");
                 return;
             }
 
@@ -160,13 +160,13 @@ namespace KillChord.Editor.TicketSystem
             var url = TicketSystemSettings.instance.GasUrl;
             if (string.IsNullOrEmpty(url))
             {
-                Debug.LogError("GASのURLが指定されていません。[Edit > ProjectSettings > TicketSystem]からURLを設定してください。");
+                Debug.LogError($"[{nameof(TicketSystemWebClient)}] GASのURLが指定されていません。[Edit > ProjectSettings > TicketSystem]からURLを設定してください。");
                 return;
             }
 
             if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
             {
-                Debug.LogError("無効なGAS URLです。URLは有効なHTTPS形式である必要があります。");
+                Debug.LogError($"[{nameof(TicketSystemWebClient)}] 無効なGAS URLです。URLは有効なHTTPS形式である必要があります。");
                 return;
             }
 
@@ -208,7 +208,7 @@ namespace KillChord.Editor.TicketSystem
             }
             catch (Exception e)
             {
-                Debug.LogError($"チケットの更新に失敗しました: {e.Message}");
+                Debug.LogError($"[{nameof(TicketSystemWebClient)}] チケットの更新に失敗しました: {e.Message}");
                 EditorDialog.DisplayAlertDialog("通信エラー", "サーバーとの通信に失敗しました。ネットワーク状態を確認してください。", "了解");
             }
             finally

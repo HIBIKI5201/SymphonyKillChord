@@ -140,8 +140,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                         ? _missionDefinitionRepositoryKey
                         : _enemyWaveDefinitionRepositoryKey;
                 Debug.LogError(
-                    $"[{nameof(StageSelectInitializer)}] ステージ選択リソースのロードに失敗しました。"
-                        + $" Key: {failedKey} / {exception}",
+                    $"[{nameof(StageSelectInitializer)}] ステージ選択リソースのロードに失敗しました。 Key: {failedKey} / {exception}",
                     this);
                 ReleaseLoadedResources();
                 return false;
@@ -152,10 +151,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                 || _loadedEnemyWaveDefinitionRepository == null)
             {
                 Debug.LogError(
-                    $"[{nameof(StageSelectInitializer)}] ステージ選択リソースを解決できませんでした。"
-                        + $" {nameof(StageTreeAsset)}: {_stageTreeAssetKey},"
-                        + $" {nameof(MissionDefinitionRepository)}: {_missionDefinitionRepositoryKey},"
-                        + $" {nameof(EnemyWaveDefinitionRepository)}: {_enemyWaveDefinitionRepositoryKey}",
+                    $"[{nameof(StageSelectInitializer)}] ステージ選択リソースを解決できませんでした。 {nameof(StageTreeAsset)}: {_stageTreeAssetKey}, {nameof(MissionDefinitionRepository)}: {_missionDefinitionRepositoryKey}, {nameof(EnemyWaveDefinitionRepository)}: {_enemyWaveDefinitionRepositoryKey}",
                     this);
                 ReleaseLoadedResources();
                 return false;

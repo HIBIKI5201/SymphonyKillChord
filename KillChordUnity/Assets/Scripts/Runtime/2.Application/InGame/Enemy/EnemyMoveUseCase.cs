@@ -56,7 +56,7 @@ namespace KillChord.Runtime.Application.InGame.Enemy
                 );
             }
             // 攻撃範囲内、かつプレイヤーとの間に障害物がある場合、迂回して移動し続ける
-            if(!_raycastDetector.CanRaycastHitTarget)
+            if(!_raycastDetector.IsTargetHitByRaycast)
             {
                 return new EnemyMoveDecision(
                     true,
@@ -84,7 +84,7 @@ namespace KillChord.Runtime.Application.InGame.Enemy
         {
             float distance = Vector3.Distance(enemyPosition, playerPosition);
             return distance > _enemyMoveSpec.AttackRangeMax.Value
-                || !_raycastDetector.CanRaycastHitTarget;
+                || !_raycastDetector.IsTargetHitByRaycast;
         }
 
         /// <summary>

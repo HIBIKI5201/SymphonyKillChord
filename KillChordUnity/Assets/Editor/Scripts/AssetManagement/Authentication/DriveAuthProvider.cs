@@ -28,7 +28,7 @@ namespace KillChord.Editor.AssetManagement
         public const string SCOPE_FILE = "https://www.googleapis.com/auth/drive.file";
 
         /// <summary> 既定のアクセス権限。読み取り専用。 </summary>
-        private static readonly string[] Scopes =
+        private static readonly string[] DEFAULT_SCOPES =
         {
             SCOPE_READONLY
         };
@@ -45,7 +45,7 @@ namespace KillChord.Editor.AssetManagement
 
             var initializer = new ServiceAccountCredential.Initializer(keyFile.client_email)
             {
-                Scopes = Scopes
+                Scopes = DEFAULT_SCOPES
             }.FromPrivateKey(keyFile.private_key);
 
             return new ServiceAccountCredential(initializer);
@@ -67,7 +67,7 @@ namespace KillChord.Editor.AssetManagement
 
             var initializer = new ServiceAccountCredential.Initializer(keyFile.client_email)
             {
-                Scopes = scopes is { Length: > 0 } ? scopes : Scopes
+                Scopes = scopes is { Length: > 0 } ? scopes : DEFAULT_SCOPES
             }.FromPrivateKey(keyFile.private_key);
 
             return new ServiceAccountCredential(initializer);

@@ -48,7 +48,7 @@ namespace KillChord.Editor.Addressables
                 return;
             }
 
-            Debug.LogError(errorMessage);
+            Debug.LogError($"[{nameof(AddressableKeyValidator)}] {errorMessage}");
             EditorUtility.DisplayDialog("Addressables Key Validation", errorMessage, "OK");
         }
 

@@ -468,10 +468,10 @@ namespace KillChord.Runtime.View.Persistent.PostEffect
             public Volume Volume { get; }
 
             /// <summary> 現在の要求数です。0以下はフェードアウト中を表します。 </summary>
-            public int ReferenceCount { get; set; }
+            internal int ReferenceCount { get; set; }
 
             /// <summary> Volumeの強さを変化させている再生中のモーションです。 </summary>
-            public MotionHandle Handle { get; set; }
+            internal MotionHandle Handle { get; set; }
         }
 
         /// <summary>

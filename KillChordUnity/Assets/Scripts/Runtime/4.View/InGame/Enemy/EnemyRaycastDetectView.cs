@@ -37,13 +37,13 @@ namespace KillChord.Runtime.View.InGame.Enemy
 
             if (targetTransform == null)
             {
-                Debug.LogError("[EnemyRaycastDetectView] Target transform is null.");
+                Debug.LogError($"[{nameof(EnemyRaycastDetectView)}] Target transform is null.");
                 return;
             }
 
             if (!targetTransform.TryGetComponent(out _targetCollider))
             {
-                Debug.LogError("[EnemyRaycastDetectView] Target collider is missing.");
+                Debug.LogError($"[{nameof(EnemyRaycastDetectView)}] Target collider is missing.");
                 return;
             }
 
@@ -58,7 +58,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
         /// <summary>
         /// 現在の敵位置からの攻撃レイがターゲットに届くかを返します。
         /// </summary>
-        public bool CanRaycastHitTarget => CheckCurrentAttackRaycastHitTarget();
+        public bool IsTargetHitByRaycast => CheckCurrentAttackRaycastHitTarget();
 
         /// <summary> 対象が攻撃範囲を出た時刻（秒）。予告の開始から一度も範囲に入っていなければnull。 </summary>
         public float? TargetExitTime => _rangeExitTracker.GetExitTime(Time.time);
@@ -272,13 +272,13 @@ namespace KillChord.Runtime.View.InGame.Enemy
         {
             if (_attackWarningDecal == null)
             {
-                Debug.LogWarning("[EnemyRaycastDetectView] Attack warning decal is not assigned. Warning display is disabled.", this);
+                Debug.LogWarning($"[{nameof(EnemyRaycastDetectView)}] Attack warning decal is not assigned. Warning display is disabled.", this);
                 return;
             }
 
             if (_attackWarningDecal.material == null)
             {
-                Debug.LogWarning("[EnemyRaycastDetectView] Attack warning decal material is not assigned. Warning display is disabled.", this);
+                Debug.LogWarning($"[{nameof(EnemyRaycastDetectView)}] Attack warning decal material is not assigned. Warning display is disabled.", this);
                 _attackWarningDecal.enabled = false;
                 return;
             }

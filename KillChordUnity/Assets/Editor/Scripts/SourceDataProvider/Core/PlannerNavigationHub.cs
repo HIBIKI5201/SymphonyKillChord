@@ -13,7 +13,7 @@ namespace KillChord.Editor.SourceDataProvider.Core
         ///     指定DataAssetへジャンプする処理です。Wiki側が登録します。
         ///     戻り値はジャンプに成功したかどうかです。
         /// </summary>
-        public static Func<string, bool> NavigateToDataAsset { get; set; }
+        internal static Func<string, bool> NavigateToDataAsset { get; set; }
 
         /// <summary>
         ///     登録済みの場合は指定DataAssetへジャンプします。未登録(Wiki側が未ロード等)の場合は何もしません。

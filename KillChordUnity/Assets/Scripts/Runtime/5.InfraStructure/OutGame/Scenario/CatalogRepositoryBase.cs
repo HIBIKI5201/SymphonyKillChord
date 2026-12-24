@@ -23,12 +23,12 @@ namespace KillChord.Runtime.InfraStructure.OutGame.Scenario
                 TEntry entry = entries[i];
                 if (!TryBuild(entry, out TId id, out TDefinition definition))
                 {
-                    Debug.LogWarning($"{GetType().Name}: skipped invalid catalog entry at index {i}.");
+                    Debug.LogWarning($"[{nameof(CatalogRepositoryBase<TId, TDefinition, TEntry>)}] [{GetType().Name}] skipped invalid catalog entry at index {i}.");
                     continue;
                 }
                 if (_map.ContainsKey(id))
                 {
-                    Debug.LogWarning($"{GetType().Name}: duplicated id '{id}' at index {i}. Existing value will be overwritten.");
+                    Debug.LogWarning($"[{nameof(CatalogRepositoryBase<TId, TDefinition, TEntry>)}] [{GetType().Name}] duplicated id '{id}' at index {i}. Existing value will be overwritten.");
                 }
                 _map[id] = definition;
             }

@@ -134,7 +134,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Enemy
             }
 
             EnemyMoveDecision moveDecision = _enemyMoveUsecase.Evaluate(enemyPosition, targetPosition);
-            if (moveDecision.ShouldMove)
+            if (moveDecision.IsMoveRequired)
             {
                 if (_enemyBattleState.IsInAttackRange)
                 {
@@ -157,7 +157,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Enemy
                 }
             }
             return new EnemyMoveInstruction(
-            moveDecision.ShouldMove,
+            moveDecision.IsMoveRequired,
             moveDecision.Destination,
             moveDecision.Speed);
         }
@@ -170,7 +170,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Enemy
             if (!_enemyAttackReservationUsecase.HasReservation)
             {
                 DevLog.Log("[EnemyAIController] Encounter予約開始");
-                if (_enemyBattleState.FirstAttack)
+                if (_enemyBattleState.IsFirstAttack)
                 {
                     // 初回攻撃
                     _enemyAttackReservationUsecase.ReserveEncounter();

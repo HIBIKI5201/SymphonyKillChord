@@ -17,7 +17,7 @@ namespace KillChord.Runtime.Domain.OutGame.Scenario
 
         /// <summary> AnimationId を取得する。 </summary>
         public AnimationId AnimationId { get; }
-        /// <summary> RequirePlayerAdvance を取得する。 </summary>
-        public bool RequirePlayerAdvance => false;
+        /// <summary> IsPlayerAdvanceRequired を取得する。 </summary>
+        public bool IsPlayerAdvanceRequired => false;
     }
 }

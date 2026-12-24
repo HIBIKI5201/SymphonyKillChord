@@ -40,7 +40,7 @@ namespace KillChord.Editor.SourceDataProvider.Wiki
         [SerializeField, Tooltip("プランナー向け画面のページ定義一覧です。")]
         private List<PageDefinition> _pages = CreateDefaultPages();
 
-        [SerializeField, HideInInspector]
+        [SerializeField, HideInInspector, Tooltip("既定値で初期化済みかどうかです。")]
         private bool _isInitialized;
 
         /// <summary>

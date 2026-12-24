@@ -9,7 +9,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
     /// <summary>
     ///     スキル04の効果を表すクラス。
     /// </summary>
-    public class Skill_04 : SkillBase
+    public class Skill04Effect : SkillBase
     {
         /// <summary>
         ///     プレイヤーに、与えたダメージに応じてバリアを獲得するバフを付与する。
@@ -36,7 +36,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
                     context.EffectSpec.ReapplyPolicy,
                     barrierCap));
 
-            DevLog.Log($"[Skill_04] 発動 " +
+            DevLog.Log($"[Skill04Effect] 発動 " +
                 $"BarrierGainRate: {barrierGainRate}" +
                 $", DurationSeconds: {durationSeconds}" +
                 $", BarrierCap: {barrierCap}");

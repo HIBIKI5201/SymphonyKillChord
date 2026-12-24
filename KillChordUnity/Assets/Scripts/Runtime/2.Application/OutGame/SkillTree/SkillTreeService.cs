@@ -58,7 +58,7 @@ namespace KillChord.Runtime.Application.OutGame.SkillTree
 
             if (!_skillNodeEntityDict.TryGetValue(nodeId, out SkillNodeEntity node))
             {
-                Debug.LogWarning($"[SkillTreeService] ノードID {nodeId} が見つかりません。");
+                Debug.LogWarning($"[{nameof(SkillTreeService)}] ノードID {nodeId} が見つかりません。");
                 return -1;
             }
             // 強化上限に達している場合は支払うコストがないため探索終了する。
@@ -69,7 +69,7 @@ namespace KillChord.Runtime.Application.OutGame.SkillTree
             }
 
             // 全ノードの解放が条件のノードは、条件を満たすまで解放できない。
-            if (node.RequiresAllNodesUnlocked && !AreAllNodesUnlocked())
+            if (node.IsAllNodesUnlockRequired && !AreAllNodesUnlocked())
             {
                 return -1;
             }
@@ -136,7 +136,7 @@ namespace KillChord.Runtime.Application.OutGame.SkillTree
         }
 
         /// <summary>
-        ///     <see cref="SkillNodeEntity.RequiresAllNodesUnlocked"/> を持たない全ノードが解放済みか判定する。
+        ///     <see cref="SkillNodeEntity.IsAllNodesUnlockRequired"/> を持たない全ノードが解放済みか判定する。
         ///     解放を禁止されたノードと、それを経由しないと届かないノードは判定に含めない。
         /// </summary>
         /// <returns> 全て解放済みの場合はtrue。 </returns>
@@ -144,7 +144,7 @@ namespace KillChord.Runtime.Application.OutGame.SkillTree
         {
             foreach (SkillNodeEntity node in _skillNodeEntityDict.Values)
             {
-                if (!node.RequiresAllNodesUnlocked && !node.IsUnlocked && !IsPathLocked(node))
+                if (!node.IsAllNodesUnlockRequired && !node.IsUnlocked && !IsPathLocked(node))
                 {
                     return false;
                 }

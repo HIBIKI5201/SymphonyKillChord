@@ -140,7 +140,7 @@ namespace KillChord.Runtime.InfraStructure.InGame.Enemy
             [Tooltip("敵の生成数"), Range(0, 20)] public int EnemyAmount;
 
             [FormerlySerializedAs("EnemyType")]
-            [SerializeField, HideInInspector]
+            [SerializeField, HideInInspector, Tooltip("旧形式の敵の種類です。移行用に残しています。")]
             private EnemyType _legacyEnemyType;
         }
 

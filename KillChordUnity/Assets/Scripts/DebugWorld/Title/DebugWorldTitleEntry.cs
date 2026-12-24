@@ -77,7 +77,7 @@ namespace KillChord.DebugWorld.Title
         /// <returns> タイトル画面のルートです。見つからない場合はnullです。 </returns>
         private VisualElement FindTitleContainer()
         {
-            UIDocument[] documents = FindObjectsByType<UIDocument>(FindObjectsSortMode.None);
+            UIDocument[] documents = FindObjectsByType<UIDocument>();
             foreach (UIDocument document in documents)
             {
                 if (document.gameObject.scene != gameObject.scene || document.rootVisualElement == null)

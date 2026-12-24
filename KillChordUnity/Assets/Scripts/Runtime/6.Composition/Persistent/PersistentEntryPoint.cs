@@ -46,41 +46,52 @@ namespace KillChord.Runtime.Composition.Persistent
         /// </summary>
         private async void Start()
         {
-            bool isSuccess = false;
-            bool isCanceled = false;
-
             try
             {
-                _modules = CollectModules();
-                isSuccess = _modules == null
-                    || _modules.Count == 0
-                    || await _initializationCoordinator.InitializeAsync(
-                        _modules,
-                        null,
-                        destroyCancellationToken);
+                bool isSuccess = false;
+                bool isCanceled = false;
 
-                if (!isSuccess)
+                try
                 {
-                    Debug.LogError($"[{nameof(PersistentEntryPoint)}] 常駐シーン初期化に失敗しました。", this);
+                    _modules = CollectModules();
+                    isSuccess = _modules == null
+                        || _modules.Count == 0
+                        || await _initializationCoordinator.InitializeAsync(
+                            _modules,
+                            null,
+                            destroyCancellationToken);
+
+                    if (!isSuccess)
+                    {
+                        Debug.LogError($"[{nameof(PersistentEntryPoint)}] 常駐シーン初期化に失敗しました。", this);
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                    isCanceled = true;
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception, this);
+                }
+                finally
+                {
+                    CompleteSceneInitialization(isSuccess);
+                }
+
+                // 初期化に失敗したら、タイトル画面を出さずにエラーを伝えて終了する。
+                if (!isSuccess && !isCanceled)
+                {
+                    await ShowStartupFailureAndQuitAsync();
                 }
             }
             catch (OperationCanceledException)
             {
-                isCanceled = true;
+                // 中断は正常系として扱う。
             }
-            catch (Exception exception)
+            catch (Exception unexpectedException)
             {
-                Debug.LogException(exception, this);
-            }
-            finally
-            {
-                CompleteSceneInitialization(isSuccess);
-            }
-
-            // 初期化に失敗したら、タイトル画面を出さずにエラーを伝えて終了する。
-            if (!isSuccess && !isCanceled)
-            {
-                await ShowStartupFailureAndQuitAsync();
+                Debug.LogException(unexpectedException);
             }
         }
 
@@ -139,9 +150,7 @@ namespace KillChord.Runtime.Composition.Persistent
             if (controller == null)
             {
                 Debug.LogError(
-                    $"[{nameof(PersistentEntryPoint)}] " +
-                    $"{nameof(SceneTransitionController)}が取得できません。" +
-                    $"{nameof(SceneTransitionInitializer)}の初期化順を確認してください。",
+                    $"[{nameof(PersistentEntryPoint)}] {nameof(SceneTransitionController)}が取得できません。{nameof(SceneTransitionInitializer)}の初期化順を確認してください。",
                     this);
                 return;
             }
@@ -227,7 +236,7 @@ namespace KillChord.Runtime.Composition.Persistent
         {
             UnityEngine.SceneManagement.Scene currentScene = gameObject.scene;
 
-            return FindObjectsByType<PersistentInitializationModuleBase>(FindObjectsSortMode.None)
+            return FindObjectsByType<PersistentInitializationModuleBase>()
                 .Where(module => module.isActiveAndEnabled && module.gameObject.scene == currentScene)
                 .Cast<IPersistentInitializationModule>()
                 .OrderBy(module => module.Order)
@@ -244,8 +253,7 @@ namespace KillChord.Runtime.Composition.Persistent
             if (readiness == null)
             {
                 Debug.LogError(
-                    $"[{nameof(PersistentEntryPoint)}] " +
-                    $"{nameof(ISceneInitializationReadiness)}が取得できません。",
+                    $"[{nameof(PersistentEntryPoint)}] {nameof(ISceneInitializationReadiness)}が取得できません。",
                     this);
                 return;
             }

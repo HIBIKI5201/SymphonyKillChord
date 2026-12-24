@@ -269,33 +269,44 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         /// </summary>
         public async void HandleSortieRequested()
         {
-            if (_flowCoordinator == null || _flowCoordinator.IsSortieBlocked()) { return; }
-
             try
             {
-                if (!_stageSelectController.TryGetSortieInfo(out StageDefinition stageDefinition))
-                {
-                    return;
-                }
+                if (_flowCoordinator == null || _flowCoordinator.IsSortieBlocked()) { return; }
 
-                // 表示切替中に残っている以前の選択からは出撃させない。
-                if (_isForcedSortieMode && !stageDefinition.StageId.Equals(_forcedStageId))
+                try
                 {
-                    return;
-                }
+                    if (!_stageSelectController.TryGetSortieInfo(out StageDefinition stageDefinition))
+                    {
+                        return;
+                    }
 
-                await _flowCoordinator.RequestSortieAsync(
-                    stageDefinition,
-                    _detailScreenView,
-                    _detailScreenView.HideImmediately,
-                    _cancellationTokenProvider());
+                    // 表示切替中に残っている以前の選択からは出撃させない。
+                    if (_isForcedSortieMode && !stageDefinition.StageId.Equals(_forcedStageId))
+                    {
+                        return;
+                    }
+
+                    await _flowCoordinator.RequestSortieAsync(
+                        stageDefinition,
+                        _detailScreenView,
+                        _detailScreenView.HideImmediately,
+                        _cancellationTokenProvider());
+                }
+                catch (OperationCanceledException)
+                {
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception);
+                }
             }
             catch (OperationCanceledException)
             {
+                // 中断は正常系として扱う。
             }
-            catch (Exception exception)
+            catch (Exception unexpectedException)
             {
-                Debug.LogException(exception);
+                Debug.LogException(unexpectedException);
             }
         }
 

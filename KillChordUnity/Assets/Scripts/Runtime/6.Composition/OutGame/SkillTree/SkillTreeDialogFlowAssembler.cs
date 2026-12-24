@@ -243,25 +243,36 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
         /// </summary>
         public async void HandleUnlockSaveFailed()
         {
-            // 通知を表示できない場合は、コントローラー側のログだけに任せる。
-            if (!Partitura.TryGet(out EventNotificationView notificationView)
-                || notificationView == null
-                || notificationView.IsVisible
-                || !notificationView.isActiveAndEnabled)
-            {
-                return;
-            }
-
             try
             {
-                await notificationView.ShowAsync(SAVE_FAILED_NOTIFICATION_ENTRY, _destroyCancellationToken);
+                // 通知を表示できない場合は、コントローラー側のログだけに任せる。
+                if (!Partitura.TryGet(out EventNotificationView notificationView)
+                    || notificationView == null
+                    || notificationView.IsVisible
+                    || !notificationView.isActiveAndEnabled)
+                {
+                    return;
+                }
+
+                try
+                {
+                    await notificationView.ShowAsync(SAVE_FAILED_NOTIFICATION_ENTRY, _destroyCancellationToken);
+                }
+                catch (OperationCanceledException)
+                {
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception);
+                }
             }
             catch (OperationCanceledException)
             {
+                // 中断は正常系として扱う。
             }
-            catch (Exception exception)
+            catch (Exception unexpectedException)
             {
-                Debug.LogException(exception);
+                Debug.LogException(unexpectedException);
             }
         }
 

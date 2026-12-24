@@ -26,7 +26,7 @@ namespace KillChord.Runtime.Domain.InGame.Battle
         Health MaxHealth { get; }
 
         /// <summary> 防御者がダメージを受けられるかどうかを取得する。 </summary>
-        bool CanTakeDamage { get; }
+        bool IsDamageable { get; }
 
         /// <summary> 状態効果システムを取得する。 </summary>
         IStatusEffectSystem StatusEffectSystem { get; }

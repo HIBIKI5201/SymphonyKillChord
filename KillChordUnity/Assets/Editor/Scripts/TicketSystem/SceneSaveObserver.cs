@@ -36,14 +36,14 @@ namespace KillChord.Editor.TicketSystem
             var currentUserName = TicketSystemSettings.instance.UserName;
             if (string.IsNullOrEmpty(currentUserName))
             {
-                Debug.LogWarning($"ユーザー名が設定されていません。{nameof(SceneSaveObserver)}は現在利用できません。");
+                Debug.LogWarning($"[{nameof(SceneSaveObserver)}] ユーザー名が設定されていません。{nameof(SceneSaveObserver)}は現在利用できません。");
                 return;
             }
 
             IReadOnlyList<TicketData> cachedTickets = CachedTicketDataSingleton.instance.GetAll();
             if (cachedTickets.Count == 0)
             {
-                Debug.LogWarning("キャッシュされたチケットがありませんでした。");
+                Debug.LogWarning($"[{nameof(SceneSaveObserver)}] キャッシュされたチケットがありませんでした。");
                 return;
             }
 

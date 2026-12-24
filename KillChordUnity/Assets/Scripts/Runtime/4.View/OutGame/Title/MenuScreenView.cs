@@ -161,7 +161,7 @@ namespace KillChord.Runtime.View.OutGame.Title
             if (rootElement == null)
             {
 #if UNITY_EDITOR
-                Debug.LogError($"{nameof(MenuScreenView)}: Root VisualElementがnullです。");
+                Debug.LogError($"[{nameof(MenuScreenView)}] Root VisualElementがnullです。");
 #endif
                 return;
             }

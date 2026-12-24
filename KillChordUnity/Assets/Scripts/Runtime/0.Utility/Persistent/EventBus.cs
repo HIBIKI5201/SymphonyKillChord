@@ -23,7 +23,7 @@ namespace KillChord.Runtime.Utility.Persistent
         /// </summary>
         private static void Reset()
         {
-            _onEvent = null;
+            OnEvent = null;
         }
 
         /// <summary>
@@ -32,7 +32,7 @@ namespace KillChord.Runtime.Utility.Persistent
         /// <param name="listener"></param>
         public static void Register(Action<T> listener)
         {
-            _onEvent += listener;
+            OnEvent += listener;
         }
 
         /// <summary>
@@ -41,7 +41,7 @@ namespace KillChord.Runtime.Utility.Persistent
         /// <param name="listener"></param>
         public static void Unregister(Action<T> listener)
         {
-            _onEvent -= listener;
+            OnEvent -= listener;
         }
 
         /// <summary>
@@ -49,7 +49,7 @@ namespace KillChord.Runtime.Utility.Persistent
         /// </summary>
         public static void Clear()
         {
-            _onEvent = null;
+            OnEvent = null;
         }
 
         /// <summary>
@@ -58,7 +58,7 @@ namespace KillChord.Runtime.Utility.Persistent
         /// <param name="eventData"></param>
         public static void Raise(T eventData)
         {
-            Action<T> handlers = _onEvent;
+            Action<T> handlers = OnEvent;
             if (handlers is null) return;
 
             foreach (Action<T> handler in handlers.GetInvocationList())
@@ -74,6 +74,6 @@ namespace KillChord.Runtime.Utility.Persistent
             }
         }
 
-        private static event Action<T> _onEvent;
+        private static event Action<T> OnEvent;
     }
 }

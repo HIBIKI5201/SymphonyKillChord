@@ -85,7 +85,7 @@ namespace KillChord.Runtime.Composition.InGame.Bootstrap
                 inputComposition.GetBufferedInputBuffer,
                 mainCamera);
             Partitura.Register(_container, LifetimeEnum.Persistent);
-            inputComposition.GetInputMapController.EnableOnly(InputMapNames.Common);
+            inputComposition.GetInputMapController.EnableOnly(InputMapNames.COMMON);
             _isRegistered = true;
             return true;
         }

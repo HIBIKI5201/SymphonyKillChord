@@ -288,7 +288,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                 _ = ExecuteAutomaticTutorialFlowAsync();
                 return;
             }
-            _loadingScreenController.LoadingCompleted += HandleLoadingCompleted;
+            _loadingScreenController.OnLoadingCompleted += HandleLoadingCompleted;
             _isWaitingForLoadingCompleted = true;
 
             // 状態確認とイベント購読の間にロードが完了した場合にも開始を取りこぼさない。
@@ -325,7 +325,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             {
                 return;
             }
-            _loadingScreenController.LoadingCompleted -= HandleLoadingCompleted;
+            _loadingScreenController.OnLoadingCompleted -= HandleLoadingCompleted;
             _isWaitingForLoadingCompleted = false;
         }
 
@@ -339,7 +339,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             _isAutomaticTutorialFlowStarted = true;
             try
             {
-                // LoadingCompletedの他の購読者が旧セッションの後処理を終えてから次のロードを開始する。
+                // OnLoadingCompletedの他の購読者が旧セッションの後処理を終えてから次のロードを開始する。
                 CancellationToken cancellationToken = _cancellationTokenProvider();
                 await UniTask.NextFrame(cancellationToken);
                 if (!_isInitializedProvider())

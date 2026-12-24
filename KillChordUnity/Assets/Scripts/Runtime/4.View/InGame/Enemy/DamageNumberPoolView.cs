@@ -21,7 +21,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
         {
             if (_damageNumberPrefab == null)
             {
-                Debug.LogWarning("DamageNumberPrefabが設定されていません。");
+                Debug.LogWarning($"[{nameof(DamageNumberPoolView)}] DamageNumberPrefabが設定されていません。");
                 return;
             }
 

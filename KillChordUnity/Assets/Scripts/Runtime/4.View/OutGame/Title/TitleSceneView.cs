@@ -179,7 +179,7 @@ namespace KillChord.Runtime.View.OutGame.Title
             if (_touchArea == null)
             {
 #if UNITY_EDITOR
-                Debug.LogError($"{nameof(TitleSceneView)}: タッチエリアがnullです。");
+                Debug.LogError($"[{nameof(TitleSceneView)}] タッチエリアがnullです。");
 #endif
                 return;
             }
@@ -204,7 +204,7 @@ namespace KillChord.Runtime.View.OutGame.Title
             if (_touchArea == null)
             {
 #if UNITY_EDITOR
-                Debug.LogError($"{nameof(TitleSceneView)}: タッチエリアがnullです。");
+                Debug.LogError($"[{nameof(TitleSceneView)}] タッチエリアがnullです。");
 #endif
                 return;
             }
@@ -289,8 +289,7 @@ namespace KillChord.Runtime.View.OutGame.Title
             {
 #if UNITY_EDITOR
                 Debug.LogWarning(
-                    $"[{nameof(TitleSceneView)}] "
-                    + $"{_currentSceneName} -> {_targetSceneName} への遷移がキャンセルされました。 {operationCanceledException}");
+                    $"[{nameof(TitleSceneView)}] {_currentSceneName} -> {_targetSceneName} への遷移がキャンセルされました。 {operationCanceledException}");
 #endif
                 RestoreStartInteraction();
                 return;
@@ -315,8 +314,7 @@ namespace KillChord.Runtime.View.OutGame.Title
             {
                 RestoreStartInteraction();
                 Debug.LogError(
-                    $"[{nameof(TitleSceneView)}] "
-                    + $"{_currentSceneName} -> {_targetSceneName} への遷移に失敗しました。");
+                    $"[{nameof(TitleSceneView)}] {_currentSceneName} -> {_targetSceneName} への遷移に失敗しました。");
             }
         }
 
@@ -357,19 +355,30 @@ namespace KillChord.Runtime.View.OutGame.Title
         /// <param name="evt"> ナビゲーション決定イベント。 </param>
         private async void OnNavigationSubmit(NavigationSubmitEvent evt)
         {
-            // 決定操作が他の要素へ伝わらないよう、待つ前に止める。
-            evt.StopPropagation();
             try
             {
-                await StartGameAsync();
+                // 決定操作が他の要素へ伝わらないよう、待つ前に止める。
+                evt.StopPropagation();
+                try
+                {
+                    await StartGameAsync();
+                }
+                catch (OperationCanceledException)
+                {
+                    // 画面の破棄による中断は正常系として扱う。
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception);
+                }
             }
             catch (OperationCanceledException)
             {
-                // 画面の破棄による中断は正常系として扱う。
+                // 中断は正常系として扱う。
             }
-            catch (Exception exception)
+            catch (Exception unexpectedException)
             {
-                Debug.LogException(exception);
+                Debug.LogException(unexpectedException);
             }
         }
 

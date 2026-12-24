@@ -36,13 +36,13 @@ namespace KillChord.Runtime.Application.InGame.Enemy.Boss
         {
             if (attackDefinition == null)
             {
-                Debug.LogError("[EnemyTripleShotAttackUseCase] attackDefinition is null");
+                Debug.LogError($"[{nameof(EnemyTripleShotAttackUseCase)}] attackDefinition is null");
                 return;
             }
 
             DevLog.Log($"[EnemyTripleShotAttackUseCase] ExecuteAttack 開始 Attack={attackDefinition?.AttackName}");
 
-            if (_raycastDetector.CanRaycastHitTarget)
+            if (_raycastDetector.IsTargetHitByRaycast)
             {
                 AttackResult result = AttackExecutor.Execute(
                     attackDefinition, attacker, defender, false, attacker.BaseDamage);

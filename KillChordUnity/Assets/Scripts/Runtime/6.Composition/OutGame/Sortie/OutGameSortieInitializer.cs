@@ -52,8 +52,7 @@ namespace KillChord.Runtime.Composition.OutGame.Sortie
             if (sceneTransitionUseCase == null)
             {
                 Debug.LogError(
-                    $"[{nameof(OutGameSortieInitializer)}] " +
-                    $"{nameof(SceneTransitionUseCase)}が取得できませんでした。",
+                    $"[{nameof(OutGameSortieInitializer)}] {nameof(SceneTransitionUseCase)}が取得できませんでした。",
                     this);
                 return false;
             }

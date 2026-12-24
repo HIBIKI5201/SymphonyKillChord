@@ -8,7 +8,7 @@ namespace KillChord.Runtime.Composition.InGame.Bootstrap
     public abstract class InGameInitializationModuleBase : InitializationModuleBase, IInGameInitializationModule
     {
         /// <summary> 非アクティブ状態でシーンに配置されていても初期化対象に含めるかどうかです。 </summary>
-        public virtual bool IncludeWhenInactive => false;
+        public virtual bool IsIncludedWhenInactive => false;
 
         /// <summary>
         ///     今回のプレイ構成です。

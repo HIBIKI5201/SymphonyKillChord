@@ -68,13 +68,13 @@ namespace KillChord.Runtime.View.Persistent.Load
                 return;
             }
 
-            _controller.LoadingStarted +=
+            _controller.OnLoadingStarted +=
                 HandleLoadingStarted;
 
-            _controller.LoadingProgressChanged +=
+            _controller.OnLoadingProgressChanged +=
                 HandleLoadingProgressChanged;
 
-            _controller.LoadingCompleted +=
+            _controller.OnLoadingCompleted +=
                 HandleLoadingCompleted;
 
             _controller.OnLoadingFinishing +=
@@ -93,13 +93,13 @@ namespace KillChord.Runtime.View.Persistent.Load
                 return;
             }
 
-            _controller.LoadingStarted -=
+            _controller.OnLoadingStarted -=
                 HandleLoadingStarted;
 
-            _controller.LoadingProgressChanged -=
+            _controller.OnLoadingProgressChanged -=
                 HandleLoadingProgressChanged;
 
-            _controller.LoadingCompleted -=
+            _controller.OnLoadingCompleted -=
                 HandleLoadingCompleted;
 
             _controller.OnLoadingFinishing -=

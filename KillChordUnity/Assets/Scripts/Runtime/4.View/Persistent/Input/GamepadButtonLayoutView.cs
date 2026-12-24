@@ -46,12 +46,12 @@ namespace KillChord.Runtime.View.Persistent.Input
         /// <summary> 決定・キャンセルとして扱うアクション。「マップ名/アクション名」の形式。 </summary>
         private static readonly string[] TARGET_ACTION_PATHS =
         {
-            InputMapNames.OutGame + "/Submit",
-            InputMapNames.OutGame + "/Cancel",
+            InputMapNames.OUT_GAME + "/Submit",
+            InputMapNames.OUT_GAME + "/Cancel",
             InputMapNames.UI + "/Submit",
             InputMapNames.UI + "/Cancel",
-            InputMapNames.Scenario + "/Advance",
-            InputMapNames.Scenario + "/FastForward",
+            InputMapNames.SCENARIO + "/Advance",
+            InputMapNames.SCENARIO + "/FastForward",
         };
 
         private readonly InputActionAsset _actions;

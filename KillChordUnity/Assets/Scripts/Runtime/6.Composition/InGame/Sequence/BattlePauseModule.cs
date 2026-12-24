@@ -60,7 +60,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
                 return false;
             }
             // UIと既存Optionを残し、決定・取消と同じボタンの攻撃・回避入力を停止する。
-            _inputMapController?.EnableOnly(InputMapNames.Common);
+            _inputMapController?.EnableOnly(InputMapNames.COMMON);
             _musicPlayer.PauseBGM();
             Time.timeScale = 0f;
             _playClock?.Stop(Time.unscaledTime);
@@ -151,7 +151,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
         private void ResumeGameplay()
         {
             // シナリオ終了経路もExitScenarioInputModeの後にここへ到達する。
-            _inputMapController?.EnableCommonWith(InputMapNames.InGame);
+            _inputMapController?.EnableCommonWith(InputMapNames.IN_GAME);
             Time.timeScale = 1f;
             _playClock?.Start(Time.unscaledTime);
             _isPaused = false;

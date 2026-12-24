@@ -147,20 +147,20 @@ namespace KillChord.Runtime.Composition.OutGame.Title
         {
             if (_uiDocument == null)
             {
-                Debug.LogError($"{nameof(TitleSceneInitializer)}: UI Document が設定されていません。");
+                Debug.LogError($"[{nameof(TitleSceneInitializer)}] UI Document が設定されていません。");
                 return false;
             }
 
             var root = _uiDocument.rootVisualElement;
             if (root == null)
             {
-                Debug.LogError($"{nameof(TitleSceneInitializer)}: Root VisualElement が null です。");
+                Debug.LogError($"[{nameof(TitleSceneInitializer)}] Root VisualElement が null です。");
                 return false;
             }
 
             if (!Partitura.TryGet(out _outGameUIEvent))
             {
-                Debug.LogError($"{nameof(TitleSceneInitializer)}: OutGameUIEvent が Partitura に登録されていません。");
+                Debug.LogError($"[{nameof(TitleSceneInitializer)}] OutGameUIEvent が Partitura に登録されていません。");
                 return false;
             }
 
@@ -170,7 +170,7 @@ namespace KillChord.Runtime.Composition.OutGame.Title
                     out _audioSettingsContainer,
                     out _environmentSettingsContainer))
             {
-                Debug.LogError($"{nameof(TitleSceneInitializer)}: Partitura から必要なインスタンスを取得できませんでした。");
+                Debug.LogError($"[{nameof(TitleSceneInitializer)}] Partitura から必要なインスタンスを取得できませんでした。");
                 return false;
             }
 
@@ -305,46 +305,57 @@ namespace KillChord.Runtime.Composition.OutGame.Title
         /// </summary>
         private async void HandleDataResetButtonClicked()
         {
-            if (_isResettingSaveData)
-            {
-                return;
-            }
-
-            _isResettingSaveData = true;
-            ScreenFlowAssembler.ApplyInteractionEnabled(false);
-            // リセット前の音量設定と、言語・判定オフセットを保持する。
-            AudioSettingsData preservedAudioSettings = SaveRecoveryAssembler.GetPreservedAudioSettings(_audioSettingsContainer);
-            EnvironmentSettingsData preservedEnvironmentSettings = SaveRecoveryAssembler.GetPreservedEnvironmentSettings();
-            bool canResumeInteraction = false;
-            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
-            _resetCancellation = cancellation;
-            CancellationToken lifetimeToken = cancellation.Token;
-
             try
             {
-                TitleDataResetAssembler.TitleDataResetResult result = await DataResetAssembler.ExecuteResetAsync(
-                    destroyCancellationToken,
-                    lifetimeToken,
-                    preservedAudioSettings,
-                    preservedEnvironmentSettings,
-                    _eventNotificationView,
-                    _loadedSaveData,
-                    ScreenFlowAssembler.TitleSceneView,
-                    _titleStartController,
-                    _targetSceneName,
-                    _loadedStageTreeAsset,
-                    _loadedEnemyWaveDefinitionRepository);
-                _loadedSaveData = result.LoadedSaveData;
-                canResumeInteraction = result.IsSuccess;
-            }
-            finally
-            {
-                _resetCancellation = null;
-                _isResettingSaveData = false;
-                if (this != null && _isInitialized && !lifetimeToken.IsCancellationRequested)
+                if (_isResettingSaveData)
                 {
-                    ScreenFlowAssembler.ApplyInteractionEnabled(canResumeInteraction && !ScreenFlowAssembler.IsLoading);
+                    return;
                 }
+
+                _isResettingSaveData = true;
+                ScreenFlowAssembler.ApplyInteractionEnabled(false);
+                // リセット前の音量設定と、言語・判定オフセットを保持する。
+                AudioSettingsData preservedAudioSettings = SaveRecoveryAssembler.GetPreservedAudioSettings(_audioSettingsContainer);
+                EnvironmentSettingsData preservedEnvironmentSettings = SaveRecoveryAssembler.GetPreservedEnvironmentSettings();
+                bool canResumeInteraction = false;
+                using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
+                _resetCancellation = cancellation;
+                CancellationToken lifetimeToken = cancellation.Token;
+
+                try
+                {
+                    TitleDataResetAssembler.TitleDataResetResult result = await DataResetAssembler.ExecuteResetAsync(
+                        destroyCancellationToken,
+                        lifetimeToken,
+                        preservedAudioSettings,
+                        preservedEnvironmentSettings,
+                        _eventNotificationView,
+                        _loadedSaveData,
+                        ScreenFlowAssembler.TitleSceneView,
+                        _titleStartController,
+                        _targetSceneName,
+                        _loadedStageTreeAsset,
+                        _loadedEnemyWaveDefinitionRepository);
+                    _loadedSaveData = result.LoadedSaveData;
+                    canResumeInteraction = result.IsSuccess;
+                }
+                finally
+                {
+                    _resetCancellation = null;
+                    _isResettingSaveData = false;
+                    if (this != null && _isInitialized && !lifetimeToken.IsCancellationRequested)
+                    {
+                        ScreenFlowAssembler.ApplyInteractionEnabled(canResumeInteraction && !ScreenFlowAssembler.IsLoading);
+                    }
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // 中断は正常系として扱う。
+            }
+            catch (Exception unexpectedException)
+            {
+                Debug.LogException(unexpectedException);
             }
         }
 

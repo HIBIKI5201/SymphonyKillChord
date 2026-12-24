@@ -27,7 +27,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
         {
             BossObject = bossObject;
             LifeCycle = lifeCycle;
-            WasInitiallyActive = wasInitiallyActive;
+            IsInitiallyActive = wasInitiallyActive;
             _initializeBoss = initializeBoss;
         }
 
@@ -38,7 +38,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
         public BossLifeCycle LifeCycle { get; }
 
         /// <summary> シーンロード時点で有効化されていたかどうかです。 </summary>
-        public bool WasInitiallyActive { get; }
+        public bool IsInitiallyActive { get; }
 
         /// <summary>
         ///     ボスを初期化します。

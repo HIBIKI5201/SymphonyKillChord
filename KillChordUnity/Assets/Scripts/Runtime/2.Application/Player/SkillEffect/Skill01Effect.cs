@@ -11,7 +11,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
     /// <summary>
     ///   スキルID 01 のスキル効果を実装するクラス。
     /// </summary>
-    public class Skill_01 : SkillBase
+    public class Skill01Effect : SkillBase
     {
         /// <summary>
         ///     対象に、必ず会心になる倍率付きのスキルダメージを与える。
@@ -43,7 +43,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
             result = DamageExecutor.Execute(
                 context.PlayerEntity, context.TargetEntity, result, DamageAttackType.Skill);
 
-            DevLog.Log($"[Skill_01] 発動" +
+            DevLog.Log($"[Skill01Effect] 発動" +
                         $"Multiplier: {damageMultiplier}" +
                         $"FinalDamage: {result.FinalDamage.Value}");
         }

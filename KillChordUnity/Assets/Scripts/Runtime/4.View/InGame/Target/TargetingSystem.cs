@@ -20,7 +20,7 @@ namespace KillChord.Runtime.View.InGame.Target
         {
             if (targetable == null)
             {
-                Debug.LogError("targetable が null です。");
+                Debug.LogError($"[{nameof(TargetingSystem)}] targetable が null です。");
                 return;
             }
 

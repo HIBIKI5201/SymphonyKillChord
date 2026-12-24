@@ -45,7 +45,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
         {
             if (controllable == null)
             {
-                Debug.LogWarning("[InGamePlayDirector] 追加しようとした IGameplayControllable が null です。");
+                Debug.LogWarning($"[{nameof(InGamePlayDirector)}] 追加しようとした IGameplayControllable が null です。");
                 return;
             }
 
@@ -85,7 +85,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
             {
                 if (mono == null)
                 {
-                    Debug.LogWarning("[InGamePlayDirector] 制御対象が未設定です。", this);
+                    Debug.LogWarning($"[{nameof(InGamePlayDirector)}] 制御対象が未設定です。", this);
                     continue;
                 }
 
@@ -96,7 +96,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
                 }
                 else
                 {
-                    Debug.LogWarning($"[InGamePlayDirector] {mono.name} は IGameplayControllable を実装していません。");
+                    Debug.LogWarning($"[{nameof(InGamePlayDirector)}] {mono.name} は IGameplayControllable を実装していません。");
                 }
             }
             _cached = true;

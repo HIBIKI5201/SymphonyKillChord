@@ -53,7 +53,7 @@ namespace KillChord.Editor.TicketSystem
             var currentUserName = TicketSystemSettings.instance.UserName;
             if (string.IsNullOrEmpty(currentUserName))
             {
-                Debug.LogWarning($"ユーザー名が設定されていません。");
+                Debug.LogWarning($"[{nameof(CachedTicketDataSingleton)}] ユーザー名が設定されていません。");
                 return;
             }
 

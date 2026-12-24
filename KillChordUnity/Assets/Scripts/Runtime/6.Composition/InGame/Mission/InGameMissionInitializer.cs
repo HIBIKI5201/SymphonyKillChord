@@ -230,8 +230,7 @@ namespace KillChord.Runtime.Composition.InGame.Mission
             if (_resolvedMissionDefinition == null)
             {
                 Debug.LogError(
-                    $"[{nameof(InGameMissionInitializer)}] " +
-                    "ミッション定義が解決されていません。",
+                    $"[{nameof(InGameMissionInitializer)}] ミッション定義が解決されていません。",
                     this);
 
                 return false;
@@ -299,7 +298,7 @@ namespace KillChord.Runtime.Composition.InGame.Mission
         [SerializeField, Tooltip("現在のコンボ数を表示するビュー。")] private ComboHudView _comboHudView;
         [SerializeField, Tooltip("チュートリアルの色指定攻撃の成功・失敗を表示します。未設定でもミッション進行は継続します。")]
         private TutorialAttackFeedbackView _tutorialAttackFeedbackView;
-        [SerializeField, Min(0f), Tooltip("説明ポップアップ表示直後にプレイヤー入力を無効化する秒数。")] private float _popupInputSuppressionDuration = MissionStepPopupController.DefaultInputSuppressionDuration;
+        [SerializeField, Min(0f), Tooltip("説明ポップアップ表示直後にプレイヤー入力を無効化する秒数。")] private float _popupInputSuppressionDuration = MissionStepPopupController.DEFAULT_INPUT_SUPPRESSION_DURATION;
         [SerializeField, SourceDataAddress, Tooltip("ミッション定義リポジトリの Addressables キーです。")]
         private string _missionDefinitionRepositoryKey;
         [SerializeField, SourceDataAddress, Tooltip("敵ミッションキーリポジトリの Addressables キーです。")]

@@ -36,7 +36,7 @@ namespace KillChord.Runtime.View.InGame.Player
         {
             if (_weaponModel == null)
             {
-                Debug.LogError($"{nameof(WeaponItemView)}が未設定です。", this);
+                Debug.LogError($"[{nameof(WeaponItemView)}] {nameof(WeaponItemView)}が未設定です。", this);
                 return;
             }
 

@@ -678,7 +678,7 @@ namespace KillChord.Editor.SourceDataProvider.Core
         private static List<ModificationEntry> ParseModifications(string body)
         {
             List<ModificationEntry> result = new();
-            MatchCollection matches = ModificationRegex.Matches(body);
+            MatchCollection matches = MODIFICATION_REGEX.Matches(body);
             foreach (Match match in matches)
             {
                 long targetFileId = long.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
@@ -698,7 +698,7 @@ namespace KillChord.Editor.SourceDataProvider.Core
         private static List<SceneDocument> ParseDocuments(string sceneText)
         {
             List<SceneDocument> documents = new();
-            MatchCollection matches = DocumentHeaderRegex.Matches(sceneText);
+            MatchCollection matches = DOCUMENT_HEADER_REGEX.Matches(sceneText);
             for (int i = 0; i < matches.Count; i++)
             {
                 Match match = matches[i];
@@ -998,11 +998,11 @@ namespace KillChord.Editor.SourceDataProvider.Core
 
         private static readonly Dictionary<string, BattleSceneMapData> _cache = new(StringComparer.Ordinal);
 
-        private static readonly Regex DocumentHeaderRegex = new(
+        private static readonly Regex DOCUMENT_HEADER_REGEX = new(
             @"^--- !u!(?<type>\d+) &(?<anchor>-?\d+)(?<stripped> stripped)?\r?\n(?<class>\w+):",
             RegexOptions.Multiline | RegexOptions.Compiled);
 
-        private static readonly Regex ModificationRegex = new(
+        private static readonly Regex MODIFICATION_REGEX = new(
             @"-\s*target:\s*\{fileID:\s*(-?\d+)[^}]*\}\r?\n\s*propertyPath:\s*(.*?)\r?\n\s*value:\s*(.*?)\r?\n",
             RegexOptions.Compiled);
 

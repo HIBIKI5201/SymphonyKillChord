@@ -164,8 +164,7 @@ namespace KillChord.Runtime.View.OutGame.Audio
                 if (hasMultipleMatches)
                 {
                     Debug.LogWarning(
-                        $"[{nameof(UIToolkitSoundEffectBinder)}] " +
-                        $"要素{element.name}にActivation用の音クラスが複数設定されています。");
+                        $"[{nameof(UIToolkitSoundEffectBinder)}] 要素{element.name}にActivation用の音クラスが複数設定されています。");
                     return true;
                 }
 
@@ -198,8 +197,7 @@ namespace KillChord.Runtime.View.OutGame.Audio
                 if (hasMultipleMatches)
                 {
                     Debug.LogWarning(
-                        $"[{nameof(UIToolkitSoundEffectBinder)}] " +
-                        $"要素{nearestTab.name}にActivation用の音クラスが複数設定されています。");
+                        $"[{nameof(UIToolkitSoundEffectBinder)}] 要素{nearestTab.name}にActivation用の音クラスが複数設定されています。");
                     return true;
                 }
 
@@ -247,8 +245,7 @@ namespace KillChord.Runtime.View.OutGame.Audio
                 if (hasMultipleMatches)
                 {
                     Debug.LogWarning(
-                        $"[{nameof(UIToolkitSoundEffectBinder)}] " +
-                        $"要素{element.name}にPointerDown作動用の音クラスが複数設定されています。");
+                        $"[{nameof(UIToolkitSoundEffectBinder)}] 要素{element.name}にPointerDown作動用の音クラスが複数設定されています。");
                     return;
                 }
 

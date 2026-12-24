@@ -284,7 +284,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
                 SkillNodePhaseBindData phaseBindData = skillNodePhaseBindRepo.PhaseBindData[i];
                 string phaseName = phaseBindData.PhaseName;
                 VisualElement phaseRoot = rootElement.Q(phaseName);
-                if (phaseBindData.RequiresAllNodesUnlocked)
+                if (phaseBindData.IsAllNodesUnlockRequired)
                 {
                     // 全ノードの解放で開く段階は、サービス生成後にまとめて判定する。
                     AllNodesUnlockedPhases.Add(phaseRoot);

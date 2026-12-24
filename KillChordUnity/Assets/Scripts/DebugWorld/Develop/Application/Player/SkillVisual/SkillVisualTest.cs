@@ -8,6 +8,9 @@ namespace KillChord.Runtime.Application.Player.SkillVisual
     /// </summary>
     public class SkillVisualTest
     {
+        /// <summary>
+        ///     テスト用に視覚効果の実行をログへ出す。
+        /// </summary>
         public void Execute()
         {
             Debug.Log("SkillVisual Do");

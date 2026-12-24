@@ -31,7 +31,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
         public override int Order => 710;
 
         /// <summary> 非アクティブ状態でシーンに配置されていても初期化対象に含めるかどうかです。 </summary>
-        public override bool IncludeWhenInactive => true;
+        public override bool IsIncludedWhenInactive => true;
 
         /// <summary>
         ///     BossLifeCycle取得用のプロパティ。
@@ -95,7 +95,6 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
         private IMusicSyncService _musicSyncService;
         private TargetSystemController _targetingSystem;
         private EnemyPools _enemyPools;
-        private bool _initialized = false;
         private bool _isModuleRegistered;
         private BossModuleContainer _moduleContainer;
 
@@ -167,7 +166,6 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
                 damageNumberPoolView,
                 damageEffectView,
                 null);
-            _initialized = true;
             return true;
         }
     }

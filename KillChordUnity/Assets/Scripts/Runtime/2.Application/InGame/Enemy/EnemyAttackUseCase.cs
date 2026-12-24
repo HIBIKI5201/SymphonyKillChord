@@ -37,13 +37,13 @@ namespace KillChord.Runtime.Application.InGame.Enemy
         {
             if (attackDefinition == null)
             {
-                Debug.LogError("[EnemyAttackUseCase] attackDefinition is null");
+                Debug.LogError($"[{nameof(EnemyAttackUseCase)}] attackDefinition is null");
                 return;
             }
 
             DevLog.Log($"[EnemyAttackUseCase] ExecuteAttack 開始 Attack={attackDefinition?.AttackName}");
 
-            if (_raycastDetector.CanRaycastHitTarget)
+            if (_raycastDetector.IsTargetHitByRaycast)
             {
                 AttackResult result = AttackExecutor.Execute(
                     attackDefinition, attacker, defender, false, attacker.BaseDamage);

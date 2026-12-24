@@ -107,7 +107,7 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
         ///     現在表示中のスキルがレベルアップ可能かどうか。
         ///     所持ポイントが不足している、または既に最大レベルの場合は false。
         /// </summary>
-        public bool CanLevelUp { get; private set; }
+        public bool IsLevelUpAvailable { get; private set; }
 
         /// <summary>
         ///     未選択表示へ戻す。
@@ -184,7 +184,7 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
         {
             if (!_hasSkill)
             {
-                CanLevelUp = false;
+                IsLevelUpAvailable = false;
                 _levelLabel.text = string.Empty;
                 _levelupPointLabel.text = string.Empty;
                 return;
@@ -193,17 +193,17 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
             bool isMaxLevel = _currentLevel >= _maxLevel;
             if (isMaxLevel)
             {
-                CanLevelUp = false;
+                IsLevelUpAvailable = false;
                 _levelLabel.text = _maxLevelText;
                 _levelupPointLabel.text = NO_LEVELUP_COST_LABEL;
                 return;
             }
 
-            CanLevelUp = _lastOwnedPoints >= _levelUpCost;
-            _levelLabel.text = CanLevelUp
+            IsLevelUpAvailable = _lastOwnedPoints >= _levelUpCost;
+            _levelLabel.text = IsLevelUpAvailable
                 ? $"{_currentLevel} → {_currentLevel + 1}"
                 : $"{_currentLevel}";
-            _levelupPointLabel.text = CanLevelUp
+            _levelupPointLabel.text = IsLevelUpAvailable
                 ? $"{_lastOwnedPoints} → {_lastOwnedPoints - _levelUpCost}"
                 : $"{_lastOwnedPoints}";
         }

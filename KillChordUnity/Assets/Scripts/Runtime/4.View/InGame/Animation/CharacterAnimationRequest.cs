@@ -28,9 +28,9 @@ namespace KillChord.Runtime.View.InGame.Animation
             BaseDurationSeconds = baseDurationSeconds;
             EnterBlendDurationSeconds = enterBlendDurationSeconds;
             ExitBlendDurationSeconds = exitBlendDurationSeconds;
-            SkipEnterBlendOnSameClip = skipEnterBlendOnSameClip;
-            CanCancelByMovement = canCancelByMovement;
-            ShouldNotifyDodgeEnded = shouldNotifyDodgeEnded;
+            IsEnterBlendSkippedOnSameClip = skipEnterBlendOnSameClip;
+            IsCancelableByMovement = canCancelByMovement;
+            IsDodgeEndNotified = shouldNotifyDodgeEnded;
         }
 
         /// <summary> 再生インデックスです。 </summary>
@@ -46,12 +46,12 @@ namespace KillChord.Runtime.View.InGame.Animation
         public float ExitBlendDurationSeconds { get; }
 
         /// <summary> 同一クリップ連続再生時に開始ブレンドを省略するかどうかです。 </summary>
-        public bool SkipEnterBlendOnSameClip { get; }
+        public bool IsEnterBlendSkippedOnSameClip { get; }
 
         /// <summary> 移動による再生キャンセルが可能かどうかです。 </summary>
-        public bool CanCancelByMovement { get; }
+        public bool IsCancelableByMovement { get; }
 
         /// <summary> 回避終了通知が必要かどうかです。 </summary>
-        public bool ShouldNotifyDodgeEnded { get; }
+        public bool IsDodgeEndNotified { get; }
     }
 }

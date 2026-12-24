@@ -22,10 +22,10 @@ namespace KillChord.Runtime.InfraStructure.OutGame.Scenario
         public float CloseDelayAfterCompleteSec => _closeDelayAfterCompleteSec;
         /// <summary> AutoAdvanceDelaySec を取得する。 </summary>
         public float AutoAdvanceDelaySec => _autoAdvanceDelaySec;
-        /// <summary> SkipClosesImmediately を取得する。 </summary>
-        public bool SkipClosesImmediately => _skipClosesImmediately;
-        /// <summary> WaitForInputOnLastText を取得する。 </summary>
-        public bool WaitForInputOnLastText => _waitForInputOnLastText;
+        /// <summary> IsClosedImmediatelyOnSkip を取得する。 </summary>
+        public bool IsClosedImmediatelyOnSkip => _skipClosesImmediately;
+        /// <summary> IsInputAwaitedOnLastText を取得する。 </summary>
+        public bool IsInputAwaitedOnLastText => _waitForInputOnLastText;
         /// <summary> UI要素の背面→前面の重ね順を取得する。未設定時は既定順を返す。 </summary>
         public IReadOnlyList<ScenarioLayer> LayerBackToFront =>
             _layerBackToFront != null && _layerBackToFront.Count > 0

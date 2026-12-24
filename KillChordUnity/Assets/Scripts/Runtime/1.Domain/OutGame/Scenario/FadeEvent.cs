@@ -54,7 +54,7 @@ namespace KillChord.Runtime.Domain.OutGame.Scenario
         public FadeTarget Target { get; }
         /// <summary> フェード方法を取得する。 </summary>
         public FadeMode Mode { get; }
-        /// <summary> RequirePlayerAdvance を取得する。 </summary>
-        public bool RequirePlayerAdvance => false;
+        /// <summary> IsPlayerAdvanceRequired を取得する。 </summary>
+        public bool IsPlayerAdvanceRequired => false;
     }
 }

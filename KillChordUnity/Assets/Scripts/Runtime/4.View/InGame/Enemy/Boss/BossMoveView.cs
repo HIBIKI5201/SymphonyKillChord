@@ -53,7 +53,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
             if (!_navMeshAgent.isOnNavMesh || _target == null) return;
 
             EnemyMoveInstruction intruction = _bossAIController.GetMoveInstruction(transform.position, _target.position);
-            if (intruction.ShouldMove)
+            if (intruction.IsMoveRequired)
             {
                 _navMeshAgent.speed = intruction.MoveSpeed;
                 _navMeshAgent.isStopped = false;

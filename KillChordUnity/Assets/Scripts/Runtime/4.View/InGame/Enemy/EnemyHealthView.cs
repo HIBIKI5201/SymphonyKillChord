@@ -41,7 +41,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
         {
             if (_healthHudView == null)
             {
-                Debug.LogError("[EnemyHealthView] HealthHudViewの参照がありません。", this);
+                Debug.LogError($"[{nameof(EnemyHealthView)}] HealthHudViewの参照がありません。", this);
                 return;
             }
 
@@ -56,13 +56,13 @@ namespace KillChord.Runtime.View.InGame.Enemy
         {
             if (_damageNumberPoolView == null)
             {
-                Debug.LogError("[EnemyHealthView] DamageNumberPoolView の参照がありません。", this);
+                Debug.LogError($"[{nameof(EnemyHealthView)}] DamageNumberPoolView の参照がありません。", this);
                 return;
             }
 
             if (_damageNumberSpawnPoint == null)
             {
-                Debug.LogError("[EnemyHealthView] DamageNumberSpawnPoint の参照がありません。", this);
+                Debug.LogError($"[{nameof(EnemyHealthView)}] DamageNumberSpawnPoint の参照がありません。", this);
                 return;
             }
 

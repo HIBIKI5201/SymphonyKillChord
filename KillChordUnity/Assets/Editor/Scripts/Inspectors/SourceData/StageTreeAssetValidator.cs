@@ -135,8 +135,7 @@ namespace KillChord.Editor.Inspectors.SourceData
                     && !autoAdvanceFromIds.Add(fromStageId))
                 {
                     Debug.LogError(
-                        $"[{nameof(StageTreeAsset)}] 同じ接続元から複数の自動遷移は設定できません。" +
-                        $"FromStage: {registeredStages[fromStageId].name}",
+                        $"[{nameof(StageTreeAsset)}] 同じ接続元から複数の自動遷移は設定できません。FromStage: {registeredStages[fromStageId].name}",
                         asset);
                 }
             }
@@ -184,8 +183,7 @@ namespace KillChord.Editor.Inspectors.SourceData
             else if (rootCount > 1)
             {
                 Debug.LogWarning(
-                    $"[{nameof(StageTreeAsset)}] 起点ステージが{rootCount}個あります。" +
-                    "作戦画面の左端に複数配置されます。",
+                    $"[{nameof(StageTreeAsset)}] 起点ステージが{rootCount}個あります。作戦画面の左端に複数配置されます。",
                     asset);
             }
 
@@ -247,8 +245,7 @@ namespace KillChord.Editor.Inspectors.SourceData
                 || !registeredStages.ContainsKey(bindAsset.ToStageIdValue))
             {
                 Debug.LogError(
-                    $"[{nameof(StageTreeAsset)}] StageTreeに未登録のステージがBindから参照されています。" +
-                    $"Asset: {bindAsset.name}",
+                    $"[{nameof(StageTreeAsset)}] StageTreeに未登録のステージがBindから参照されています。Asset: {bindAsset.name}",
                     asset);
                 return false;
             }

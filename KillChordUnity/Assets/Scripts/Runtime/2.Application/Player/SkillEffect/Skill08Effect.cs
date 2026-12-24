@@ -14,12 +14,12 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
     /// <summary>
     ///     スキルID 08 のスキル効果を実装するクラス。 
     /// </summary>
-    public class Skill_08 : SkillBase
+    public class Skill08Effect : SkillBase
     {
         /// <summary>
         ///     次の攻撃への効果予約サービスと範囲判定を指定して生成する。
         /// </summary>
-        public Skill_08(
+        public Skill08Effect(
             PendingAttackEffectService pendingAttackEffectService,
             ITargetRadiusQuery targetRadiusQuery)
         {
@@ -62,7 +62,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
                     infectionDamageRate,
                     context.EffectSpec.ReapplyPolicy));
 
-            DevLog.Log($"[Skill_08] 発動" +
+            DevLog.Log($"[Skill08Effect] 発動" +
                 $"Range: {infectionRange}, TriggerCount: {infectionTriggerCount}, DamageRate: {infectionDamageRate}");
         }
 
@@ -105,7 +105,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
                 StatusEffectReapplyPolicy.Replace)
             {
                 throw new InvalidOperationException(
-                    $"{nameof(Skill_08)}では" +
+                    $"{nameof(Skill08Effect)}では" +
                     $"{StatusEffectReapplyPolicy.Replace}を指定してください。");
             }
         }

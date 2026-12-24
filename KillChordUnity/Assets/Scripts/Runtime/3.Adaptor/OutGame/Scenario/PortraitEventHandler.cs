@@ -35,7 +35,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.Scenario
                 e.PositionX,
                 e.PositionY,
                 e.Scale,
-                e.Visible,
+                e.IsVisible,
                 ct);
         }
 

@@ -94,7 +94,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Enemy.Boss
         public EnemyMoveInstruction GetMoveInstruction(Vector3 enemyPosition, Vector3 targetPosition)
         {
             EnemyMoveDecision moveDecision = _enemyMoveUsecase.Evaluate(enemyPosition, targetPosition);
-            if (moveDecision.ShouldMove)
+            if (moveDecision.IsMoveRequired)
             {
                 if (_enemyBattleState.IsInAttackRange)
                 {
@@ -109,7 +109,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Enemy.Boss
                 }
             }
             return new EnemyMoveInstruction(
-                moveDecision.ShouldMove,
+                moveDecision.IsMoveRequired,
                 moveDecision.Destination,
                 moveDecision.Speed);
         }
@@ -206,10 +206,10 @@ namespace KillChord.Runtime.Adaptor.InGame.Enemy.Boss
         ///     半分以下になった時、イベントを発火する。
         ///     イベントの発火は1度のみとする。
         /// </summary>
-        /// <param name="currentHp"></param>
-        /// <param name="maxHp"></param>
-        /// <param name="_"></param>
-        private void HandleHpChange(float currentHp, float maxHp, float _)
+        /// <param name="currentHp"> 変化後のHPです。 </param>
+        /// <param name="maxHp"> 最大HPです。 </param>
+        /// <param name="delta"> HPの変化量です。この処理では使用しない。 </param>
+        private void HandleHpChange(float currentHp, float maxHp, float delta)
         {
             if (_lowHpEventTriggered) return;
             if(currentHp < maxHp * LOW_HP_EVENT_TRIGGER_RATIO)

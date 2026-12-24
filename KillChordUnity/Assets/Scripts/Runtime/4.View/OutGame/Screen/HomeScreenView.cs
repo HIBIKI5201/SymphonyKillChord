@@ -63,7 +63,7 @@ namespace KillChord.Runtime.View.OutGame.Screen
         }
 
         /// <summary> 画面の表示状態が変わったときに発火します。表示開始時はtrue、非表示完了時はfalseです。 </summary>
-        public event Action<bool> VisibilityChanged;
+        public event Action<bool> OnVisibilityChanged;
 
         /// <summary> 画面が表示中(表示開始から非表示完了まで)かどうかです。 </summary>
         public bool IsVisible { get; private set; }
@@ -269,7 +269,7 @@ namespace KillChord.Runtime.View.OutGame.Screen
         protected override void OnShowStarted()
         {
             IsVisible = true;
-            VisibilityChanged?.Invoke(true);
+            OnVisibilityChanged?.Invoke(true);
         }
 
         /// <summary>
@@ -278,7 +278,7 @@ namespace KillChord.Runtime.View.OutGame.Screen
         protected override void OnHidden()
         {
             IsVisible = false;
-            VisibilityChanged?.Invoke(false);
+            OnVisibilityChanged?.Invoke(false);
         }
 
         private const string STAGE_SELECT_BUTTON_NAME = "StageSelect";

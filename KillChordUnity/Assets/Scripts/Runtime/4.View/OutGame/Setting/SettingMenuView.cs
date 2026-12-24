@@ -137,7 +137,16 @@ namespace KillChord.Runtime.View.OutGame.Setting
         /// <summary>
         ///     環境設定パネルを保存せずに離れる際に呼び出される処理です。
         /// </summary>
-        public Action OnCancelEnvironmentChanges { get; set; }
+        public Action OnCancelEnvironmentChanges { get; private set; }
+
+        /// <summary>
+        ///     環境設定パネルを保存せずに離れる際に呼び出される処理を設定する。
+        /// </summary>
+        /// <param name="onCancelEnvironmentChanges"> 呼び出す処理です。nullで解除します。 </param>
+        public void SetOnCancelEnvironmentChanges(Action onCancelEnvironmentChanges)
+        {
+            OnCancelEnvironmentChanges = onCancelEnvironmentChanges;
+        }
 
         /// <summary>
         ///     設定画面を開いた直後のメニューへ戻す。

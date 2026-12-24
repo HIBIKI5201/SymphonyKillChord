@@ -107,8 +107,7 @@ namespace KillChord.Editor.SinfoniaOperator
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[{nameof(SinfoniaOperatorWindow)}] タスク一覧の取得に失敗しました: {ex.Message}\n" +
-                    "JSON設定ファイルの内容を確認してください。");
+                Debug.LogError($"[{nameof(SinfoniaOperatorWindow)}] タスク一覧の取得に失敗しました: {ex.Message}\nJSON設定ファイルの内容を確認してください。");
                 _statusLabel.text = "取得に失敗しました";
             }
             finally
@@ -142,15 +141,13 @@ namespace KillChord.Editor.SinfoniaOperator
             bool hasChannelId = ulong.TryParse(workLogChannelIdRaw?.Trim(), out _);
             if (useBot && !hasChannelId)
             {
-                Debug.LogError($"[{nameof(SinfoniaOperatorWindow)}] {OperatorConfigKeys.DISCORD_WORK_LOG_CHANNEL_ID} が未設定か、数値として解釈できません。" +
-                    "JSON設定ファイルを確認してください。");
+                Debug.LogError($"[{nameof(SinfoniaOperatorWindow)}] {OperatorConfigKeys.DISCORD_WORK_LOG_CHANNEL_ID} が未設定か、数値として解釈できません。JSON設定ファイルを確認してください。");
                 _statusLabel.text = "設定が不足しています";
                 return;
             }
             else if (!useBot && string.IsNullOrWhiteSpace(webhookUrl))
             {
-                Debug.LogError($"[{nameof(SinfoniaOperatorWindow)}] {OperatorConfigKeys.DISCORD_BOT_TOKEN} または " +
-                    $"{OperatorConfigKeys.DISCORD_WEBHOOK_URL} が未設定です。JSON設定ファイルを確認してください。");
+                Debug.LogError($"[{nameof(SinfoniaOperatorWindow)}] {OperatorConfigKeys.DISCORD_BOT_TOKEN} または {OperatorConfigKeys.DISCORD_WEBHOOK_URL} が未設定です。JSON設定ファイルを確認してください。");
                 _statusLabel.text = "設定が不足しています";
                 return;
             }
@@ -322,13 +319,11 @@ namespace KillChord.Editor.SinfoniaOperator
             {
                 if (OperatorConfig.LoadJsonFile(legacyPath))
                 {
-                    Debug.LogWarning($"[{nameof(SinfoniaOperatorWindow)}] 分割前の設定ファイルを読み込みました。" +
-                        $"{SinfoniaOperatorSettings.DEFAULT_SECRETS_CONFIG_JSON_PATH}への移行を推奨します。");
+                    Debug.LogWarning($"[{nameof(SinfoniaOperatorWindow)}] 分割前の設定ファイルを読み込みました。{SinfoniaOperatorSettings.DEFAULT_SECRETS_CONFIG_JSON_PATH}への移行を推奨します。");
                     return true;
                 }
 
-                Debug.LogError($"[{nameof(SinfoniaOperatorWindow)}] 公開JSON設定ファイルが見つかりません: {environmentPath}\n" +
-                    "リポジトリから設定ファイルを取得したか確認してください。");
+                Debug.LogError($"[{nameof(SinfoniaOperatorWindow)}] 公開JSON設定ファイルが見つかりません: {environmentPath}\nリポジトリから設定ファイルを取得したか確認してください。");
                 _statusLabel.text = "公開設定が見つかりません";
                 return false;
             }
@@ -341,9 +336,7 @@ namespace KillChord.Editor.SinfoniaOperator
             {
                 if (path == secretsPath || !OperatorConfig.LoadJsonFile(path)) { continue; }
 
-                Debug.LogWarning($"[{nameof(SinfoniaOperatorWindow)}] 移行前の秘密設定ファイルを読み込みました: {path}\n" +
-                    $"リポジトリのルートの{SinfoniaOperatorSettings.DEFAULT_SECRETS_CONFIG_JSON_PATH}へ移動してください（Setup.batを実行すると移します）。" +
-                    "移動すると、Unity・SinfoniaOperator・KillChord Conductorが同じファイルを使います。");
+                Debug.LogWarning($"[{nameof(SinfoniaOperatorWindow)}] 移行前の秘密設定ファイルを読み込みました: {path}\nリポジトリのルートの{SinfoniaOperatorSettings.DEFAULT_SECRETS_CONFIG_JSON_PATH}へ移動してください（Setup.batを実行すると移します）。移動すると、Unity・SinfoniaOperator・KillChord Conductorが同じファイルを使います。");
                 return true;
             }
 
@@ -352,14 +345,11 @@ namespace KillChord.Editor.SinfoniaOperator
                     OperatorConfigKeys.DISCORD_BOT_TOKEN,
                     OperatorConfigKeys.NOTION_TOKEN))
             {
-                Debug.LogWarning($"[{nameof(SinfoniaOperatorWindow)}] トークンを旧設定ファイルから読み込みました。" +
-                    $"{SinfoniaOperatorSettings.DEFAULT_SECRETS_CONFIG_JSON_PATH}への移行を推奨します。");
+                Debug.LogWarning($"[{nameof(SinfoniaOperatorWindow)}] トークンを旧設定ファイルから読み込みました。{SinfoniaOperatorSettings.DEFAULT_SECRETS_CONFIG_JSON_PATH}への移行を推奨します。");
                 return true;
             }
 
-            Debug.LogError($"[{nameof(SinfoniaOperatorWindow)}] 秘密JSON設定ファイルが見つかりません: {secretsPath}\n" +
-                "Secrets/secrets.example.jsonをSecrets/secrets.jsonとしてコピーし（またはチームから受け取って置き）、" +
-                "NotionとDiscordのトークンを設定してください。");
+            Debug.LogError($"[{nameof(SinfoniaOperatorWindow)}] 秘密JSON設定ファイルが見つかりません: {secretsPath}\nSecrets/secrets.example.jsonをSecrets/secrets.jsonとしてコピーし（またはチームから受け取って置き）、NotionとDiscordのトークンを設定してください。");
             _statusLabel.text = "秘密設定が見つかりません";
             return false;
         }

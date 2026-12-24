@@ -40,7 +40,7 @@ namespace KillChord.Runtime.Composition.Bootstrap
                 catch (Exception exception)
                 {
                     // 初期化途中のモジュールが失敗しても、残りの登録解除を続ける。
-                    Debug.LogError($"[{ownerName}] {module.ModuleName} の終了処理に失敗しました。", context);
+                    Debug.LogError($"[{nameof(InitializationModuleShutdown)}] [{ownerName}] {module.ModuleName} の終了処理に失敗しました。", context);
                     Debug.LogException(exception, context);
                 }
             }

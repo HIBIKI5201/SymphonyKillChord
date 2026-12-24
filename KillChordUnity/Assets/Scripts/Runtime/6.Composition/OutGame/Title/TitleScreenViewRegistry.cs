@@ -40,7 +40,7 @@ namespace KillChord.Runtime.Composition.OutGame.Title
         {
             if (!_views.TryGetValue(screenId, out ScreenViewBase view))
             {
-                Debug.LogWarning($"ScreenId {screenId} はレジストリに登録されていません。");
+                Debug.LogWarning($"[{nameof(TitleScreenViewRegistry)}] ScreenId {screenId} はレジストリに登録されていません。");
                 return;
             }
 
@@ -73,7 +73,7 @@ namespace KillChord.Runtime.Composition.OutGame.Title
         {
             if (!_views.TryGetValue(screenId, out ScreenViewBase view))
             {
-                Debug.LogWarning($"ScreenId {screenId} はレジストリに登録されていません。");
+                Debug.LogWarning($"[{nameof(TitleScreenViewRegistry)}] ScreenId {screenId} はレジストリに登録されていません。");
                 return;
             }
 

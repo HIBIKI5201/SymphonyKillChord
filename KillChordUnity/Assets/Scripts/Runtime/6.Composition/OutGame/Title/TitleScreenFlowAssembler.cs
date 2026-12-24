@@ -109,19 +109,19 @@ namespace KillChord.Runtime.Composition.OutGame.Title
             var creditRoot = root.Q<VisualElement>(CREDIT_SCREEN_NAME);
             if (titleRoot == null)
             {
-                Debug.LogError($"{nameof(TitleScreenFlowAssembler)}: タイトル画面のルート VisualElement が見つかりません。{TITLE_SCREEN_NAME}");
+                Debug.LogError($"[{nameof(TitleScreenFlowAssembler)}] タイトル画面のルート VisualElement が見つかりません。{TITLE_SCREEN_NAME}");
                 return false;
             }
 
             if (menuRoot == null)
             {
-                Debug.LogError($"{nameof(TitleScreenFlowAssembler)}: メニュー画面のルート VisualElement が見つかりません。{MENU_SCREEN_NAME}");
+                Debug.LogError($"[{nameof(TitleScreenFlowAssembler)}] メニュー画面のルート VisualElement が見つかりません。{MENU_SCREEN_NAME}");
                 return false;
             }
 
             if (creditRoot == null)
             {
-                Debug.LogError($"{nameof(TitleScreenFlowAssembler)}: クレジット画面のルート VisualElement が見つかりません。{CREDIT_SCREEN_NAME}");
+                Debug.LogError($"[{nameof(TitleScreenFlowAssembler)}] クレジット画面のルート VisualElement が見つかりません。{CREDIT_SCREEN_NAME}");
                 return false;
             }
 
@@ -146,8 +146,7 @@ namespace KillChord.Runtime.Composition.OutGame.Title
             else
             {
                 Debug.LogWarning(
-                    $"{nameof(TitleScreenFlowAssembler)}: PlayerInputView が Partitura に登録されていません。"
-                    + " Optionsボタンでのオプション表示は無効になります。");
+                    $"[{nameof(TitleScreenFlowAssembler)}] PlayerInputView が Partitura に登録されていません。 Optionsボタンでのオプション表示は無効になります。");
             }
 
             CreditScreenView creditScreenView = new(creditRoot, outGameUIEvent, creditNavgationScope);
@@ -204,19 +203,19 @@ namespace KillChord.Runtime.Composition.OutGame.Title
 
             if (!Partitura.TryGet(out sceneTransitionController))
             {
-                Debug.LogError($"{nameof(TitleScreenFlowAssembler)}: SceneTransitionController が Partitura に登録されていません。");
+                Debug.LogError($"[{nameof(TitleScreenFlowAssembler)}] SceneTransitionController が Partitura に登録されていません。");
                 return false;
             }
 
             if (!Partitura.TryGet(out audioSettingsContainer))
             {
-                Debug.LogError($"{nameof(TitleScreenFlowAssembler)}: AudioSettingsModuleContainer が Partitura に登録されていません。");
+                Debug.LogError($"[{nameof(TitleScreenFlowAssembler)}] AudioSettingsModuleContainer が Partitura に登録されていません。");
                 return false;
             }
 
             if (!Partitura.TryGet(out environmentSettingsContainer))
             {
-                Debug.LogError($"{nameof(TitleScreenFlowAssembler)}: EnvironmentSettingsModuleContainer が Partitura に登録されていません。");
+                Debug.LogError($"[{nameof(TitleScreenFlowAssembler)}] EnvironmentSettingsModuleContainer が Partitura に登録されていません。");
                 return false;
             }
 
@@ -264,8 +263,8 @@ namespace KillChord.Runtime.Composition.OutGame.Title
                 return;
             }
 
-            _loadingScreenController.LoadingStarted += HandleLoadingStarted;
-            _loadingScreenController.LoadingCompleted += HandleLoadingCompleted;
+            _loadingScreenController.OnLoadingStarted += HandleLoadingStarted;
+            _loadingScreenController.OnLoadingCompleted += HandleLoadingCompleted;
             _isLoadingSubscribed = true;
         }
 
@@ -274,8 +273,8 @@ namespace KillChord.Runtime.Composition.OutGame.Title
         {
             if (_isLoadingSubscribed && _loadingScreenController != null)
             {
-                _loadingScreenController.LoadingStarted -= HandleLoadingStarted;
-                _loadingScreenController.LoadingCompleted -= HandleLoadingCompleted;
+                _loadingScreenController.OnLoadingStarted -= HandleLoadingStarted;
+                _loadingScreenController.OnLoadingCompleted -= HandleLoadingCompleted;
             }
 
             _isLoadingSubscribed = false;

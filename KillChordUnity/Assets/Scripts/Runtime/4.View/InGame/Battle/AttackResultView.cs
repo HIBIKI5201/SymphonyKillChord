@@ -49,7 +49,7 @@ namespace KillChord.Runtime.View.InGame.Battle
         {
             if (_damageText == null || _criticalText == null)
             {
-                Debug.LogError("[AttackResultView] TMP_Text が未設定です。", this);
+                Debug.LogError($"[{nameof(AttackResultView)}] TMP_Text が未設定です。", this);
                 enabled = false;
             }
         }

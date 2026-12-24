@@ -58,8 +58,11 @@ namespace KillChord.Runtime.Composition.Persistent.Platform
         [SerializeField, Tooltip("SteamのAppID。Steamworksで発行された値を設定する。")]
         private uint _appId = 5766870;
 
+        // Steam版の体験版ビルドだけで読むため、それ以外のビルドでは未使用の警告を抑える。
+#pragma warning disable CS0414
         [SerializeField, Tooltip("Steamで配る体験版アプリのAppID。Steam版の体験版ビルドだけが使う。")]
         private uint _demoAppId = 5816320;
+#pragma warning restore CS0414
 
         private SteamworksClient _client;
 

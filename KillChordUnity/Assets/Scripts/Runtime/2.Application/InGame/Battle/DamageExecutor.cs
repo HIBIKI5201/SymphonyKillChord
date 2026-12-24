@@ -99,14 +99,14 @@ namespace KillChord.Runtime.Application.InGame.Battle
             Damage damageToHealth = result.FinalDamage;
             Damage barrierDamage = default;
 
-            if (defender.CanTakeDamage &&
+            if (defender.IsDamageable &&
                 defender is IBarrierHolder barrierHolder)
             {
                 damageToHealth = barrierHolder.AbsorbBarrier(result.FinalDamage, out barrierDamage);
             }
 
             // 確定ダメージは、与ダメージ倍率を掛けたうえで、被ダメージの補正とバリアの吸収のあとに加算する（下限への引き上げではない）。
-            if (confirmedDamage.Value > 0f && defender.CanTakeDamage)
+            if (confirmedDamage.Value > 0f && defender.IsDamageable)
             {
                 damageToHealth = new Damage(damageToHealth.Value + confirmedDamage.Value);
             }
@@ -115,7 +115,7 @@ namespace KillChord.Runtime.Application.InGame.Battle
 
             // 防御者がダメージを受けることができる場合、またはダメージが0より大きい場合にのみ、ダメージを適用する
             if (damageToHealth.Value > 0f ||
-                !defender.CanTakeDamage)
+                !defender.IsDamageable)
             {
                 appliedDamage = defender.TakeDamage(damageToHealth);
             }

@@ -39,7 +39,7 @@ namespace KillChord.Runtime.Composition.Bootstrap
 
             // Init・リソース読み込み・Build・Ready の各段階を、全モジュールについて順に実行する。
             int completedStepCount = 0;
-            int totalStepCount = modules.Count * PhaseCount;
+            int totalStepCount = modules.Count * PHASE_COUNT;
 
             if (!RunInitPhase(modules, progress, totalStepCount, ref completedStepCount, cancellationToken))
             {
@@ -72,7 +72,7 @@ namespace KillChord.Runtime.Composition.Bootstrap
             return true;
         }
 
-        private const int PhaseCount = 4;
+        private const int PHASE_COUNT = 4;
 
         /// <summary>
         ///     Initフェーズを実行します。
@@ -255,7 +255,7 @@ namespace KillChord.Runtime.Composition.Bootstrap
         private void LogPhaseFailure(TModule module, InitializationPhase phase)
         {
             Debug.LogError(
-                $"[{CoordinatorName}] {module.ModuleName} の {phase} フェーズに失敗しました。");
+                $"[{nameof(InitializationCoordinator<TModule>)}] [{CoordinatorName}] {module.ModuleName} の {phase} フェーズに失敗しました。");
         }
 
         /// <summary>

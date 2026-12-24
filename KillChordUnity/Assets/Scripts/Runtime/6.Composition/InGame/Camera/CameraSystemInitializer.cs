@@ -78,13 +78,13 @@ namespace KillChord.Runtime.Composition.InGame.Camera
         {
             if (_config == null)
             {
-                Debug.LogError($"{nameof(_config)} がアサインされていません。");
+                Debug.LogError($"[{nameof(CameraSystemInitializer)}] {nameof(_config)} がアサインされていません。");
                 return;
             }
 
             if (_cameraSystem == null)
             {
-                Debug.LogError($"{nameof(_cameraSystem)} がアサインされていません。");
+                Debug.LogError($"[{nameof(CameraSystemInitializer)}] {nameof(_cameraSystem)} がアサインされていません。");
                 return;
             }
 
@@ -101,7 +101,7 @@ namespace KillChord.Runtime.Composition.InGame.Camera
             PlayerModuleContainer playerModuleContainer = ServiceLookup.GetOrNull<PlayerModuleContainer>();
             if (playerModuleContainer == null || playerModuleContainer.PlayerView == null)
             {
-                Debug.LogError($"{nameof(PlayerModuleContainer)} が見つかりません。");
+                Debug.LogError($"[{nameof(CameraSystemInitializer)}] {nameof(PlayerModuleContainer)} が見つかりません。");
                 return;
             }
 

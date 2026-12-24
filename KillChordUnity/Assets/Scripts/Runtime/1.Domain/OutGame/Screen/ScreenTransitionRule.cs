@@ -11,13 +11,13 @@ namespace KillChord.Runtime.Domain.OutGame.Screen
         public ScreenTransitionRule(ScreenTransitionType transitionType, bool keepInHistory)
         {
             TransitionType = transitionType;
-            KeepInHistory = keepInHistory;
+            IsKeptInHistory = keepInHistory;
         }
 
         /// <summary> 遷移の種類を取得します。 </summary>
         public ScreenTransitionType TransitionType { get; }
 
         /// <summary> 履歴へ積むかどうかを取得します。 </summary>
-        public bool KeepInHistory { get; }
+        public bool IsKeptInHistory { get; }
     }
 }

@@ -199,7 +199,7 @@ namespace KillChord.Editor.TicketSystem
             }
             else
             {
-                Debug.LogError($"アセットが見つかりませんでした: {assetPath}");
+                Debug.LogError($"[{nameof(MasterTicketWindow)}] アセットが見つかりませんでした: {assetPath}");
             }
         }
     }

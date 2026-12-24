@@ -50,7 +50,7 @@ namespace KillChord.Editor.Credits
             }
 
             string errorMessage = CreateErrorMessage(errors);
-            Debug.LogError(errorMessage);
+            Debug.LogError($"[{nameof(CreditJsonBuildValidator)}] {errorMessage}");
             EditorUtility.DisplayDialog("Credits Json Validation", errorMessage, "OK");
         }
 

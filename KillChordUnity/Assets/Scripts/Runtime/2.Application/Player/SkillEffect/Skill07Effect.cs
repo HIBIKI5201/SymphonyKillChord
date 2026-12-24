@@ -16,13 +16,13 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
     /// <summary>
     ///     スキルID 07 のスキル効果を実装するクラス。 
     /// </summary>
-    public class Skill_07 : SkillBase
+    public class Skill07Effect : SkillBase
     {
         /// <summary>
         ///     スキル効果を初期化します。
         /// </summary>
         /// <param name="attackController"> 攻撃実行器です。 </param>
-        public Skill_07(IAttackExecutionPort attackController)
+        public Skill07Effect(IAttackExecutionPort attackController)
         {
             _attackController = attackController ?? throw new ArgumentNullException(nameof(attackController));
         }

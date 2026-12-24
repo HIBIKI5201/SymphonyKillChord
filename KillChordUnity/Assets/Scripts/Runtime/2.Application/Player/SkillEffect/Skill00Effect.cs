@@ -11,7 +11,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
     /// <summary>
     ///     スキルID 00 のスキル効果を実装するクラス。
     /// </summary>
-    public class Skill_00 : SkillBase
+    public class Skill00Effect : SkillBase
     {
         /// <summary>
         ///     対象に、倍率を掛けたスキルダメージを与える。
@@ -32,7 +32,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
                 context.IsJustHit,
                 context.PlayerEntity.BaseDamage,
                 applyWeaponDamageMultiplier: false,
-                applyJustDamageMultiplier: context.ApplyJustDamageMultiplier);
+                applyJustDamageMultiplier: context.IsJustDamageMultiplierApplied);
             result = result.WithFinalDamage(result.FinalDamage * multiplier);
 
             // ダメージを与える。
@@ -42,7 +42,7 @@ namespace KillChord.Runtime.Application.Player.SkillEffect
                 result,
                 DamageAttackType.Skill);
 #if UNITY_EDITOR
-            DevLog.Log($"Skill_00 発動" +
+            DevLog.Log($"Skill00Effect 発動" +
                 $"Damage: {result.FinalDamage.Value}," +
                 $" Critical: {result.IsCritical}");
 #endif

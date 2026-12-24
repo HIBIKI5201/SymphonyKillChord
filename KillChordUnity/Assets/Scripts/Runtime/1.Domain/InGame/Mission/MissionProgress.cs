@@ -141,7 +141,7 @@ namespace KillChord.Runtime.Domain.InGame.Mission
         {
             if (reason == MissionEndReason.None)
             {
-                Debug.LogWarning("Mission cannot be finished with None reason.");
+                Debug.LogWarning($"[{nameof(MissionProgress)}] Mission cannot be finished with None reason.");
                 return;
             }
             _endReason = reason;

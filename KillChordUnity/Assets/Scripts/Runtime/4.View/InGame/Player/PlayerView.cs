@@ -592,7 +592,7 @@ namespace KillChord.Runtime.View.InGame.Player
 
             if (PlayerAttackController == null)
             {
-                Debug.LogError("[PlayerView] AttackController is null", this);
+                Debug.LogError($"[{nameof(PlayerView)}] AttackController is null", this);
                 return;
             }
 

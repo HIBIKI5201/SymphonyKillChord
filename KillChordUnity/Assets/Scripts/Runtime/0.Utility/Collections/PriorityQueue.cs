@@ -710,7 +710,7 @@ namespace KillChord.Runtime.Utility.Collections
         /// <summary>
         ///     キュー内の要素を順不同で列挙するコレクション。
         /// </summary>
-        sealed class UnorderedItemsCollection :
+        private sealed class UnorderedItemsCollection :
             IReadOnlyCollection<(TElement Element, TPriority Priority)>
         {
             internal readonly PriorityQueue<TElement, TPriority> _queue;

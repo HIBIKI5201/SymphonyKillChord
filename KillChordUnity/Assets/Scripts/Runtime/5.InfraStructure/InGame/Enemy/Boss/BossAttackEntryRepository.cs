@@ -23,7 +23,7 @@ namespace KillChord.Runtime.InfraStructure.InGame.Enemy.Boss
             for (int i = 0; i < _attackEntries.Length; i++)
             {
                 if (_attackEntries[i] == null)
-                    Debug.LogWarning($"{name}: _attackEntries[{i}] が未設定です。");
+                    Debug.LogWarning($"[{nameof(BossAttackEntryRepository)}] [{name}] _attackEntries[{i}] が未設定です。");
             }
         }
 #endif
