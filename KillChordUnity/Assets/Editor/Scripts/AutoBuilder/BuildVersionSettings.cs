@@ -2,6 +2,7 @@ using System;
 using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.AutoBuilder
 {
@@ -9,7 +10,8 @@ namespace KillChord.Editor.AutoBuilder
     ///     自動ビルドで、環境変数で渡された版（例: 4.1.0、4.2.0-rc.1）をプレイヤーの版番号へ一時的に適用します。
     ///     版は develop・main へのマージで付く v タグまたは RC タグから CI が決めます。ビルドが終わったら元の設定へ戻します。
     /// </summary>
-    public static class BuildVersionSettings
+    [NoAutoStaticsCleanup]
+    public static partial class BuildVersionSettings
     {
         /// <summary>
         ///     ビルドの直前に呼び、版番号を適用します。環境変数が無い（手元のビルド）ときは何もしません。

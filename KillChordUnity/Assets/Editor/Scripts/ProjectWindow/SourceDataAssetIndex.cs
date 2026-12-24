@@ -5,6 +5,7 @@ using UnityEditor.AddressableAssets;
 using UnityEditor.AddressableAssets.Settings;
 using UnityEngine;
 using KillChord.Editor.SourceDataProvider.Core;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.ProjectWindow
 {
@@ -30,7 +31,8 @@ namespace KillChord.Editor.ProjectWindow
     /// <summary>
     ///     SourceData関連のアセット状態をGUID単位でキャッシュします。
     /// </summary>
-    internal static class SourceDataAssetIndex
+    [NoAutoStaticsCleanup]
+    internal static partial class SourceDataAssetIndex
     {
         private static Dictionary<string, SourceDataAssetFlags> _cache;
         private static bool _isDirty = true;

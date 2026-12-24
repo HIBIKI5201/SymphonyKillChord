@@ -2,13 +2,15 @@ using KillChord.Runtime.Application.InGame.StatusEffect;
 using KillChord.Runtime.Domain.InGame.Battle;
 using KillChord.Runtime.Domain.InGame.StatusEffect;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.Application.InGame.Buff
 {
     /// <summary>
     ///     与えるダメージを一定倍率へ変更し続ける永続バフ。
     /// </summary>
-    public class AttackPowerMultiplierBuff : StatusEffectBase, IOutgoingDamageModifier
+    [NoAutoStaticsCleanup]
+    public partial class AttackPowerMultiplierBuff : StatusEffectBase, IOutgoingDamageModifier
     {
         /// <summary>
         ///     攻撃力の倍率と再付与時の扱いを指定して生成する。

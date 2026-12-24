@@ -5,6 +5,11 @@ using UnityEngine.Localization.Settings;
 using UnityEngine.Localization.SmartFormat.PersistentVariables;
 using UnityEngine.ResourceManagement.AsyncOperations;
 
+// Localization 2.0 で旧 PersistentVariables 系の型は非推奨になったが、
+// LocalizationSettings.asset と InputVariables.asset はまだ旧型で保存されている。
+// 新型（Unity.SmartStrings）へ移すとソースが見つからなくなるため、アセットを移行するまで警告を抑える。
+#pragma warning disable CS0618
+
 namespace KillChord.Runtime.View.Persistent.Localization
 {
     /// <summary>

@@ -9,13 +9,15 @@ using Google.Apis.Auth.OAuth2;
 using KillChord.Editor.Utility;
 using UnityEditor;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.AssetManagement
 {
     /// <summary>
     ///     Google Drive 上のアセットをプロジェクトへ取り込む同期処理。
     /// </summary>
-    internal static class DriveImportSync
+    [NoAutoStaticsCleanup]
+    internal static partial class DriveImportSync
     {
         private static bool _isRunning;
         private static CancellationTokenSource _cts;

@@ -1,5 +1,6 @@
 using System;
 using UnityEngine.UIElements;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.View.OutGame.Navigation
 {
@@ -11,7 +12,8 @@ namespace KillChord.Runtime.View.OutGame.Navigation
     ///         クリック経路はそのまま残すため、マウス操作の挙動は変わりません。
     ///     </para>
     /// </summary>
-    public static class UINavigationExtensions
+    [NoAutoStaticsCleanup]
+    public static partial class UINavigationExtensions
     {
         /// <summary> フォーカス可能にした要素へ付与するUSSクラスです。フォーカスリングの装飾に使用します。 </summary>
         public const string NAVIGABLE_CLASS_NAME = "navigable";

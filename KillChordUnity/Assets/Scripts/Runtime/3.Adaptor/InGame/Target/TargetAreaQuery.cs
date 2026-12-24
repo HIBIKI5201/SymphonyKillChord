@@ -3,6 +3,7 @@ using KillChord.Runtime.Domain.InGame.Character;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.Adaptor.InGame.Target
 {
@@ -10,7 +11,8 @@ namespace KillChord.Runtime.Adaptor.InGame.Target
     ///     登録済みターゲットの中から、扇形範囲に含まれる対象を検索するクエリ。
     ///     判定はXZ平面（水平角・水平距離）で行い、上下方向の差は無視する。
     /// </summary>
-    public sealed class TargetAreaQuery
+    [NoAutoStaticsCleanup]
+    public sealed partial class TargetAreaQuery
     {
         /// <summary>
         ///     クエリを生成します。

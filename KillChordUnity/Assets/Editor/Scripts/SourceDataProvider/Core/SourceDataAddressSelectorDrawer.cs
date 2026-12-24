@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.SourceDataProvider.Core
 {
@@ -10,7 +11,8 @@ namespace KillChord.Editor.SourceDataProvider.Core
     ///     SourceDataProviderへ登録されたAddressable ScriptableObjectキーの選択UIを描画します。
     /// </summary>
     [CustomPropertyDrawer(typeof(SourceDataAddressAttribute))]
-    internal sealed class SourceDataAddressSelectorDrawer : PropertyDrawer
+    [NoAutoStaticsCleanup]
+    internal sealed partial class SourceDataAddressSelectorDrawer : PropertyDrawer
     {
         private static int _cachedMappingsHash;
         private static string[] _cachedKeys = Array.Empty<string>();

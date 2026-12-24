@@ -2,13 +2,15 @@ using KillChord.Runtime.Application.InGame.StatusEffect;
 using KillChord.Runtime.Domain.InGame.Battle;
 using KillChord.Runtime.Domain.InGame.StatusEffect;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.Application.InGame.Buff
 {
     /// <summary>
     ///     被ダメージを一定割合軽減し続ける永続バフ。
     /// </summary>
-    public class DamageReductionBuff : StatusEffectBase, IIncomingDamageModifier
+    [NoAutoStaticsCleanup]
+    public partial class DamageReductionBuff : StatusEffectBase, IIncomingDamageModifier
     {
         /// <summary>
         ///     被ダメージの軽減率と再付与時の扱いを指定して生成する。

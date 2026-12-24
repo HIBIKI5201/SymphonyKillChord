@@ -4,6 +4,7 @@ using KillChord.Runtime.Domain.InGame.Skill;
 using KillChord.Runtime.InfraStructure.Player;
 using UnityEditor;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.Skill
 {
@@ -11,7 +12,8 @@ namespace KillChord.Editor.Skill
     ///     成長ステップの成長方式に応じて、成長値の初期値を自動設定します。
     /// </summary>
     [CustomPropertyDrawer(typeof(SkillTemplateAsset.SkillEffectParameterGrowthStepSetting))]
-    internal sealed class SkillEffectParameterGrowthStepSettingDrawer : PropertyDrawer
+    [NoAutoStaticsCleanup]
+    internal sealed partial class SkillEffectParameterGrowthStepSettingDrawer : PropertyDrawer
     {
         /// <summary>
         ///     成長ステップのInspector表示を描画します。

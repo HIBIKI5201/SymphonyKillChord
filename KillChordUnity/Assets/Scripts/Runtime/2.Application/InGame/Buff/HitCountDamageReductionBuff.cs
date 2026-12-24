@@ -3,13 +3,15 @@ using KillChord.Runtime.Domain.InGame.Battle;
 using KillChord.Runtime.Domain.InGame.StatusEffect;
 using KillChord.Runtime.Utility.Diagnostics;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.Application.InGame.Buff
 {
     /// <summary>
     ///     指定回数まで被ダメージを一定割合軽減するバフです。
     /// </summary>
-    public class HitCountDamageReductionBuff :
+    [NoAutoStaticsCleanup]
+    public partial class HitCountDamageReductionBuff :
         StatusEffectBase, IIncomingDamageModifier, IDamageTakenHandler, IConsumableStatusEffect
     {
         /// <summary>

@@ -6,13 +6,15 @@ using KillChord.Runtime.Domain.InGame.StatusEffect;
 using KillChord.Runtime.Utility.Diagnostics;
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.Application.InGame.Buff
 {
     /// <summary>
     ///     クリティカルダメージ倍率とクリティカル率を変更するフィールドバフです。
     /// </summary>
-    public class CriticalDamageFieldBuff : StatusEffectBase, ICriticalDamageMultiplierModifier, ICriticalChanceModifier
+    [NoAutoStaticsCleanup]
+    public partial class CriticalDamageFieldBuff : StatusEffectBase, ICriticalDamageMultiplierModifier, ICriticalChanceModifier
     {
         /// <summary>
         ///     範囲判定・効果範囲・会心ダメージ倍率・持続時間・再付与時の扱い・クリティカル率加算値を指定して生成する。

@@ -1,13 +1,15 @@
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.AssetManagement
 {
     /// <summary>
     ///     Drive 同期の進捗とログを表示するウィンドウ。
     /// </summary>
-    internal sealed class DriveImportSyncWindow : EditorWindow
+    [NoAutoStaticsCleanup]
+    internal sealed partial class DriveImportSyncWindow : EditorWindow
     {
         /// <summary> 進捗表示ウィンドウ。 </summary>
         private static DriveImportSyncWindow _window;

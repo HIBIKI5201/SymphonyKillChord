@@ -6,13 +6,15 @@ using UnityEditor.Localization;
 using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Tables;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.Localization
 {
     /// <summary>
     ///     UI共通テキスト用Localizationアセットの初期構成を作成します。
     /// </summary>
-    public static class UICommonLocalizationSetup
+    [NoAutoStaticsCleanup]
+    public static partial class UICommonLocalizationSetup
     {
         /// <summary> UI共通テキストのString Table Collection名です。 </summary>
         public const string UI_COMMON_TABLE_NAME = "UICommon";
