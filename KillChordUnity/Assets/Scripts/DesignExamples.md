@@ -1,6 +1,7 @@
 # 設計思想の実装例
 
 規則は [DesignClassRoles.md](DesignClassRoles.md) を参照。ここは実装時に必要な例だけを読む。
+正本は Notion（プロジェクト ドキュメント）の「設計思想」。本ファイルはその写し（同期コピー）であり、差分・矛盾時は Notion（PD）を正とする。
 
 ## Entity
 
