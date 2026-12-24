@@ -36,6 +36,7 @@ namespace skc::conductor::cli
   conductor modules preset <役職> [--json]          役職に勧めるモジュール
   conductor modules apply [--enable <id...>] [--disable <id...>] [--purge-cache] [--dry-run] [--yes] [--json]
                                                   モジュールを入れる・外す（手元の変更があれば、何もせずに止まる）
+  conductor modules access                        権限が無いときの案内（届いた招待のページ）を開く
   conductor unity open                            このプロジェクトを Unity で開く（Unity CLI → エディタの順に探す）
   conductor unity install                         この版の Unity を Unity Hub で入れる画面を開く
   conductor unity menu <メニューのパス>             開いている Unity のメニューを動かす（Unity CLI を使う）

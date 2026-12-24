@@ -124,12 +124,12 @@ const CATEGORY_ICON = { 初期化: "sparkle", Git: "branch", Android: "phone", �
 
 /// 組み込みの操作（conductor のコマンド）。home.json の action の名前と同じ。
 const BUILTINS = {
-  "unity-open": { title: "Unity を開く", note: "このプロジェクトを、決められた版の Unity で開く", icon: "cube", args: ["unity", "open"], done: "Unity を開いています" },
+  "unity-open": { module: "unity", title: "Unity を開く", note: "このプロジェクトを、決められた版の Unity で開く", icon: "cube", args: ["unity", "open"], done: "Unity を開いています" },
   "unity-install": { title: "Unity を入れる", note: "この版の Unity を Unity Hub で入れる画面を開く", icon: "download", args: ["unity", "install"], done: "Unity Hub を開きました" },
-  "cri-open": { title: "CRI Atom Craft を開く", note: "サウンドのプロジェクトを開く", icon: "wave", args: ["cri", "open"], done: "CRI Atom Craft を開いています" },
+  "cri-open": { module: "cri", title: "CRI Atom Craft を開く", note: "サウンドのプロジェクトを開く", icon: "wave", args: ["cri", "open"], done: "CRI Atom Craft を開いています" },
   "assets-open": { title: "Drive の素材フォルダを開く", note: "Google Drive の SymphonyKillChord フォルダを開く", icon: "folder", args: ["assets", "open"], done: "Drive のフォルダを開きました" },
-  "assets-import": { title: "Drive の素材を Unity へ取り込む", note: "開いている Unity で、Drive の素材を同期する", icon: "import", args: ["assets", "import"], done: "取り込みを始めました" },
-  "docs-viewer": { title: "仕様書ビューアを開く", note: "開いている Unity で、リポジトリの仕様書を読む", icon: "book", args: ["docs", "viewer"], done: "仕様書ビューアを開きました" },
+  "assets-import": { module: "unity", title: "Drive の素材を Unity へ取り込む", note: "開いている Unity で、Drive の素材を同期する", icon: "import", args: ["assets", "import"], done: "取り込みを始めました" },
+  "docs-viewer": { module: "unity", title: "仕様書ビューアを開く", note: "開いている Unity で、リポジトリの仕様書を読む", icon: "book", args: ["docs", "viewer"], done: "仕様書ビューアを開きました" },
   "repo-open": { title: "リポジトリのフォルダを開く", note: "エクスプローラーでプロジェクトのフォルダを開く", icon: "folder", args: ["repo", "open"], done: "フォルダを開きました" },
 };
 
@@ -155,6 +155,12 @@ const state = {
   statusLoadedAt: 0,
   statusLoading: false,
   settings: {},
+  modules: null,
+  modulesError: "",
+  modulesLoading: false,
+  moduleDraft: {},
+  modulePurge: false,
+  moduleApplying: false,
   version: "",
   runs: storageGet("conductor.runs", []).filter((run) => run.status !== "running"),
   lastResults: storageGet("conductor.lastResults", {}),
@@ -217,7 +223,7 @@ async function loadStatus(options) {
 }
 
 async function loadAll() {
-  await Promise.all([loadHome(), loadScripts(), loadSettings(), loadStatus({ quiet: true }),
+  await Promise.all([loadHome(), loadScripts(), loadSettings(), loadModules(), loadStatus({ quiet: true }),
     host.cli(["version"]).then((result) => { state.version = (result.stdout || "").trim(); })]);
   render();
 }
@@ -258,6 +264,7 @@ function scriptRunArgs(script, presetIndex) {
 async function runAction(actionId, sourceButton) {
   const builtin = BUILTINS[actionId];
   if (!builtin || state.busy.has(actionId)) { return; }
+  if (isModuleMissing(builtin.module)) { offerModule(builtin.module, builtin.title); return; }
 
   state.busy.add(actionId);
   setButtonsLoading(actionId, true);
@@ -289,7 +296,7 @@ function fixesFor(actionId, result) {
   if (actionId === "unity-open" && status && !status.unity.editor && !status.unity.cli) { return [{ label: "Unity Hub で入れる", run: () => runAction("unity-install") }]; }
   if ((actionId === "assets-import" || actionId === "docs-viewer") && status && !status.unity.isOpen) { return [{ label: "Unity を開く", run: () => runAction("unity-open") }]; }
   if (actionId === "assets-open") { return [{ label: "場所を選ぶ", run: () => pickSetting("driveFolder") }]; }
-  if (actionId === "cri-open" && status && !status.cri.project) { return [{ label: "初期化する", run: () => runScript("setup", 0) }]; }
+  if (actionId === "cri-open" && status && !status.cri.project) { return [{ label: "モジュールを見る", run: () => gotoPage("modules") }]; }
   if (actionId === "cri-open") { return [{ label: "exe の場所を選ぶ", run: () => pickSetting("criAtomCraftPath") }]; }
   return [];
 }
@@ -371,6 +378,7 @@ host.on((message) => {
     if (state.drawerRunId === run.id) { renderDrawer(); }
     else if (run.kind !== "capture") { toast(run.status === "ok" ? "ok" : "bad", `「${run.title}」が${run.status === "ok" ? "終わりました" : "失敗しました"}`, run.status === "ok" ? run.preset || "" : `終了コード ${message.exitCode}`); }
     renderPartial();
+    onModuleRunExited(run);
     setTimeout(() => loadStatus({ quiet: true }), 500);
   }
 });
@@ -405,15 +413,20 @@ async function pickSetting(key) {
 
 /* ── 描画 ─────────────────────────────────────────── */
 
+let renderedPage = "";
+
 function render() {
   for (const item of document.querySelectorAll(".nav-item")) {
     item.setAttribute("aria-current", item.dataset.page === state.page ? "page" : "false");
   }
   const main = $("#main");
   const scroll = main.scrollTop;
-  const pages = { home: renderHome, tools: renderTools, runs: renderRuns, settings: renderSettings };
+  const pages = { home: renderHome, tools: renderTools, runs: renderRuns, modules: renderModules, settings: renderSettings };
   main.innerHTML = (pages[state.page] || renderHome)();
   main.scrollTop = scroll;
+  // 出てくる動きは、ページを移ったときだけ（描き直すたびに動くと、ちらつく）。
+  main.firstElementChild.classList.toggle("enter", renderedPage !== state.page);
+  renderedPage = state.page;
   renderSidebarFoot();
   hydrateIcons(main);
   bindPage();
@@ -490,15 +503,17 @@ function renderStatusStrip() {
     return state.statusError ? renderError("状態を読めません", state.statusError) : `<div class="skeleton" style="height:76px"></div>`;
   }
   const git = status.git || {};
-  const missing = (status.submodules || []).filter((item) => item.state === "missing");
+  const missing = missingSubmodules();
+  const expected = (status.submodules || []).filter((item) => item.state !== "missing" || missing.includes(item));
   const odd = (status.submodules || []).filter((item) => item.state !== "ok" && item.state !== "missing");
   const unity = status.unity || {};
+  const isUnityMissing = isModuleMissing("unity");
   const branchSub = git.error ? esc(git.error) : git.upstream ? `${esc(git.upstream)} より ${git.behind} 遅れ・${git.ahead} 進み` : "追いかけるブランチなし";
   return `<div class="status-strip">
     <div class="status-cell ${git.error ? "bad" : ""}"><span class="status-icon">${icon("branch")}</span><div class="truncate"><div class="label">ブランチ</div><div class="value truncate mono" title="${esc(git.branch)}">${esc(git.branch || "—")}</div><div class="sub truncate">${branchSub}</div></div></div>
     <div class="status-cell ${git.changes ? "warn" : "ok"}"><span class="status-icon">${icon(git.changes ? "edit" : "check")}</span><div><div class="label">コミットしていない変更</div><div class="value">${git.changes || 0} 件</div><div class="sub">${git.changes ? "コミットか片付けを忘れずに" : "きれいな状態です"}</div></div></div>
-    <div class="status-cell ${missing.length ? "bad" : odd.length ? "warn" : "ok"}"><span class="status-icon">${icon(missing.length || odd.length ? "alert" : "check")}</span><div><div class="label">サブモジュール</div><div class="value">${missing.length ? `${missing.length} 件 取っていない` : odd.length ? `${odd.length} 件 記録と違う` : "そろっています"}</div><div class="sub">${(status.submodules || []).length} 件中</div></div></div>
-    <div class="status-cell ${unity.editor || unity.cli ? (unity.isOpen ? "ok" : "") : "bad"}"><span class="status-icon">${icon("cube")}</span><div class="truncate"><div class="label">Unity</div><div class="value">${esc(unity.projectVersion || "—")}</div><div class="sub">${unity.isOpen ? "開いています" : unity.editor || unity.cli ? "入っています" : "この版が入っていません"}</div></div></div>
+    <div class="status-cell ${missing.length ? "bad" : odd.length ? "warn" : "ok"}"><span class="status-icon">${icon(missing.length || odd.length ? "alert" : "check")}</span><div><div class="label">サブモジュール</div><div class="value">${missing.length ? `${missing.length} 件 取っていない` : odd.length ? `${odd.length} 件 記録と違う` : "そろっています"}</div><div class="sub">${expected.length} 件中</div></div></div>
+    <div class="status-cell ${isUnityMissing ? "" : unity.editor || unity.cli ? (unity.isOpen ? "ok" : "") : "bad"}"><span class="status-icon">${icon("cube")}</span><div class="truncate"><div class="label">Unity</div><div class="value">${isUnityMissing ? "未導入" : esc(unity.projectVersion || "—")}</div><div class="sub">${isUnityMissing ? "モジュールで入れられます" : unity.isOpen ? "開いています" : unity.editor || unity.cli ? "入っています" : "この版が入っていません"}</div></div></div>
   </div>`;
 }
 
@@ -529,6 +544,7 @@ function renderLaunchCards() {
 
   const cards = {
     unity: () => {
+      if (isModuleMissing("unity")) { return renderMissingModuleCard("unity", "unity", "cube", "Unity", "決められた版のエディタで、このプロジェクトを開きます。"); }
       const installed = unity.editor || unity.cli;
       const pills = loading ? `<span class="pill">読んでいます…</span>` : [
         `<span class="pill">${esc(unity.projectVersion || "版を読めません")}</span>`,
@@ -543,6 +559,7 @@ function renderLaunchCards() {
       </article>`;
     },
     cri: () => {
+      if (isModuleMissing("cri")) { return renderMissingModuleCard("cri", "cri", "wave", "CRI Atom Craft", "サウンドのプロジェクト（KillChordCRI）を開きます。"); }
       const pills = loading ? `<span class="pill">読んでいます…</span>` : [
         cri.project ? `<span class="pill ok">${icon("check")}プロジェクトあり</span>` : `<span class="pill bad">${icon("alert")}サブモジュールを取っていません</span>`,
         cri.app ? `<span class="pill">アプリを見つけました</span>` : `<span class="pill warn">アプリは関連付けで開く</span>`,
@@ -576,14 +593,17 @@ function healthChecks() {
   const status = state.status;
   const checks = [];
   if (!status) { return checks; }
-  const missing = (status.submodules || []).filter((item) => item.state === "missing");
+  const missing = missingSubmodules();
   if (missing.length) {
-    checks.push({ level: "bad", title: `サブモジュールを ${missing.length} 件取っていません`, text: missing.map((item) => item.path).join("・"), fix: { label: "初期化する", attrs: `data-action="run-script" data-id="setup" data-preset="0"` } });
+    const owner = moduleOfSubmodule(missing[0].path);
+    const fix = owner ? { label: "取得する", attrs: `data-action="module-install" data-id="${esc(owner.id)}"` } : { label: "初期化する", attrs: `data-action="run-script" data-id="setup" data-preset="0"` };
+    checks.push({ level: "bad", title: `サブモジュールを ${missing.length} 件取っていません`, text: missing.map((item) => item.path).join("・"), fix });
   }
-  if (!status.unity.cli) {
+  const usesUnity = !isModuleMissing("unity");
+  if (usesUnity && !status.unity.cli) {
     checks.push({ level: "warn", title: "Unity CLI が入っていません", text: "Unity を開く・素材の取り込みに使います。初期化で入れられます。", fix: { label: "初期化する", attrs: `data-action="run-script" data-id="setup" data-preset="0"` } });
   }
-  if (!status.unity.editor && !status.unity.cli) {
+  if (usesUnity && !status.unity.editor && !status.unity.cli) {
     checks.push({ level: "bad", title: `Unity ${status.unity.projectVersion} が入っていません`, text: "Unity Hub で、この版を入れてください。", fix: { label: "Unity Hub で入れる", attrs: `data-action="run-action" data-id="unity-install"` } });
   }
   // 古い conductor.exe は secrets を返さないので、あるときだけ見る。値は受け取らない（空のキーの名前だけ）。
@@ -620,9 +640,10 @@ function renderActionCard(info, featured) {
     : info.kind === "page" ? `data-action="goto" data-page="tools"`
     : `data-action="run-script" data-id="${esc(info.scriptId)}" data-preset="${info.presetIndex}"`;
   const missing = info.kind === "script" && info.script && !info.script.exists;
+  const needsModule = info.kind === "action" && isModuleMissing((BUILTINS[info.action] || {}).module);
   return `<div class="action-card ${featured ? "featured" : ""}" title="${esc(info.command || "")}">
     <span class="action-icon">${icon(info.icon)}</span>
-    <div class="action-body"><div class="action-title">${esc(info.title)}${info.script && info.script.elevate ? `<span class="pill warn" title="管理者で動かします">${icon("shield")}管理者</span>` : ""}${missing ? `<span class="pill">この PC に無い</span>` : ""}</div>
+    <div class="action-body"><div class="action-title">${esc(info.title)}${info.script && info.script.elevate ? `<span class="pill warn" title="管理者で動かします">${icon("shield")}管理者</span>` : ""}${missing ? `<span class="pill">この PC に無い</span>` : ""}${needsModule ? `<span class="pill">未導入</span>` : ""}</div>
       <div class="action-note">${esc(info.note || "")}</div>${lastLine}</div>
     <button class="btn small icon-only run-btn ${info.kind === "action" && state.busy.has(info.action) ? "loading" : ""}" ${attrs} ${missing ? "disabled" : ""} title="動かす">${icon(info.kind === "page" ? "chevronRight" : "play")}</button>
   </div>`;
@@ -688,7 +709,7 @@ function renderToolList() {
       return `<button class="tool-row" data-action="tools-select" data-id="${esc(item.key)}" aria-selected="${state.toolsSelected === item.key}">
         <span class="action-icon">${icon(item.icon)}</span>
         <span class="action-body"><span class="action-title">${highlight(item.title, state.toolsQuery)}</span><span class="action-note">${highlight(item.note || item.command, state.toolsQuery)}</span></span>
-        <span class="badges">${item.script && item.script.elevate ? `<span class="pill warn">${icon("shield")}管理者</span>` : ""}${item.script && !item.script.exists ? `<span class="pill">この PC に無い</span>` : ""}${last ? `<span class="pill ${last.status}">${icon(last.status === "ok" ? "check" : "x")}</span>` : ""}</span>
+        <span class="badges">${item.kind === "action" && isModuleMissing(BUILTINS[item.id].module) ? `<span class="pill">未導入</span>` : ""}${item.script && item.script.elevate ? `<span class="pill warn">${icon("shield")}管理者</span>` : ""}${item.script && !item.script.exists ? `<span class="pill">この PC に無い</span>` : ""}${last ? `<span class="pill ${last.status}">${icon(last.status === "ok" ? "check" : "x")}</span>` : ""}</span>
       </button>`;
     }).join("")}</div></div>`).join("");
 }
@@ -775,6 +796,11 @@ function renderSettings() {
       ${current ? `<div style="margin-top:12px"><button class="btn small ghost" data-action="set-role" data-id="">役職を外す</button></div>` : ""}
     </section>
 
+    ${state.modules ? `<section class="settings-section">
+      <h2>モジュール</h2><p>この PC に置くもの（Unity・CRI・仕様の写し）を選べます。</p>
+      <div style="display:flex;gap:8px"><button class="btn small" data-action="goto" data-page="modules">${icon("puzzle")}モジュールを選ぶ</button><button class="btn small ghost" data-action="wizard-open">${icon("sparkle")}はじめの設定をもう一度</button></div>
+    </section>` : ""}
+
     <section class="settings-section">
       <h2>アプリの場所</h2><p>ふつうは自動で見つかります。見つからないときや、別の場所を使うときだけ選んでください。</p>
       ${PATH_SETTINGS.map((setting) => {
@@ -832,7 +858,7 @@ function renderDrawer() {
   const statusPill = run.status === "running" ? `<span class="pill accent live">動いています</span>` : run.status === "ok" ? `<span class="pill ok">${icon("check")}成功</span>` : `<span class="pill bad">${icon("x")}終了コード ${run.exitCode}</span>`;
   drawer.innerHTML = `<div class="drawer-head">
       <span class="title">${icon("terminal")}<span class="truncate">${esc(run.title)}${run.preset ? `<span class="faint">・${esc(run.preset)}</span>` : ""}</span>${statusPill}</span>
-      ${run.status === "running" && run.kind === "capture" ? `<button class="btn small danger" data-action="stop">${icon("stop")}止める</button>` : ""}
+      ${run.status === "running" && run.kind === "capture" && !run.isUnstoppable ? `<button class="btn small danger" data-action="stop">${icon("stop")}止める</button>` : ""}
       <button class="btn small icon-only ghost" data-action="copy-output" title="出力をコピー">${icon("copy")}</button>
       <button class="btn small icon-only ghost" data-action="toggle-drawer" title="${state.drawerCollapsed ? "広げる" : "たたむ"}">${icon(state.drawerCollapsed ? "arrowUp" : "chevronDown")}</button>
       <button class="btn small icon-only ghost" data-action="close-drawer" title="閉じる">${icon("x")}</button>
@@ -859,7 +885,7 @@ const palette = { open: false, query: "", index: 0, items: [] };
 
 function paletteEntries() {
   const entries = [];
-  const pages = [["home", "ホーム", "home"], ["tools", "すべての操作", "grid"], ["runs", "実行の記録", "history"], ["settings", "設定", "settings"]];
+  const pages = [["home", "ホーム", "home"], ["tools", "すべての操作", "grid"], ["runs", "実行の記録", "history"], ["modules", "モジュール", "puzzle"], ["settings", "設定", "settings"]];
   for (const tile of homeTiles()) {
     const info = describeTile(tile);
     if (info.kind === "page") { continue; }
@@ -883,6 +909,10 @@ function paletteEntries() {
   }
   for (const role of (state.home && state.home.roles) || []) {
     entries.push({ group: "設定", title: `役職を「${role.label}」にする`, note: (ROLE_INFO[role.id] || {}).note || "", icon: (ROLE_INFO[role.id] || {}).icon || "user", kind: "設定", run: () => setRole(role.id), search: `役職 ${role.label} ${role.id}` });
+  }
+  for (const module of selectableModules()) {
+    if (module.isInstalled) { continue; }
+    entries.push({ group: "モジュール", title: `「${module.name}」を入れる`, note: formatCommand(moduleApplyArgs([module.id], [])), icon: MODULE_ICON[module.id] || "puzzle", kind: "入れる", run: () => offerModule(module.id, ""), search: `モジュール 入れる 導入 ${module.name} ${module.id} ${module.description}` });
   }
   entries.push({ group: "設定", title: "状態を読み直す", note: "conductor status", icon: "refresh", kind: "動かす", run: () => loadStatus(), search: "状態 更新 読み直す status" });
   entries.push({ group: "設定", title: "明るい・暗いを切り替える", note: "", icon: "moon", kind: "設定", run: () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"), search: "テーマ ダーク ライト 見た目" });
@@ -963,13 +993,13 @@ function confirmDialog(title, message, okLabel) {
       <div class="modal-head"><span class="modal-icon">${icon("alert")}</span><div><h2 id="modal-title">${esc(title)}</h2><p>${esc(message)}</p></div></div>
       <div class="modal-actions"><button class="btn" data-answer="no">やめる</button><button class="btn primary" data-answer="yes">${esc(okLabel || "続ける")}</button></div>
     </div>`;
-    const finish = (answer) => { backdrop.hidden = true; backdrop.innerHTML = ""; document.removeEventListener("keydown", onKey, true); resolve(answer); };
+    const finish = (answer) => { backdrop.hidden = true; backdrop.innerHTML = ""; backdrop.onclick = null; document.removeEventListener("keydown", onKey, true); resolve(answer); };
     const onKey = (event) => { if (event.key === "Escape") { event.stopPropagation(); finish(false); } };
     document.addEventListener("keydown", onKey, true);
-    backdrop.addEventListener("click", (event) => {
+    backdrop.onclick = (event) => {
       const answer = event.target.closest("[data-answer]");
       if (answer) { finish(answer.dataset.answer === "yes"); } else if (event.target === backdrop) { finish(false); }
-    });
+    };
     backdrop.querySelector('[data-answer="no"]').focus();
   });
 }
@@ -1001,6 +1031,7 @@ function gotoPage(page) {
   state.page = page;
   $("#main").scrollTop = 0;
   render();
+  if (page === "modules") { state.moduleDraft = {}; state.modulePurge = false; loadModules().then(renderPartial); }
   if (page === "tools") { const input = $("#tools-search"); if (input) { input.focus(); } }
 }
 
@@ -1076,6 +1107,7 @@ document.addEventListener("click", (event) => {
   const target = event.target.closest("[data-action]");
   if (!target || target.disabled) { return; }
   const { action, id, page, key } = target.dataset;
+  if (MODULE_ACTIONS[action]) { MODULE_ACTIONS[action](target.dataset); return; }
   switch (action) {
     case "palette": openPalette(); break;
     case "goto": gotoPage(page); break;
@@ -1114,6 +1146,7 @@ document.addEventListener("dblclick", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
+  if (wizard.isOpen) { return; }
   const isTyping = /^(INPUT|TEXTAREA)$/.test(document.activeElement && document.activeElement.tagName);
   if ((event.ctrlKey || event.metaKey) && (event.key === "k" || event.key === "K" || event.key === "p" || event.key === "P")) {
     event.preventDefault();
@@ -1121,9 +1154,9 @@ document.addEventListener("keydown", (event) => {
     return;
   }
   if (palette.open || !$("#modal").hidden) { return; }
-  if (event.ctrlKey && /^[1-4]$/.test(event.key)) {
+  if (event.ctrlKey && /^[1-5]$/.test(event.key)) {
     event.preventDefault();
-    gotoPage(["home", "tools", "runs", "settings"][Number(event.key) - 1]);
+    gotoPage(["home", "tools", "runs", "modules", "settings"][Number(event.key) - 1]);
     return;
   }
   if (event.key === "F5") { event.preventDefault(); loadAll(); return; }
@@ -1154,6 +1187,7 @@ document.addEventListener("keydown", (event) => {
     document.body.appendChild(banner);
   }
   await loadAll();
+  startWizardIfNeeded();
   // 15 秒ごとに、前に出ているときだけ状態を読み直す。
   setInterval(() => { if (document.hasFocus() && Date.now() - state.statusLoadedAt > 15000) { loadStatus({ quiet: true }); } }, 5000);
 })();

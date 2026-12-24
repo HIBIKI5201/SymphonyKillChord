@@ -471,7 +471,11 @@ namespace skc::conductor::cli
 
             if (context.Args.Has("json"))
             {
-                WriteOut(ModuleListToJson(modules, states) + "\n");
+                GitTools tools;
+                tools.Version = Trim(Git({ "--version" }, context.Root).Output);
+                tools.SupportsSparse = IsGitVersionAtLeast(tools.Version, SPARSE_GIT_MAJOR, SPARSE_GIT_MINOR);
+                tools.HasLfs = IsOk(Git({ "lfs", "version" }, context.Root));
+                WriteOut(ModuleListToJson(modules, states, tools) + "\n");
                 return EXIT_OK;
             }
 
@@ -853,7 +857,16 @@ namespace skc::conductor::cli
         if (action == "list" || action.empty()) { return ModulesList(context, modules); }
         if (action == "preset") { return ModulesPreset(context, home, modules); }
         if (action == "apply") { return ModulesApply(context, modules); }
+        if (action == "access")
+        {
+            std::string error;
+            if (modules.AccessUrl.empty()) { return Fail(EXIT_FAILED, "案内のページが登録されていません。" + modules.AccessText); }
+            if (!OpenWithShell(modules.AccessUrl, error)) { return Fail(EXIT_FAILED, "ブラウザで開けません: " + error); }
 
-        return Fail(EXIT_USAGE, "modules のあとは list・preset・apply のどれかです。");
+            WriteOut(modules.AccessText + "\n");
+            return EXIT_OK;
+        }
+
+        return Fail(EXIT_USAGE, "modules のあとは list・preset・apply・access のどれかです。");
     }
 }
