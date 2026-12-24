@@ -31,6 +31,7 @@
 
 ## 補足
 
+- 研修シーンを Play する前に、Unity 上部のツールバーで「Scene Init」のチェックを外す。付いたままだと、開いているシーンが閉じられ、本編の `Persistent` シーンが始まる。この操作で変わる `Assets/Resources/SymphonyFramework/SceneLoadConfig.asset` はコミットせず、研修が終わったらチェックを戻す。
 - 第1〜7章の受講者コードは章別名前空間 `KillChord.Training.Basics.Ch0X` に分離し、型名衝突を避ける。
 - 第8〜15章は `Scripts/Sample/` 上で前章の実装にそのまま機能追加する。
 - 第16章は、歩兵分隊だけで遊べるスターターが入っている。追加する機能と5日間の進め方は、Notion の「第16章 最終実践課題：タワーディフェンス開発」に従う。
