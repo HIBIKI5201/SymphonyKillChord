@@ -11,7 +11,7 @@
 │        ↓ WebView2 のメッセージ（cli・run・stop・pick）
 ├ GUI  KillChordConductor.exe      ┤  画面を出し、頼まれたら conductor.exe を子プロセスで呼ぶだけ
 │        ↓ 子プロセスとして呼ぶ（一覧・状態は --json で受け取る）
-├ CLI  conductor.exe               ┤  conductor home / status / unity / cri / assets / docs / scripts / config
+├ CLI  conductor.exe               ┤  conductor home / status / modules / unity / cri / assets / docs / scripts / config
 │        ↓ 同じ C++ のライブラリ
 ├ core（src/core）             ┤  登録ファイルの読込・コマンドの組立・JSON の出し入れ
 │        ↓
@@ -47,6 +47,8 @@
 ```powershell
 .\conductor.exe home                          # ホームのボタンと、同じことをするコマンド
 .\conductor.exe status                        # ブランチ・未コミット・サブモジュール・Unity・CRI・Drive・秘密情報（Secrets/secrets.json）の状態
+.\conductor.exe modules list                  # モジュール（Unity・CRI・仕様の写し）と、入っているか
+.\conductor.exe modules apply --enable cri    # CRI を入れる（外すときは --disable）
 .\conductor.exe unity open                    # このプロジェクトを Unity で開く（Unity CLI → エディタの順に探す）
 .\conductor.exe unity install                 # この版の Unity を Unity Hub で入れる画面を開く
 .\conductor.exe cri open                      # CRI Atom Craft でサウンドのプロジェクトを開く
@@ -64,11 +66,32 @@
 - `--root <パス>` でリポジトリを指定できる（省くと、今のフォルダと exe の場所から上へ探す）。
 - `scripts run` は、スクリプトの終了コードをそのまま返す。確認の文があるスクリプトは `[y/N]` で聞く（`--yes` で飛ばす）。
 - conductor 自身の終了コード: 0 成功、1 失敗、2 使い方の誤り、3 前提が足りない、4 取り消した。
-- この PC だけの設定は `%LOCALAPPDATA%\KillChordConductor\settings.json`（mac・Linux は `~/.config/killchord-conductor/settings.json`）。キーは `role`・`unityEditorPath`・`criAtomCraftPath`・`driveFolder`（`conductor config list` で説明が出る）。
+- この PC だけの設定は `%LOCALAPPDATA%\KillChordConductor\settings.json`（mac・Linux は `~/.config/killchord-conductor/settings.json`）。キーは `role`・`wizardDone`・`unityEditorPath`・`criAtomCraftPath`・`driveFolder`（`conductor config list` で説明が出る）。
 - `unity open` は、`unityEditorPath` を設定していればそのエディタ、無ければ Unity CLI（`unity open`）、それも無ければ Unity Hub の入れ先（`%ProgramFiles%\Unity\Hub\Editor\<版>`）を使う。どれも無ければ終了コード 3 で、Unity Hub で入れる URL を出す。
 - `assets import` と `docs viewer` は、開いている Unity のメニュー（`Tools/KillChord/DriveImportSync/Sync Now`・`Window/KillChord/SpecViewer`）を Unity CLI の `script eval` で動かす。`conductor unity menu <パス>` でほかのメニューも動かせる。
 - `cri open` は `KillChordCRI` の `.atmcproject` を探して開く。CRI Atom Craft の exe は `criAtomCraftPath`、無ければ Program Files などから探し、それも無ければファイルの関連付けで開く。
 - mac・Linux では、登録の `mac` の欄（`.command`）を bash で動かす。
+
+### モジュールを選んで入れる（conductor modules）
+
+役職ごとに要るものだけを PC に置くための機能。Unity プロジェクトのフォルダは git の Sparse Checkout（Cone Mode、git 2.35 以降）で、CRI・仕様の写し・AssetStoreTools はサブモジュールの init / deinit で出し入れする。どれも Issue・PR・Actions の動きは変えない。
+
+```powershell
+.\conductor.exe modules list --check-access              # 一覧と状態。--check-access で、入れる権限があるかも調べる（通信する）
+.\conductor.exe modules preset sound                     # 役職に勧めるモジュール
+.\conductor.exe modules apply --disable unity --dry-run  # 何を動かすかを見るだけ
+.\conductor.exe modules apply --enable cri spec --disable unity
+```
+
+- 状態は `installed`（入っている）・`incomplete`（一部だけ）・`dirty`（変更がある）・`not_installed`・`access_denied`。
+- 外す前に次を調べ、1つでも当たれば**何も変えずに**終了コード 3 で止まる: コミットしていない変更・追跡していないファイル、サブモジュールの push していないコミット（今いないブランチの分も）、Unity（`Temp/UnityLockfile`）や CRI Atom Craft が開いていること、`--purge-cache` のときは stash。
+- 外しても、サブモジュールのキャッシュ（`.git/modules`）は残るので、入れ直すのは速い。`--purge-cache` を付けると消して容量を空ける。もう外してあるモジュールに `--disable <id> --purge-cache` とすれば、キャッシュだけを消せる。
+- git の管理外のファイル: Unity の `Library` などは消さずに残し、場所を知らせる。サブモジュールの中のものは deinit で消えるので、動かす前に知らせる。
+- モジュールに書いていないルート直下のフォルダは、いつも手元に出す。外すのは、選んだモジュールだけ。すべてのフォルダを入れると、Sparse Checkout 自体を解除する。
+- Sparse Checkout が効いている間にルート直下のフォルダが増えると、次に `modules apply` を動かすまで手元に出ない。
+- 権限が無いときは終了コード 3、通信の失敗だけのときは 1。
+
+定義の正本は [modules.json](modules.json)。`kind` は `core`（外せない）・`directory`（`path` はルート直下のフォルダ。中のサブモジュールを `submodules` に書くと一緒に出し入れする）・`submodule`。`recommendedRoles` が役職の勧め、`lockFile`・`processes` が「開いているので外せない」と見分けるもの。
 
 ### 管理者の権限について
 
@@ -165,12 +188,13 @@ KillChordConductor/
 ├── CMakeLists.txt
 ├── launcher-scripts.json   … スクリプトの登録（正本）
 ├── home.json               … ホーム画面のボタンと役職（正本）
+├── modules.json            … 選んで取得できるモジュール（正本）
 ├── src/core/               … OS に依存しない部分（登録の読込・コマンドの組立・出力の整形・JSON）。どの OS でもテストできる
 ├── src/cli/                … CLI（conductor）。PlatformWindows.cpp / PlatformPosix.cpp で OS の違いを分ける
 ├── src/gui/                … GUI（KillChordConductor）。WebView2 で画面を出し、画面の頼みを CLI に渡す・manifest
 ├── src/win32/              … CLI と GUI が共有する Windows 用の部品（文字コードの変換）
 ├── ui/                     … 画面（index.html・app.css・app.js・icons.js。dev-mock.js はブラウザで見るときの仮の答え）
-├── tests/CoreTests.cpp     … core の単体テスト（CTest）。CLI を実際のリポジトリで動かすテストも CMakeLists.txt にある
+├── tests/CoreTests.cpp     … core の単体テスト（CTest）。CLI を実際のリポジトリで動かすテストも CMakeLists.txt にある。module_apply_test.py は、使い捨てのリポジトリでモジュールを出し入れする（Python 3 が要る）
 ├── third_party/nlohmann/   … JSON の読み込み（nlohmann/json 3.11.3、MIT License）
 └── third_party/webview2/   … WebView2 SDK 1.0.2903.40 のヘッダーと x64 の WebView2Loader.dll（BSD 3-Clause License）
 ```

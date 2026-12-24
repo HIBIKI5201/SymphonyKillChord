@@ -1,6 +1,8 @@
 #pragma once
 
 #include "HomeConfig.h"
+#include "ModuleConfig.h"
+#include "ModulePlan.h"
 #include "ProjectStatus.h"
 #include "ScriptEntry.h"
 
@@ -86,6 +88,29 @@ namespace skc::conductor
     /// <param name="error">読めなかった理由。</param>
     /// <returns>読めたら true。</returns>
     bool StatusFromJson(const std::string& text, ProjectStatus& status, std::string& error);
+
+    /// <summary>
+    ///     モジュールの一覧を JSON にする（--json の出力）。
+    /// </summary>
+    /// <param name="config">モジュールの定義。</param>
+    /// <param name="states">今の状態（定義と同じ順）。</param>
+    /// <returns>JSON の本文。</returns>
+    std::string ModuleListToJson(const ModuleConfig& config, const std::vector<ModuleState>& states);
+
+    /// <summary>
+    ///     役職に勧めるモジュールを JSON にする（--json の出力）。
+    /// </summary>
+    /// <param name="role">役職の id。</param>
+    /// <param name="modules">勧めるモジュールの id。</param>
+    /// <returns>JSON の本文。</returns>
+    std::string ModulePresetToJson(const std::string& role, const std::vector<std::string>& modules);
+
+    /// <summary>
+    ///     モジュールの出し入れの結果を JSON にする（--json の出力）。
+    /// </summary>
+    /// <param name="result">結果。</param>
+    /// <returns>JSON の本文。</returns>
+    std::string ModuleApplyResultToJson(const ModuleApplyResult& result);
 
     /// <summary>
     ///     スクリプトを動かす CLI のコマンドを、画面に出す形にする（conductor scripts run id --preset 2）。

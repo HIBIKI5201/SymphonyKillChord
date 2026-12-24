@@ -46,6 +46,12 @@ namespace skc::conductor
     /// <summary>Unity エディタの場所のキー（自動で見つからないとき用）。</summary>
     inline constexpr const char* SETTING_UNITY_EDITOR = "unityEditorPath";
 
+    /// <summary>この PC に入れているモジュールのキー（conductor modules apply が、id を , で区切って書く）。</summary>
+    inline constexpr const char* SETTING_MODULES = "modules";
+
+    /// <summary>はじめの設定（役職とモジュールの選択）を済ませたかのキー。</summary>
+    inline constexpr const char* SETTING_WIZARD_DONE = "wizardDone";
+
     /// <summary>
     ///     書けるキーの一覧を返す。
     /// </summary>

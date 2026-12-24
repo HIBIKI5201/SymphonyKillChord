@@ -81,12 +81,49 @@ namespace skc::conductor::cli
     std::optional<std::string> FindOnPath(const std::string& name);
 
     /// <summary>
-    ///     プログラムを動かし、標準出力を受け取る。標準エラーは捨てる。ウィンドウは出さない。
+    ///     出力を受けて動かすときの選び方。
+    /// </summary>
+    struct CaptureOptions
+    {
+        /// <summary>標準エラーも Output に入れるか（false なら捨てる）。</summary>
+        bool MergesError = false;
+
+        /// <summary>待つ長さの上限（秒）。Windows でだけ効く。</summary>
+        int TimeoutSeconds = 60;
+    };
+
+    /// <summary>
+    ///     このプロセスと、これから起こす子プロセスの環境変数を書き換える。
+    /// </summary>
+    /// <param name="name">名前。</param>
+    /// <param name="value">値。空なら消す。</param>
+    void SetEnvironment(const std::string& name, const std::string& value);
+
+    /// <summary>
+    ///     プログラムが動いているかを返す（Windows だけ。ほかの OS では、いつも false）。
+    /// </summary>
+    /// <param name="name">プログラム名（拡張子なし）。</param>
+    /// <returns>動いていれば true。</returns>
+    bool IsProcessRunning(const std::string& name);
+
+    /// <summary>
+    ///     プログラムを動かし、終わるまで待つ。標準出力・標準エラーは、どちらもこのプロセスの標準エラーへそのまま流す
+    ///     （--json のときに標準出力を汚さないため）。入力は待たせない。
     /// </summary>
     /// <param name="argv">プログラム名（PATH から探す）と引数（UTF-8）。</param>
     /// <param name="workingDirectory">作業フォルダ。</param>
+    /// <returns>結果（Output は空）。</returns>
+    CaptureResult RunToStandardError(const std::vector<std::string>& argv, const std::filesystem::path& workingDirectory);
+
+    /// <summary>
+    ///     プログラムを動かし、標準出力を受け取る。ウィンドウは出さない。
+    /// </summary>
+    /// <param name="argv">プログラム名（PATH から探す）と引数（UTF-8）。</param>
+    /// <param name="workingDirectory">作業フォルダ。</param>
+    /// <param name="options">選び方。</param>
     /// <returns>結果。</returns>
-    CaptureResult RunAndCapture(const std::vector<std::string>& argv, const std::filesystem::path& workingDirectory);
+    CaptureResult RunAndCapture(const std::vector<std::string>& argv, const std::filesystem::path& workingDirectory,
+        const CaptureOptions& options = CaptureOptions());
 
     /// <summary>
     ///     スクリプトを、このプロセスの標準入出力をそのまま渡して動かし、終わるまで待つ。
