@@ -7,6 +7,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
     /// <summary>
     ///     ステージシーン内で共有する参照を登録するクラス。
     /// </summary>
+    [AddComponentMenu("KillChord/Composition/Player/StageSceneObjects")]
     public class StageSceneObjects : MonoBehaviour, IStageSceneInstance
     {
         [SerializeField, Tooltip("プレイヤーの生成位置です。")]
