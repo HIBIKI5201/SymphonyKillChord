@@ -187,7 +187,8 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                 _characterAnimationView,
                 _characterAnimationConfig,
                 musicSyncState,
-                justSlowMotionViewModel);
+                justSlowMotionViewModel,
+                isAttackSlowMotionExcluded: true);
             _characterAnimationContext = animationContext;
             _view.Initialize(aiController, target, animationContext, musicSyncState, damageEffectView,
                 () => _raycastView.IsWarningVisible || _battleState.HasActiveShellIndicators);

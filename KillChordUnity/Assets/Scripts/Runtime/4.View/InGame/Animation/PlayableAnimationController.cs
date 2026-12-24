@@ -83,6 +83,17 @@ namespace KillChord.Runtime.View.InGame.Animation
             }
         }
 
+        /// <summary>
+        ///     指定インデックスのクリップだけ再生速度を設定する。
+        /// </summary>
+        /// <param name="index"> クリップのインデックス。 </param>
+        /// <param name="speed"> 再生速度（bpm / 60f）。 </param>
+        public void SetClipSpeed(int index, float speed)
+        {
+            if (index < 0 || index >= _playables.Count || !_playables[index].IsValid()) { return; }
+            _playables[index].SetSpeed(speed);
+        }
+
         // クリップを先頭に戻して再生位置をリセットする（先頭から確実に再生させたい時に呼ぶ）
         /// <summary>
         ///     指定インデックスのクリップの再生位置を先頭に戻す。

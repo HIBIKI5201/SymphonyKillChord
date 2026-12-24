@@ -19,7 +19,7 @@
       "url": "https://packages.unity.com"
     },
     "com.boxqkrtm.ide.cursor": {
-      "version": "https://github.com/boxqkrtm/com.unity.ide.cursor.git",
+      "version": "https://github.com/boxqkrtm/com.unity.ide.cursor.git#38fecf55e4fd94ccfe58a92ed8ad1a529ba1694e",
       "depth": 0,
       "source": "git",
       "dependencies": {
@@ -42,7 +42,7 @@
       "url": "https://package.openupm.com"
     },
     "com.github-glitchenzo.nugetforunity": {
-      "version": "https://github.com/GlitchEnzo/NuGetForUnity.git?path=/src/NuGetForUnity",
+      "version": "https://github.com/GlitchEnzo/NuGetForUnity.git?path=/src/NuGetForUnity#c2af83c9d4f8cdaada9d4a0e94de2f195d8e1d01",
       "depth": 0,
       "source": "git",
       "dependencies": {},
@@ -56,7 +56,7 @@
       "hash": "ea51b029a5dbcb47a99d3c1fac930b811672ed32"
     },
     "com.ruccho.bitonicpixelsorter": {
-      "version": "https://github.com/ruccho/BitonicPixelSorter.git?path=/Packages/com.ruccho.bitonicpixelsorter#release",
+      "version": "https://github.com/ruccho/BitonicPixelSorter.git?path=/Packages/com.ruccho.bitonicpixelsorter#922f50ed0aabceda9f3f8a8ebcfbb960d1a5117a",
       "depth": 0,
       "source": "git",
       "dependencies": {},
@@ -460,7 +460,7 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.playablegraph-visualizer": {
-      "version": "https://github.com/Unity-Technologies/graph-visualizer.git",
+      "version": "https://github.com/Unity-Technologies/graph-visualizer.git#cfb3a9f75dd2ef7cc4253b0439806646cdd79814",
       "depth": 0,
       "source": "git",
       "dependencies": {},
@@ -646,7 +646,7 @@
       "hash": "f559e812e5cc84795961e7f98de5ef62934cc14d"
     },
     "taremin.copy-components-by-regex": {
-      "version": "https://github.com/Taremin/CopyComponentsByRegex.git",
+      "version": "https://github.com/Taremin/CopyComponentsByRegex.git#8c31644257ed25cb6636aaa36af4540441568c86",
       "depth": 0,
       "source": "git",
       "dependencies": {},

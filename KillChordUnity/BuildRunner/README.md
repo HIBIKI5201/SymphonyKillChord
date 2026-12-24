@@ -51,7 +51,7 @@
 | Windows または macOS の PC | ビルド中は CPU とディスクを多く使う。ノートPCは電源につないでおく |
 | PowerShell 7（macOS のみ） | スクリプトとワークフローを PowerShell 7（`pwsh`）で動かす。`brew install powershell` で入れる |
 | Xcode（macOS のみ） | macOS・iOS のビルドに使う。App Store から入れて一度起動し、`xcode-select --install` でコマンドラインツールも入れる |
-| このリポジトリのクローン | ランナーは、クローンしたリポジトリの `BuildRunner` フォルダの中に作る |
+| このリポジトリのクローン | ランナーは、クローンしたリポジトリの `KillChordUnity/BuildRunner` フォルダの中に作る |
 | Unity Hub と Unity | `KillChordUnity/ProjectSettings/ProjectVersion.txt` と同じバージョン。モジュールは、Windows では **Android Build Support**（OpenJDK、Android SDK & NDK Tools を含む）と **Windows Build Support (IL2CPP)**、macOS では **iOS Build Support** と **Mac Build Support (IL2CPP)** |
 | Unity のライセンス | Unity Hub にサインインし、有効なライセンス（Personal でよい）があること |
 | 空き容量 | 80GB 以上（Unity の Library とビルド成果物で数十GB使う） |
@@ -74,13 +74,13 @@
 2. **セットアップを実行する。** リポジトリのフォルダで PowerShell を開いて、次を実行する。
 
    ```powershell
-   .\BuildRunner\setup-runner.ps1
+   .\KillChordUnity\BuildRunner\setup-runner.ps1
    ```
 
    macOS では、ターミナルでリポジトリのフォルダに移り、次を実行する。
 
    ```bash
-   pwsh ./BuildRunner/setup-runner.ps1
+   pwsh ./KillChordUnity/BuildRunner/setup-runner.ps1
    ```
 
    画面の案内に沿って進める。途中でトークンを聞かれたら、1で受け取ったものを貼り付ける。最後に「今すぐ起動しますか？」で `y` を押すと、ランナーが別ウィンドウで起動する。
@@ -91,7 +91,7 @@
 Windows でスクリプトの実行が止められる（「このシステムではスクリプトの実行が無効になっている」）ときは、次のどちらかで実行する。
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\BuildRunner\setup-runner.ps1
+powershell -ExecutionPolicy Bypass -File .\KillChordUnity\BuildRunner\setup-runner.ps1
 ```
 
 ```powershell
@@ -188,7 +188,7 @@ Windows だけの話（macOS にはパスの長さの上限がないので不要
 
    ```powershell
    New-Item -ItemType Directory C:\SKCWork -Force
-   robocopy .\BuildRunner\_work\SymphonyKillChord C:\SKCWork\SymphonyKillChord /E /MOVE /R:1 /W:1 /MT:16 /NFL /NDL /NP
+   robocopy .\KillChordUnity\BuildRunner\_work\SymphonyKillChord C:\SKCWork\SymphonyKillChord /E /MOVE /R:1 /W:1 /MT:16 /NFL /NDL /NP
    ```
 
 4. `start-runner.bat` で起動する。
@@ -196,12 +196,12 @@ Windows だけの話（macOS にはパスの長さの上限がないので不要
 ## ランナーをやめる
 
 ```powershell
-.\BuildRunner\setup-runner.ps1 -Remove
+.\KillChordUnity\BuildRunner\setup-runner.ps1 -Remove
 ```
 
-macOS では `pwsh ./BuildRunner/setup-runner.ps1 -Remove`。
+macOS では `pwsh ./KillChordUnity/BuildRunner/setup-runner.ps1 -Remove`。
 
-ランナーのウィンドウを閉じてから実行する。リポジトリの管理者でなければ、登録解除用のトークンをオーナーに発行してもらう（`.../actions/runners/remove-token`）。そのあと `BuildRunner` の管理対象外のファイル（`bin`、`externals`、`_work`、`_diag` など）を消せば元に戻る。
+ランナーのウィンドウを閉じてから実行する。リポジトリの管理者でなければ、登録解除用のトークンをオーナーに発行してもらう（`.../actions/runners/remove-token`）。そのあと `KillChordUnity/BuildRunner` の管理対象外のファイル（`bin`、`externals`、`_work`、`_diag` など）を消せば元に戻る。
 
 ## 困ったとき
 

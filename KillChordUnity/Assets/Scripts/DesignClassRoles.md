@@ -44,6 +44,16 @@ Domain層にある、複数 Entity / ValueObject にまたがる純粋な計算�
 
 型は **`static class` のみ**。インスタンス化、状態保持、外部 I/O、シーン・UI 参照を禁止する。
 
+同じ引数には必ず同じ結果を返す。次の決まりを守る。
+
+- 値の変わる `static` フィールドを持たない。`const` と `static readonly` の定数だけを持つ
+- 乱数・現在時刻・補正値は、Application層が集めて引数で渡す。`UnityEngine.Random` や `Time.time` を中で読まない
+- 計算に `UnityEngine.Mathf` を使わず、`System.Math` / `System.MathF` を使う
+- 引数の中身を書き換えない。ログの出力や通知もしない
+- 結果が複数あるときは、別のファイルに置いた `readonly struct` で返す
+
+1つの `Entity` / `ValueObject` だけで決まる判定や変換は、Calculatorに出さず、自身のメソッドに置く。
+
 ## Application層
 
 ### UseCase / Service（`*UseCase` / `*Service`）
@@ -166,13 +176,13 @@ InfraStructure層にある、外部データや多態的設定アセットを定
 
 Domain層などに対となるクラスが存在し、それのパラメータを導入できるようにする。ランタイム状態の保持を禁止する。
 
-種類が増えていくデータ（判定条件、演出など）は、抽象基底クラス（`XxxAssetBase`）を用意し、`[SerializeReference, SubclassSelector]` を付けたフィールドでインスペクタから多態的に選択できるようにする。基底クラスは `abstract Create()` を持ち、対応するDomain層の型へ変換する。
+種類が増えていくデータ（判定条件、演出など）は、抽象基底クラス（`XxxAssetBase`）を用意し、`[SerializeReference, SubclassSelector]` を付けたフィールド（配列 / List）でインスペクタから多態的に選択できるようにする。基底クラスは `abstract Create()` を持ち、対応するDomain層の型へ変換する。こうすると、新しい種類を足したときにインスペクタの選択肢が自動で増え、他のコードを変えずに済む。
 
 ### Repository（`*Repository`）
 
 InfraStructure層に実装があり、Application層に抽象があるクラス（`IRepository` 実装）。
 
-`Manuscript`、マスタアセット、ローカルストレージとの読み書きおよび旧データ ID マイグレーション実装を担当する。業務ルール判定および UI 通知を禁止する。
+`Manuscript`、マスタアセット、ローカルストレージとの読み書きおよび旧データ ID マイグレーション実装を担当する。旧データの移行は起動時に1回だけ行い、値を取得するたびには行わない。業務ルール判定および UI 通知を禁止する。
 
 ### Gateway（`*Gateway` / `*Bridge`）
 
@@ -194,7 +204,11 @@ Composition層にある、シーンまたは永続スコープの起動エント
 
 Composition層にある初期化やDIを実行するクラス。
 
-`InGameInitializationModuleBase` / `OutGameInitializationModuleBase` / `PersistentInitializationModuleBase` のいずれかを継承し、`Init()` → `ResourceLoadAsync(CancellationToken)` → `Build()` → `Ready()` の順で呼ばれるライフサイクルを実装する。`ModuleName` と `Order`（実行順）を持ち、`InitializationCoordinator<TModule>` が `Order` の昇順で全モジュールをフェーズごとに実行する。いずれかのフェーズが失敗した場合、以降のフェーズは実行されない。シーン終了時は `Shutdown()` を登録順の逆順で呼び出す。
+`InGameInitializationModuleBase` / `OutGameInitializationModuleBase` / `PersistentInitializationModuleBase` のいずれかを継承し、`Init()` → `ResourceLoadAsync(CancellationToken)` → `Build()` → `Ready()` の順で呼ばれるライフサイクルを実装する。`ModuleName` と `Order`（実行順）を持ち、`InitializationCoordinator<TModule>` が `Order` の昇順で全モジュールをフェーズごとに実行する。いずれかのフェーズが失敗した場合、以降のフェーズは実行されない。
+
+同じ `Order` のモジュールがあってもよい。ただし、同じ `Order` のモジュールの実行順は保証されない。順序に依存するものは `Order` を分ける。
+
+シーン終了時は `Shutdown()` を登録順の逆順で呼び出す。1つのモジュールの `Shutdown()` が例外を出しても、残りのモジュールの破棄を続ける。
 
 `MonoBehaviour` 直接継承による手動呼び出し、`VisualElement` 操作、毎フレーム `Update()` での業務処理を禁止する。
 
@@ -222,10 +236,20 @@ Composition層にある、`Partitura.Register` で登録し `Partitura.TryGet<T>
 
 Composition層にあるデバッグ表示・検証用フックのクラス（`Develop` / `Editor` 環境限定）。
 
-`Runtime` アセンブリには置かず、`Develop` アセンブリの `Assets/Scripts/Develop/Composition/` または `Editor` へ隔離する。`Runtime` アセンブリへの配置および `using UnityEditor` の無条件混入を禁止する。
+`Runtime` アセンブリには置かず、`Develop` アセンブリの `Assets/Scripts/DebugWorld/Develop/Composition/` または `Editor` へ隔離する（例: `SkillBuildDebugger`）。`Runtime` アセンブリへの配置および `using UnityEditor` の無条件混入を禁止する。
 
 ### 非同期処理の型
 
 全レイヤー（Composition / Application / Adaptor / InfraStructure / View）を通じて、非同期処理は **`UniTask` / `UniTask<T>`** に統一する。
 
 既存の `IInitializationModule.ResourceLoadAsync` 等における `Awaitable<bool>` や `Task<T>` / `ValueTask<T>` は、段階的に `UniTask` / `UniTask<T>` へ移行する。
+
+非同期メソッドは `CancellationToken` を引数で受け取り、読み込みやループの末端まで渡す。
+
+## 開発環境の置き場所
+
+- `Runtime`: `Assets/Scripts/Runtime/`
+- `Develop`: `Assets/Scripts/DebugWorld/Develop/`（アセンブリ `KillChord.Develop`）
+- `Editor`: `Assets/Editor/Scripts/`（アセンブリ `KillChord.Editor`）
+- `DevelopProducts`: `Assets/DevelopProducts/`
+- `Demo`: `Assets/Scripts/Demo/`（アセンブリ `KillChord.Demo`）。体験版のタイマー・強制出撃・終了演出など。定義シンボル `KILLCHORD_DEMO` があるときだけコンパイルされる

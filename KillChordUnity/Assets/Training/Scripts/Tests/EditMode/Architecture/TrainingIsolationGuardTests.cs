@@ -4,8 +4,10 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Assemblies;
 
 namespace KillChord.Training.Tests.EditMode.Architecture
 {
@@ -13,7 +15,8 @@ namespace KillChord.Training.Tests.EditMode.Architecture
     ///     研修領域（Assets/Training/）の隔離規則を自動検証します。
     ///     <para> 本番と研修の双方向アセンブリ隔離、レイヤー依存方向、Pure C# 制約、Resources・Build Settings・AddComponentMenu 規約を検査する。 </para>
     /// </summary>
-    public sealed class TrainingIsolationGuardTests
+    [NoAutoStaticsCleanup]
+    public sealed partial class TrainingIsolationGuardTests
     {
         /// <summary>
         ///     本番アセンブリが研修アセンブリを参照していないことを確認する。
@@ -201,7 +204,7 @@ namespace KillChord.Training.Tests.EditMode.Architecture
             Type monoBehaviourType = typeof(MonoBehaviour);
             List<string> violations = new();
 
-            foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+            foreach (Assembly assembly in CurrentAssemblies.GetLoadedAssemblies())
             {
                 string assemblyName = assembly.GetName().Name;
                 if (!assemblyName.StartsWith(TRAINING_PREFIX, StringComparison.Ordinal))
