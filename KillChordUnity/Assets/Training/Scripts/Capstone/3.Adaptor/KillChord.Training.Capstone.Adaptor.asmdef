@@ -5,6 +5,7 @@
         "KillChord.Training.Capstone.Foundation",
         "KillChord.Training.Capstone.Domain",
         "KillChord.Training.Capstone.Application",
+        "UniTask",
         "ZString"
     ],
     "includePlatforms": [],
