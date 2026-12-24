@@ -59,7 +59,7 @@ namespace skc::conductor
         /// <summary>この版の Unity エディタの場所。見つからなければ空。</summary>
         std::string UnityEditorPath;
 
-        /// <summary>Unity でこのプロジェクトを開いているか（Temp/UnityLockfile があるか）。</summary>
+        /// <summary>Unity でこのプロジェクトを開いているか（Temp/UnityLockfile が使われているか）。</summary>
         bool IsUnityOpen = false;
 
         /// <summary>CRI Atom Craft のプロジェクト（.atmcproject）の場所。サブモジュールが無ければ空。</summary>

@@ -192,8 +192,16 @@ class ModuleApplyTest(unittest.TestCase):
         self.assert_blocked("stash", "--disable", "cri", "--purge-cache")
 
     def test_blocks_while_unity_is_open(self):
+        lock = self.repo / "KillChordUnity/Temp/UnityLockfile"
+        write(lock, "")
+        with lock.open("rb"):
+            self.assert_blocked("in_use", "--disable", "unity")
+
+    @unittest.skipUnless(os.name == "nt", "Windows ではない")
+    def test_ignores_stale_unity_lock_file(self):
+        """Unity の強制終了などで残っただけのファイルでは止まらない。"""
         write(self.repo / "KillChordUnity/Temp/UnityLockfile", "")
-        self.assert_blocked("in_use", "--disable", "unity")
+        self.apply("--disable", "unity", "--dry-run")
 
     def test_keeps_and_reports_ignored_files(self):
         write(self.repo / "KillChordUnity/Library/cache.bin", "x")
