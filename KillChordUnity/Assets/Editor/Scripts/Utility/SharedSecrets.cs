@@ -5,6 +5,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.Utility
 {
@@ -14,7 +15,8 @@ namespace KillChord.Editor.Utility
     ///     キーは SinfoniaOperator の設定キーと同じく、アッパースネークケースで揃える。
     ///     移行前の KillChordUnity/UserSettings/KillChord/secrets.json しか無いときはそちらを読み、書き込むときに新しい場所へ移す。
     /// </summary>
-    public static class SharedSecrets
+    [NoAutoStaticsCleanup]
+    public static partial class SharedSecrets
     {
         /// <summary> 共通秘密設定ファイルの、リポジトリのルートからの相対パス。 </summary>
         public const string RELATIVE_PATH = "Secrets/secrets.json";

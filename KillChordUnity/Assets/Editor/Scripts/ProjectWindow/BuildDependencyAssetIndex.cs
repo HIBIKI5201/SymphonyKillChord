@@ -6,6 +6,7 @@ using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEditor.AddressableAssets.Settings;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.ProjectWindow
 {
@@ -15,7 +16,8 @@ namespace KillChord.Editor.ProjectWindow
     ///     依存関係の走査は重いため、結果をLibraryフォルダへキャッシュし、変更後にまとめて再計算します。
     /// </summary>
     [InitializeOnLoad]
-    internal static class BuildDependencyAssetIndex
+    [NoAutoStaticsCleanup]
+    internal static partial class BuildDependencyAssetIndex
     {
         /// <summary>
         ///     ドメインロード時にLibraryのキャッシュを読み込み、必要なら再計算を予約します。

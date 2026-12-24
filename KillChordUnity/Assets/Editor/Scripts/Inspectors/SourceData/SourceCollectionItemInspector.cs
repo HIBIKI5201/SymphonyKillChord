@@ -1,6 +1,7 @@
 using KillChord.Editor.SourceDataProvider.Core;
 using UnityEditor;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.Inspectors.SourceData
 {
@@ -8,7 +9,8 @@ namespace KillChord.Editor.Inspectors.SourceData
     ///     Wikiで選んだインライン要素を通常Inspectorの先頭で編集します。
     /// </summary>
     [InitializeOnLoad]
-    internal static class SourceCollectionItemInspector
+    [NoAutoStaticsCleanup]
+    internal static partial class SourceCollectionItemInspector
     {
         /// <summary>
         ///     標準Inspectorヘッダーの描画へ選択要素の表示を接続します。

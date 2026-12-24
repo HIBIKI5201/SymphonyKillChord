@@ -6,6 +6,7 @@ using UnityEditor.Localization;
 using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Tables;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.Localization
 {
@@ -13,7 +14,8 @@ namespace KillChord.Editor.Localization
     ///     チュートリアル説明ポップアップの文言(タイトル・本文・閉じる案内)のString Tableを作成します。
     ///     本文の入力アイコンは、UICommonの入力アイコンと同じSmart Stringで入力機器ごとに切り替えます。
     /// </summary>
-    public static class TutorialPopupLocalizationSetup
+    [NoAutoStaticsCleanup]
+    public static partial class TutorialPopupLocalizationSetup
     {
         /// <summary> チュートリアル説明ポップアップのString Table Collection名です。 </summary>
         public const string TUTORIAL_POPUPS_TABLE_NAME = "TutorialPopups";

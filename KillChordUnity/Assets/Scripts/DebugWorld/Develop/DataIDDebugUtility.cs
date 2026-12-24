@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 #endif
 
 namespace KillChord.Develop
@@ -14,7 +15,8 @@ namespace KillChord.Develop
 #if UNITY_EDITOR
     [InitializeOnLoad]
 #endif
-    public static class DataIDDebugUtility
+    [NoAutoStaticsCleanup]
+    public static partial class DataIDDebugUtility
     {
 #if UNITY_EDITOR
         /// <summary>

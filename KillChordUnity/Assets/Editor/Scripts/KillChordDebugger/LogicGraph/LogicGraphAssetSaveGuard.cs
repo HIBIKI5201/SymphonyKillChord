@@ -1,5 +1,6 @@
 using System;
 using UnityEditor;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.Debugger.LogicGraph
 {
@@ -7,7 +8,8 @@ namespace KillChord.Editor.Debugger.LogicGraph
     ///     アセットの保存直前を知らせる。
     ///     <para> 記録用に包んだステップがアセットへ書き込まれないよう、ロジックパネルが保存の前に元へ戻すために使う。 </para>
     /// </summary>
-    public sealed class LogicGraphAssetSaveGuard : AssetModificationProcessor
+    [NoAutoStaticsCleanup]
+    public sealed partial class LogicGraphAssetSaveGuard : AssetModificationProcessor
     {
         /// <summary> アセットを保存する直前に呼ばれる。 </summary>
         public static event Action OnWillSave;

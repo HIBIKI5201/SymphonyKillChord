@@ -1,11 +1,13 @@
 using KillChord.Runtime.Adaptor.InGame.Skill.Effect;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.View.InGame.Skill.Effect.Placement
 {
     /// <summary>
     ///     配置方式に対応するストラテジーを解決する静的クラス。
     /// </summary>
-    public static class SkillEffectPlacementResolver
+    [NoAutoStaticsCleanup]
+    public static partial class SkillEffectPlacementResolver
     {
         /// <summary>
         ///     配置方式に対応するストラテジーを取得する。

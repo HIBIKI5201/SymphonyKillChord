@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DevelopProducts.ToonShader
 {
@@ -11,7 +12,8 @@ namespace DevelopProducts.ToonShader
     /// </summary>
     [ExecuteAlways]
     [AddComponentMenu("KillChord/Rendering/SilToon/SilToonShadowCaster")]
-    public sealed class SilToonShadowCaster : MonoBehaviour
+    [NoAutoStaticsCleanup]
+    public sealed partial class SilToonShadowCaster : MonoBehaviour
     {
         private static readonly List<SilToonShadowCaster> _instances = new();
 

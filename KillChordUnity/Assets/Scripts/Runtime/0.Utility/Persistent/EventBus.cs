@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.Utility.Persistent
 {
@@ -7,7 +8,8 @@ namespace KillChord.Runtime.Utility.Persistent
     ///     EventBus
     /// </summary>
     /// <typeparam name="T">イベント定義構造体</typeparam>
-    public static class EventBus<T> where T : struct, IEvent
+    [NoAutoStaticsCleanup]
+    public static partial class EventBus<T> where T : struct, IEvent
     {
         /// <summary>
         ///     ジェネリック型には[RuntimeInitializeOnLoadMethod]を付けられないため、

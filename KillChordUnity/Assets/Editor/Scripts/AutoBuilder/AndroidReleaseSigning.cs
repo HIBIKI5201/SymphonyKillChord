@@ -4,6 +4,7 @@ using System.Linq;
 using KillChord.Editor.Utility;
 using UnityEditor;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.AutoBuilder
 {
@@ -12,7 +13,8 @@ namespace KillChord.Editor.AutoBuilder
     ///     設定は環境変数（CI）を優先し、無ければ共通秘密設定ファイル（Secrets/secrets.json）の同じ名前のキーから読みます。
     ///     鍵のパスとパスワードは ProjectSettings に保存せず、ビルドが終わったら元の設定へ戻します。
     /// </summary>
-    internal static class AndroidReleaseSigning
+    [NoAutoStaticsCleanup]
+    internal static partial class AndroidReleaseSigning
     {
         /// <summary>
         ///     Android のビルドの直前に呼び、署名の設定を適用します。

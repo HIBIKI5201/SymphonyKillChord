@@ -8,6 +8,7 @@ using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.SourceDataProvider.Core
 {
@@ -15,7 +16,8 @@ namespace KillChord.Editor.SourceDataProvider.Core
     ///     ステージシーンの.unityファイルを直接パースし、スポーンポイントとNavMeshの情報を取得します。
     ///     シーンを開かずに取得するため、現在開いているシーンへ影響を与えません。
     /// </summary>
-    internal static class BattleSceneDataReader
+    [NoAutoStaticsCleanup]
+    internal static partial class BattleSceneDataReader
     {
         /// <summary>
         ///     1スポーンポイント分の情報です。

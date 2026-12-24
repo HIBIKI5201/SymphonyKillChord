@@ -8,6 +8,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.AIDebugPlay
 {
@@ -15,7 +16,8 @@ namespace KillChord.Editor.AIDebugPlay
     ///     AIデバッグプレイ向けに、指定された拍種のジャスト攻撃をEditor上で予約実行するクラス。
     /// </summary>
     [InitializeOnLoad]
-    public static class AIDebugAttackQueue
+    [NoAutoStaticsCleanup]
+    public static partial class AIDebugAttackQueue
     {
         /// <summary>
         ///     PlayMode 変更とアセンブリリロードのイベントを購読する。

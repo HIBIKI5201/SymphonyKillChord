@@ -5,6 +5,7 @@ using KillChord.Runtime.Domain.InGame.StatusEffect;
 using KillChord.Runtime.Utility.Diagnostics;
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.Application.InGame.Buff
 {
@@ -12,7 +13,8 @@ namespace KillChord.Runtime.Application.InGame.Buff
     ///     与えたダメージに応じてバリアを獲得するバフです。
     ///     効果時間が切れたら、獲得したバリアを全て消す。
     /// </summary>
-    public class BarrierGainBuff : StatusEffectBase, IDamageDealtHandler, IStatusEffectExpiredHandler
+    [NoAutoStaticsCleanup]
+    public partial class BarrierGainBuff : StatusEffectBase, IDamageDealtHandler, IStatusEffectExpiredHandler
     {
         /// <summary>
         ///     所有者・バリア獲得率・持続時間・再付与時の扱い・バリア上限を指定して生成する。

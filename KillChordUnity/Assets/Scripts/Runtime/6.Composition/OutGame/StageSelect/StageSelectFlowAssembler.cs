@@ -149,9 +149,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                 _hasForcedSortiePreparationFailed = true;
                 _failedForcedSortieStageId = stageId;
                 Debug.LogError(
-                    $"[{nameof(StageSelectFlowAssembler)}] 強制出撃のミッションまたはシーン設定が不正です。 " +
-                    $"StageId: {stageId.Value}, MissionId: {battleStage.MissionId.Value}, " +
-                    $"BattleSceneName: {battleStage.BattleSceneName}, ReturnSceneName: {_currentSceneName}",
+                    $"[{nameof(StageSelectFlowAssembler)}] 強制出撃のミッションまたはシーン設定が不正です。 StageId: {stageId.Value}, MissionId: {battleStage.MissionId.Value}, BattleSceneName: {battleStage.BattleSceneName}, ReturnSceneName: {_currentSceneName}",
                     _loggingContext);
                 return false;
             }

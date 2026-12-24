@@ -8,13 +8,15 @@ using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.Localization.Tables;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.Localization
 {
     /// <summary>
     ///     チュートリアル用Localizationアセットの初期構成を作成します。
     /// </summary>
-    public static class TutorialLocalizationSetup
+    [NoAutoStaticsCleanup]
+    public static partial class TutorialLocalizationSetup
     {
         /// <summary> チュートリアル字幕のString Table Collection名です。 </summary>
         public const string TUTORIAL_SUBTITLES_TABLE_NAME = "TutorialSubtitles";

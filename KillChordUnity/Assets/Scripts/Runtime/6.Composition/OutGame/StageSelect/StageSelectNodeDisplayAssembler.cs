@@ -180,8 +180,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             catch (InvalidOperationException exception)
             {
                 Debug.LogWarning(
-                    $"[{nameof(StageSelectNodeDisplayAssembler)}] 発動コマンドの配色設定の構築に失敗しました。"
-                        + $" 発動コマンド表示なしで続行します。{exception.Message}",
+                    $"[{nameof(StageSelectNodeDisplayAssembler)}] 発動コマンドの配色設定の構築に失敗しました。 発動コマンド表示なしで続行します。{exception.Message}",
                     _loggingContext);
                 return null;
             }

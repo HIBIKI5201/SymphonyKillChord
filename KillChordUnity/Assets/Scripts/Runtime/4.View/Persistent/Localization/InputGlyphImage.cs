@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.View.Persistent.Localization
 {
@@ -14,7 +15,8 @@ namespace KillChord.Runtime.View.Persistent.Localization
     ///     翻訳は日本式（決定=右ボタン、キャンセル=下ボタン）で書かれているため、
     ///     海外式のときは右ボタンと下ボタンのアイコンを入れ替えて表示します。
     /// </summary>
-    public sealed class InputGlyphImage : IDisposable
+    [NoAutoStaticsCleanup]
+    public sealed partial class InputGlyphImage : IDisposable
     {
         /// <summary>
         ///     Localizationの初期化後に入力アイコンの購読を開始します。

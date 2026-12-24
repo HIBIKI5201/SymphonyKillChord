@@ -1,11 +1,13 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.Domain.InGame.Music
 {
     /// <summary>
     ///     スキルIDとBGMセレクターラベルの対応、および原曲ラベルを保持するドメインオブジェクト。
     /// </summary>
-    public sealed class SkillBgmSelectorTable
+    [NoAutoStaticsCleanup]
+    public sealed partial class SkillBgmSelectorTable
     {
         /// <summary>
         ///     原曲ラベルとスキルIDごとのラベル対応から対応表を生成する。
