@@ -6,13 +6,15 @@ using KillChord.Runtime.Utility.Diagnostics;
 using KillChord.Runtime.Utility.Persistent;
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.Application.InGame.Buff
 {
     /// <summary>
     ///     攻撃時に与えたダメージの一部を回復するライフスティールバフです。
     /// </summary>
-    public class LifeStealBuff : StatusEffectBase, IDamageDealtHandler
+    [NoAutoStaticsCleanup]
+    public partial class LifeStealBuff : StatusEffectBase, IDamageDealtHandler
     {
         /// <summary>
         ///     所有者・吸収率・1ヒットあたりの回復上限・持続時間・再付与時の扱いを指定して生成する。

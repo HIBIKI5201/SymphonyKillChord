@@ -2,13 +2,15 @@ using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.Utility.Identity;
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
 {
     /// <summary>
     ///     ID統一前の連番IDを現在のハッシュIDへ移行します。
     /// </summary>
-    internal static class LegacyDataIdMigration
+    [NoAutoStaticsCleanup]
+    internal static partial class LegacyDataIdMigration
     {
         private const string SKILL_CATEGORY = "Skill";
         private const string SKILL_NODE_CATEGORY = "SkillNode";

@@ -1,13 +1,15 @@
 using KillChord.Runtime.Application.InGame.StatusEffect;
 using KillChord.Runtime.Domain.InGame.Battle;
 using KillChord.Runtime.Domain.InGame.StatusEffect;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.Application.InGame.Buff
 {
     /// <summary>
     ///     一定時間、攻撃力を固定値だけ下げるデバフ。
     /// </summary>
-    public class AttackPowerReductionDebuff
+    [NoAutoStaticsCleanup]
+    public partial class AttackPowerReductionDebuff
         : StatusEffectBase, IAttackPowerModifier
     {
         /// <summary>

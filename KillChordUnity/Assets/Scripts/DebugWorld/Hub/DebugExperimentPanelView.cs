@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.DebugWorld.Hub
 {
@@ -11,7 +12,8 @@ namespace KillChord.DebugWorld.Hub
     ///     試遊でプランナーが、同じビルドで案の有無を比べるために使います。
     ///     オン・オフの案はチェックボックス、複数から1つ選ぶ案はプルダウン、数値はスライダーで切り替えます。
     /// </summary>
-    public sealed class DebugExperimentPanelView : IDisposable
+    [NoAutoStaticsCleanup]
+    public sealed partial class DebugExperimentPanelView : IDisposable
     {
         /// <summary>
         ///     ルート要素の右側に、改善案の切り替え欄を組み立てます。

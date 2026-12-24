@@ -8,6 +8,7 @@ using UnityEditor.Build.Profile;
 using UnityEditor.Overlays;
 using UnityEditor.Toolbars;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.Build
 {
@@ -15,7 +16,8 @@ namespace KillChord.Editor.Build
     ///     メインツールバーの再生ボタン隣に、アクティブなBuild Profileの切り替えを表示します。
     ///     Profile名の区切り文字 "_" をメニュー階層として扱い、「種別/モード/プラットフォーム」で選択できます。
     /// </summary>
-    internal static class BuildProfileToolbar
+    [NoAutoStaticsCleanup]
+    internal static partial class BuildProfileToolbar
     {
         /// <summary>
         ///     アクティブなBuild Profile名を表示し、切り替えメニューを開く要素を生成します。

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.Utility.Persistent
 {
@@ -9,7 +10,8 @@ namespace KillChord.Runtime.Utility.Persistent
     ///     各EventBus&lt;T&gt;の静的コンストラクタがここへリセット処理を登録し、
     ///     非ジェネリックな本クラスがまとめて呼び出す。
     /// </summary>
-    internal static class EventBusResetRegistry
+    [NoAutoStaticsCleanup]
+    internal static partial class EventBusResetRegistry
     {
         /// <summary>
         ///     EventBus&lt;T&gt;のリセット処理を登録する。

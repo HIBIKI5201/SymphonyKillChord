@@ -5,6 +5,7 @@ using UnityEditor.AddressableAssets;
 using UnityEditor.AddressableAssets.Settings;
 using UnityEngine;
 using UnityEngine.Serialization;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.SourceDataProvider.Core
 {
@@ -12,7 +13,8 @@ namespace KillChord.Editor.SourceDataProvider.Core
     ///     SourceDataProviderで参照するDataAsset設定とcollection設定を保持します。
     /// </summary>
     [FilePath("ProjectSettings/SourceDataProviderSettings.asset", FilePathAttribute.Location.ProjectFolder)]
-    internal sealed class SourceDataProviderSettings : ScriptableSingleton<SourceDataProviderSettings>
+    [NoAutoStaticsCleanup]
+    internal sealed partial class SourceDataProviderSettings : ScriptableSingleton<SourceDataProviderSettings>
     {
         /// <summary> 登録設定が保存されたときに通知します。 </summary>
         public static event Action OnChanged;

@@ -9,13 +9,15 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.View.OutGame.Title
 {
     /// <summary>
     ///     クレジット画面の View クラス。
     /// </summary>
-    public class CreditScreenView : ScreenViewBase, IMemberListApplicable, IThirdPartyNoticeListApplicable
+    [NoAutoStaticsCleanup]
+    public partial class CreditScreenView : ScreenViewBase, IMemberListApplicable, IThirdPartyNoticeListApplicable
     {
         /// <summary>
         ///    クレジット画面の View を初期化します。

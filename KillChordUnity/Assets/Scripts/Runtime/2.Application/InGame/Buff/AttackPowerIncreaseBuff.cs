@@ -1,13 +1,15 @@
 using KillChord.Runtime.Application.InGame.StatusEffect;
 using KillChord.Runtime.Domain.InGame.Battle;
 using KillChord.Runtime.Domain.InGame.StatusEffect;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.Application.InGame.Buff
 {
     /// <summary>
     ///     攻撃力を一定量増加させるバフです。
     /// </summary>
-    public class AttackPowerIncreaseBuff
+    [NoAutoStaticsCleanup]
+    public partial class AttackPowerIncreaseBuff
         : StatusEffectBase, IAttackPowerModifier
     {
         /// <summary>

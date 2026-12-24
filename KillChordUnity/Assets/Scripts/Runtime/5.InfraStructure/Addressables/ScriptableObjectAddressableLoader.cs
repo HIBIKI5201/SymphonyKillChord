@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityAddressables = UnityEngine.AddressableAssets.Addressables;
 using UnityEngine.ResourceManagement.AsyncOperations;
+using Unity.Scripting.LifecycleManagement;
 using Object = UnityEngine.Object;
 
 namespace KillChord.Runtime.InfraStructure.Addressables
@@ -16,7 +17,8 @@ namespace KillChord.Runtime.InfraStructure.Addressables
     ///         待機中のキャンセルはすぐに呼び出し元へ伝え、ほかの利用者が使っている共有ハンドルは解放しません。
     ///     </para>
     /// </summary>
-    public static class ScriptableObjectAddressableLoader
+    [NoAutoStaticsCleanup]
+    public static partial class ScriptableObjectAddressableLoader
     {
         /// <summary>
         ///     Addressables キーから ScriptableObject をロードします。

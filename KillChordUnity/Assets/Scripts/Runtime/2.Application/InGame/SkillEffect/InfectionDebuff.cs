@@ -4,13 +4,15 @@ using KillChord.Runtime.Domain.InGame.Character;
 using KillChord.Runtime.Domain.InGame.StatusEffect;
 using KillChord.Runtime.Utility.Persistent;
 using System;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.Application.InGame.SkillEffect
 {
     /// <summary>
     ///     伝染状態を表すステータス効果です。
     /// </summary>
-    internal class InfectionDebuff : StatusEffectBase, IDamageTakenHandler, IConsumableStatusEffect
+    [NoAutoStaticsCleanup]
+    internal partial class InfectionDebuff : StatusEffectBase, IDamageTakenHandler, IConsumableStatusEffect
     {
         /// <summary>
         ///     感染させた攻撃者・所属する感染グループ・再付与時の扱いを指定して生成する。

@@ -1,6 +1,7 @@
 using System;
 using System.Security.Cryptography;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
 {
@@ -9,7 +10,8 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
     ///     目的は覗き見防止であり、改ざん耐性は提供しない（鍵は端末ローカルにあるため）。
     ///     鍵は端末ごとに初回ランダム生成し、PlayerPrefsへ保存する。
     /// </summary>
-    internal static class SaveDataCrypto
+    [NoAutoStaticsCleanup]
+    internal static partial class SaveDataCrypto
     {
         /// <summary>
         ///     バイト列を暗号化する。

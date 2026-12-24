@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.SpecViewer
 {
@@ -13,7 +14,8 @@ namespace KillChord.Editor.SpecViewer
     ///     Markdown の解釈は Markdig に任せ、Notion 独自のタグ（ページへのメンション・改行・色）はその前に置き換える。
     ///     リンクは <c>link</c> タグにし、リンク先は渡されたリストに積んで、その添字をリンクIDにする。
     /// </summary>
-    public sealed class SpecInlineFormatter
+    [NoAutoStaticsCleanup]
+    public sealed partial class SpecInlineFormatter
     {
         /// <summary>
         ///     書式の変換器を生成する。

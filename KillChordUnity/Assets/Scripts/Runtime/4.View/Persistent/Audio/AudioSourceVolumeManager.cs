@@ -2,6 +2,7 @@ using KillChord.Runtime.Adaptor.Persistent.Music;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.View.Persistent.Audio
 {
@@ -9,7 +10,8 @@ namespace KillChord.Runtime.View.Persistent.Audio
     ///     登録された Source の音量を一括管理する共通実装クラス。
     /// </summary>
     /// <typeparam name="TSource"> 音量を適用する Source の型。 </typeparam>
-    public abstract class AudioSourceVolumeManager<TSource> : IVolumeManager
+    [NoAutoStaticsCleanup]
+    public abstract partial class AudioSourceVolumeManager<TSource> : IVolumeManager
         where TSource : MonoBehaviour, IVolumeApplicable
     {
         /// <summary>

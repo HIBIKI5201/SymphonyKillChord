@@ -1,10 +1,12 @@
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Unity.Scripting.LifecycleManagement;
 
 namespace DevelopProducts.ToonShader
 {
-    public class SilToonGUI : ShaderGUI
+    [NoAutoStaticsCleanup]
+    public partial class SilToonGUI : ShaderGUI
     {
         // Foldout states (static to persist across selections)
         static bool showBase = true;
@@ -21,7 +23,8 @@ namespace DevelopProducts.ToonShader
         static bool showFakeShadow = true;
         static bool showRenderState = false;
 
-        private static class Styles
+        [NoAutoStaticsCleanup]
+        private static partial class Styles
         {
             public static GUIStyle header = new GUIStyle("ShurikenModuleTitle")
             {

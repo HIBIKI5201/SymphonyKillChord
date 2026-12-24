@@ -33,7 +33,7 @@ namespace KillChord.Runtime.Composition.InGame.Mission
         ///     ログ出力時のコンテキストを指定して初期化します。
         /// </summary>
         /// <param name="context"> ログのコンテキストとなるコンポーネントです。 </param>
-        public MissionClassifierAssembler(Component context)
+        public MissionClassifierAssembler(UnityEngine.Component context)
         {
             _context = context;
         }
@@ -69,8 +69,7 @@ namespace KillChord.Runtime.Composition.InGame.Mission
             if (!missionDefinitionRepository.TryGetAsset(missionOverride.MissionId, out _))
             {
                 Debug.LogWarning(
-                    $"[{nameof(MissionClassifierAssembler)}] 指定されたミッションがミッションの一覧にないため、選ばれたミッションを遊びます。"
-                    + $" 指定されたMissionId: {missionOverride.MissionId.Value}",
+                    $"[{nameof(MissionClassifierAssembler)}] 指定されたミッションがミッションの一覧にないため、選ばれたミッションを遊びます。 指定されたMissionId: {missionOverride.MissionId.Value}",
                     _context);
                 return selectedMissionId;
             }
@@ -393,7 +392,7 @@ namespace KillChord.Runtime.Composition.InGame.Mission
             return false;
         }
 
-        private readonly Component _context;
+        private readonly UnityEngine.Component _context;
         private RhythmClockState _rhythmClockState;
         private IAttackActionClassifier _attackActionClassifier;
     }

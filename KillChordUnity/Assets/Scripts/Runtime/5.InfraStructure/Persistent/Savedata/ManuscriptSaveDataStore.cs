@@ -6,6 +6,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
 {
@@ -16,7 +17,8 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
     ///         保存に失敗した場合は、キャッシュのセーブデータを変更前の内容へ戻す。
     ///     </para>
     /// </summary>
-    public sealed class ManuscriptSaveDataStore : ISaveDataStore
+    [NoAutoStaticsCleanup]
+    public sealed partial class ManuscriptSaveDataStore : ISaveDataStore
     {
         /// <summary>
         ///     セーブデータを読み込む。読み込み済みの場合はキャッシュを返す。

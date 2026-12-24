@@ -1,4 +1,5 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.SourceDataProvider.Core
 {
@@ -7,7 +8,8 @@ namespace KillChord.Editor.SourceDataProvider.Core
     ///     CoreはWikiの型を直接知らず、このHubへ委譲することでCore→Wikiの一方向依存を保ちます。
     ///     実体（Planner Master Data windowを開いて実際にナビゲートする処理）はWiki側が起動時に登録します。
     /// </summary>
-    internal static class PlannerNavigationHub
+    [NoAutoStaticsCleanup]
+    internal static partial class PlannerNavigationHub
     {
         /// <summary>
         ///     指定DataAssetへジャンプする処理です。Wiki側が登録します。

@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using UnityEngine.UIElements;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.View.OutGame.Navigation
 {
@@ -22,7 +23,8 @@ namespace KillChord.Runtime.View.OutGame.Navigation
     ///         という静的な拡張メソッドから参照するため、状態は静的に持ちます。
     ///     </para>
     /// </summary>
-    public static class NavigationFocusVisibility
+    [NoAutoStaticsCleanup]
+    public static partial class NavigationFocusVisibility
     {
         /// <summary> コントローラー・キーボードによるナビゲーション操作中かです。falseの間はフォーカスを表示しません。 </summary>
         public static bool IsNavigationActive => _isNavigationActive;

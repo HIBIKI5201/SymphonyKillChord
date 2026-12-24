@@ -1,12 +1,14 @@
 using KillChord.Runtime.Domain.InGame.Battle;
 using KillChord.Runtime.Domain.InGame.StatusEffect;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.Application.InGame.StatusEffect
 {
     /// <summary>
     ///     被ダメージ増加のデバフ状態効果。
     /// </summary>
-    public class DamageTakenIncreaseDebuff : StatusEffectBase, IIncomingDamageModifier
+    [NoAutoStaticsCleanup]
+    public partial class DamageTakenIncreaseDebuff : StatusEffectBase, IIncomingDamageModifier
     {
         /// <summary>
         ///     被ダメージの増加率・持続時間・再付与時の扱いを指定して生成する。

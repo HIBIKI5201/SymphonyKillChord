@@ -3,6 +3,7 @@ using KillChord.Runtime.Application.InGame.Mission;
 using KillChord.Runtime.Application.Persistent.Experiment;
 using KillChord.Runtime.Domain.Persistent.Experiment;
 using SymphonyFramework.PartituraModule;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.Composition.InGame.Bootstrap
 {
@@ -13,7 +14,8 @@ namespace KillChord.Runtime.Composition.InGame.Bootstrap
     ///         各初期化モジュールは差し替えを自分で探さず、ここで決めた値だけを使います。
     ///     </para>
     /// </summary>
-    public sealed class InGamePlayConfiguration
+    [NoAutoStaticsCleanup]
+    public sealed partial class InGamePlayConfiguration
     {
         /// <summary>
         ///     プレイ構成を初期化します。

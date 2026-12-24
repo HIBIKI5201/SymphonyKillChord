@@ -1,3 +1,7 @@
+using KillChord.Runtime.Application.OutGame.StageSelect;
+using KillChord.Runtime.Domain.Player;
+using KillChord.Runtime.InfraStructure.Player;
+using KillChord.Runtime.View.InGame.Skill.SkillUI;
 using KillChord.Runtime.Adaptor.OutGame.StageSelect;
 using KillChord.Runtime.Domain.InGame.Skill;
 using KillChord.Runtime.Domain.OutGame.StageSelect;
@@ -176,8 +180,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             catch (InvalidOperationException exception)
             {
                 Debug.LogWarning(
-                    $"[{nameof(StageSelectNodeDisplayAssembler)}] 発動コマンドの配色設定の構築に失敗しました。"
-                        + $" 発動コマンド表示なしで続行します。{exception.Message}",
+                    $"[{nameof(StageSelectNodeDisplayAssembler)}] 発動コマンドの配色設定の構築に失敗しました。 発動コマンド表示なしで続行します。{exception.Message}",
                     _loggingContext);
                 return null;
             }

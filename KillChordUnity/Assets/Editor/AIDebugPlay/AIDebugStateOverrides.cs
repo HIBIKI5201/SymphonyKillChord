@@ -8,6 +8,7 @@ using SymphonyFramework.PartituraModule;
 using System;
 using UnityEditor;
 using static KillChord.Editor.AIDebugPlay.AIDebugJson;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.AIDebugPlay
 {
@@ -16,7 +17,8 @@ namespace KillChord.Editor.AIDebugPlay
     ///     付与した状態は現在のプレイヤーだけに効き、ステージの読み直しやPlayの終了で消える。
     /// </summary>
     [InitializeOnLoad]
-    internal static class AIDebugStateOverrides
+    [NoAutoStaticsCleanup]
+    internal static partial class AIDebugStateOverrides
     {
         /// <summary>
         ///     Play Modeの切り替わりの監視を始める。

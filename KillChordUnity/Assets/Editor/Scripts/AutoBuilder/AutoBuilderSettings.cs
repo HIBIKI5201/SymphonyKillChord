@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.Build.Profile;
 using UnityEngine.Serialization;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.AutoBuilder
 {
@@ -17,7 +18,8 @@ namespace KillChord.Editor.AutoBuilder
     /// <summary>
     ///     AutoBuilder のビルド出力先とビルドプロファイルを保持するプロジェクト設定。
     /// </summary>
-    public class AutoBuilderSettings : ScriptableSingleton<AutoBuilderSettings>
+    [NoAutoStaticsCleanup]
+    public partial class AutoBuilderSettings : ScriptableSingleton<AutoBuilderSettings>
     {
         [FormerlySerializedAs("MasterPath")]
         public string ReleaseMasterPath;
