@@ -2,6 +2,26 @@ https://hibiki5201.github.io/SymphonyKillChord/home/
 
 ## セットアップ
 
+### はじめて取るとき（役職に要るものだけ）
+
+Unity プロジェクトを除いた軽い形で取り、そのあと要るものだけを選んで入れる。Git 2.35 以降が要る。
+
+- Windows: PowerShell に次を貼る。取り終わると KillChord Conductor が開くので、「はじめの設定」で役職と入れるものを選ぶ。
+
+  ```powershell
+  irm https://raw.githubusercontent.com/HIBIKI5201/SymphonyKillChord/develop/KillChordConductor/Tools/Bootstrap/Get-SymphonyKillChord.ps1 | iex
+  ```
+
+- macOS / Linux: ターミナルに次を貼る。入れるものはその場で聞かれる。
+
+  ```bash
+  bash -c "$(curl -fsSL https://raw.githubusercontent.com/HIBIKI5201/SymphonyKillChord/develop/KillChordConductor/Tools/Bootstrap/Get-SymphonyKillChord.command)"
+  ```
+
+取り終わったフォルダは、GitHub Desktop・SourceTree・Fork などに「既存のリポジトリ」として足す。Unity を使う人は、Unity を入れたあとに下の手順1・3・4を行う。もうクローンしてある PC では使わない（`KillChordConductor.exe` の「モジュール」で外せる）。
+
+### すべてを取るとき（プログラマー・リードなど）
+
 1. Unity Hub で `KillChordUnity/ProjectSettings/ProjectVersion.txt` のバージョン（Android Build Support 付き）を入れる。
 2. リポジトリをクローンする。**フォルダ名は `SymphonyKillChord` のままにし、パスに日本語や空白を含めない。**（Unity と IDE はフォルダ名からソリューションを作るので、名前が違うと別名の `.slnx` ができる）
 3. リポジトリ直下のセットアップをダブルクリックする。
@@ -9,6 +29,7 @@ https://hibiki5201.github.io/SymphonyKillChord/home/
    - macOS: `Setup.command`（Finder でダブルクリックするとターミナルで開く。ターミナルからなら `./Setup.command`）。Linux はターミナルから `./Setup.command`
    - サブモジュールの取得と git の設定（`submodule.recurse` / `core.longpaths`）を行い、Unity のバージョンと Android Build Support を確かめる。
    - Unity CLI（`unity` コマンド）が無ければ、公式のスクリプトで入れる。AI エージェントが Unity を操作するのに使う（エディタの操作はプロジェクトの `com.unity.pipeline` 経由）。
+   - KillChord Conductor の「モジュール」で入れないと選んだものは取らない。Unity プロジェクトを入れていないときは、Unity の確認を飛ばす。
    - 直せない項目は、直し方を表示する。確認だけをするときは `Setup.bat -Check`（macOS / Linux は `./Setup.command -Check`）。
 4. Unity Hub で `KillChordUnity` フォルダをプロジェクトとして追加して開く。セットアップが済んでいないと、起動時に「プロジェクトのセットアップ」ウィンドウが出る。
 
@@ -25,7 +46,7 @@ Unity プロジェクトはリポジトリのルートから `KillChordUnity/` �
 
 | パス | リポジトリ | 中身 | 必須 |
 | --- | --- | --- | --- |
-| `KillChordUnity/Assets/AssetStoreTools` | [SymphonyKillChord_AssetStoreTools](https://github.com/HIBIKI5201/SymphonyKillChord_AssetStoreTools) | 外部アセットと NuGet パッケージ。無いとコンパイルエラーになる | 必須 |
+| `KillChordUnity/Assets/AssetStoreTools` | [SymphonyKillChord_AssetStoreTools](https://github.com/HIBIKI5201/SymphonyKillChord_AssetStoreTools) | 外部アセットと NuGet パッケージ。無いとコンパイルエラーになる | 必須（Unity を入れるとき） |
 | `Docs/NotionSpecifications` | [SymphonyKillChord_Specifications](https://github.com/HIBIKI5201/SymphonyKillChord_Specifications) | Notion のプロジェクト ドキュメントの写し。CI が3時間ごとに更新する。仕様書ビューア・仕様検索で使う | 任意（警告） |
 | `KillChordCRI` | [SymphonyKillChord_CriAtomCraft](https://github.com/HIBIKI5201/SymphonyKillChord_CriAtomCraft) | CRI Atom Craft のサウンドの元データ。サウンドを編集する人だけ使う | 任意（警告） |
 
