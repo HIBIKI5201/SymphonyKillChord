@@ -28,6 +28,8 @@ add_library(ConductorCore STATIC
     src/core/CliJson.cpp
     src/core/CommandLine.cpp
     src/core/HomeConfig.cpp
+    src/core/ModuleConfig.cpp
+    src/core/ModulePlan.cpp
     src/core/OutputText.cpp
     src/core/ProjectStatus.cpp
     src/core/RepositoryRoot.cpp
@@ -44,7 +46,7 @@ enable_testing()
 add_executable(ConductorCoreTests tests/CoreTests.cpp)
 target_link_libraries(ConductorCoreTests PRIVATE ConductorCore)
 add_test(NAME CoreTests COMMAND ConductorCoreTests ${CMAKE_CURRENT_SOURCE_DIR}/launcher-scripts.json ${CMAKE_CURRENT_SOURCE_DIR}/home.json
-    ${CMAKE_CURRENT_SOURCE_DIR}/../Secrets/secrets.example.json)
+    ${CMAKE_CURRENT_SOURCE_DIR}/../Secrets/secrets.example.json ${CMAKE_CURRENT_SOURCE_DIR}/modules.json)
 
 set(WINDOWS_DEFINITIONS UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00 NTDDI_VERSION=0x0A000006)
 
@@ -60,8 +62,10 @@ endif()
 
 # CLI。exe 名は conductor（Windows は conductor.exe）。
 add_executable(conductor
+    src/cli/CommandContext.cpp
     src/cli/Commands.cpp
     src/cli/Main.cpp
+    src/cli/ModuleCommands.cpp
     ${CLI_PLATFORM_SOURCE}
     $<$<BOOL:${WIN32}>:src/cli/conductor.rc>
 )
@@ -79,6 +83,14 @@ endif()
 add_test(NAME CliScriptsList COMMAND conductor scripts list --json --root ${CMAKE_CURRENT_SOURCE_DIR}/..)
 add_test(NAME CliHome COMMAND conductor home --json --role sound --root ${CMAKE_CURRENT_SOURCE_DIR}/..)
 add_test(NAME CliUnknownCommand COMMAND conductor nothing)
+add_test(NAME CliModulesPreset COMMAND conductor modules preset sound --json --root ${CMAKE_CURRENT_SOURCE_DIR}/..)
+
+# モジュールの出し入れは、使い捨てのリポジトリを作って動かす（このリポジトリには触らない）。
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND AND NOT CMAKE_CROSSCOMPILING)
+    add_test(NAME CliModulesApply COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tests/module_apply_test.py
+        $<TARGET_FILE:conductor> ${CMAKE_CURRENT_SOURCE_DIR})
+endif()
 set_tests_properties(CliUnknownCommand PROPERTIES WILL_FAIL TRUE)
 
 if(WIN32)

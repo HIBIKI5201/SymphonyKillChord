@@ -19,6 +19,7 @@ namespace skc::conductor
             { SETTING_CRI_APP, "CRI Atom Craft の exe の場所。空なら、よくある場所を探し、無ければプロジェクトのファイルを関連付けで開く" },
             { SETTING_DRIVE_FOLDER, "Google Drive（パソコン版）の SymphonyKillChord フォルダの場所。空なら G:\\マイドライブ などを探す" },
             { SETTING_UNITY_EDITOR, "Unity エディタ（Unity.exe）の場所。空なら Unity CLI か Unity Hub の場所を使う" },
+            { SETTING_WIZARD_DONE, "はじめの設定を済ませたか（true）。消すと、アプリを次に開いたときに、はじめの設定がもう一度出る" },
         };
         return KEYS;
     }

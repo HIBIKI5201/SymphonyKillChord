@@ -8,6 +8,7 @@
 
 #include <windows.h>
 #include <shellapi.h>
+#include <tlhelp32.h>
 
 #include <cstdlib>
 #include <cwctype>
@@ -106,9 +107,6 @@ namespace skc::conductor::cli
         /// <summary>
         ///     プロセスが終わるのを待ち、終了コードを返す。
         /// </summary>
-        /// <summary>出力を受けて動かすもの（git など）を待つ長さ（ミリ秒）。</summary>
-        constexpr DWORD CAPTURE_TIMEOUT_MS = 60000;
-
         int WaitExitCode(HANDLE process)
         {
             WaitForSingleObject(process, INFINITE);
@@ -171,7 +169,7 @@ namespace skc::conductor::cli
         return std::nullopt;
     }
 
-    CaptureResult RunAndCapture(const std::vector<std::string>& argv, const std::filesystem::path& workingDirectory)
+    CaptureResult RunAndCapture(const std::vector<std::string>& argv, const std::filesystem::path& workingDirectory, const CaptureOptions& options)
     {
         CaptureResult result;
         if (argv.empty()) { return result; }
@@ -209,7 +207,7 @@ namespace skc::conductor::cli
         startup.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
         startup.StartupInfo.hStdInput = nullDevice;
         startup.StartupInfo.hStdOutput = writePipe;
-        startup.StartupInfo.hStdError = nullDevice;
+        startup.StartupInfo.hStdError = options.MergesError ? writePipe : nullDevice;
         startup.lpAttributeList = hasAttributes ? attributes : nullptr;
 
         std::vector<std::string> arguments(argv.begin() + 1, argv.end());
@@ -242,19 +240,88 @@ namespace skc::conductor::cli
         CloseHandle(process.hThread);
 
         // パイプの終わりは待たず、子が終わるまで読む（孫が書く側を持ったままでも止まらない）。終わらなければ孫ごと止める。
-        bool isExited = win32::ReadPipesUntilExit(process.hProcess, { { readPipe, &result.Output } }, CAPTURE_TIMEOUT_MS);
+        bool isExited = win32::ReadPipesUntilExit(process.hProcess, { { readPipe, &result.Output } }, static_cast<DWORD>(options.TimeoutSeconds) * 1000);
         CloseHandle(readPipe);
         if (!isExited)
         {
             tree.Terminate(process.hProcess);
             CloseHandle(process.hProcess);
-            result.Error = argv[0] + " が " + std::to_string(CAPTURE_TIMEOUT_MS / 1000) + " 秒たっても終わらないので止めました。";
+            result.Error = argv[0] + " が " + std::to_string(options.TimeoutSeconds) + " 秒たっても終わらないので止めました。";
             return result;
         }
 
         result.IsStarted = true;
         result.ExitCode = WaitExitCode(process.hProcess);
         return result;
+    }
+
+    CaptureResult RunToStandardError(const std::vector<std::string>& argv, const std::filesystem::path& workingDirectory)
+    {
+        CaptureResult result;
+        std::optional<std::string> program = argv.empty() ? std::nullopt : FindOnPath(argv[0]);
+        if (!program.has_value())
+        {
+            result.Error = (argv.empty() ? std::string("プログラム") : argv[0]) + " が見つかりません（PATH にありません）。";
+            return result;
+        }
+
+        SECURITY_ATTRIBUTES inheritable{ sizeof(SECURITY_ATTRIBUTES), nullptr, TRUE };
+        HANDLE nullInput = CreateFileW(L"NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &inheritable, OPEN_EXISTING, 0, nullptr);
+        HANDLE error = GetStdHandle(STD_ERROR_HANDLE);
+        if (error != nullptr && error != INVALID_HANDLE_VALUE) { SetHandleInformation(error, HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT); }
+
+        STARTUPINFOW startup{};
+        startup.cb = sizeof(startup);
+        startup.dwFlags = STARTF_USESTDHANDLES;
+        startup.hStdInput = nullInput;
+        startup.hStdOutput = error;
+        startup.hStdError = error;
+
+        std::vector<std::string> arguments(argv.begin() + 1, argv.end());
+        std::wstring application = Utf8ToWide(*program);
+        std::wstring commandLine = L"\"" + application + L"\"";
+        if (!arguments.empty()) { commandLine += L" " + Utf8ToWide(JoinArguments(arguments)); }
+
+        std::wstring directory = workingDirectory.wstring();
+        PROCESS_INFORMATION process{};
+        BOOL isCreated = CreateProcessW(application.c_str(), commandLine.data(), nullptr, nullptr, TRUE, CREATE_UNICODE_ENVIRONMENT, nullptr,
+            directory.empty() ? nullptr : directory.c_str(), &startup, &process);
+        DWORD createError = GetLastError();
+        if (nullInput != INVALID_HANDLE_VALUE) { CloseHandle(nullInput); }
+
+        if (!isCreated)
+        {
+            result.Error = DescribeError(createError);
+            return result;
+        }
+
+        CloseHandle(process.hThread);
+        result.IsStarted = true;
+        result.ExitCode = WaitExitCode(process.hProcess);
+        return result;
+    }
+
+    void SetEnvironment(const std::string& name, const std::string& value)
+    {
+        SetEnvironmentVariableW(Utf8ToWide(name).c_str(), value.empty() ? nullptr : Utf8ToWide(value).c_str());
+    }
+
+    bool IsProcessRunning(const std::string& name)
+    {
+        HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        if (snapshot == INVALID_HANDLE_VALUE) { return false; }
+
+        std::wstring target = Utf8ToWide(name) + L".exe";
+        bool isFound = false;
+        PROCESSENTRY32W entry{};
+        entry.dwSize = sizeof(entry);
+        for (BOOL hasEntry = Process32FirstW(snapshot, &entry); hasEntry && !isFound; hasEntry = Process32NextW(snapshot, &entry))
+        {
+            isFound = lstrcmpiW(entry.szExeFile, target.c_str()) == 0;
+        }
+
+        CloseHandle(snapshot);
+        return isFound;
     }
 
     std::string ScriptPathForThisOs(const ScriptEntry& entry)

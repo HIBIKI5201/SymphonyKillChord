@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "access": {
+    "text": "非公開リポジトリの閲覧権限がありません。リードに GitHub のアカウント名を伝えて招待を頼み、届いた招待を承認してから、もう一度試してください。",
+    "url": "https://github.com/notifications?query=reason%3Ainvitation"
+  },
+  "modules": [
+    {
+      "id": "core",
+      "name": "共通基盤",
+      "kind": "core",
+      "description": "KillChord Conductor・ドキュメント・開発ツールなど。いつも入っていて、外せません。",
+      "audience": "全員"
+    },
+    {
+      "id": "unity",
+      "name": "Unity プロジェクト",
+      "kind": "directory",
+      "path": "KillChordUnity",
+      "submodules": ["KillChordUnity/Assets/AssetStoreTools"],
+      "description": "ゲーム本体の Unity プロジェクトと、有料アセットのサブモジュール（AssetStoreTools）。容量がいちばん大きい。",
+      "audience": "プログラマー・リード。ほかの役職は、Unity で確かめるときに入れる",
+      "recommendedRoles": ["programmer", "lead"],
+      "lockFile": "KillChordUnity/Temp/UnityLockfile"
+    },
+    {
+      "id": "cri",
+      "name": "CRI Atom Craft（サウンド）",
+      "kind": "submodule",
+      "path": "KillChordCRI",
+      "description": "サウンドの元データと CRI Atom Craft のプロジェクト。",
+      "audience": "サウンド",
+      "recommendedRoles": ["sound"],
+      "processes": ["CriAtomCraft"]
+    },
+    {
+      "id": "spec",
+      "name": "プロジェクト ドキュメントの写し",
+      "kind": "submodule",
+      "path": "Docs/NotionSpecifications",
+      "description": "Notion のプロジェクト ドキュメント（仕様）を、手元と AI で読むための写し。",
+      "audience": "全員",
+      "recommendedRoles": ["programmer", "planner", "designer", "sound", "lead"]
+    }
+  ]
+}

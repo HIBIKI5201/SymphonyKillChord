@@ -4,6 +4,8 @@
 #include "CliJson.h"
 #include "CommandLine.h"
 #include "HomeConfig.h"
+#include "ModuleConfig.h"
+#include "ModulePlan.h"
 #include "OutputText.h"
 #include "RepositoryRoot.h"
 #include "ProjectStatus.h"
@@ -476,6 +478,122 @@ namespace
             && read.IsSecretsFileValid && read.EmptySecretKeys == status.EmptySecretKeys, "秘密情報の状態の JSON を読める: " + error);
     }
 
+    const std::vector<RoleEntry> MODULE_ROLES = { { "programmer", "P" }, { "sound", "S" } };
+
+    ModuleConfig SampleModules()
+    {
+        return ParseModuleConfig(R"({"version":1,"access":{"text":"招待","url":"https://example.com/"},"modules":[
+            {"id":"core","name":"C","kind":"core"},
+            {"id":"unity","name":"U","kind":"directory","path":"KillChordUnity","submodules":["KillChordUnity/A"],"recommendedRoles":["programmer"]},
+            {"id":"cri","name":"R","kind":"submodule","path":"KillChordCRI","recommendedRoles":["sound"]}]})", MODULE_ROLES).Config;
+    }
+
+    void ParsesModuleConfig()
+    {
+        ModuleConfig config = SampleModules();
+        Expect(config.Modules.size() == 3 && config.AccessText == "招待", "モジュールの定義を読める");
+        if (config.Modules.size() != 3) { return; }
+
+        Expect(config.Find("cri")->Submodules == std::vector<std::string>{ "KillChordCRI" }, "submodule は、自分のパスを連動に入れる");
+        Expect(RecommendedModules(config, "sound") == std::vector<std::string>{ "core", "cri" }, "役職に勧めるものと core を返す");
+    }
+
+    void RejectsInvalidModuleConfigs()
+    {
+        for (const char* module : {
+                 R"({"id":"a","name":"A","kind":"directory","path":"../x"})",
+                 R"({"id":"a","name":"A","kind":"directory","path":"/x"})",
+                 R"({"id":"a","name":"A","kind":"directory","path":"C:\\x"})",
+                 R"({"id":"a","name":"A","kind":"submodule","path":".git/x"})",
+                 R"({"id":"a","name":"A","kind":"directory","path":"x/y"})",
+                 R"({"id":"a","name":"A","kind":"directory","path":"x","submodules":["y/z"]})",
+                 R"({"id":"a","name":"A","kind":"core","path":"x"})",
+                 R"({"id":"a","name":"A","kind":"submodule"})",
+                 R"({"id":"a","name":"A","kind":"other","path":"x"})",
+                 R"({"id":"a,b","name":"A","kind":"core"})",
+                 R"({"id":"a","name":"A","kind":"core","recommendedRoles":["nobody"]})",
+                 R"({"id":"a","name":"A","kind":"core"},{"id":"a","name":"A","kind":"core"})",
+                 R"({"id":"a","name":"A","kind":"submodule","path":"x"},{"id":"b","name":"B","kind":"submodule","path":"x"})" })
+        {
+            std::string text = std::string(R"({"version":1,"modules":[)") + module + "]}";
+            Expect(!ParseModuleConfig(text, MODULE_ROLES).IsSuccess(), std::string("誤った定義を断る: ") + module);
+        }
+
+        Expect(!ParseModuleConfig(R"({"version":2,"modules":[]})", MODULE_ROLES).IsSuccess(), "知らない版を断る");
+    }
+
+    void ValidatesModuleSelection()
+    {
+        ModuleConfig config = SampleModules();
+        Expect(ValidateModuleSelection(config, { "cri" }, { "unity" }).empty(), "正しい選択");
+        Expect(!ValidateModuleSelection(config, {}, { "core" }).empty(), "core は外せない");
+        Expect(!ValidateModuleSelection(config, { "x" }, {}).empty(), "知らない id");
+        Expect(!ValidateModuleSelection(config, { "cri" }, { "cri" }).empty(), "両方にある id");
+    }
+
+    void ReadsGitOutputForModules()
+    {
+        using namespace std::string_literals;
+        std::vector<SubmoduleDefinition> submodules = ParseGitmodulesList(
+            "submodule.Sound/a.b.path\nKillChordCRI\0submodule.Sound/a.b.url\n../X.git\0submodule.Sound/a.b.ignore\nall\0core.x\ny\0"s);
+        Expect(submodules.size() == 1 && submodules[0].Name == "Sound/a.b" && submodules[0].Path == "KillChordCRI"
+            && submodules[0].Url == "../X.git" && submodules[0].IsFollowingBranch, ".gitmodules の一覧を読む");
+
+        std::string status = "R  new name\0old name\0?? 新しい\0!! Library/\0 M a\0"s;
+        Expect(ParseStatusPaths(status, false) == std::vector<std::string>{ "new name", "新しい", "a" }, "変更のあるパス（名前の変更の元は数えない）");
+        Expect(ParseStatusPaths(status, true) == std::vector<std::string>{ "Library/" }, "無視しているパス");
+
+        Expect(IsGitVersionAtLeast("git version 2.47.1.windows.1", 2, 35), "新しい git");
+        Expect(IsGitVersionAtLeast("git version 3.0", 2, 35), "大きい版の git");
+        Expect(!IsGitVersionAtLeast("git version 2.25.1", 2, 35) && !IsGitVersionAtLeast("", 2, 35), "古い git・読めない版");
+        Expect(IsNetworkError("fatal: Could not resolve host: github.com") && !IsNetworkError("remote: Repository not found."), "通信の失敗と権限を分ける");
+    }
+
+    void ResolvesSubmoduleUrls()
+    {
+        ExpectEqual("https://github.com/o/X.git", ResolveSubmoduleUrl("https://github.com/o/main.git", "../X.git"), "https");
+        ExpectEqual("git@github.com:o/X.git", ResolveSubmoduleUrl("git@github.com:o/main.git", "../X.git"), "ssh");
+        ExpectEqual("git@host:X.git", ResolveSubmoduleUrl("git@host:main.git", "../X.git"), "/ の無い ssh");
+        ExpectEqual("https://github.com/X.git", ResolveSubmoduleUrl("https://github.com/o/main/", "../../X.git"), "2つ上");
+        ExpectEqual("https://e.com/X.git", ResolveSubmoduleUrl("https://github.com/o/main", "https://e.com/X.git"), "絶対の URL はそのまま");
+    }
+
+    void DecidesModuleStates()
+    {
+        ModuleConfig config = SampleModules();
+        std::vector<std::string> top = { ".github", "Docs", "KillChordConductor", "KillChordUnity" };
+        Expect(SelectConeDirectories(config, top, { "core" }) == std::vector<std::string>{ ".github", "Docs", "KillChordConductor" }, "モジュールでないフォルダは隠さない");
+        Expect(SelectConeDirectories(config, top, { "core", "unity" }) == top, "入れていれば出す");
+        Expect(IsInCone({ "Docs" }, "Docs/a") && !IsInCone({ "KillChordUnity/Assets" }, "KillChordUnity") && !IsInCone({ "Doc" }, "Docs"), "Cone に入っているか");
+
+        ModuleState state;
+        ExpectEqual("not_installed", DecideModuleStateName(state, false), "入っていない");
+        ExpectEqual("access_denied", DecideModuleStateName(state, true), "権限が無い");
+        state.IsInstalled = true;
+        ExpectEqual("installed", DecideModuleStateName(state, false), "入っている");
+        state.Changes = { "a" };
+        ExpectEqual("dirty", DecideModuleStateName(state, false), "変更がある");
+        state.MissingSubmodules = { "b" };
+        ExpectEqual("incomplete", DecideModuleStateName(state, false), "一部だけ");
+    }
+
+    void ReadsListOptions()
+    {
+        CliArgs args = ParseCliArgs({ "modules", "apply", "--enable", "unity", "cri,spec", "--disable=a,b", "--yes" });
+        Expect(args.Error.empty() && args.List("enable") == std::vector<std::string>{ "unity", "cri", "spec" }, "空白と , で区切る");
+        Expect(args.List("disable") == std::vector<std::string>{ "a", "b" } && args.Has("yes") && args.Positionals.size() == 2, "= の書き方と、次のオプションで終わること");
+        Expect(!ParseCliArgs({ "--enable", "--yes" }).Error.empty() && !ParseCliArgs({ "--enable=" }).Error.empty(), "値が無ければ失敗");
+    }
+
+    void RepositoryModuleConfigIsValid(const std::filesystem::path& configPath, const std::filesystem::path& homePath, const std::filesystem::path& modulesPath)
+    {
+        ScriptConfigResult scripts = ParseScriptConfig(ReadFile(configPath));
+        HomeConfigResult home = ParseHomeConfig(ReadFile(homePath), scripts.Config);
+        ModuleConfigResult modules = ParseModuleConfig(ReadFile(modulesPath), home.Config.Roles);
+        Expect(modules.IsSuccess(), "リポジトリの modules.json が読める: " + modules.Error);
+        Expect(modules.Config.Find("core") != nullptr, "リポジトリの modules.json に core がある");
+    }
+
     void RepositorySecretsExampleIsValid(const std::filesystem::path& examplePath)
     {
         std::string text = ReadFile(examplePath);
@@ -521,6 +639,13 @@ int main(int argc, char** argv)
         { "BuildsActionCommands", BuildsActionCommands },
         { "ReadsUnityRevision", ReadsUnityRevision },
         { "ChecksSecretsWithoutValues", ChecksSecretsWithoutValues },
+        { "ParsesModuleConfig", ParsesModuleConfig },
+        { "RejectsInvalidModuleConfigs", RejectsInvalidModuleConfigs },
+        { "ValidatesModuleSelection", ValidatesModuleSelection },
+        { "ReadsGitOutputForModules", ReadsGitOutputForModules },
+        { "ResolvesSubmoduleUrls", ResolvesSubmoduleUrls },
+        { "DecidesModuleStates", DecidesModuleStates },
+        { "ReadsListOptions", ReadsListOptions },
     };
 
     for (const auto& [name, test] : tests)
@@ -545,6 +670,12 @@ int main(int argc, char** argv)
     {
         std::cout << "RepositorySecretsExampleIsValid\n";
         RepositorySecretsExampleIsValid(argv[3]);
+    }
+
+    if (argc > 4)
+    {
+        std::cout << "RepositoryModuleConfigIsValid\n";
+        RepositoryModuleConfigIsValid(argv[1], argv[2], argv[4]);
     }
 
     std::cout << (g_failures == 0 ? "すべて成功" : "失敗あり: " + std::to_string(g_failures) + " 件") << "\n";
