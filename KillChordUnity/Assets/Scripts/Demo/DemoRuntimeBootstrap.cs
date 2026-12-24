@@ -23,6 +23,7 @@ using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.SceneManagement;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Demo
 {
@@ -30,7 +31,8 @@ namespace KillChord.Demo
     ///     体験版セッションを常駐させ、二つのタイマーと専用終了遷移を制御します。
     /// </summary>
     [AddComponentMenu("KillChord/Demo/Common/DemoRuntimeBootstrap")]
-    public sealed class DemoRuntimeBootstrap : MonoBehaviour
+    [NoAutoStaticsCleanup]
+    public sealed partial class DemoRuntimeBootstrap : MonoBehaviour
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()

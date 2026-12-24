@@ -4,6 +4,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Profiling;
 using static KillChord.Editor.AIDebugPlay.AIDebugJson;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Editor.AIDebugPlay
 {
@@ -11,7 +12,8 @@ namespace KillChord.Editor.AIDebugPlay
     ///     有限時間のEditor観測を行い、エラーとフレーム進行・メモリを記録する。
     /// </summary>
     [InitializeOnLoad]
-    public static class AIDebugQaMonitor
+    [NoAutoStaticsCleanup]
+    public static partial class AIDebugQaMonitor
     {
         /// <summary>
         ///     Editor終了時の観測解除を登録する。
