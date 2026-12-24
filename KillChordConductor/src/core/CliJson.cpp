@@ -4,6 +4,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include <algorithm>
+
 namespace skc::conductor
 {
     namespace
@@ -33,6 +35,17 @@ namespace skc::conductor
         {
             auto it = node.find(key);
             return it != node.end() && it->is_string() ? it->get<std::string>() : std::string();
+        }
+
+        /// <summary>JSON に入れるファイル・コミットの数の上限（件数は別に入れる）。</summary>
+        constexpr std::size_t MAX_LISTED_ITEMS = 200;
+
+        /// <summary>
+        ///     先頭の MAX_LISTED_ITEMS 件を返す。
+        /// </summary>
+        std::vector<std::string> FirstItems(const std::vector<std::string>& items)
+        {
+            return std::vector<std::string>(items.begin(), items.begin() + static_cast<std::ptrdiff_t>(std::min(items.size(), MAX_LISTED_ITEMS)));
         }
 
         /// <summary>
@@ -285,6 +298,71 @@ namespace skc::conductor
                 status.EmptySecretKeys = secrets->value("emptyKeys", std::vector<std::string>());
             }
         });
+    }
+
+    std::string ModuleListToJson(const ModuleConfig& config, const std::vector<ModuleState>& states, const GitTools& tools)
+    {
+        Json list = Json::array();
+        for (std::size_t i = 0; i < config.Modules.size() && i < states.size(); ++i)
+        {
+            const ModuleEntry& entry = config.Modules[i];
+            const ModuleState& state = states[i];
+            list.push_back({
+                { "id", entry.Id },
+                { "name", entry.Name },
+                { "description", entry.Description },
+                { "audience", entry.Audience },
+                { "kind", ModuleKindName(entry.Kind) },
+                { "path", entry.Path },
+                { "submodules", entry.Submodules },
+                { "recommendedRoles", entry.RecommendedRoles },
+                { "state", state.State },
+                { "isInstalled", state.IsInstalled },
+                { "hasLocalChanges", !state.Changes.empty() },
+                { "changeCount", state.Changes.size() },
+                { "changes", FirstItems(state.Changes) },
+                { "missingSubmodules", state.MissingSubmodules },
+                { "hasCache", state.HasCache },
+                { "error", state.Error },
+            });
+        }
+
+        // ファイル名が UTF-8 でないことがあるので、読めないバイトは置き換える。
+        return Json{
+            { "git", { { "version", tools.Version }, { "supportsSparse", tools.SupportsSparse }, { "hasLfs", tools.HasLfs } } },
+            { "access", { { "text", config.AccessText }, { "url", config.AccessUrl } } },
+            { "modules", list },
+        }.dump(2, ' ', false, Json::error_handler_t::replace);
+    }
+
+    std::string ModulePresetToJson(const std::string& role, const std::vector<std::string>& modules)
+    {
+        return Json{ { "role", role }, { "modules", modules } }.dump(2);
+    }
+
+    std::string ModuleApplyResultToJson(const ModuleApplyResult& result)
+    {
+        Json blockers = Json::array();
+        for (const ModuleBlocker& blocker : result.Blockers)
+        {
+            blockers.push_back({
+                { "module", blocker.ModuleId },
+                { "kind", blocker.Kind },
+                { "message", blocker.Message },
+                { "itemCount", blocker.Items.size() },
+                { "items", FirstItems(blocker.Items) },
+            });
+        }
+
+        return Json{
+            { "dryRun", result.IsDryRun },
+            { "success", result.IsSuccess },
+            { "enabled", result.Enabled },
+            { "disabled", result.Disabled },
+            { "blockers", blockers },
+            { "commands", result.Commands },
+            { "notes", result.Notes },
+        }.dump(2, ' ', false, Json::error_handler_t::replace);
     }
 
     std::string FormatScriptRunCommand(const std::string& scriptId, std::size_t presetIndex)

@@ -126,7 +126,7 @@ namespace skc::conductor::cli
         return std::nullopt;
     }
 
-    CaptureResult RunAndCapture(const std::vector<std::string>& argv, const std::filesystem::path& workingDirectory)
+    CaptureResult RunAndCapture(const std::vector<std::string>& argv, const std::filesystem::path& workingDirectory, const CaptureOptions& options)
     {
         CaptureResult result;
         if (argv.empty()) { return result; }
@@ -161,8 +161,13 @@ namespace skc::conductor::cli
             dup2(pipeEnds[1], STDOUT_FILENO);
             close(pipeEnds[0]);
             close(pipeEnds[1]);
-            FILE* devNull = std::freopen("/dev/null", "w", stderr);
-            (void)devNull;
+            if (options.MergesError) { dup2(STDOUT_FILENO, STDERR_FILENO); }
+            else
+            {
+                FILE* devNull = std::freopen("/dev/null", "w", stderr);
+                (void)devNull;
+            }
+
             if (!workingDirectory.empty() && chdir(workingDirectory.c_str()) != 0) { _exit(127); }
 
             std::vector<char*> childArgv = ToArgv(args);
@@ -185,6 +190,54 @@ namespace skc::conductor::cli
         result.IsStarted = true;
         result.ExitCode = ToExitCode(status);
         return result;
+    }
+
+    CaptureResult RunToStandardError(const std::vector<std::string>& argv, const std::filesystem::path& workingDirectory)
+    {
+        CaptureResult result;
+        std::optional<std::string> program = argv.empty() ? std::nullopt : FindOnPath(argv[0]);
+        if (!program.has_value())
+        {
+            result.Error = (argv.empty() ? std::string("プログラム") : argv[0]) + " が見つかりません（PATH にありません）。";
+            return result;
+        }
+
+        std::vector<std::string> args = argv;
+        args[0] = *program;
+        pid_t child = fork();
+        if (child < 0)
+        {
+            result.Error = std::strerror(errno);
+            return result;
+        }
+
+        if (child == 0)
+        {
+            FILE* devNull = std::freopen("/dev/null", "r", stdin);
+            (void)devNull;
+            dup2(STDERR_FILENO, STDOUT_FILENO);
+            if (!workingDirectory.empty() && chdir(workingDirectory.c_str()) != 0) { _exit(127); }
+
+            std::vector<char*> childArgv = ToArgv(args);
+            execv(childArgv[0], childArgv.data());
+            _exit(127);
+        }
+
+        result.IsStarted = true;
+        result.ExitCode = WaitChild(child);
+        return result;
+    }
+
+    void SetEnvironment(const std::string& name, const std::string& value)
+    {
+        if (value.empty()) { unsetenv(name.c_str()); }
+        else { setenv(name.c_str(), value.c_str(), 1); }
+    }
+
+    bool IsProcessRunning(const std::string& name)
+    {
+        (void)name;
+        return false;
     }
 
     std::string ScriptPathForThisOs(const ScriptEntry& entry)

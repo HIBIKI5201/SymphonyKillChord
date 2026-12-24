@@ -3,8 +3,10 @@
 #include "Actions.h"
 #include "CliArgs.h"
 #include "CliJson.h"
+#include "CommandContext.h"
 #include "ExitCodes.h"
 #include "HomeConfig.h"
+#include "ModuleCommands.h"
 #include "Platform.h"
 #include "ProjectStatus.h"
 #include "RepositoryRoot.h"
@@ -13,7 +15,6 @@
 #include "Settings.h"
 
 #include <algorithm>
-#include <fstream>
 #include <optional>
 #include <sstream>
 
@@ -21,9 +22,6 @@ namespace skc::conductor::cli
 {
     namespace
     {
-        /// <summary>ホーム画面の登録ファイル（リポジトリのルートから）。</summary>
-        constexpr const char* HOME_CONFIG_RELATIVE_PATH = "KillChordConductor/home.json";
-
         /// <summary>使い方。</summary>
         constexpr const char* USAGE = R"(conductor — SymphonyKillChord のプロジェクト管理（KillChord Conductor の CLI）
 
@@ -33,6 +31,12 @@ namespace skc::conductor::cli
   conductor scripts list [--json]                 登録したスクリプトと引数の組
   conductor scripts run <id> [--preset <名前か番号>] [--mode console|capture] [--yes] [--hold]
                                                   スクリプトを動かす（終了コードはスクリプトのもの）
+  conductor modules list [--check-access] [--json]
+                                                  モジュール（Unity・CRI など）と、この PC に入っているか
+  conductor modules preset <役職> [--json]          役職に勧めるモジュール
+  conductor modules apply [--enable <id...>] [--disable <id...>] [--purge-cache] [--dry-run] [--yes] [--json]
+                                                  モジュールを入れる・外す（手元の変更があれば、何もせずに止まる）
+  conductor modules access                        権限が無いときの案内（届いた招待のページ）を開く
   conductor unity open                            このプロジェクトを Unity で開く（Unity CLI → エディタの順に探す）
   conductor unity install                         この版の Unity を Unity Hub で入れる画面を開く
   conductor unity menu <メニューのパス>             開いている Unity のメニューを動かす（Unity CLI を使う）
@@ -57,161 +61,6 @@ namespace skc::conductor::cli
 
 終了コード: 0 成功、1 失敗、2 使い方の誤り、3 前提が足りない、4 取り消した。
 )";
-
-        /// <summary>
-        ///     ファイルを丸ごと読む。先頭の BOM は外す。
-        /// </summary>
-        bool ReadAllText(const std::filesystem::path& path, std::string& text)
-        {
-            std::ifstream stream(path, std::ios::binary);
-            if (!stream) { return false; }
-
-            std::ostringstream buffer;
-            buffer << stream.rdbuf();
-            text = buffer.str();
-            if (text.rfind("\xEF\xBB\xBF", 0) == 0) { text.erase(0, 3); }
-
-            return true;
-        }
-
-        /// <summary>
-        ///     エラーを1行出して、終了コードを返す。
-        /// </summary>
-        int Fail(int exitCode, const std::string& message)
-        {
-            WriteError("conductor: " + message + "\n");
-            return exitCode;
-        }
-
-        /// <summary>
-        ///     コマンドを動かすのに要るもの（リポジトリ・登録）を読んだもの。
-        /// </summary>
-        struct Context
-        {
-            /// <summary>引数。</summary>
-            CliArgs Args;
-
-            /// <summary>リポジトリのルート。</summary>
-            std::filesystem::path Root;
-
-            /// <summary>スクリプトの登録。</summary>
-            ScriptConfig Scripts;
-        };
-
-        /// <summary>
-        ///     リポジトリのルートを決める。
-        /// </summary>
-        std::optional<std::filesystem::path> ResolveRoot(const CliArgs& args)
-        {
-            std::string explicitRoot = args.Value("root");
-            if (!explicitRoot.empty())
-            {
-                std::filesystem::path root = Utf8ToPath(explicitRoot);
-                std::error_code error;
-                if (std::filesystem::is_regular_file(root / SCRIPT_CONFIG_RELATIVE_PATH, error)) { return root; }
-
-                return std::nullopt;
-            }
-
-            std::optional<std::filesystem::path> root = FindRepositoryRoot(std::filesystem::current_path());
-            if (!root.has_value()) { root = FindRepositoryRoot(ExecutableDirectory()); }
-
-            return root;
-        }
-
-        /// <summary>
-        ///     リポジトリとスクリプトの登録を読む。
-        /// </summary>
-        int LoadContext(Context& context)
-        {
-            std::optional<std::filesystem::path> root = ResolveRoot(context.Args);
-            if (!root.has_value())
-            {
-                return Fail(EXIT_PRECONDITION, std::string("リポジトリが見つかりません。リポジトリの中で動かすか、--root で指定してください（")
-                    + SCRIPT_CONFIG_RELATIVE_PATH + " のあるフォルダを探しています）。");
-            }
-
-            context.Root = *root;
-            std::string text;
-            if (!ReadAllText(context.Root / SCRIPT_CONFIG_RELATIVE_PATH, text))
-            {
-                return Fail(EXIT_FAILED, std::string("登録ファイルを開けません: ") + SCRIPT_CONFIG_RELATIVE_PATH);
-            }
-
-            ScriptConfigResult result = ParseScriptConfig(text);
-            if (!result.IsSuccess())
-            {
-                return Fail(EXIT_FAILED, std::string(SCRIPT_CONFIG_RELATIVE_PATH) + " の書き方に誤りがあります: " + result.Error);
-            }
-
-            context.Scripts = std::move(result.Config);
-            return EXIT_OK;
-        }
-
-        /// <summary>
-        ///     ホーム画面の登録を読む。
-        /// </summary>
-        int LoadHome(const Context& context, HomeConfig& home)
-        {
-            std::string text;
-            if (!ReadAllText(context.Root / HOME_CONFIG_RELATIVE_PATH, text))
-            {
-                return Fail(EXIT_FAILED, std::string("ホーム画面の登録ファイルを開けません: ") + HOME_CONFIG_RELATIVE_PATH);
-            }
-
-            HomeConfigResult result = ParseHomeConfig(text, context.Scripts);
-            if (!result.IsSuccess())
-            {
-                return Fail(EXIT_FAILED, std::string(HOME_CONFIG_RELATIVE_PATH) + " の書き方に誤りがあります: " + result.Error);
-            }
-
-            home = std::move(result.Config);
-            return EXIT_OK;
-        }
-
-        /// <summary>
-        ///     この PC だけの設定を読む。ファイルが無ければ空の設定。
-        /// </summary>
-        int LoadSettings(Settings& settings)
-        {
-            std::filesystem::path path = SettingsFilePath();
-            std::string text;
-            if (path.empty() || !ReadAllText(path, text))
-            {
-                settings = Settings();
-                return EXIT_OK;
-            }
-
-            std::string error;
-            settings = ParseSettings(text, error);
-            if (!error.empty()) { return Fail(EXIT_FAILED, error + "（" + PathToUtf8(path) + "）"); }
-
-            return EXIT_OK;
-        }
-
-        /// <summary>
-        ///     設定を書く（いったん別名で書いてから置き換える）。
-        /// </summary>
-        int SaveSettings(const Settings& settings)
-        {
-            std::filesystem::path path = SettingsFilePath();
-            if (path.empty()) { return Fail(EXIT_PRECONDITION, "設定ファイルの場所を決められません（LOCALAPPDATA・HOME がありません）。"); }
-
-            std::error_code error;
-            std::filesystem::create_directories(path.parent_path(), error);
-            std::filesystem::path temporary = path;
-            temporary += ".tmp";
-            {
-                std::ofstream stream(temporary, std::ios::binary | std::ios::trunc);
-                stream << SerializeSettings(settings);
-                if (!stream) { return Fail(EXIT_FAILED, "設定ファイルを書けません: " + PathToUtf8(temporary)); }
-            }
-
-            std::filesystem::rename(temporary, path, error);
-            if (error) { return Fail(EXIT_FAILED, "設定ファイルを書けません: " + PathToUtf8(path) + "（" + error.message() + "）"); }
-
-            return EXIT_OK;
-        }
 
         /// <summary>
         ///     スクリプトのファイルがこの PC にあるかを返す。
@@ -263,18 +112,6 @@ namespace skc::conductor::cli
 
             WriteOut(text.empty() ? "登録されたスクリプトはありません。\n" : text.substr(1));
             return EXIT_OK;
-        }
-
-        /// <summary>
-        ///     確認の文を出し、y で答えたかを返す。
-        /// </summary>
-        bool AskYesNo(const std::string& message)
-        {
-            WriteError(message + "\n[y/N] ");
-            std::string answer;
-            if (!ReadLine(answer)) { return false; }
-
-            return answer == "y" || answer == "Y" || answer == "yes";
         }
 
         /// <summary>
@@ -377,15 +214,6 @@ namespace skc::conductor::cli
 
             WriteOut(text);
             return EXIT_OK;
-        }
-
-        /// <summary>
-        ///     ファイルがあるかを返す（例外を出さない）。
-        /// </summary>
-        bool IsFile(const std::filesystem::path& path)
-        {
-            std::error_code error;
-            return !path.empty() && std::filesystem::is_regular_file(path, error);
         }
 
         /// <summary>
@@ -913,7 +741,7 @@ namespace skc::conductor::cli
             return EXIT_OK;
         }
 
-        bool needsRepository = command == "scripts" || command == "home" || command == "status" || command == "unity" ||
+        bool needsRepository = command == "scripts" || command == "modules" || command == "home" || command == "status" || command == "unity" ||
             command == "cri" || command == "assets" || command == "docs" || command == "repo" ||
             (command == "config" && context.Args.Positional(1) == "set" && context.Args.Positional(2) == SETTING_ROLE);
         if (needsRepository)
@@ -930,6 +758,7 @@ namespace skc::conductor::cli
             return Fail(EXIT_USAGE, "scripts のあとは list か run です。");
         }
 
+        if (command == "modules") { return Modules(context); }
         if (command == "home") { return Home(context); }
         if (command == "status") { return Status(context); }
         if (command == "config") { return Config(context); }

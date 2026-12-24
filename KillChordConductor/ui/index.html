@@ -29,6 +29,7 @@
         <button class="nav-item" data-page="home"><span class="icon" data-icon="home"></span><span>ホーム</span></button>
         <button class="nav-item" data-page="tools"><span class="icon" data-icon="grid"></span><span>すべての操作</span></button>
         <button class="nav-item" data-page="runs"><span class="icon" data-icon="history"></span><span>実行の記録</span><span class="nav-badge" id="runs-badge" hidden></span></button>
+        <button class="nav-item" data-page="modules"><span class="icon" data-icon="puzzle"></span><span>モジュール</span></button>
         <button class="nav-item" data-page="settings"><span class="icon" data-icon="settings"></span><span>設定</span></button>
       </nav>
 
@@ -39,12 +40,14 @@
   </div>
 
   <section class="drawer" id="drawer" aria-label="実行の出力" hidden></section>
+  <div class="wizard-backdrop" id="wizard" hidden></div>
   <div class="palette-backdrop" id="palette" hidden></div>
   <div class="modal-backdrop" id="modal" hidden></div>
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
   <script src="icons.js"></script>
   <script src="dev-mock.js"></script>
+  <script src="modules.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
