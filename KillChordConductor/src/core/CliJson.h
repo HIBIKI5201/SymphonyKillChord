@@ -94,8 +94,9 @@ namespace skc::conductor
     /// </summary>
     /// <param name="config">モジュールの定義。</param>
     /// <param name="states">今の状態（定義と同じ順）。</param>
+    /// <param name="tools">git の道具の状態。</param>
     /// <returns>JSON の本文。</returns>
-    std::string ModuleListToJson(const ModuleConfig& config, const std::vector<ModuleState>& states);
+    std::string ModuleListToJson(const ModuleConfig& config, const std::vector<ModuleState>& states, const GitTools& tools);
 
     /// <summary>
     ///     役職に勧めるモジュールを JSON にする（--json の出力）。

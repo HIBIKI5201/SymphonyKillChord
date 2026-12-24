@@ -54,6 +54,21 @@ namespace skc::conductor
     };
 
     /// <summary>
+    ///     モジュールの出し入れに使う git の道具の状態。
+    /// </summary>
+    struct GitTools
+    {
+        /// <summary>git --version の出力。無ければ空。</summary>
+        std::string Version;
+
+        /// <summary>フォルダのモジュールを外せる版か。</summary>
+        bool SupportsSparse = false;
+
+        /// <summary>Git LFS が入っているか。</summary>
+        bool HasLfs = false;
+    };
+
+    /// <summary>
     ///     モジュールを外せない・入れられない理由1つ分。
     /// </summary>
     struct ModuleBlocker

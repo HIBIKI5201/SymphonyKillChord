@@ -300,7 +300,7 @@ namespace skc::conductor
         });
     }
 
-    std::string ModuleListToJson(const ModuleConfig& config, const std::vector<ModuleState>& states)
+    std::string ModuleListToJson(const ModuleConfig& config, const std::vector<ModuleState>& states, const GitTools& tools)
     {
         Json list = Json::array();
         for (std::size_t i = 0; i < config.Modules.size() && i < states.size(); ++i)
@@ -328,8 +328,11 @@ namespace skc::conductor
         }
 
         // ファイル名が UTF-8 でないことがあるので、読めないバイトは置き換える。
-        return Json{ { "access", { { "text", config.AccessText }, { "url", config.AccessUrl } } }, { "modules", list } }
-            .dump(2, ' ', false, Json::error_handler_t::replace);
+        return Json{
+            { "git", { { "version", tools.Version }, { "supportsSparse", tools.SupportsSparse }, { "hasLfs", tools.HasLfs } } },
+            { "access", { { "text", config.AccessText }, { "url", config.AccessUrl } } },
+            { "modules", list },
+        }.dump(2, ' ', false, Json::error_handler_t::replace);
     }
 
     std::string ModulePresetToJson(const std::string& role, const std::vector<std::string>& modules)
