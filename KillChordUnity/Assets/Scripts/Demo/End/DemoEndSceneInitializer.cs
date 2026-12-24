@@ -4,6 +4,7 @@ using KillChord.Runtime.Utility.Collections;
 using KillChord.Runtime.Utility.Constant;
 using SymphonyFramework.AttaccaModule;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -131,7 +132,7 @@ namespace KillChord.Demo.End
         /// </summary>
         /// <param name="cancellationToken"> キャンセル用のトークンです。 </param>
         /// <returns> 読み込みに成功した場合はtrueです。 </returns>
-        private async Awaitable<bool> TryLoadBackgroundSceneAsync(
+        private async UniTask<bool> TryLoadBackgroundSceneAsync(
             System.Threading.CancellationToken cancellationToken)
         {
             string backgroundSceneName = _config.BackgroundSceneName;
@@ -176,7 +177,7 @@ namespace KillChord.Demo.End
                     return true;
                 }
 
-                await Awaitable.NextFrameAsync(cancellationToken);
+                await UniTask.NextFrame(cancellationToken);
             }
 
             Debug.LogError(

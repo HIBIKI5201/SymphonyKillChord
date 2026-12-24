@@ -18,6 +18,7 @@ using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.View.OutGame.StageSelect;
 using SymphonyFramework.ManuscriptModule;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
 using UnityEngine;
@@ -111,7 +112,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
         /// <summary> ステージツリー定義をロードします。 </summary>
         /// <param name="cancellationToken"> キャンセルトークンです。 </param>
         /// <returns> 成功した場合はtrue。 </returns>
-        public override async Awaitable<bool> ResourceLoadAsync(CancellationToken cancellationToken)
+        public override async UniTask<bool> ResourceLoadAsync(CancellationToken cancellationToken)
         {
             // 初期化の中断とこのモジュールの破棄の、どちらでもロードを止める。
             using CancellationTokenSource linkedCts = CreateLinkedCancellationTokenSource(cancellationToken);

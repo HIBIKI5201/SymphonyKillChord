@@ -14,6 +14,7 @@ namespace KillChord.Training.Editor
         private const string MENU_ROOT = "KillChord/Training/";
         private const string SANDBOX_SCENE_PATH = "Assets/Training/Scenes/TrainingSandbox.unity";
         private const string BASICS_SCENES_DIR = "Assets/Training/Scenes/Basics/";
+        private const string CAPSTONE_SCENE_PATH = "Assets/Training/Scenes/Capstone/TowerDefenseCapstone.unity";
 
         /// <summary>
         ///     研修サンドボックスシーンを開く。
@@ -22,6 +23,15 @@ namespace KillChord.Training.Editor
         private static void OpenTrainingSandboxScene()
         {
             OpenTrainingScene(SANDBOX_SCENE_PATH);
+        }
+
+        /// <summary>
+        ///     最終実践課題（タワーディフェンス）のスターターのシーンを開く。
+        /// </summary>
+        [MenuItem(MENU_ROOT + "Open Capstone Scene")]
+        private static void OpenCapstoneScene()
+        {
+            OpenTrainingScene(CAPSTONE_SCENE_PATH);
         }
 
         [MenuItem(MENU_ROOT + "Basics/Open Ch01 MonoBehaviour Scene")]

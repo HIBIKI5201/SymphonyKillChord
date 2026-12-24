@@ -7,6 +7,7 @@ using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using KillChord.Runtime.View.Persistent.Music;
 using KillChord.Runtime.View.Persistent.Voice;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
 using UnityEngine;
@@ -28,7 +29,7 @@ namespace KillChord.Runtime.Composition.Persistent.Music
         /// <summary>
         ///     保存済みの音量設定を読み込む。
         /// </summary>
-        public override async Awaitable<bool> ResourceLoadAsync(CancellationToken cancellationToken)
+        public override async UniTask<bool> ResourceLoadAsync(CancellationToken cancellationToken)
         {
             _audioSettingsRepository = new AudioSettingsRepository();
             _audioSettingsService = new AudioSettingsService(_audioSettingsRepository);

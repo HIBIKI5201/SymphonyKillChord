@@ -1,5 +1,6 @@
 using LitMotion;
 using LitMotion.Extensions;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
 using TMPro;
@@ -26,8 +27,8 @@ namespace KillChord.Demo.End
         /// </summary>
         /// <param name="duration"> フェードインにかける秒数です。 </param>
         /// <param name="cancellationToken"> キャンセル用のトークンです。 </param>
-        /// <returns> フェードイン完了まで待機するAwaitableです。 </returns>
-        public async Awaitable ShowEndUiAsync(
+        /// <returns> フェードイン完了まで待機するUniTaskです。 </returns>
+        public async UniTask ShowEndUiAsync(
             float duration,
             CancellationToken cancellationToken)
         {

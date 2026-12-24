@@ -1,6 +1,7 @@
 using KillChord.Runtime.Application.Persistent.Savedata;
 using KillChord.Runtime.Composition.Persistent.Bootstrap;
 using KillChord.Runtime.InfraStructure.Persistent.Savedata;
+using Cysharp.Threading.Tasks;
 using System.Threading;
 using UnityEngine;
 
@@ -23,7 +24,7 @@ namespace KillChord.Runtime.Composition.Persistent.Savedata
         /// </summary>
         /// <param name="cancellationToken"> キャンセルトークン。 </param>
         /// <returns> 成功した場合はtrue。 </returns>
-        public override async Awaitable<bool> ResourceLoadAsync(CancellationToken cancellationToken)
+        public override async UniTask<bool> ResourceLoadAsync(CancellationToken cancellationToken)
         {
             ISaveDataStore saveDataStore = new ManuscriptSaveDataStore();
             await saveDataStore.LoadAsync(cancellationToken);

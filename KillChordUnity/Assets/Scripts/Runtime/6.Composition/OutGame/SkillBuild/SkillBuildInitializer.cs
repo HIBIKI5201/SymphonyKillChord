@@ -23,6 +23,7 @@ using KillChord.Runtime.View.OutGame.SkillBuild;
 using KillChord.Runtime.View.Persistent.Localization;
 using SymphonyFramework.ManuscriptModule;
 using SymphonyFramework.PartituraModule;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -109,7 +110,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
         /// </summary>
         /// <param name="cancellationToken"> キャンセルトークンです。 </param>
         /// <returns> 成功した場合はtrue。 </returns>
-        public override async Awaitable<bool> ResourceLoadAsync(CancellationToken cancellationToken)
+        public override async UniTask<bool> ResourceLoadAsync(CancellationToken cancellationToken)
         {
             // 初期化の中断とこのモジュールの破棄の、どちらでもロードを止める。
             using CancellationTokenSource linkedCts = CreateLinkedCancellationTokenSource(cancellationToken);
@@ -474,7 +475,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
         ///     入手済みスキル一覧を再取得して画面へ反映します。
         /// </summary>
         /// <param name="resetsDetailToDefault"> 更新後に装備スロット1を既定表示する場合は true。 </param>
-        private async Awaitable RefreshOwnedSkillsAsync(bool resetsDetailToDefault)
+        private async UniTask RefreshOwnedSkillsAsync(bool resetsDetailToDefault)
         {
             try
             {
