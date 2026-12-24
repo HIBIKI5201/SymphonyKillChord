@@ -83,5 +83,7 @@
     }
   ],
   "ignored": [
+    { "path": "KillChordConductor/Tools/Bootstrap/Get-SymphonyKillChord.bat", "reason": "クローンする前に単体で動かすもので、アプリからは使わない" },
+    { "path": "KillChordConductor/Tools/Bootstrap/Get-SymphonyKillChord.command", "reason": "クローンする前に単体で動かすもので、アプリからは使わない" }
   ]
 }

@@ -95,6 +95,17 @@
 
 定義の正本は [modules.json](modules.json)。`kind` は `core`（外せない）・`directory`（`path` はルート直下のフォルダ。中のサブモジュールを `submodules` に書くと一緒に出し入れする）・`submodule`。`recommendedRoles` が役職の勧め、`lockFile`・`processes` が「開いているので外せない」と見分けるもの。
 
+### はじめての取得（Tools/Bootstrap）
+
+クローンの前に単体で動かすスクリプト。使う人向けの手順はルートの [README](../README.md) にある。
+
+- `Get-SymphonyKillChord.ps1`（入口は `irm … | iex` か `.bat`）と `Get-SymphonyKillChord.command`（macOS / Linux）。同じ手順にそろえる。
+- Partial Clone（`--filter=blob:none`）で履歴だけを取り、Sparse Checkout で `KillChordUnity` 以外を出す。サブモジュールは取らない。
+- 途中で止まったら、もう一度動かすと続きから始める（印は git の設定 `killchord.bootstrapIncomplete`）。それ以外で、もうフォルダがあるときは何も変えずに止まる。
+- 画面が無い macOS / Linux では、入れるモジュールをスクリプトが聞き、設定の `modules` に残してから `Setup-Project.sh` を動かす。
+- `Setup.bat`・`Setup.command` は設定の `modules` を読み、選んでいないサブモジュールを取らない。設定が無ければ、すべて取る。選択はこの PC で1つなので、同じ PC に2つ目のクローンを作っても同じ選択になる。Unity だけは、フォルダが実際にあるかで見分ける。
+- URL は develop を指すので、develop に入るまでは動かない。
+
 ### 管理者の権限について
 
 アプリは通常の権限で動く（管理者で開かない）。管理者で動かすと、そこから動かしたスクリプトもすべて管理者になり、次の害が出る。

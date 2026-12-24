@@ -6,11 +6,13 @@
 # - git の設定（submodule.recurse / core.longpaths）
 # - サブモジュールの取得（閲覧権限が無ければ招待を頼むよう案内する）
 #   project-setup.json の RequiredSubmodules にあるものだけ必須。ほかは取れなくても警告に留める
+#   KillChord Conductor の「モジュール」で選んでいないものは取らない（まだ選んでいなければ、すべて取る）
 # - Unity エディタのバージョンと Android Build Support
 # - Unity CLI（unity コマンド。無ければ公式のスクリプトで入れる）
 # - 構成変更（2026-11-30。Unity プロジェクトを KillChordUnity/ へ移した）前の場所に残った
 #   Library などの生成物・サブモジュールの作業フォルダ・ビルド成果物を、新しい場所へ移す
 # - 秘密情報を前の場所（KillChordUnity/UserSettings/KillChord・SinfoniaOperator）から Secrets/secrets.json へ移す
+# Unity プロジェクトを入れていない（KillChordUnity が無い）ときは、Unity についての確認・移行・記録を飛ばす。
 # 必須の項目がすべて通ったら、KillChordUnity/UserSettings/KillChord/ProjectSetupState.json に記録する。
 # Unity はこの記録を起動時に読み、無ければ警告ウィンドウを出す。
 # 手順を増やしたら project-setup.json の SetupVersion を上げ、両方のスクリプトに足す。
@@ -109,6 +111,30 @@ for key in submodule.recurse core.longpaths; do
     fi
 done
 
+# --- 選んだモジュール ------------------------------------------------------
+# 何を入れるかは KillChord Conductor の「モジュール」（conductor modules）で選び、この PC の設定に残る。
+# 選んだことが無ければ空（すべて取る）。選択はこの PC で1つなので、Unity は設定ではなく、実際にあるかで見分ける。
+HAS_UNITY=0
+if [ -f "$UNITY_PROJECT/ProjectSettings/ProjectVersion.txt" ]; then HAS_UNITY=1; fi
+CONDUCTOR_SETTINGS="${KILLCHORD_CONDUCTOR_SETTINGS:-${XDG_CONFIG_HOME:-$HOME/.config}/killchord-conductor/settings.json}"
+SELECTED_MODULES=''
+if [ -f "$CONDUCTOR_SETTINGS" ]; then
+    SELECTED_MODULES="$(sed -n 's/.*"modules"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$CONDUCTOR_SETTINGS" | head -n 1)"
+fi
+# サブモジュールのパスから、modules.json のモジュールの id を探す（id が path より前にある書き方の専用）。
+module_id_of_submodule() {
+    awk -F'"' -v wanted="$1" '$2 == "id" { id = $4 } $2 == "path" && $4 == wanted { print id; exit }' "$REPO_ROOT/KillChordConductor/modules.json"
+}
+is_submodule_wanted() {
+    local id
+    case "$1" in KillChordUnity/*) [ "$HAS_UNITY" -eq 1 ]; return ;; esac
+    [ -n "$SELECTED_MODULES" ] || return 0
+    id="$(module_id_of_submodule "$1")"
+    [ -n "$id" ] || return 0
+    case ",$SELECTED_MODULES," in *",$id,"*) return 0 ;; esac
+    return 1
+}
+
 # --- サブモジュール --------------------------------------------------------
 # git が認証を尋ねられるよう標準入力は空けておき、一覧は別の記述子（3）から読む。
 SUBMODULE_LINES="$(git_in_repo config -f .gitmodules --get-regexp '^submodule\..*\.path$')"
@@ -131,6 +157,10 @@ while read -r key path <&3; do
     full_path="$REPO_ROOT/$path"
     if [ -n "$status" ] && [ "${status:0:1}" != '-' ] && [ -d "$full_path" ] && [ -n "$(ls -A "$full_path" 2> /dev/null)" ]; then
         add_result "サブモジュール $path" 'OK' '取得済みです。'
+        continue
+    fi
+    if ! is_submodule_wanted "$path"; then
+        add_result "サブモジュール $path" 'Info' '入れないと選んだので、取りません（KillChord Conductor の「モジュール」で変えられます）。'
         continue
     fi
     if [ "$CHECK" -eq 1 ]; then
@@ -228,6 +258,8 @@ contains_word() {
 leftovers="$(legacy_leftovers)"
 if [ -z "$leftovers" ]; then
     add_result '構成変更の移行' 'OK' '古い場所に残っているものはありません。'
+elif [ "$HAS_UNITY" -eq 0 ]; then
+    add_result '構成変更の移行' 'Info' "古い場所に残っていますが（$leftovers）、移す先の Unity プロジェクトを入れていないので、何もしません。"
 elif [ "$CHECK" -eq 1 ]; then
     add_result '構成変更の移行' 'Error' "古い場所に残っています（$leftovers）。Unity を閉じて Setup.command を実行すると、移して片付けます。"
 elif [ -e "$REPO_ROOT/Temp/UnityLockfile" ] || [ -e "$UNITY_PROJECT/Temp/UnityLockfile" ]; then
@@ -339,102 +371,106 @@ else
     fi
 fi
 
-# --- Unity エディタ --------------------------------------------------------
-VERSION_FILE="$UNITY_PROJECT/ProjectSettings/ProjectVersion.txt"
-UNITY_VERSION="$(sed -n 's/^m_EditorVersion:[[:space:]]*\([^[:space:]]*\).*/\1/p' "$VERSION_FILE")"
-UNITY_REVISION="$(sed -n 's/^m_EditorVersionWithRevision:[[:space:]]*[^[:space:]]*[[:space:]]*(\([[:alnum:]]*\)).*/\1/p' "$VERSION_FILE")"
-HUB_INSTALL_URI="unityhub://$UNITY_VERSION/$UNITY_REVISION"
+if [ "$HAS_UNITY" -eq 1 ]; then
+    # --- Unity エディタ --------------------------------------------------------
+    VERSION_FILE="$UNITY_PROJECT/ProjectSettings/ProjectVersion.txt"
+    UNITY_VERSION="$(sed -n 's/^m_EditorVersion:[[:space:]]*\([^[:space:]]*\).*/\1/p' "$VERSION_FILE")"
+    UNITY_REVISION="$(sed -n 's/^m_EditorVersionWithRevision:[[:space:]]*[^[:space:]]*[[:space:]]*(\([[:alnum:]]*\)).*/\1/p' "$VERSION_FILE")"
+    HUB_INSTALL_URI="unityhub://$UNITY_VERSION/$UNITY_REVISION"
 
-# Unity Hub の既定のインストール先（.github/unity-paths.json の editorRoots。CI と同じ）と、
-# Hub で変更したインストール先を探す。unity-paths.json を読めないときは固定のパスを使う。
-# macOS: <ルート>/<版>/Unity.app と <ルート>/<版>/PlaybackEngines
-# Linux: <ルート>/<版>/Editor/Unity と <ルート>/<版>/Editor/Data/PlaybackEngines
-UNITY_PATHS_FILE="$REPO_ROOT/.github/unity-paths.json"
+    # Unity Hub の既定のインストール先（.github/unity-paths.json の editorRoots。CI と同じ）と、
+    # Hub で変更したインストール先を探す。unity-paths.json を読めないときは固定のパスを使う。
+    # macOS: <ルート>/<版>/Unity.app と <ルート>/<版>/PlaybackEngines
+    # Linux: <ルート>/<版>/Editor/Unity と <ルート>/<版>/Editor/Data/PlaybackEngines
+    UNITY_PATHS_FILE="$REPO_ROOT/.github/unity-paths.json"
 
-# unity-paths.json から、指定した OS の editorRoots を1行に1つずつ出す（1要素1行で書かれた単純なファイル専用）。
-unity_editor_roots() {
-    [ -f "$UNITY_PATHS_FILE" ] || return 0
-    awk -v os="\"$1\"" '
-        index($0, os) { in_os = 1 }
-        in_os && /"editorRoots"/ { in_roots = 1; next }
-        in_roots && /\]/ { exit }
-        in_roots && match($0, /"[^"]*"/) { print substr($0, RSTART + 1, RLENGTH - 2) }
-    ' "$UNITY_PATHS_FILE"
-}
+    # unity-paths.json から、指定した OS の editorRoots を1行に1つずつ出す（1要素1行で書かれた単純なファイル専用）。
+    unity_editor_roots() {
+        [ -f "$UNITY_PATHS_FILE" ] || return 0
+        awk -v os="\"$1\"" '
+            index($0, os) { in_os = 1 }
+            in_os && /"editorRoots"/ { in_roots = 1; next }
+            in_roots && /\]/ { exit }
+            in_roots && match($0, /"[^"]*"/) { print substr($0, RSTART + 1, RLENGTH - 2) }
+        ' "$UNITY_PATHS_FILE"
+    }
 
-if [ "$(uname -s)" = 'Darwin' ]; then
-    UNITY_PATHS_OS='macOS'
-    DEFAULT_EDITOR_ROOTS=("$HOME/Applications/Unity/Hub/Editor" '/Applications/Unity/Hub/Editor')
-    SECONDARY_PATH_FILE="$HOME/Library/Application Support/UnityHub/secondaryInstallPath.json"
-    EDITOR_EXECUTABLE='Unity.app'
-    ANDROID_PLAYER='PlaybackEngines/AndroidPlayer'
-else
-    UNITY_PATHS_OS='Linux'
-    DEFAULT_EDITOR_ROOTS=("$HOME/Unity/Hub/Editor")
-    SECONDARY_PATH_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/UnityHub/secondaryInstallPath.json"
-    EDITOR_EXECUTABLE='Editor/Unity'
-    ANDROID_PLAYER='Editor/Data/PlaybackEngines/AndroidPlayer'
-fi
-EDITOR_ROOTS=()
-while IFS= read -r root; do
-    case "$root" in
-        '~') root="$HOME" ;;
-        '~/'*) root="$HOME/${root#\~/}" ;;
-    esac
-    if [ -n "$root" ]; then EDITOR_ROOTS+=("$root"); fi
-done < <(unity_editor_roots "$UNITY_PATHS_OS")
-if [ "${#EDITOR_ROOTS[@]}" -eq 0 ]; then EDITOR_ROOTS=("${DEFAULT_EDITOR_ROOTS[@]}"); fi
-if [ -f "$SECONDARY_PATH_FILE" ]; then
-    # 中身は JSON の文字列1つ（例: "/Volumes/Data/Unity"）。
-    secondary="$(sed -e 's/^[[:space:]]*"//' -e 's/"[[:space:]]*$//' "$SECONDARY_PATH_FILE")"
-    if [ -n "$secondary" ]; then EDITOR_ROOTS+=("$secondary"); fi
-fi
-EDITOR_PATH=''
-for root in "${EDITOR_ROOTS[@]}"; do
-    if [ -e "$root/$UNITY_VERSION/$EDITOR_EXECUTABLE" ]; then
-        EDITOR_PATH="$root/$UNITY_VERSION"
-        break
-    fi
-done
-
-if [ -z "$EDITOR_PATH" ]; then
-    searched="$(printf '%s, ' "${EDITOR_ROOTS[@]}")"
-    add_result "Unity $UNITY_VERSION" 'Error' "インストールされていません（探した場所: ${searched%, }）。Unity Hub で $HUB_INSTALL_URI を開き、Android Build Support を付けて入れてください。"
-else
-    add_result "Unity $UNITY_VERSION" 'OK' "$EDITOR_PATH"
-    # ビルドターゲットが Android なので、ビルドしない役職でも無いとプロジェクトを開いたときに警告が出る。
-    if [ -d "$EDITOR_PATH/$ANDROID_PLAYER" ]; then
-        add_result 'Android Build Support' 'OK' '入っています。'
+    if [ "$(uname -s)" = 'Darwin' ]; then
+        UNITY_PATHS_OS='macOS'
+        DEFAULT_EDITOR_ROOTS=("$HOME/Applications/Unity/Hub/Editor" '/Applications/Unity/Hub/Editor')
+        SECONDARY_PATH_FILE="$HOME/Library/Application Support/UnityHub/secondaryInstallPath.json"
+        EDITOR_EXECUTABLE='Unity.app'
+        ANDROID_PLAYER='PlaybackEngines/AndroidPlayer'
     else
-        add_result 'Android Build Support' 'Error' "入っていません。Unity Hub の「インストール」で $UNITY_VERSION の歯車 →「モジュールを加える」から入れてください。"
+        UNITY_PATHS_OS='Linux'
+        DEFAULT_EDITOR_ROOTS=("$HOME/Unity/Hub/Editor")
+        SECONDARY_PATH_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/UnityHub/secondaryInstallPath.json"
+        EDITOR_EXECUTABLE='Editor/Unity'
+        ANDROID_PLAYER='Editor/Data/PlaybackEngines/AndroidPlayer'
     fi
-fi
-
-# --- Unity CLI --------------------------------------------------------------
-# AI エージェントが Unity を操作するのに使う（エディタの操作は com.unity.pipeline 経由）。
-# 公式のインストールスクリプトで、ユーザーのフォルダ（macOS: ~/.unity/bin、Linux: ~/.local/bin）に入る。
-find_unity_cli() {
-    command -v unity 2> /dev/null && return 0
-    for candidate in "$HOME/.unity/bin/unity" "$HOME/.local/bin/unity"; do
-        if [ -x "$candidate" ]; then echo "$candidate"; return 0; fi
-    done
-    return 1
-}
-if UNITY_CLI="$(find_unity_cli)"; then
-    add_result 'Unity CLI' 'OK' "$("$UNITY_CLI" --version 2> /dev/null)"
-elif [ "$CHECK" -eq 1 ]; then
-    add_result 'Unity CLI' 'Error' '入っていません。'
-else
-    echo '  Unity CLI を入れています...'
-    if curl -fsSL 'https://public-cdn.cloud.unity3d.com/hub/prod/cli/install.sh' | bash; then
-        if UNITY_CLI="$(find_unity_cli)"; then
-            add_result 'Unity CLI' 'Fixed' "$("$UNITY_CLI" --version 2> /dev/null) を入れました。新しく開いたターミナルから unity コマンドを使えます。"
-        else
-            add_result 'Unity CLI' 'Error' '入れましたが unity コマンドが見つかりません。ターミナルを開き直してから、もう一度実行してください。'
+    EDITOR_ROOTS=()
+    while IFS= read -r root; do
+        case "$root" in
+            '~') root="$HOME" ;;
+            '~/'*) root="$HOME/${root#\~/}" ;;
+        esac
+        if [ -n "$root" ]; then EDITOR_ROOTS+=("$root"); fi
+    done < <(unity_editor_roots "$UNITY_PATHS_OS")
+    if [ "${#EDITOR_ROOTS[@]}" -eq 0 ]; then EDITOR_ROOTS=("${DEFAULT_EDITOR_ROOTS[@]}"); fi
+    if [ -f "$SECONDARY_PATH_FILE" ]; then
+        # 中身は JSON の文字列1つ（例: "/Volumes/Data/Unity"）。
+        secondary="$(sed -e 's/^[[:space:]]*"//' -e 's/"[[:space:]]*$//' "$SECONDARY_PATH_FILE")"
+        if [ -n "$secondary" ]; then EDITOR_ROOTS+=("$secondary"); fi
+    fi
+    EDITOR_PATH=''
+    for root in "${EDITOR_ROOTS[@]}"; do
+        if [ -e "$root/$UNITY_VERSION/$EDITOR_EXECUTABLE" ]; then
+            EDITOR_PATH="$root/$UNITY_VERSION"
+            break
         fi
+    done
+
+    if [ -z "$EDITOR_PATH" ]; then
+        searched="$(printf '%s, ' "${EDITOR_ROOTS[@]}")"
+        add_result "Unity $UNITY_VERSION" 'Error' "インストールされていません（探した場所: ${searched%, }）。Unity Hub で $HUB_INSTALL_URI を開き、Android Build Support を付けて入れてください。"
     else
-        add_result 'Unity CLI' 'Error' '入れられませんでした。ネットワークを確かめて、もう一度実行してください。'
+        add_result "Unity $UNITY_VERSION" 'OK' "$EDITOR_PATH"
+        # ビルドターゲットが Android なので、ビルドしない役職でも無いとプロジェクトを開いたときに警告が出る。
+        if [ -d "$EDITOR_PATH/$ANDROID_PLAYER" ]; then
+            add_result 'Android Build Support' 'OK' '入っています。'
+        else
+            add_result 'Android Build Support' 'Error' "入っていません。Unity Hub の「インストール」で $UNITY_VERSION の歯車 →「モジュールを加える」から入れてください。"
+        fi
     fi
+
+    # --- Unity CLI --------------------------------------------------------------
+    # AI エージェントが Unity を操作するのに使う（エディタの操作は com.unity.pipeline 経由）。
+    # 公式のインストールスクリプトで、ユーザーのフォルダ（macOS: ~/.unity/bin、Linux: ~/.local/bin）に入る。
+    find_unity_cli() {
+        command -v unity 2> /dev/null && return 0
+        for candidate in "$HOME/.unity/bin/unity" "$HOME/.local/bin/unity"; do
+            if [ -x "$candidate" ]; then echo "$candidate"; return 0; fi
+        done
+        return 1
+    }
+    if UNITY_CLI="$(find_unity_cli)"; then
+        add_result 'Unity CLI' 'OK' "$("$UNITY_CLI" --version 2> /dev/null)"
+    elif [ "$CHECK" -eq 1 ]; then
+        add_result 'Unity CLI' 'Error' '入っていません。'
+    else
+        echo '  Unity CLI を入れています...'
+        if curl -fsSL 'https://public-cdn.cloud.unity3d.com/hub/prod/cli/install.sh' | bash; then
+            if UNITY_CLI="$(find_unity_cli)"; then
+                add_result 'Unity CLI' 'Fixed' "$("$UNITY_CLI" --version 2> /dev/null) を入れました。新しく開いたターミナルから unity コマンドを使えます。"
+            else
+                add_result 'Unity CLI' 'Error' '入れましたが unity コマンドが見つかりません。ターミナルを開き直してから、もう一度実行してください。'
+            fi
+        else
+            add_result 'Unity CLI' 'Error' '入れられませんでした。ネットワークを確かめて、もう一度実行してください。'
+        fi
+    fi
+else
+    add_result 'Unity プロジェクト' 'Info' '入れていないので、Unity の確認を飛ばします（入れたあとに、もう一度実行してください）。'
 fi
 
 # --- 役職によって必要なもの ------------------------------------------------
@@ -454,6 +490,11 @@ echo
 if [ "$ERROR_COUNT" -gt 0 ]; then
     echo "未完了の必須項目が $ERROR_COUNT 件あります。上の [Error] の案内に従って直し、もう一度実行してください。"
     exit 1
+fi
+
+if [ "$HAS_UNITY" -eq 0 ]; then
+    echo 'セットアップは完了しています。Unity プロジェクトは入れていません。'
+    exit 0
 fi
 
 if [ "$CHECK" -eq 0 ]; then

@@ -90,6 +90,7 @@ find_package(Python3 COMPONENTS Interpreter)
 if(Python3_Interpreter_FOUND AND NOT CMAKE_CROSSCOMPILING)
     add_test(NAME CliModulesApply COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tests/module_apply_test.py
         $<TARGET_FILE:conductor> ${CMAKE_CURRENT_SOURCE_DIR})
+    add_test(NAME Bootstrap COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tests/bootstrap_test.py ${CMAKE_CURRENT_SOURCE_DIR})
 endif()
 set_tests_properties(CliUnknownCommand PROPERTIES WILL_FAIL TRUE)
 
