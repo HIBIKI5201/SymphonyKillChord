@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.Composition.OutGame.Tutorial
 {
@@ -15,7 +16,8 @@ namespace KillChord.Runtime.Composition.OutGame.Tutorial
     ///     研究・改造・作戦の各画面を初めて開いたときに、画面の使い方を案内します。
     ///     順番は決めず、開いた画面の案内だけを一度出します。研究画面では最初のノードの解放を促します。
     /// </summary>
-    public sealed class OutGameScreenGuideRunner : IDisposable
+    [NoAutoStaticsCleanup]
+    public sealed partial class OutGameScreenGuideRunner : IDisposable
     {
         /// <summary>
         ///     案内に使うセーブデータと、案内を出す画面を受け取ります。

@@ -69,8 +69,7 @@ namespace KillChord.Runtime.Composition.InGame.Mission
             if (!missionDefinitionRepository.TryGetAsset(missionOverride.MissionId, out _))
             {
                 Debug.LogWarning(
-                    $"[{nameof(MissionClassifierAssembler)}] 指定されたミッションがミッションの一覧にないため、選ばれたミッションを遊びます。"
-                    + $" 指定されたMissionId: {missionOverride.MissionId.Value}",
+                    $"[{nameof(MissionClassifierAssembler)}] 指定されたミッションがミッションの一覧にないため、選ばれたミッションを遊びます。 指定されたMissionId: {missionOverride.MissionId.Value}",
                     _context);
                 return selectedMissionId;
             }

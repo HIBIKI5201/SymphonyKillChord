@@ -11,6 +11,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Unity.Scripting.LifecycleManagement;
 
 namespace KillChord.Runtime.Composition.OutGame.Tutorial
 {
@@ -18,7 +19,8 @@ namespace KillChord.Runtime.Composition.OutGame.Tutorial
     ///     アウトゲームチュートリアルの開始条件を判定し、実行ライフサイクルを管理します。
     /// </summary>
     [AddComponentMenu("KillChord/Initializer/Tutorial/OutGameTutorialInitializer")]
-    public sealed class OutGameTutorialInitializer : OutGameInitializationModuleBase
+    [NoAutoStaticsCleanup]
+    public sealed partial class OutGameTutorialInitializer : OutGameInitializationModuleBase
     {
         /// <summary> モジュール名です。 </summary>
         public override string ModuleName => nameof(OutGameTutorialInitializer);
