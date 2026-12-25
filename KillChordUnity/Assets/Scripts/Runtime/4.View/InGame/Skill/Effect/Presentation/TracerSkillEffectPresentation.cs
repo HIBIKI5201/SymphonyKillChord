@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using KillChord.Runtime.Adaptor.InGame.Skill.Effect;
 using System.Threading;
 using UnityEngine;
@@ -52,8 +53,8 @@ namespace KillChord.Runtime.View.InGame.Skill.Effect.Presentation
         /// </summary>
         /// <param name="context"> エフェクトの参照点です。 </param>
         /// <param name="cancellationToken"> 再生を中断するためのキャンセルトークンです。 </param>
-        /// <returns> 再生完了を待機するAwaitableです。 </returns>
-        protected override async Awaitable OnPlayAsync(SkillEffectContext context, CancellationToken cancellationToken)
+        /// <returns> 再生完了を待機するUniTaskです。 </returns>
+        protected override async UniTask OnPlayAsync(SkillEffectContext context, CancellationToken cancellationToken)
         {
             if (_lineRenderer == null)
             {
@@ -65,7 +66,10 @@ namespace KillChord.Runtime.View.InGame.Skill.Effect.Presentation
             float playbackSpeed = context.PlaybackSpeed;
             if (_delaySeconds > 0f)
             {
-                await Awaitable.WaitForSecondsAsync(_delaySeconds / playbackSpeed, cancellationToken);
+                await UniTask.WaitForSeconds(
+                    _delaySeconds / playbackSpeed,
+                    cancellationToken: cancellationToken,
+                    cancelImmediately: true);
             }
 
             // 発射の瞬間に始点と終点を確定させる。
@@ -76,7 +80,10 @@ namespace KillChord.Runtime.View.InGame.Skill.Effect.Presentation
             _lineRenderer.SetPosition(1, ResolveEndPosition(startPosition, context));
             _lineRenderer.enabled = true;
 
-            await Awaitable.WaitForSecondsAsync(_visibleSeconds / playbackSpeed, cancellationToken);
+            await UniTask.WaitForSeconds(
+                _visibleSeconds / playbackSpeed,
+                cancellationToken: cancellationToken,
+                cancelImmediately: true);
         }
 
         /// <summary>

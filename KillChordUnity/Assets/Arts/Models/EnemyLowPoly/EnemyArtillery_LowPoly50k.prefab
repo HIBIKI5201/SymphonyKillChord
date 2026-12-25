@@ -286,7 +286,6 @@ MonoBehaviour:
   _footstepRayOffset: {x: 0, y: 0.2, z: 0}
   _footstepRayDistance: 1.5
   _footstepInterval: 0.5
-  _attackAttackReservedAnimation: Enemy_AttackReserved
   _weaponItemView: {fileID: -8188648159191096068}
   _damageEffectTransform: {fileID: 896641383679223216}
   _speedVarianceMin: 0.9
@@ -910,7 +909,7 @@ MonoBehaviour:
     - 0
     - 0
     - 0
-  _cueName: SE_Gunshot4
+  _cueName: 
   _cueSheet: CueSheet_0
 --- !u!114 &1500310489618413063
 MonoBehaviour:
@@ -1060,6 +1059,7 @@ MonoBehaviour:
   m_Offset: {x: 0, y: 2, z: 0}
   m_Size: {x: 1, y: 5, z: 1.1}
   m_FadeFactor: 0.5
+  m_VisibleInScene: 1
   version: 1
   m_DecalLayerMask: 1
 --- !u!1 &6538634213776526517

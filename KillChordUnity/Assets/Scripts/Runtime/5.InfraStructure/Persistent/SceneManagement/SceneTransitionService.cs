@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using KillChord.Runtime.Application.Persistent.Load;
 using KillChord.Runtime.Application.Persistent.SceneManagement;
 using KillChord.Runtime.Utility.Constant;
@@ -359,7 +360,7 @@ namespace KillChord.Runtime.InfraStructure.Persistent.SceneManagement
                 waitFrameCount < MAX_SCENE_UNLOAD_WAIT_FRAME_COUNT;
                 waitFrameCount++)
             {
-                await Awaitable.NextFrameAsync(cancellationToken);
+                await UniTask.NextFrame(cancellationToken, cancelImmediately: true);
 
                 Scene scene = SceneManager.GetSceneByName(sceneName);
                 if (!scene.IsValid() || !scene.isLoaded)

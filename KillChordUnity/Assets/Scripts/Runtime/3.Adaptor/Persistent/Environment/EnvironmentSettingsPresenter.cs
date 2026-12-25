@@ -48,6 +48,8 @@ namespace KillChord.Runtime.Adaptor.Persistent.Environment
                 (float)environmentSettings.RhythmOffsetSeconds,
                 environmentSettings.CameraSensitivity,
                 GetCameraSensitivityScale(environmentSettings.CameraSensitivity),
+                environmentSettings.ManualLockOnFollowSpeed,
+                GetManualLockOnFollowSpeedScale(environmentSettings.ManualLockOnFollowSpeed),
                 GetCameraInvertModeLabelKey(environmentSettings.CameraInvertMode),
                 environmentSettings.CameraInvertMode == CameraInvertMode.Vertical
                     || environmentSettings.CameraInvertMode == CameraInvertMode.Both,
@@ -135,6 +137,14 @@ namespace KillChord.Runtime.Adaptor.Persistent.Environment
         private static float GetCameraSensitivityScale(int cameraSensitivity)
         {
             return (float)cameraSensitivity / EnvironmentSettingsData.DEFAULT_CAMERA_SENSITIVITY;
+        }
+
+        /// <summary>
+        ///     マニュアルロックオン時の追従速度（1～10）をカメラ回転へ掛ける倍率へ変換する。既定値で1倍になる。
+        /// </summary>
+        private static float GetManualLockOnFollowSpeedScale(int manualLockOnFollowSpeed)
+        {
+            return (float)manualLockOnFollowSpeed / EnvironmentSettingsData.DEFAULT_MANUAL_LOCK_ON_FOLLOW_SPEED;
         }
 
         /// <summary>

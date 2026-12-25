@@ -11,6 +11,7 @@ using KillChord.Runtime.Domain.OutGame.SkillBuild;
 using KillChord.Runtime.Domain.OutGame.SkillTree;
 using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.Domain.Player;
+using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using KillChord.Runtime.InfraStructure;
 using KillChord.Runtime.InfraStructure.Addressables;
 using KillChord.Runtime.InfraStructure.OutGame.Skill;
@@ -21,7 +22,6 @@ using KillChord.Runtime.View.InGame.Skill;
 using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.View.OutGame.SkillBuild;
 using KillChord.Runtime.View.Persistent.Localization;
-using SymphonyFramework.ManuscriptModule;
 using SymphonyFramework.PartituraModule;
 using Cysharp.Threading.Tasks;
 using System;
@@ -465,9 +465,9 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
         /// <returns> 現在の所持ポイントです。 </returns>
         private async ValueTask<int> GetOwnedPointsAsync()
         {
-            SaveData saveData = Manuscript.IsLoaded<SaveData>()
-                ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>(destroyCancellationToken);
+            SaveData saveData = SaveDataManuscript.IsLoaded()
+                ? SaveDataManuscript.Get()
+                : await SaveDataManuscript.LoadAsync(destroyCancellationToken);
             return saveData.ResourceInventory.GetAmount(GameResourceIds.SkillLevelupPoint);
         }
 

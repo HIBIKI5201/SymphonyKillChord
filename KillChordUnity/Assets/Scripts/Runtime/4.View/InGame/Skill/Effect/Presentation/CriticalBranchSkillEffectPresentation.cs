@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using KillChord.Runtime.Adaptor.InGame.Skill.Effect;
 using KillChord.Runtime.Utility.Persistent;
 using System.Threading;
@@ -34,8 +35,8 @@ namespace KillChord.Runtime.View.InGame.Skill.Effect.Presentation
         /// </summary>
         /// <param name="context"> エフェクトの参照点です。 </param>
         /// <param name="cancellationToken"> 再生を中断するためのキャンセルトークンです。 </param>
-        /// <returns> 再生完了を待機するAwaitableです。 </returns>
-        protected override async Awaitable OnPlayAsync(SkillEffectContext context, CancellationToken cancellationToken)
+        /// <returns> 再生完了を待機するUniTaskです。 </returns>
+        protected override async UniTask OnPlayAsync(SkillEffectContext context, CancellationToken cancellationToken)
         {
             if (_criticalEffect == null)
             {
@@ -53,7 +54,7 @@ namespace KillChord.Runtime.View.InGame.Skill.Effect.Presentation
                 // 待ち受け中にクリティカルが来たら、その時点で演出へ移る。
                 while (remainingSeconds > 0f && !_isCriticalDetected)
                 {
-                    await Awaitable.NextFrameAsync(cancellationToken);
+                    await UniTask.NextFrame(cancellationToken, cancelImmediately: true);
                     remainingSeconds -= Time.deltaTime;
                 }
 
@@ -64,7 +65,10 @@ namespace KillChord.Runtime.View.InGame.Skill.Effect.Presentation
 
                 _criticalEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
                 _criticalEffect.Play(true);
-                await Awaitable.WaitForSecondsAsync(_effectDurationSeconds / playbackSpeed, cancellationToken);
+                await UniTask.WaitForSeconds(
+                    _effectDurationSeconds / playbackSpeed,
+                    cancellationToken: cancellationToken,
+                    cancelImmediately: true);
             }
             finally
             {

@@ -3,7 +3,7 @@ using KillChord.Runtime.Application.Persistent.Savedata;
 using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Composition.Persistent.Music;
 using KillChord.Runtime.Domain.Persistent.Savedata;
-using SymphonyFramework.ManuscriptModule;
+using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -62,7 +62,7 @@ namespace KillChord.Runtime.Composition.OutGame.Title
 
             try
             {
-                await Manuscript.SaveAsync<SaveData>();
+                await SaveDataManuscript.SaveAsync();
                 return true;
             }
             catch (Exception ex)
@@ -97,7 +97,8 @@ namespace KillChord.Runtime.Composition.OutGame.Title
             return new AudioSettingsData(
                 viewModel.BgmVolume.CurrentValue,
                 viewModel.SoundEffectVolume.CurrentValue,
-                viewModel.VoiceVolume.CurrentValue);
+                viewModel.VoiceVolume.CurrentValue,
+                viewModel.MasterVolume.CurrentValue);
         }
 
         /// <summary>
@@ -106,12 +107,12 @@ namespace KillChord.Runtime.Composition.OutGame.Title
         /// <returns> 現在の環境設定の写し。 </returns>
         public EnvironmentSettingsData GetPreservedEnvironmentSettings()
         {
-            if (!Manuscript.IsLoaded<SaveData>())
+            if (!SaveDataManuscript.IsLoaded())
             {
                 return null;
             }
 
-            return Manuscript.Get<SaveData>().EnvironmentSettings.Copy();
+            return SaveDataManuscript.Get().EnvironmentSettings.Copy();
         }
 
         /// <summary>
@@ -135,7 +136,8 @@ namespace KillChord.Runtime.Composition.OutGame.Title
                 saveData.AudioSettings.SetVolumes(
                     preservedAudioSettings.BgmVolume,
                     preservedAudioSettings.SoundEffectVolume,
-                    preservedAudioSettings.VoiceVolume);
+                    preservedAudioSettings.VoiceVolume,
+                    preservedAudioSettings.MasterVolume);
             }
 
             if (preservedEnvironmentSettings != null)
@@ -146,7 +148,7 @@ namespace KillChord.Runtime.Composition.OutGame.Title
 
             try
             {
-                await Manuscript.SaveAsync<SaveData>();
+                await SaveDataManuscript.SaveAsync();
             }
             catch (Exception ex)
             {
@@ -164,9 +166,9 @@ namespace KillChord.Runtime.Composition.OutGame.Title
             SaveData saveData = null;
             try
             {
-                saveData = Manuscript.IsLoaded<SaveData>()
-                    ? Manuscript.Get<SaveData>()
-                    : await Manuscript.LoadAsync<SaveData>(cancellationToken);
+                saveData = SaveDataManuscript.IsLoaded()
+                    ? SaveDataManuscript.Get()
+                    : await SaveDataManuscript.LoadAsync(cancellationToken);
                 return saveData;
             }
             catch (OperationCanceledException)

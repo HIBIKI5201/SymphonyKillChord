@@ -836,6 +836,10 @@ MonoBehaviour:
     m_Localized: Cancel
     m_Metadata:
       m_Items: []
+  - m_Id: 3158000001
+    m_Localized: Lock-on Follow Speed
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

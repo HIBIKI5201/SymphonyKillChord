@@ -22,12 +22,7 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
         /// <param name="saveData"> 複製元のセーブデータ。 </param>
         private SaveDataSnapshot(SaveData saveData)
         {
-            // ResourceInventory プロパティを介さずJSONから複製し、移行前の所持数と移行フラグも復元可能にする。
-            SnapshotState snapshotState =
-                JsonUtility.FromJson<SnapshotState>(JsonUtility.ToJson(saveData))
-                ?? new SnapshotState();
-            _resourceInventoryJson = JsonUtility.ToJson(snapshotState.ResourceInventory);
-            _isLegacyPointMigrated = snapshotState.IsLegacyPointMigrated;
+            _resourceInventoryJson = JsonUtility.ToJson(saveData.ResourceInventory);
             _stageProgressJson = JsonUtility.ToJson(saveData.StageProgress);
             _tutorialJson = JsonUtility.ToJson(saveData.Tutorial);
             _skillBuildJson = JsonUtility.ToJson(saveData.SkillBuild);
@@ -56,47 +51,17 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
         /// <param name="saveData"> 書き戻す先のセーブデータ。 </param>
         public void Restore(SaveData saveData)
         {
-            // 復元用アクセスで旧ポイント移行が再実行されないよう、一時的に移行済みとして扱う。
-            JsonUtility.FromJsonOverwrite(LEGACY_POINT_MIGRATED_JSON, saveData);
             JsonUtility.FromJsonOverwrite(_resourceInventoryJson, saveData.ResourceInventory);
             JsonUtility.FromJsonOverwrite(_stageProgressJson, saveData.StageProgress);
             JsonUtility.FromJsonOverwrite(_tutorialJson, saveData.Tutorial);
             JsonUtility.FromJsonOverwrite(_skillBuildJson, saveData.SkillBuild);
             JsonUtility.FromJsonOverwrite(_skillUnlockJson, saveData.SkillUnlock);
-            JsonUtility.FromJsonOverwrite(
-                _isLegacyPointMigrated
-                    ? LEGACY_POINT_MIGRATED_JSON
-                    : LEGACY_POINT_NOT_MIGRATED_JSON,
-                saveData);
         }
 
-        private const string LEGACY_POINT_MIGRATED_JSON = "{\"_isLegacyPointMigrated\":true}";
-        private const string LEGACY_POINT_NOT_MIGRATED_JSON = "{\"_isLegacyPointMigrated\":false}";
-
         private readonly string _resourceInventoryJson;
-        private readonly bool _isLegacyPointMigrated;
         private readonly string _stageProgressJson;
         private readonly string _tutorialJson;
         private readonly string _skillBuildJson;
         private readonly string _skillUnlockJson;
-
-        /// <summary>
-        ///     SaveData の非公開シリアライズフィールドから、移行前の状態を読み取るための一時データ。
-        /// </summary>
-        [Serializable]
-        private sealed class SnapshotState
-        {
-            /// <summary> 移行を発生させずに取得したリソース所持数。 </summary>
-            internal ResourceInventoryData ResourceInventory => _resourceInventory ?? new ResourceInventoryData();
-
-            /// <summary> 旧形式ポイントを移行済みの場合はtrue。 </summary>
-            internal bool IsLegacyPointMigrated => _isLegacyPointMigrated;
-
-            [SerializeField, Tooltip("移行を発生させずに複製したリソース所持数。")]
-            private ResourceInventoryData _resourceInventory;
-
-            [SerializeField, Tooltip("旧形式ポイントを移行済みの場合はtrue。")]
-            private bool _isLegacyPointMigrated;
-        }
     }
 }

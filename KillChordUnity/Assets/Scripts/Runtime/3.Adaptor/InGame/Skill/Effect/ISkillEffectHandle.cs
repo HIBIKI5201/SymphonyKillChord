@@ -1,4 +1,4 @@
-using UnityEngine;
+using Cysharp.Threading.Tasks;
 
 namespace KillChord.Runtime.Adaptor.InGame.Skill.Effect
 {
@@ -18,7 +18,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Skill.Effect
         /// <summary>
         ///     エフェクトの再生完了を待機する。
         /// </summary>
-        /// <returns> 再生完了を待機するAwaitableです。 </returns>
-        Awaitable WaitForCompletionAsync();
+        /// <returns> 再生完了を待機するUniTaskです。 </returns>
+        UniTask WaitForCompletionAsync();
     }
 }

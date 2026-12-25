@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using KillChord.Runtime.Adaptor.InGame.Animation;
 using KillChord.Runtime.Adaptor.InGame.Enemy;
 using KillChord.Runtime.Adaptor.InGame.Music;
@@ -114,7 +115,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
                     return false;
                 }
 
-                await Awaitable.NextFrameAsync(ct);
+                await UniTask.NextFrame(ct, cancelImmediately: true);
             }
 
             ct.ThrowIfCancellationRequested();
@@ -147,7 +148,7 @@ namespace KillChord.Runtime.View.InGame.Enemy
                 }
 
                 PlayFootstepSound(velocity);
-                await Awaitable.NextFrameAsync(ct);
+                await UniTask.NextFrame(ct, cancelImmediately: true);
             }
 
             _characterAnimationViewModel?.SetVelocity(Vector2.zero);

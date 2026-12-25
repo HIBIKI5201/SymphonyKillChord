@@ -30,6 +30,7 @@ namespace KillChord.Runtime.View.OutGame.Setting
             _soundPanel = Require<VisualElement>(rootElement, SOUND_PANEL_NAME);
             _soundPanelBackButton = Require<Button>(rootElement, SOUND_PANEL_BACK_BUTTON_NAME);
             _environmentPanelBackButton = Require<Button>(rootElement, ENVIRONMENT_PANEL_BACK_BUTTON_NAME);
+            _masterVolumeSlider = Require<SliderInt>(rootElement, MASTER_VOLUME_SLIDER_NAME);
             _bgmVolumeSlider = Require<SliderInt>(rootElement, BGM_VOLUME_SLIDER_NAME);
             _soundEffectVolumeSlider = Require<SliderInt>(rootElement, SOUND_EFFECT_VOLUME_SLIDER_NAME);
             _voiceVolumeSlider = Require<SliderInt>(rootElement, VOICE_VOLUME_SLIDER_NAME);
@@ -52,6 +53,7 @@ namespace KillChord.Runtime.View.OutGame.Setting
             _controlPanel = Require<VisualElement>(rootElement, CONTROL_PANEL_NAME);
             _controlPanelBackButton = Require<Button>(rootElement, CONTROL_PANEL_BACK_BUTTON_NAME);
             _cameraSensitivitySlider = Require<SliderInt>(rootElement, CAMERA_SENSITIVITY_SLIDER_NAME);
+            _manualLockOnFollowSpeedSlider = Require<SliderInt>(rootElement, MANUAL_LOCK_ON_FOLLOW_SPEED_SLIDER_NAME);
             _cameraInvertPrevButton = Require<Button>(rootElement, CAMERA_INVERT_PREV_BUTTON_NAME);
             _cameraInvertNextButton = Require<Button>(rootElement, CAMERA_INVERT_NEXT_BUTTON_NAME);
             _autoLockOnPrevButton = Require<Button>(rootElement, AUTO_LOCK_ON_PREV_BUTTON_NAME);
@@ -74,13 +76,14 @@ namespace KillChord.Runtime.View.OutGame.Setting
                 _audioSettingButton,
                 new VisualElement[]
                 {
+                    _masterVolumeSlider,
                     _bgmVolumeSlider,
                     _soundPanelBackButton,
                     _soundEffectVolumeSlider,
                     _voiceVolumeSlider,
                     _soundPanelResetButton,
                 },
-                _bgmVolumeSlider);
+                _masterVolumeSlider);
             _navigationScope.AddChildLevel(
                 _environmentSettingButton,
                 new VisualElement[]
@@ -111,6 +114,7 @@ namespace KillChord.Runtime.View.OutGame.Setting
                     _cameraInvertNextButton,
                     _autoLockOnPrevButton,
                     _autoLockOnNextButton,
+                    _manualLockOnFollowSpeedSlider,
                     _buttonLayoutPrevButton,
                     _buttonLayoutNextButton,
                     _controlPanelResetButton,
@@ -220,6 +224,7 @@ namespace KillChord.Runtime.View.OutGame.Setting
         private const string CONTROL_PANEL_SAVE_BUTTON_NAME = "ControlPanelSaveButton";
         private const string CONTROL_PANEL_RESET_BUTTON_NAME = "ControlPanelResetButton";
         private const string CAMERA_SENSITIVITY_SLIDER_NAME = "CameraSensitivitySlider";
+        private const string MANUAL_LOCK_ON_FOLLOW_SPEED_SLIDER_NAME = "ManualLockOnFollowSpeedSlider";
         private const string CAMERA_INVERT_PREV_BUTTON_NAME = "CameraInvertPrevButton";
         private const string CAMERA_INVERT_NEXT_BUTTON_NAME = "CameraInvertNextButton";
         private const string AUTO_LOCK_ON_PREV_BUTTON_NAME = "AutoLockOnPrevButton";
@@ -235,6 +240,7 @@ namespace KillChord.Runtime.View.OutGame.Setting
         private const string SOUND_PANEL_BACK_BUTTON_NAME = "SoundPanelBackButton";
         private const string SOUND_PANEL_RESET_BUTTON_NAME = "SoundPanelResetButton";
         private const string ENVIRONMENT_PANEL_BACK_BUTTON_NAME = "EnvironmentPanelBackButton";
+        private const string MASTER_VOLUME_SLIDER_NAME = "MasterVolumeSlider";
         private const string BGM_VOLUME_SLIDER_NAME = "BgmVolumeSlider";
         private const string SOUND_EFFECT_VOLUME_SLIDER_NAME = "SoundEffectVolumeSlider";
         private const string VOICE_VOLUME_SLIDER_NAME = "VoiceVolumeSlider";
@@ -267,6 +273,7 @@ namespace KillChord.Runtime.View.OutGame.Setting
         private readonly Button _environmentPanelBackButton;
         private IDisposable _soundPanelBackButtonPreset;
         private IDisposable _environmentPanelBackButtonPreset;
+        private readonly SliderInt _masterVolumeSlider;
         private readonly SliderInt _bgmVolumeSlider;
         private readonly SliderInt _soundEffectVolumeSlider;
         private readonly SliderInt _voiceVolumeSlider;
@@ -290,6 +297,7 @@ namespace KillChord.Runtime.View.OutGame.Setting
         private readonly VisualElement _controlPanel;
         private readonly Button _controlPanelBackButton;
         private readonly SliderInt _cameraSensitivitySlider;
+        private readonly SliderInt _manualLockOnFollowSpeedSlider;
         private readonly Button _cameraInvertPrevButton;
         private readonly Button _cameraInvertNextButton;
         private readonly Button _autoLockOnPrevButton;

@@ -1,6 +1,5 @@
 using KillChord.Runtime.Application.Persistent.Savedata;
 using KillChord.Runtime.Domain.Persistent.Savedata;
-using SymphonyFramework.ManuscriptModule;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -28,10 +27,10 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
         public async ValueTask<EnvironmentSettingsData> LoadAsync(
             CancellationToken cancellationToken = default)
         {
-            bool hasExistingSave = Manuscript.Exists<SaveData>();
-            SaveData saveData = Manuscript.IsLoaded<SaveData>()
-                ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>(cancellationToken);
+            bool hasExistingSave = SaveDataManuscript.Exists();
+            SaveData saveData = SaveDataManuscript.IsLoaded()
+                ? SaveDataManuscript.Get()
+                : await SaveDataManuscript.LoadAsync(cancellationToken);
 
             if (!hasExistingSave && _defaultAsset != null)
             {
@@ -49,6 +48,7 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
                 saveData.EnvironmentSettings.SetCameraInvertMode(defaults.CameraInvertMode);
                 saveData.EnvironmentSettings.SetAutoLockOnEnabled(defaults.IsAutoLockOnEnabled);
                 saveData.EnvironmentSettings.SetJapaneseButtonLayout(defaults.IsJapaneseButtonLayout);
+                saveData.EnvironmentSettings.SetManualLockOnFollowSpeed(defaults.ManualLockOnFollowSpeed);
             }
 
             return saveData.EnvironmentSettings.Copy();
@@ -89,9 +89,9 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
             }
 
             // セーブデータを取得し、失敗時に戻せるよう現在の設定を控えておく。
-            SaveData saveData = Manuscript.IsLoaded<SaveData>()
-                ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>(cancellationToken);
+            SaveData saveData = SaveDataManuscript.IsLoaded()
+                ? SaveDataManuscript.Get()
+                : await SaveDataManuscript.LoadAsync(cancellationToken);
             EnvironmentSettingsData previousSettings = saveData.EnvironmentSettings.Copy();
 
             // 新しい設定を反映する。
@@ -108,11 +108,12 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
             saveData.EnvironmentSettings.SetCameraInvertMode(environmentSettings.CameraInvertMode);
             saveData.EnvironmentSettings.SetAutoLockOnEnabled(environmentSettings.IsAutoLockOnEnabled);
             saveData.EnvironmentSettings.SetJapaneseButtonLayout(environmentSettings.IsJapaneseButtonLayout);
+            saveData.EnvironmentSettings.SetManualLockOnFollowSpeed(environmentSettings.ManualLockOnFollowSpeed);
 
             // 保存に失敗した場合は、反映前の設定に戻してから例外を投げ直す。
             try
             {
-                await Manuscript.SaveAsync<SaveData>(cancellationToken);
+                await SaveDataManuscript.SaveAsync(cancellationToken);
             }
             catch
             {
@@ -129,6 +130,7 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
                 saveData.EnvironmentSettings.SetCameraInvertMode(previousSettings.CameraInvertMode);
                 saveData.EnvironmentSettings.SetAutoLockOnEnabled(previousSettings.IsAutoLockOnEnabled);
                 saveData.EnvironmentSettings.SetJapaneseButtonLayout(previousSettings.IsJapaneseButtonLayout);
+                saveData.EnvironmentSettings.SetManualLockOnFollowSpeed(previousSettings.ManualLockOnFollowSpeed);
                 throw;
             }
         }

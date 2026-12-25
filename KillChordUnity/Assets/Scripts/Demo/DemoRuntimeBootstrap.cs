@@ -12,9 +12,9 @@ using KillChord.Runtime.Domain.OutGame.Screen;
 using KillChord.Runtime.Domain.OutGame.StageSelect;
 using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.InfraStructure.Addressables;
+using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.View.Persistent.Load;
-using SymphonyFramework.ManuscriptModule;
 using SymphonyFramework.PartituraModule;
 using System;
 using System.Threading;
@@ -335,9 +335,9 @@ namespace KillChord.Demo
             int sessionRevision = _sessionRevision;
             try
             {
-                SaveData saveData = Manuscript.IsLoaded<SaveData>()
-                    ? Manuscript.Get<SaveData>()
-                    : await Manuscript.LoadAsync<SaveData>(destroyCancellationToken);
+                SaveData saveData = SaveDataManuscript.IsLoaded()
+                    ? SaveDataManuscript.Get()
+                    : await SaveDataManuscript.LoadAsync(destroyCancellationToken);
                 // Titleへ戻る前に始まった読み込み結果で、次のセッションを開始しない。
                 if (sessionRevision != _sessionRevision
                     || IsSceneLoaded(_config.TitleSceneName)
@@ -728,31 +728,33 @@ namespace KillChord.Demo
             try
             {
                 // 削除の前に、引き継ぐ言語と音量を控える。
-                bool hasPreservedSettings = Manuscript.IsLoaded<SaveData>();
+                bool hasPreservedSettings = SaveDataManuscript.IsLoaded();
                 AudioSettingsData preservedAudioSettings = null;
                 GameLanguage preservedLanguage = EnvironmentSettingsData.DEFAULT_LANGUAGE;
                 if (hasPreservedSettings)
                 {
-                    SaveData currentSaveData = Manuscript.Get<SaveData>();
+                    SaveData currentSaveData = SaveDataManuscript.Get();
                     preservedAudioSettings = new AudioSettingsData(
                         currentSaveData.AudioSettings.BgmVolume,
                         currentSaveData.AudioSettings.SoundEffectVolume,
-                        currentSaveData.AudioSettings.VoiceVolume);
+                        currentSaveData.AudioSettings.VoiceVolume,
+                        currentSaveData.AudioSettings.MasterVolume);
                     preservedLanguage = currentSaveData.EnvironmentSettings.Language;
                 }
 
                 // 終了シーンの初期化完了通知は DemoEndSceneInitializer が行う。
-                await Manuscript.DeleteAsync<SaveData>();
+                await SaveDataManuscript.DeleteAsync();
 
                 if (hasPreservedSettings)
                 {
-                    SaveData resetSaveData = await Manuscript.LoadAsync<SaveData>(destroyCancellationToken);
+                    SaveData resetSaveData = await SaveDataManuscript.LoadAsync(destroyCancellationToken);
                     resetSaveData.AudioSettings.SetVolumes(
                         preservedAudioSettings.BgmVolume,
                         preservedAudioSettings.SoundEffectVolume,
-                        preservedAudioSettings.VoiceVolume);
+                        preservedAudioSettings.VoiceVolume,
+                        preservedAudioSettings.MasterVolume);
                     resetSaveData.EnvironmentSettings.SetLanguage(preservedLanguage);
-                    await Manuscript.SaveAsync<SaveData>();
+                    await SaveDataManuscript.SaveAsync();
                 }
             }
             catch (Exception exception)

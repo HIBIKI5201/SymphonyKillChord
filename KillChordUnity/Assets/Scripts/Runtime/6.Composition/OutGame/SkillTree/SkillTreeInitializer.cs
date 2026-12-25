@@ -1,3 +1,4 @@
+using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using KillChord.Runtime.InfraStructure.Player;
 using KillChord.Runtime.Utility.Identity;
 using KillChord.Runtime.Composition.OutGame.Bootstrap;
@@ -11,7 +12,6 @@ using KillChord.Runtime.InfraStructure.OutGame.Skill;
 using KillChord.Runtime.InfraStructure.OutGame.SkillTree;
 using KillChord.Runtime.InfraStructure.OutGame.StageSelect;
 using KillChord.Runtime.View.InGame.Skill.SkillUI;
-using SymphonyFramework.ManuscriptModule;
 using SymphonyFramework.PartituraModule;
 using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
@@ -189,9 +189,9 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
                 _loadedSkillInputProgressUIConfig = null;
             }
 
-            SaveData saveData = Manuscript.IsLoaded<SaveData>()
-                ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>(loadToken);
+            SaveData saveData = SaveDataManuscript.IsLoaded()
+                ? SaveDataManuscript.Get()
+                : await SaveDataManuscript.LoadAsync(loadToken);
             if (saveData == null)
             {
                 Debug.LogError($"[{nameof(SkillTreeInitializer)}] SaveData が取得できませんでした。", this);

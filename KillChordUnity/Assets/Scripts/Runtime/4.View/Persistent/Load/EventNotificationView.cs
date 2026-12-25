@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using KillChord.Runtime.View.Persistent.Localization;
 using System;
 using System.Threading;
@@ -63,7 +64,7 @@ namespace KillChord.Runtime.View.Persistent.Load
                 double startedAt = Time.realtimeSinceStartupAsDouble;
                 while (true)
                 {
-                    await Awaitable.NextFrameAsync(cancellation.Token);
+                    await UniTask.NextFrame(cancellation.Token, cancelImmediately: true);
                     cancellation.Token.ThrowIfCancellationRequested();
                     double elapsed = Time.realtimeSinceStartupAsDouble - startedAt;
                     if (elapsed >= HOLD_SECONDS + FADE_SECONDS) { break; }

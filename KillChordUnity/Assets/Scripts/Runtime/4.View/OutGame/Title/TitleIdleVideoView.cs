@@ -246,7 +246,7 @@ namespace KillChord.Runtime.View.OutGame.Title
                     {
                         throw new TimeoutException("PVの準備が制限時間内に完了しませんでした。");
                     }
-                    await Awaitable.NextFrameAsync(token);
+                    await UniTask.NextFrame(token, cancelImmediately: true);
                 }
                 token.ThrowIfCancellationRequested();
                 if (_player.audioTrackCount > 0)
@@ -272,7 +272,7 @@ namespace KillChord.Runtime.View.OutGame.Title
                     {
                         throw new TimeoutException("PVの最初のフレームを確認できませんでした。");
                     }
-                    await Awaitable.NextFrameAsync(token);
+                    await UniTask.NextFrame(token, cancelImmediately: true);
                 }
                 _videoMatte.style.display = DisplayStyle.Flex;
                 _videoSurface.style.display = DisplayStyle.Flex;
@@ -291,7 +291,7 @@ namespace KillChord.Runtime.View.OutGame.Title
                     {
                         throw new TimeoutException("PVの再生終了を確認できませんでした。");
                     }
-                    await Awaitable.NextFrameAsync(token);
+                    await UniTask.NextFrame(token, cancelImmediately: true);
                 }
                 await FadeAsync(0f, 1f, 0f, 0f, token);
                 StopVideo();
@@ -323,7 +323,7 @@ namespace KillChord.Runtime.View.OutGame.Title
         /// <summary>
         ///     黒背景とBGM倍率を2秒かけて変更し、PV音声は明転に合わせて再生します。
         /// </summary>
-        private async Awaitable FadeAsync(float fromBlack, float toBlack, float fromGain, float toGain, CancellationToken token)
+        private async UniTask FadeAsync(float fromBlack, float toBlack, float fromGain, float toGain, CancellationToken token)
         {
             float started = Time.unscaledTime;
             while (true)
@@ -341,7 +341,7 @@ namespace KillChord.Runtime.View.OutGame.Title
                 {
                     return;
                 }
-                await Awaitable.NextFrameAsync(token);
+                await UniTask.NextFrame(token, cancelImmediately: true);
             }
         }
 

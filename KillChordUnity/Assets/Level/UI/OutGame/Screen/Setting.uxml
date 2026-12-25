@@ -29,6 +29,15 @@
                 <ui:VisualElement class="setting-title-divider"/>
                 <ui:VisualElement class="setting-row">
                     <ui:VisualElement class="setting-row-header">
+                        <ui:Label text="Master" class="setting-row-label"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="setting-control-row">
+                        <ui:Label text="5" name="MasterValueLabel" class="setting-value-label"/>
+                        <ui:SliderInt name="MasterVolumeSlider" low-value="0" high-value="10" value="5" show-input-field="false" page-size="1" class="setting-slider"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="setting-row">
+                    <ui:VisualElement class="setting-row-header">
                         <ui:Label text="BGM" class="setting-row-label"/>
                     </ui:VisualElement>
                     <ui:VisualElement class="setting-control-row">
@@ -168,6 +177,15 @@
                         <ui:Button text="&lt;" name="AutoLockOnPrevButton" class="setting-select-arrow-button ui-se-select"/>
                         <ui:Label text="オン" name="AutoLockOnValueLabel" class="setting-select-value-label"/>
                         <ui:Button text="&gt;" name="AutoLockOnNextButton" class="setting-select-arrow-button ui-se-select"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="setting-row">
+                    <ui:VisualElement class="setting-row-header">
+                        <ui:Label name="ManualLockOnFollowSpeedHeading" text="ロックオン追従速度" class="setting-row-label setting-row-label--compact"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="setting-control-row">
+                        <ui:Label text="5" name="ManualLockOnFollowSpeedValueLabel" class="setting-value-label"/>
+                        <ui:SliderInt name="ManualLockOnFollowSpeedSlider" low-value="1" high-value="10" value="5" show-input-field="false" page-size="1" class="setting-slider"/>
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement class="setting-row">

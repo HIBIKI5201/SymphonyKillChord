@@ -3,8 +3,8 @@ using KillChord.Runtime.Composition.Persistent.Bootstrap;
 using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.InfraStructure.Addressables;
 using KillChord.Runtime.InfraStructure.OutGame.SkillBuild;
+using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using KillChord.Runtime.Utility.Identity;
-using SymphonyFramework.ManuscriptModule;
 using SymphonyFramework.PartituraModule;
 using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
@@ -54,9 +54,9 @@ namespace KillChord.Runtime.Composition.Persistent.Savedata
                 _loadedInitialSkillLoadout.GetEquippedSkillIds());
 
             loadToken.ThrowIfCancellationRequested();
-            SaveData saveData = Manuscript.IsLoaded<SaveData>()
-                ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>(loadToken);
+            SaveData saveData = SaveDataManuscript.IsLoaded()
+                ? SaveDataManuscript.Get()
+                : await SaveDataManuscript.LoadAsync(loadToken);
             loadToken.ThrowIfCancellationRequested();
 
             int[] previousUnlockedSkillIds = (int[])saveData.SkillUnlock.UnlockedSkillIds.Clone();
@@ -66,7 +66,7 @@ namespace KillChord.Runtime.Composition.Persistent.Savedata
             {
                 try
                 {
-                    await Manuscript.SaveAsync<SaveData>();
+                    await SaveDataManuscript.SaveAsync();
                 }
                 catch
                 {

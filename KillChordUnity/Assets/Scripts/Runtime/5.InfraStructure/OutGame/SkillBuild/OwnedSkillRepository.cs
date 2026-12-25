@@ -2,9 +2,9 @@ using KillChord.Runtime.Application;
 using KillChord.Runtime.Domain.InGame.Skill;
 using KillChord.Runtime.Domain.OutGame.SkillBuild;
 using KillChord.Runtime.Domain.Persistent.Savedata;
+using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using KillChord.Runtime.InfraStructure.Player;
 using KillChord.Runtime.Utility.Constant;
-using SymphonyFramework.ManuscriptModule;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -43,9 +43,9 @@ namespace KillChord.Runtime.InfraStructure.OutGame.SkillBuild
         public async ValueTask<IReadOnlyList<EquippedSkill>> LoadOwnedSkillsAsync()
         {
             ValidateDependencies();
-            SaveData saveData = Manuscript.IsLoaded<SaveData>()
-                ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>();
+            SaveData saveData = SaveDataManuscript.IsLoaded()
+                ? SaveDataManuscript.Get()
+                : await SaveDataManuscript.LoadAsync();
             BuildOwnedSkills(saveData.SkillUnlock.UnlockedSkillIds);
 
             // 入手済みスキルのコピーを返す。

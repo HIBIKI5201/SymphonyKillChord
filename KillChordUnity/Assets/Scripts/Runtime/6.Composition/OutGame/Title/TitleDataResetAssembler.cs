@@ -7,9 +7,9 @@ using KillChord.Runtime.Domain.OutGame.StageSelect;
 using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.InfraStructure.InGame.Enemy;
 using KillChord.Runtime.InfraStructure.OutGame.StageSelect;
+using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using KillChord.Runtime.View.OutGame.Title;
 using KillChord.Runtime.View.Persistent.Load;
-using SymphonyFramework.ManuscriptModule;
 using SymphonyFramework.PartituraModule;
 using System;
 using System.Threading;
@@ -71,7 +71,7 @@ namespace KillChord.Runtime.Composition.OutGame.Title
 
             try
             {
-                await Manuscript.DeleteAsync<SaveData>();
+                await SaveDataManuscript.DeleteAsync();
                 lifetimeToken.ThrowIfCancellationRequested();
 
                 // セーブデータを消したら、前回のプレイの途中からは再開しない。
