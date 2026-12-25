@@ -10,7 +10,7 @@ namespace KillChord.Runtime.View.Persistent.Voice
     /// </summary>
     [RequireComponent(typeof(CriAtomSource))]
     [AddComponentMenu("KillChord/View/Voice/VoiceSource")]
-    public sealed class VoiceSource : MonoBehaviour, IPlayableAudioSource, IVolumeApplicable, IControllableVoiceSource
+    public sealed class VoiceSource : MonoBehaviour, IPlayableAudioSource, IVolumeApplicable, IAudioVolumeRegistrarReceiver, IControllableVoiceSource
     {
         /// <inheritdoc />
         public bool IsVoiceActive => _hasTrackedVoice && _trackedVoice.GetStatus() != CriAtomExPlayback.Status.Removed;
@@ -102,12 +102,23 @@ namespace KillChord.Runtime.View.Persistent.Voice
             _source.volume = _baseVolume * volumeRatio;
         }
 
+        /// <inheritdoc/>
+        public void BindVolumeRegistrar(IAudioVolumeRegistrar registrar)
+        {
+            Registration.Bind(registrar);
+        }
+
         private CriAtomSource _source;
         private CriAtomExPlayback _trackedVoice;
         private bool _hasTrackedVoice;
-        private PersistentAudioVolumeRegistryView _volumeRegistryView;
+        private AudioVolumeRegistration _registration;
         private float _baseVolume = 1f;
         private bool _baseVolumeCaptured;
+
+        /// <summary> 音量管理への登録状態。Awake より先に登録窓口を受け取れるよう、最初に使うときに作る。 </summary>
+        private AudioVolumeRegistration Registration => _registration ??= new AudioVolumeRegistration(
+            registrar => registrar.RegisterVoice(this),
+            registrar => registrar.UnregisterVoice(this));
 
         /// <summary>
         ///     CriAtomSource を取得し、基準の音量を記録する。
@@ -123,13 +134,7 @@ namespace KillChord.Runtime.View.Persistent.Voice
         /// </summary>
         private void OnEnable()
         {
-            // UnityEngine.Object の破棄済みは ?? では null と判定されないため、== で確かめて探し直す。
-            if (_volumeRegistryView == null)
-            {
-                _volumeRegistryView = FindAnyObjectByType<PersistentAudioVolumeRegistryView>();
-            }
-
-            _volumeRegistryView?.RegisterVoiceSource(this);
+            Registration.Activate();
         }
 
         /// <summary>
@@ -138,7 +143,7 @@ namespace KillChord.Runtime.View.Persistent.Voice
         private void OnDisable()
         {
             StopVoice();
-            _volumeRegistryView?.UnregisterVoiceSource(this);
+            Registration.Deactivate();
         }
 
         /// <summary>

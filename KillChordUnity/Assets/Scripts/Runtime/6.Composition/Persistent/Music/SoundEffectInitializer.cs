@@ -6,6 +6,7 @@ using KillChord.Runtime.View.Persistent.Voice;
 using SymphonyFramework.PartituraModule;
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace KillChord.Runtime.Composition.Persistent.Music
 {
@@ -51,6 +52,13 @@ namespace KillChord.Runtime.Composition.Persistent.Music
 
             Partitura.Register(_soundEffectVolumeManager, LifetimeEnum.Persistent);
             Partitura.Register(_voiceVolumeManager, LifetimeEnum.Persistent);
+            // Persistent で登録すると GameObject が別の親へ移るため、常駐シーンに置いたまま公開する。
+            Partitura.Register<IAudioVolumeRegistrar>(_volumeRegistryView, LifetimeEnum.Scene);
+
+            // 読み込み済みのシーンへ渡し、以後のシーンには読み込みのたびに渡す。
+            BindLoadedScenes();
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+            SceneManager.sceneLoaded += HandleSceneLoaded;
             _initialized = true;
             return true;
         }
@@ -74,6 +82,13 @@ namespace KillChord.Runtime.Composition.Persistent.Music
         /// </summary>
         public override void Shutdown()
         {
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+            if (Partitura.TryGet(out IAudioVolumeRegistrar registeredRegistrar)
+                && ReferenceEquals(registeredRegistrar, _volumeRegistryView))
+            {
+                Partitura.Unregister<IAudioVolumeRegistrar>();
+            }
+
             if (Partitura.TryGet(out VoiceVolumeManager registeredVoiceVolumeManager)
                 && ReferenceEquals(registeredVoiceVolumeManager, _voiceVolumeManager))
             {
@@ -98,6 +113,43 @@ namespace KillChord.Runtime.Composition.Persistent.Music
         private void OnDestroy()
         {
             Shutdown();
+        }
+
+        /// <summary>
+        ///     読み込まれたシーンに置かれた音源へ、登録窓口を渡す。
+        /// </summary>
+        /// <param name="scene"> 読み込まれたシーンです。 </param>
+        /// <param name="mode"> 読み込み方法です。 </param>
+        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            BindScene(scene);
+        }
+
+        /// <summary>
+        ///     読み込み済みの全シーンの音源へ、登録窓口を渡す。
+        /// </summary>
+        private void BindLoadedScenes()
+        {
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                Scene scene = SceneManager.GetSceneAt(i);
+                if (scene.isLoaded)
+                {
+                    BindScene(scene);
+                }
+            }
+        }
+
+        /// <summary>
+        ///     シーンに置かれた音源へ、登録窓口を渡す。
+        /// </summary>
+        /// <param name="scene"> 対象のシーンです。 </param>
+        private void BindScene(Scene scene)
+        {
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                AudioVolumeRegistrarBinder.BindHierarchy(root, _volumeRegistryView);
+            }
         }
     }
 }

@@ -67,7 +67,10 @@ namespace KillChord.Runtime.View.InGame.Character
                 return _pool.Pop();
             }
 
-            return Instantiate(_soundEffectSourceTemplate, transform);
+            // 登録窓口は複製されないため、有効にする前に複製元から引き継ぐ。
+            SoundEffectSource instance = Instantiate(_soundEffectSourceTemplate, transform);
+            instance.CopyVolumeSettingsFrom(_soundEffectSourceTemplate);
+            return instance;
         }
 
         /// <summary>

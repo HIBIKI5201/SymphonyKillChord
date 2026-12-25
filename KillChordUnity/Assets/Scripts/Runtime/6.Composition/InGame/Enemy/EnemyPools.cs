@@ -3,6 +3,7 @@ using KillChord.Runtime.Domain.InGame.Enemy;
 using KillChord.Runtime.InfraStructure.InGame.Enemy;
 using KillChord.Runtime.View.InGame.Character;
 using KillChord.Runtime.View.InGame.Enemy;
+using KillChord.Runtime.View.Persistent.Audio;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -33,8 +34,12 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         ///     初期化処理。
         /// </summary>
         /// <param name="repository"> 個別の敵定義リポジトリです。 </param>
-        public void Initialize(EnemyDefinitionRepository repository)
+        /// <param name="audioVolumeRegistrar"> 生成した敵と砲弾の音源を登録する窓口です。 </param>
+        public void Initialize(
+            EnemyDefinitionRepository repository,
+            IAudioVolumeRegistrar audioVolumeRegistrar)
         {
+            _audioVolumeRegistrar = audioVolumeRegistrar;
             _enemyPools.Clear();
             IReadOnlyList<EnemyDefinitionAsset> definitions = repository.Definitions;
             for (int i = 0; i < definitions.Count; i++)
@@ -205,6 +210,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         public EnemyLifeCycle InstantiateEnemy(EnemyDefinitionAsset definition)
         {
             GameObject instance = Instantiate(definition.ViewPrefab);
+            AudioVolumeRegistrarBinder.BindHierarchy(instance, _audioVolumeRegistrar);
             if (!instance.TryGetComponent(out EnemyLifeCycle lifeCycle))
             {
                 Destroy(instance);
@@ -233,6 +239,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         public ShellLifeCycle InstantiateShell()
         {
             ShellLifeCycle shell = Instantiate(_shellPrefab);
+            AudioVolumeRegistrarBinder.BindHierarchy(shell.gameObject, _audioVolumeRegistrar);
             shell.CopyLoadedAssetsFrom(_shellPrefab);
             shell.Initialize(ReleaseShell, _shellExplosionEffectView, _shellExplosionSoundView);
             return shell;
@@ -293,6 +300,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
 
         private readonly Dictionary<EnemyDefinitionId, IObjectPool<EnemyLifeCycle>> _enemyPools = new();
         private IObjectPool<ShellLifeCycle> _shellPool;
+        private IAudioVolumeRegistrar _audioVolumeRegistrar;
         private UnityEngine.Camera _warmupCamera;
         private RenderTexture _warmupRenderTexture;
     }
