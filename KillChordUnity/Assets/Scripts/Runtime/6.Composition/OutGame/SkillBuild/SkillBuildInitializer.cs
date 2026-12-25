@@ -2,6 +2,7 @@ using KillChord.Runtime.Adaptor.OutGame.Audio;
 using KillChord.Runtime.Adaptor.OutGame.Skill;
 using KillChord.Runtime.Adaptor.OutGame.SkillBuild;
 using KillChord.Runtime.Application.OutGame.SkillBuild;
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Composition.OutGame.Audio;
 using KillChord.Runtime.Composition.OutGame.Bootstrap;
 using KillChord.Runtime.Domain.InGame.Music;
@@ -262,7 +263,8 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
                 return false;
             }
 
-            if (!Partitura.TryGet(out _outGameUIEvent))
+            _outGameUIEvent = ServiceLookup.GetOrNull<OutGameUIEvent>();
+            if (_outGameUIEvent == null)
             {
                 Debug.LogError($"[{nameof(SkillBuildInitializer)}] OutGameUIEvent が取得できませんでした。", this);
                 return false;

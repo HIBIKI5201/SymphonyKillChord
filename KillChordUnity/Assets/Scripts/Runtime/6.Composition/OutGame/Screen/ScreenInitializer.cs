@@ -86,7 +86,8 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
                 return false;
             }
 
-            if (!Partitura.TryGet(out _loadingScreenController))
+            _loadingScreenController = ServiceLookup.GetOrNull<LoadingScreenController>();
+            if (_loadingScreenController == null)
             {
                 Debug.LogError($"[{nameof(ScreenInitializer)}] LoadingScreenControllerを取得できませんでした。", this);
                 return false;
@@ -271,7 +272,8 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
         /// <returns> 成功した場合はtrue。 </returns>
         private bool Initialize()
         {
-            if (!Partitura.TryGet(out _outGameUIEvent))
+            _outGameUIEvent = ServiceLookup.GetOrNull<OutGameUIEvent>();
+            if (_outGameUIEvent == null)
             {
                 Debug.LogError($"[{nameof(ScreenInitializer)}] OutGameUIEvent が取得できませんでした.", this);
                 return false;
@@ -288,7 +290,8 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
                 return false;
             }
 
-            if (!Partitura.TryGet(out _sceneTransitionController))
+            _sceneTransitionController = ServiceLookup.GetOrNull<SceneTransitionController>();
+            if (_sceneTransitionController == null)
             {
                 Debug.LogError($"[{nameof(ScreenInitializer)}] SceneTransitionController が取得できませんでした.", this);
                 return false;
@@ -608,7 +611,8 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
                 if (_isSceneTransitioning || _sceneTransitionController.HasScenarioBattleSortie
                     || _sceneTransitionController.PersistentLifetimeToken.IsCancellationRequested) { return; }
 
-                if (!Partitura.TryGet(out SelectedBattleStageState selectedBattleStageState)
+                SelectedBattleStageState selectedBattleStageState = ServiceLookup.GetOrNull<SelectedBattleStageState>();
+                if (selectedBattleStageState == null
                     || !selectedBattleStageState.HasSelectedBattleStage
                     || string.IsNullOrWhiteSpace(selectedBattleStageState.InGameSceneName))
                 {

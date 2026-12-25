@@ -5,6 +5,7 @@ using KillChord.Runtime.Adaptor.OutGame.Screen;
 using KillChord.Runtime.Adaptor.OutGame.Title;
 using KillChord.Runtime.Adaptor.Persistent.SceneManagement;
 using KillChord.Runtime.Application.OutGame.Screen;
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Composition.OutGame.Bootstrap;
 using KillChord.Runtime.Composition.Persistent.Environment;
 using KillChord.Runtime.Composition.Persistent.Music;
@@ -16,7 +17,6 @@ using KillChord.Runtime.InfraStructure.OutGame.StageSelect;
 using KillChord.Runtime.Utility.Identity;
 using KillChord.Runtime.View.Persistent.Load;
 using SymphonyFramework.Attribute;
-using SymphonyFramework.PartituraModule;
 using Cysharp.Threading.Tasks;
 using System;
 using TMPro;
@@ -159,7 +159,8 @@ namespace KillChord.Runtime.Composition.OutGame.Title
                 return false;
             }
 
-            if (!Partitura.TryGet(out _outGameUIEvent))
+            _outGameUIEvent = ServiceLookup.GetOrNull<OutGameUIEvent>();
+            if (_outGameUIEvent == null)
             {
                 Debug.LogError($"[{nameof(TitleSceneInitializer)}] OutGameUIEvent が Partitura に登録されていません。");
                 return false;
@@ -175,7 +176,8 @@ namespace KillChord.Runtime.Composition.OutGame.Title
                 return false;
             }
 
-            if (!Partitura.TryGet(out _eventNotificationView))
+            _eventNotificationView = ServiceLookup.GetOrNull<EventNotificationView>();
+            if (_eventNotificationView == null)
             {
                 Debug.LogError($"[{nameof(TitleSceneInitializer)}] 常駐通知Viewを取得できませんでした。", this);
                 return false;
@@ -226,7 +228,8 @@ namespace KillChord.Runtime.Composition.OutGame.Title
                 return false;
             }
 
-            if (!Partitura.TryGet(out LoadingScreenController loadingScreenController))
+            LoadingScreenController loadingScreenController = ServiceLookup.GetOrNull<LoadingScreenController>();
+            if (loadingScreenController == null)
             {
                 Debug.LogError($"[{nameof(TitleSceneInitializer)}] LoadingScreenControllerを取得できませんでした。", this);
                 return false;

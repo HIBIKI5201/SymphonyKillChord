@@ -156,7 +156,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
             : 1f;
 
         /// <summary>
-        ///     ServiceLocatorへ自身を登録します。
+        ///     Partituraへ自身を登録します。
         /// </summary>
         private void Awake()
         {
@@ -343,7 +343,7 @@ namespace KillChord.Runtime.Composition.InGame.Player
             MusicSyncState musicSyncState = musicSyncContainer.MusicSyncState;
             if (musicSyncState == null)
             {
-                Debug.LogError($"[{nameof(PlayerInitializer)}] {nameof(MusicSyncState)} が見つかりません。ServiceLocatorに登録されているか確認してください。", this);
+                Debug.LogError($"[{nameof(PlayerInitializer)}] {nameof(MusicSyncState)} が見つかりません。Partituraに登録されているか確認してください。", this);
                 return;
             }
 

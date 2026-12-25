@@ -11,6 +11,7 @@ using KillChord.Runtime.View.OutGame.Navigation;
 using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.View.OutGame.Title;
 using KillChord.Runtime.Adaptor.Persistent.Load;
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.View.Persistent.Input;
 using KillChord.Runtime.View.Persistent.Layout;
 using KillChord.Runtime.View.Persistent.Music;
@@ -202,19 +203,22 @@ namespace KillChord.Runtime.Composition.OutGame.Title
             audioSettingsContainer = null;
             environmentSettingsContainer = null;
 
-            if (!Partitura.TryGet(out sceneTransitionController))
+            sceneTransitionController = ServiceLookup.GetOrNull<SceneTransitionController>();
+            if (sceneTransitionController == null)
             {
                 Debug.LogError($"[{nameof(TitleScreenFlowAssembler)}] SceneTransitionController が Partitura に登録されていません。");
                 return false;
             }
 
-            if (!Partitura.TryGet(out audioSettingsContainer))
+            audioSettingsContainer = ServiceLookup.GetOrNull<AudioSettingsModuleContainer>();
+            if (audioSettingsContainer == null)
             {
                 Debug.LogError($"[{nameof(TitleScreenFlowAssembler)}] AudioSettingsModuleContainer が Partitura に登録されていません。");
                 return false;
             }
 
-            if (!Partitura.TryGet(out environmentSettingsContainer))
+            environmentSettingsContainer = ServiceLookup.GetOrNull<EnvironmentSettingsModuleContainer>();
+            if (environmentSettingsContainer == null)
             {
                 Debug.LogError($"[{nameof(TitleScreenFlowAssembler)}] EnvironmentSettingsModuleContainer が Partitura に登録されていません。");
                 return false;

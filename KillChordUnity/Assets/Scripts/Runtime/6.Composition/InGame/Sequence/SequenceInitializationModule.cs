@@ -50,38 +50,31 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
         /// <returns> 成功した場合はtrue。 </returns>
         public override bool Build()
         {
-            _stageSequenceView = FindAnyObjectByType<StageSequenceView>();
-            _stageSequenceMessageView = FindAnyObjectByType<StageSequenceMessageView>();
-            _stageStartFadeView = FindAnyObjectByType<StageStartFadeView>();
-            _stageResultView = FindAnyObjectByType<StageResultView>();
-            _inGamePlayDirector = FindAnyObjectByType<InGamePlayDirector>();
-            _stageSequenceVoiceView = FindAnyObjectByType<StageSequenceVoiceView>();
-            _stageStartConstraintView = FindAnyObjectByType<StageStartConstraintView>();
-            _playerInputView = FindAnyObjectByType<PlayerInputView>();
-            _musicPlayer = FindAnyObjectByType<MusicPlayer>();
-            _ambienceSoundView = FindAnyObjectByType<AmbienceSoundView>();
+            // 足りない参照を一度に確かめられるよう、途中で止めずに全て取得する。
+            bool isResolved = true;
+            isResolved &= TryFindSceneView(out _stageSequenceView);
+            isResolved &= TryFindSceneView(out _stageSequenceMessageView);
+            isResolved &= TryFindSceneView(out _stageStartFadeView);
+            isResolved &= TryFindSceneView(out _stageResultView);
+            isResolved &= TryFindSceneView(out _inGamePlayDirector);
+            isResolved &= TryFindSceneView(out _stageSequenceVoiceView);
+            isResolved &= TryFindSceneView(out _stageStartConstraintView);
 
-            if (_stageSequenceView == null
-                || _stageSequenceMessageView == null
-                || _stageStartFadeView == null
-                || _stageResultView == null
-                || _inGamePlayDirector == null
-                || _stageSequenceVoiceView == null
-                || _stageStartConstraintView == null
-                || _playerInputView == null
-                || _musicPlayer == null)
+            // 常駐側の入力とBGMは、シーンを走査せず登録済みのものを使う。
+            isResolved &= TryResolveService(out _playerInputView);
+            isResolved &= TryResolveService(out _musicPlayer);
+            if (!isResolved)
             {
-                Debug.LogError(
-                    $"[{nameof(SequenceInitializationModule)}] シーケンス関連参照の取得に失敗しました。",
-                    this);
                 return false;
             }
+
+            _ambienceSoundView = FindAnyObjectByType<AmbienceSoundView>();
 
             // 環境音は演出上のオプション要素のため、未設定でもシーケンス全体は起動させる。
             if (_ambienceSoundView == null)
             {
                 Debug.LogWarning(
-                    $"[{nameof(SequenceInitializationModule)}] {nameof(_ambienceSoundView)} が未設定です。開始演出中の環境音は再生されません。",
+                    $"[{nameof(SequenceInitializationModule)}] {nameof(AmbienceSoundView)} がシーンに見つかりません。開始演出中の環境音は再生されません。",
                     this);
             }
 
@@ -199,7 +192,8 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
                 return false;
             }
 
-            if (!Partitura.TryGet(out _selectedBattleStageState))
+            _selectedBattleStageState = ServiceLookup.GetOrNull<SelectedBattleStageState>();
+            if (_selectedBattleStageState == null)
             {
                 Debug.LogError(
                     $"[{nameof(SequenceInitializationModule)}] ステージ選択状態を取得できませんでした。",
@@ -230,7 +224,11 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
         /// </summary>
         public override void Shutdown()
         {
-            _playerInputView.OnOptionInput -= HandlePauseInput;
+            // 参照の取得に失敗したまま終了した場合は、購読していない。
+            if (_playerInputView != null)
+            {
+                _playerInputView.OnOptionInput -= HandlePauseInput;
+            }
 
             UnsubscribeLoadingCompleted();
 
@@ -264,6 +262,42 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
         }
 
         [SerializeField, Tooltip("インゲーム HUD の表示・非表示を切り替えるビュー。")] private InGameHudVisibilityView _visibilityView;
+
+        /// <summary>
+        ///     シーンに置かれた必須のコンポーネントを探します。見つからない場合は、型名を付けてログに出します。
+        /// </summary>
+        /// <typeparam name="T"> 探すコンポーネントの型です。 </typeparam>
+        /// <param name="component"> 見つかったコンポーネントです。 </param>
+        /// <returns> 見つかった場合はtrue。 </returns>
+        private bool TryFindSceneView<T>(out T component) where T : MonoBehaviour
+        {
+            component = FindAnyObjectByType<T>();
+            if (component != null)
+            {
+                return true;
+            }
+
+            Debug.LogError($"[{nameof(SequenceInitializationModule)}] {typeof(T).Name} がシーンに見つかりません。", this);
+            return false;
+        }
+
+        /// <summary>
+        ///     Partituraに登録された必須のコンポーネントを取得します。登録が無い場合は、型名を付けてログに出します。
+        /// </summary>
+        /// <typeparam name="T"> 取得するコンポーネントの型です。 </typeparam>
+        /// <param name="component"> 取得したコンポーネントです。 </param>
+        /// <returns> 取得できた場合はtrue。 </returns>
+        private bool TryResolveService<T>(out T component) where T : MonoBehaviour
+        {
+            component = ServiceLookup.GetOrNull<T>();
+            if (component != null)
+            {
+                return true;
+            }
+
+            Debug.LogError($"[{nameof(SequenceInitializationModule)}] {typeof(T).Name} が Partitura に登録されていません。", this);
+            return false;
+        }
 
         /// <summary>
         ///     ロード画面の終了後にステージ開始シーケンスを開始します。

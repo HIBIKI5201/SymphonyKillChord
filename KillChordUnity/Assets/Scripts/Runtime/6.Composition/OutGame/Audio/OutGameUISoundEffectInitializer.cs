@@ -1,5 +1,6 @@
 using KillChord.Runtime.Adaptor.OutGame.Audio;
 using KillChord.Runtime.Adaptor.Persistent.Music;
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Composition.OutGame.Bootstrap;
 using KillChord.Runtime.Composition.Persistent.Music;
 using KillChord.Runtime.InfraStructure.Addressables;
@@ -130,8 +131,8 @@ namespace KillChord.Runtime.Composition.OutGame.Audio
             }
 
             // 効果音の再生を行うプレイヤーを取得する。
-            if (!Partitura.TryGet(out UISoundEffectModuleContainer moduleContainer)
-                || moduleContainer?.Player == null)
+            UISoundEffectModuleContainer moduleContainer = ServiceLookup.GetOrNull<UISoundEffectModuleContainer>();
+            if (moduleContainer?.Player == null)
             {
                 Debug.LogError(
                     $"[{nameof(OutGameUISoundEffectInitializer)}] {nameof(UISoundEffectModuleContainer)}を取得できませんでした。",

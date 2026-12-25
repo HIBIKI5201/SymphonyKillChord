@@ -1,4 +1,5 @@
 using KillChord.Runtime.Adaptor.Persistent.Load;
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Composition.OutGame.Bootstrap;
 using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.InfraStructure.Persistent.Savedata;
@@ -82,7 +83,8 @@ namespace KillChord.Runtime.Composition.OutGame.Tutorial
         /// <returns> 依存解決に成功した場合はtrueです。 </returns>
         public override bool Build()
         {
-            if (!Partitura.TryGet(out _outGameUIEvent))
+            _outGameUIEvent = ServiceLookup.GetOrNull<OutGameUIEvent>();
+            if (_outGameUIEvent == null)
             {
                 Debug.LogError(
                     $"[{nameof(OutGameTutorialInitializer)}] {nameof(OutGameUIEvent)}を取得できませんでした。",

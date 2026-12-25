@@ -1,6 +1,7 @@
 using KillChord.Runtime.Adaptor.OutGame.Skill;
 using KillChord.Runtime.Adaptor.OutGame.SkillTree;
 using KillChord.Runtime.Application.OutGame.SkillTree;
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Domain.InGame.Skill;
 using KillChord.Runtime.Domain.OutGame.SkillTree;
 using KillChord.Runtime.Domain.OutGame.SkillTree.Entity;
@@ -122,13 +123,15 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
                 return false;
             }
 
-            if (!Partitura.TryGet(out OutGameUIEvent outGameUIEvent))
+            OutGameUIEvent outGameUIEvent = ServiceLookup.GetOrNull<OutGameUIEvent>();
+            if (outGameUIEvent == null)
             {
                 Debug.LogError($"[{nameof(SkillTreeWiringAssembler)}] OutGameUIEvent が取得できませんでした。", _logContext);
                 return false;
             }
 
-            if (!Partitura.TryGet(out _skillTreeScreenView))
+            _skillTreeScreenView = ServiceLookup.GetOrNull<SkillTreeScreenView>();
+            if (_skillTreeScreenView == null)
             {
                 Debug.LogError($"[{nameof(SkillTreeWiringAssembler)}] SkillTreeScreenView が取得できませんでした。", _logContext);
                 return false;

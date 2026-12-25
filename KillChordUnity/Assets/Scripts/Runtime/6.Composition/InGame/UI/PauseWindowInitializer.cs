@@ -55,15 +55,15 @@ namespace KillChord.Runtime.Composition.InGame.UI
                 return false;
             }
 
-            if (!Partitura.TryGet(out SequenceModuleContainer sequenceModuleContainer)
-                || sequenceModuleContainer.BattlePauseController == null)
+            SequenceModuleContainer sequenceModuleContainer = ServiceLookup.GetOrNull<SequenceModuleContainer>();
+            if (sequenceModuleContainer?.BattlePauseController == null)
             {
                 Debug.LogError($"[{nameof(PauseWindowInitializer)}] {nameof(BattlePauseController)} が見つかりません。", this);
                 return false;
             }
 
-            if (!Partitura.TryGet(out StageResultModuleContainer stageResultModuleContainer)
-                || stageResultModuleContainer.Controller == null)
+            StageResultModuleContainer stageResultModuleContainer = ServiceLookup.GetOrNull<StageResultModuleContainer>();
+            if (stageResultModuleContainer?.Controller == null)
             {
                 Debug.LogError($"[{nameof(PauseWindowInitializer)}] リスタート用のコントローラーが見つかりません。", this);
                 return false;

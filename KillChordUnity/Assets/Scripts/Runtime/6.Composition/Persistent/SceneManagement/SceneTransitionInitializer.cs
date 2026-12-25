@@ -5,6 +5,7 @@ using KillChord.Runtime.Adaptor.Persistent.Load;
 using KillChord.Runtime.Adaptor.Persistent.SceneManagement;
 using KillChord.Runtime.Application.Persistent.Load;
 using KillChord.Runtime.Application.Persistent.SceneManagement;
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Composition.Persistent.Bootstrap;
 using KillChord.Runtime.Composition.Persistent.Input;
 using KillChord.Runtime.Domain.Persistent.Savedata;
@@ -82,9 +83,10 @@ namespace KillChord.Runtime.Composition.Persistent.SceneManagement
 
             if (hasExistingController || hasExistingLoadingController)
             {
+                ISceneInitializationReadiness existingReadiness = ServiceLookup.GetOrNull<ISceneInitializationReadiness>();
                 if (!hasExistingController
                     || !hasExistingLoadingController
-                    || !Partitura.TryGet<ISceneInitializationReadiness>(out var existingReadiness))
+                    || existingReadiness == null)
                 {
                     Debug.LogError(
                         $"[{nameof(SceneTransitionInitializer)}] 既存のシーン遷移サービス登録が不完全です。",

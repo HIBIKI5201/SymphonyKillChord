@@ -1,10 +1,10 @@
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Composition.OutGame.Bootstrap;
 using KillChord.Runtime.Composition.Persistent.Environment;
 using KillChord.Runtime.Composition.Persistent.Music;
 using KillChord.Runtime.View.OutGame.Navigation;
 using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.View.OutGame.Setting;
-using SymphonyFramework.PartituraModule;
 using System;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -37,11 +37,15 @@ namespace KillChord.Runtime.Composition.OutGame.Setting
         public override bool Build()
         {
             // 必要な参照と、設定画面のルート要素を取得する。
+            AudioSettingsModuleContainer audioSettingsContainer = ServiceLookup.GetOrNull<AudioSettingsModuleContainer>();
+            EnvironmentSettingsModuleContainer environmentSettingsContainer = ServiceLookup.GetOrNull<EnvironmentSettingsModuleContainer>();
+            _outGameUIEvent = ServiceLookup.GetOrNull<OutGameUIEvent>();
+            _settingScreenView = ServiceLookup.GetOrNull<SettingScreenView>();
             if (_uiDocument == null
-                || !Partitura.TryGet(out AudioSettingsModuleContainer audioSettingsContainer)
-                || !Partitura.TryGet(out EnvironmentSettingsModuleContainer environmentSettingsContainer)
-                || !Partitura.TryGet(out _outGameUIEvent)
-                || !Partitura.TryGet(out _settingScreenView))
+                || audioSettingsContainer == null
+                || environmentSettingsContainer == null
+                || _outGameUIEvent == null
+                || _settingScreenView == null)
             {
                 Debug.LogError(
                     $"[{nameof(SettingComposition)}] 設定画面の構築に必要な参照を取得できませんでした。",

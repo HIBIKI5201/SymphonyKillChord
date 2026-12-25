@@ -2,6 +2,7 @@ using KillChord.Runtime.Adaptor.Persistent.Environment;
 using KillChord.Runtime.Adaptor.Persistent.Load;
 using KillChord.Runtime.Adaptor.Persistent.Input;
 using KillChord.Runtime.Application.Persistent.Input;
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Composition.Persistent.Bootstrap;
 using KillChord.Runtime.Composition.Persistent.Environment;
 using KillChord.Runtime.Domain.Persistent.Input;
@@ -82,10 +83,12 @@ namespace KillChord.Runtime.Composition.Persistent.Input
         /// </summary>
         public override bool Ready()
         {
+            _loadingScreenController = ServiceLookup.GetOrNull<LoadingScreenController>();
+            _notificationView = ServiceLookup.GetOrNull<EventNotificationView>();
             if (_playerInputView == null || !_playerInputView.HasUIInputModule
                 || _inputMapController == null
-                || !Partitura.TryGet(out _loadingScreenController)
-                || !Partitura.TryGet(out _notificationView))
+                || _loadingScreenController == null
+                || _notificationView == null)
             {
                 Debug.LogError($"[{nameof(InputComposition)}] ロード中の入力制御に必要な依存を取得できませんでした。", this);
                 return false;
