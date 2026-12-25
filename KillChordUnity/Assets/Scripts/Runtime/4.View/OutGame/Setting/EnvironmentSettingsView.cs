@@ -1,5 +1,6 @@
 using KillChord.Runtime.Adaptor.Persistent.Environment;
 using KillChord.Runtime.View.OutGame.Common;
+using KillChord.Runtime.View.OutGame.Navigation;
 using KillChord.Runtime.View.Persistent.Localization;
 using R3;
 using System;
