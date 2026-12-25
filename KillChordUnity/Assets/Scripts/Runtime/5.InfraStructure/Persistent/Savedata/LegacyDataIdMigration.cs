@@ -10,7 +10,7 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
     ///     ID統一前の連番IDを現在のハッシュIDへ移行します。
     /// </summary>
     [NoAutoStaticsCleanup]
-    internal static partial class LegacyDataIdMigration
+    public static partial class LegacyDataIdMigration
     {
         private const string SKILL_CATEGORY = "Skill";
         private const string SKILL_NODE_CATEGORY = "SkillNode";
@@ -34,19 +34,24 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
 
             bool isChanged = false;
 
-            if (TryRemapIds(saveData.SkillUnlock.UnlockedSkillIds, LEGACY_SKILL_ID_MAP, out int[] skillIds))
+            if (TryRemapIds(saveData.SkillUnlock.UnlockedSkillIds, LEGACY_SKILL_ID_MAP, false, out int[] skillIds))
             {
                 saveData.SkillUnlock.SetUnlockedSkillIds(skillIds);
                 isChanged = true;
             }
 
-            if (TryRemapIds(saveData.SkillUnlock.UnlockedSkillNodeIds, LEGACY_SKILL_NODE_ID_MAP, out int[] skillNodeIds))
+            // ノードの強化回数は同じIDの重複で表すため、重複を残す。
+            if (TryRemapIds(
+                saveData.SkillUnlock.UnlockedSkillNodeIds,
+                LEGACY_SKILL_NODE_ID_MAP,
+                true,
+                out int[] skillNodeIds))
             {
                 saveData.SkillUnlock.SetUnlockedSkillNodeIds(skillNodeIds);
                 isChanged = true;
             }
 
-            if (TryRemapIds(saveData.SkillBuild.EquipmentSkillIDs, LEGACY_SKILL_ID_MAP, out int[] equipmentSkillIds))
+            if (TryRemapIds(saveData.SkillBuild.EquipmentSkillIDs, LEGACY_SKILL_ID_MAP, false, out int[] equipmentSkillIds))
             {
                 saveData.SkillBuild.SetEquipmentSkillIDs(new List<int>(equipmentSkillIds));
                 isChanged = true;
@@ -56,15 +61,17 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
         }
 
         /// <summary>
-        ///     ID一覧を対応表に従って置換し、変換後に重複するIDを除去します。
+        ///     ID一覧を対応表に従って置換します。
         /// </summary>
         /// <param name="sourceIds"> 変換前ID一覧。 </param>
         /// <param name="idMap"> 置換前IDと置換後IDの対応表。 </param>
+        /// <param name="isDuplicateKept"> 変換後に重複するIDを残す場合はtrue、取り除く場合はfalse。 </param>
         /// <param name="migratedIds"> 変換後ID一覧。 </param>
         /// <returns> 一覧を変更した場合はtrue。 </returns>
         private static bool TryRemapIds(
             IReadOnlyList<int> sourceIds,
             IReadOnlyDictionary<int, int> idMap,
+            bool isDuplicateKept,
             out int[] migratedIds)
         {
             if (sourceIds == null || sourceIds.Count == 0)
@@ -85,7 +92,7 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
                     : sourceId;
                 isChanged |= migratedId != sourceId;
 
-                if (!uniqueIds.Add(migratedId))
+                if (!isDuplicateKept && !uniqueIds.Add(migratedId))
                 {
                     isChanged = true;
                     continue;
