@@ -30,7 +30,8 @@ namespace KillChord.Runtime.Adaptor.Persistent.Music
             AudioSettingsViewDTO dto = new AudioSettingsViewDTO(
                 audioSettings.BgmVolume,
                 audioSettings.SoundEffectVolume,
-                audioSettings.VoiceVolume);
+                audioSettings.VoiceVolume,
+                audioSettings.MasterVolume);
             _audioSettingsViewModel.Apply(in dto);
         }
 

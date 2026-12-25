@@ -183,6 +183,21 @@ namespace KillChord.Runtime.Adaptor.Persistent.Environment
         }
 
         /// <summary>
+        ///     マニュアルロックオン時の追従速度を設定する。プレビュー適用のみ行い、保存はしない。
+        /// </summary>
+        public void SetManualLockOnFollowSpeed(int manualLockOnFollowSpeed)
+        {
+            int previousManualLockOnFollowSpeed = _workingSettings.ManualLockOnFollowSpeed;
+            _workingSettings.SetManualLockOnFollowSpeed(manualLockOnFollowSpeed);
+            if (previousManualLockOnFollowSpeed == _workingSettings.ManualLockOnFollowSpeed)
+            {
+                return;
+            }
+
+            _environmentSettingsPresenter.Push(_workingSettings);
+        }
+
+        /// <summary>
         ///     カメラ操作の反転方向を前後に切り替える。プレビュー適用のみ行い、保存はしない。
         /// </summary>
         public void CycleCameraInvertMode(int direction)
@@ -239,6 +254,7 @@ namespace KillChord.Runtime.Adaptor.Persistent.Environment
             _workingSettings.SetCameraInvertMode(defaults.CameraInvertMode);
             _workingSettings.SetAutoLockOnEnabled(defaults.IsAutoLockOnEnabled);
             _workingSettings.SetJapaneseButtonLayout(defaults.IsJapaneseButtonLayout);
+            _workingSettings.SetManualLockOnFollowSpeed(defaults.ManualLockOnFollowSpeed);
             _environmentSettingsPresenter.Push(_workingSettings);
         }
 
@@ -260,6 +276,7 @@ namespace KillChord.Runtime.Adaptor.Persistent.Environment
             _committedSettings.SetCameraInvertMode(_workingSettings.CameraInvertMode);
             _committedSettings.SetAutoLockOnEnabled(_workingSettings.IsAutoLockOnEnabled);
             _committedSettings.SetJapaneseButtonLayout(_workingSettings.IsJapaneseButtonLayout);
+            _committedSettings.SetManualLockOnFollowSpeed(_workingSettings.ManualLockOnFollowSpeed);
             _environmentSettingsService.QueueSave(_committedSettings);
         }
 
@@ -281,6 +298,7 @@ namespace KillChord.Runtime.Adaptor.Persistent.Environment
             _workingSettings.SetCameraInvertMode(_committedSettings.CameraInvertMode);
             _workingSettings.SetAutoLockOnEnabled(_committedSettings.IsAutoLockOnEnabled);
             _workingSettings.SetJapaneseButtonLayout(_committedSettings.IsJapaneseButtonLayout);
+            _workingSettings.SetManualLockOnFollowSpeed(_committedSettings.ManualLockOnFollowSpeed);
             ApplyToDevice(_workingSettings);
             _environmentSettingsPresenter.Push(_workingSettings);
         }

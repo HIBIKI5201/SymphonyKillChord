@@ -11,11 +11,13 @@ namespace KillChord.Runtime.Adaptor.Persistent.Music
         public AudioSettingsViewDTO(
             int bgmVolume,
             int soundEffectVolume,
-            int voiceVolume)
+            int voiceVolume,
+            int masterVolume)
         {
             BgmVolume = bgmVolume;
             SoundEffectVolume = soundEffectVolume;
             VoiceVolume = voiceVolume;
+            MasterVolume = masterVolume;
         }
 
         /// <summary> BGM音量。 </summary>
@@ -26,5 +28,8 @@ namespace KillChord.Runtime.Adaptor.Persistent.Music
 
         /// <summary> ボイス音量。 </summary>
         public int VoiceVolume { get; }
+
+        /// <summary> 全体の音量。 </summary>
+        public int MasterVolume { get; }
     }
 }

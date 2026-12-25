@@ -97,7 +97,8 @@ namespace KillChord.Runtime.Composition.OutGame.Title
             return new AudioSettingsData(
                 viewModel.BgmVolume.CurrentValue,
                 viewModel.SoundEffectVolume.CurrentValue,
-                viewModel.VoiceVolume.CurrentValue);
+                viewModel.VoiceVolume.CurrentValue,
+                viewModel.MasterVolume.CurrentValue);
         }
 
         /// <summary>
@@ -135,7 +136,8 @@ namespace KillChord.Runtime.Composition.OutGame.Title
                 saveData.AudioSettings.SetVolumes(
                     preservedAudioSettings.BgmVolume,
                     preservedAudioSettings.SoundEffectVolume,
-                    preservedAudioSettings.VoiceVolume);
+                    preservedAudioSettings.VoiceVolume,
+                    preservedAudioSettings.MasterVolume);
             }
 
             if (preservedEnvironmentSettings != null)

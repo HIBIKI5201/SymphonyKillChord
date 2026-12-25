@@ -58,6 +58,9 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
         /// <summary> 初回起動時にゲームパッドの決定・キャンセルを日本式にするかどうか。 </summary>
         public bool IsJapaneseButtonLayout => _isJapaneseButtonLayout;
 
+        /// <summary> 初回起動時に適用するマニュアルロックオン時の追従速度。 </summary>
+        public int ManualLockOnFollowSpeed => _manualLockOnFollowSpeed;
+
         /// <summary>
         ///     初回起動時に適用する環境設定のDomainデータへ変換する。
         /// </summary>
@@ -75,7 +78,8 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
                 _cameraSensitivity,
                 _cameraInvertMode,
                 _isAutoLockOnEnabled,
-                _isJapaneseButtonLayout);
+                _isJapaneseButtonLayout,
+                _manualLockOnFollowSpeed);
         }
 
         private const int DEFAULT_PC_QUALITY_LEVEL = 5;
@@ -122,5 +126,8 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
 
         [SerializeField, Tooltip("初回起動時にゲームパッドの決定・キャンセルを日本式（決定=右ボタン）にするかどうか")]
         private bool _isJapaneseButtonLayout = EnvironmentSettingsData.DEFAULT_IS_JAPANESE_BUTTON_LAYOUT;
+
+        [SerializeField, Tooltip("初回起動時に適用するマニュアルロックオン時の追従速度（1～10）")]
+        private int _manualLockOnFollowSpeed = EnvironmentSettingsData.DEFAULT_MANUAL_LOCK_ON_FOLLOW_SPEED;
     }
 }

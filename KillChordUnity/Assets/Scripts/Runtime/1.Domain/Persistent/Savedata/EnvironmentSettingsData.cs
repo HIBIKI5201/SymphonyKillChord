@@ -24,6 +24,7 @@ namespace KillChord.Runtime.Domain.Persistent.Savedata
         /// <param name="cameraInvertMode"> カメラ操作の反転方向。 </param>
         /// <param name="isAutoLockOnEnabled"> 攻撃時のオートロックオンを使うかどうか。 </param>
         /// <param name="isJapaneseButtonLayout"> ゲームパッドの決定・キャンセルを日本式（決定=右ボタン）にするかどうか。 </param>
+        /// <param name="manualLockOnFollowSpeed"> マニュアルロックオン時の追従速度（1～10）。 </param>
         public EnvironmentSettingsData(
             int resolutionWidth = DEFAULT_RESOLUTION_WIDTH,
             int resolutionHeight = DEFAULT_RESOLUTION_HEIGHT,
@@ -36,7 +37,8 @@ namespace KillChord.Runtime.Domain.Persistent.Savedata
             int cameraSensitivity = DEFAULT_CAMERA_SENSITIVITY,
             CameraInvertMode cameraInvertMode = DEFAULT_CAMERA_INVERT_MODE,
             bool isAutoLockOnEnabled = DEFAULT_IS_AUTO_LOCK_ON_ENABLED,
-            bool isJapaneseButtonLayout = DEFAULT_IS_JAPANESE_BUTTON_LAYOUT)
+            bool isJapaneseButtonLayout = DEFAULT_IS_JAPANESE_BUTTON_LAYOUT,
+            int manualLockOnFollowSpeed = DEFAULT_MANUAL_LOCK_ON_FOLLOW_SPEED)
         {
             SetResolution(resolutionWidth, resolutionHeight, isFullScreen);
             SetQualityLevel(qualityLevel);
@@ -48,6 +50,7 @@ namespace KillChord.Runtime.Domain.Persistent.Savedata
             SetCameraInvertMode(cameraInvertMode);
             SetAutoLockOnEnabled(isAutoLockOnEnabled);
             SetJapaneseButtonLayout(isJapaneseButtonLayout);
+            SetManualLockOnFollowSpeed(manualLockOnFollowSpeed);
         }
 
         /// <summary> 解像度の幅。 </summary>
@@ -94,6 +97,17 @@ namespace KillChord.Runtime.Domain.Persistent.Savedata
         /// </summary>
         public bool IsJapaneseButtonLayout => _isJapaneseButtonLayout;
 
+        /// <summary>
+        ///     マニュアルロックオン時の追従速度（1～10）。
+        ///     項目追加前のセーブデータでは0になる場合があるため、その場合は既定値として扱う。
+        /// </summary>
+        public int ManualLockOnFollowSpeed => _manualLockOnFollowSpeed <= 0
+            ? DEFAULT_MANUAL_LOCK_ON_FOLLOW_SPEED
+            : Mathf.Clamp(
+                _manualLockOnFollowSpeed,
+                MIN_MANUAL_LOCK_ON_FOLLOW_SPEED,
+                MAX_MANUAL_LOCK_ON_FOLLOW_SPEED);
+
         public const int MIN_BRIGHTNESS = 0;
         public const int MAX_BRIGHTNESS = 10;
 
@@ -132,6 +146,15 @@ namespace KillChord.Runtime.Domain.Persistent.Savedata
 
         /// <summary> ゲームパッドの決定・キャンセルの既定値。日本式（決定=右ボタン）。 </summary>
         public const bool DEFAULT_IS_JAPANESE_BUTTON_LAYOUT = true;
+
+        /// <summary> マニュアルロックオン時の追従速度の最小値。 </summary>
+        public const int MIN_MANUAL_LOCK_ON_FOLLOW_SPEED = 1;
+
+        /// <summary> マニュアルロックオン時の追従速度の最大値。 </summary>
+        public const int MAX_MANUAL_LOCK_ON_FOLLOW_SPEED = 10;
+
+        /// <summary> マニュアルロックオン時の追従速度の既定値。この値で倍率1倍になる。 </summary>
+        public const int DEFAULT_MANUAL_LOCK_ON_FOLLOW_SPEED = 5;
 
         /// <summary> 明るさの既定値。 </summary>
         public const int DEFAULT_BRIGHTNESS = 5;
@@ -244,6 +267,17 @@ namespace KillChord.Runtime.Domain.Persistent.Savedata
         }
 
         /// <summary>
+        ///     マニュアルロックオン時の追従速度を設定する。範囲外の値は最小・最大値へ丸める。
+        /// </summary>
+        public void SetManualLockOnFollowSpeed(int manualLockOnFollowSpeed)
+        {
+            _manualLockOnFollowSpeed = Mathf.Clamp(
+                manualLockOnFollowSpeed,
+                MIN_MANUAL_LOCK_ON_FOLLOW_SPEED,
+                MAX_MANUAL_LOCK_ON_FOLLOW_SPEED);
+        }
+
+        /// <summary>
         ///     現在値の複製を作成する。
         /// </summary>
         public EnvironmentSettingsData Copy()
@@ -260,7 +294,8 @@ namespace KillChord.Runtime.Domain.Persistent.Savedata
                 CameraSensitivity,
                 CameraInvertMode,
                 IsAutoLockOnEnabled,
-                IsJapaneseButtonLayout);
+                IsJapaneseButtonLayout,
+                ManualLockOnFollowSpeed);
         }
 
         [SerializeField, Tooltip("解像度の幅")]
@@ -300,6 +335,9 @@ namespace KillChord.Runtime.Domain.Persistent.Savedata
         // 項目追加前のセーブデータでは既定値の日本式（true）になる。
         [SerializeField, Tooltip("ゲームパッドの決定・キャンセルを日本式（決定=右ボタン）にするかどうか")]
         private bool _isJapaneseButtonLayout = DEFAULT_IS_JAPANESE_BUTTON_LAYOUT;
+
+        [SerializeField, Tooltip("マニュアルロックオン時の追従速度（1～10）。0は項目追加前のセーブデータで、既定値として扱う")]
+        private int _manualLockOnFollowSpeed = DEFAULT_MANUAL_LOCK_ON_FOLLOW_SPEED;
 
         /// <summary>
         ///     明るさを有効範囲へ制限する。

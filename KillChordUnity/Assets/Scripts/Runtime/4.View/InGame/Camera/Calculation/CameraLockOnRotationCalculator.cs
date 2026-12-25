@@ -25,10 +25,12 @@ namespace KillChord.Runtime.View.InGame.Camera.Calculation
         /// <param name="cameraBoneRotation"> 更新対象のカメラボーン回転。参照渡しで更新される。</param>
         /// <param name="context"> 今フレームの更新コンテキスト。</param>
         /// <param name="targetPosition"> ロックオン対象のワールド座標。</param>
+        /// <param name="settingSpeedScale"> 設定画面の追従速度による回転の倍率。</param>
         public void Update(
             ref Quaternion cameraBoneRotation,
             in CameraUpdateContext context,
-            in Vector3 targetPosition)
+            in Vector3 targetPosition,
+            float settingSpeedScale)
         {
             if (!TryCalcTargetRotation(context.FollowPosition, targetPosition, cameraBoneRotation, out Quaternion target, out float angle))
             {
@@ -39,7 +41,8 @@ namespace KillChord.Runtime.View.InGame.Camera.Calculation
             float rotationGap = Mathf.Max(angle, Quaternion.Angle(cameraBoneRotation, target));
             float speedRatio = Mathf.Clamp01(rotationGap / _parameter.LockOnRotationSpeedAngleRange);
             float effectiveSpeed = Mathf.Lerp(_parameter.LockOnRotationMinSpeed, _parameter.BoneRotateSpeed, speedRatio)
-                * Mathf.Max(0f, _parameter.LockOnRotationSpeedScale);
+                * Mathf.Max(0f, _parameter.LockOnRotationSpeedScale)
+                * Mathf.Max(0f, settingSpeedScale);
             cameraBoneRotation = Quaternion.Slerp(cameraBoneRotation, target, 1f - Mathf.Exp(-effectiveSpeed * context.DeltaTime));
         }
 

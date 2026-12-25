@@ -14,10 +14,14 @@ namespace KillChord.Runtime.View.Persistent.Music
         /// </summary>
         public AudioSettingsViewModel()
         {
+            _masterVolume = new ReactiveProperty<int>();
             _bgmVolume = new ReactiveProperty<int>();
             _soundEffectVolume = new ReactiveProperty<int>();
             _voiceVolume = new ReactiveProperty<int>();
         }
+
+        /// <summary> 全体の音量。 </summary>
+        public ReadOnlyReactiveProperty<int> MasterVolume => _masterVolume;
 
         /// <summary> BGM音量。 </summary>
         public ReadOnlyReactiveProperty<int> BgmVolume => _bgmVolume;
@@ -33,6 +37,7 @@ namespace KillChord.Runtime.View.Persistent.Music
         /// </summary>
         public void Apply(in AudioSettingsViewDTO dto)
         {
+            _masterVolume.Value = dto.MasterVolume;
             _bgmVolume.Value = dto.BgmVolume;
             _soundEffectVolume.Value = dto.SoundEffectVolume;
             _voiceVolume.Value = dto.VoiceVolume;
@@ -43,11 +48,13 @@ namespace KillChord.Runtime.View.Persistent.Music
         /// </summary>
         public void Dispose()
         {
+            _masterVolume.Dispose();
             _bgmVolume.Dispose();
             _soundEffectVolume.Dispose();
             _voiceVolume.Dispose();
         }
 
+        private readonly ReactiveProperty<int> _masterVolume;
         private readonly ReactiveProperty<int> _bgmVolume;
         private readonly ReactiveProperty<int> _soundEffectVolume;
         private readonly ReactiveProperty<int> _voiceVolume;

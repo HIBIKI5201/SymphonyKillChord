@@ -737,7 +737,8 @@ namespace KillChord.Demo
                     preservedAudioSettings = new AudioSettingsData(
                         currentSaveData.AudioSettings.BgmVolume,
                         currentSaveData.AudioSettings.SoundEffectVolume,
-                        currentSaveData.AudioSettings.VoiceVolume);
+                        currentSaveData.AudioSettings.VoiceVolume,
+                        currentSaveData.AudioSettings.MasterVolume);
                     preservedLanguage = currentSaveData.EnvironmentSettings.Language;
                 }
 
@@ -750,7 +751,8 @@ namespace KillChord.Demo
                     resetSaveData.AudioSettings.SetVolumes(
                         preservedAudioSettings.BgmVolume,
                         preservedAudioSettings.SoundEffectVolume,
-                        preservedAudioSettings.VoiceVolume);
+                        preservedAudioSettings.VoiceVolume,
+                        preservedAudioSettings.MasterVolume);
                     resetSaveData.EnvironmentSettings.SetLanguage(preservedLanguage);
                     await Manuscript.SaveAsync<SaveData>();
                 }

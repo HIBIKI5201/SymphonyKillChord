@@ -49,6 +49,7 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
                 saveData.EnvironmentSettings.SetCameraInvertMode(defaults.CameraInvertMode);
                 saveData.EnvironmentSettings.SetAutoLockOnEnabled(defaults.IsAutoLockOnEnabled);
                 saveData.EnvironmentSettings.SetJapaneseButtonLayout(defaults.IsJapaneseButtonLayout);
+                saveData.EnvironmentSettings.SetManualLockOnFollowSpeed(defaults.ManualLockOnFollowSpeed);
             }
 
             return saveData.EnvironmentSettings.Copy();
@@ -108,6 +109,7 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
             saveData.EnvironmentSettings.SetCameraInvertMode(environmentSettings.CameraInvertMode);
             saveData.EnvironmentSettings.SetAutoLockOnEnabled(environmentSettings.IsAutoLockOnEnabled);
             saveData.EnvironmentSettings.SetJapaneseButtonLayout(environmentSettings.IsJapaneseButtonLayout);
+            saveData.EnvironmentSettings.SetManualLockOnFollowSpeed(environmentSettings.ManualLockOnFollowSpeed);
 
             // 保存に失敗した場合は、反映前の設定に戻してから例外を投げ直す。
             try
@@ -129,6 +131,7 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
                 saveData.EnvironmentSettings.SetCameraInvertMode(previousSettings.CameraInvertMode);
                 saveData.EnvironmentSettings.SetAutoLockOnEnabled(previousSettings.IsAutoLockOnEnabled);
                 saveData.EnvironmentSettings.SetJapaneseButtonLayout(previousSettings.IsJapaneseButtonLayout);
+                saveData.EnvironmentSettings.SetManualLockOnFollowSpeed(previousSettings.ManualLockOnFollowSpeed);
                 throw;
             }
         }

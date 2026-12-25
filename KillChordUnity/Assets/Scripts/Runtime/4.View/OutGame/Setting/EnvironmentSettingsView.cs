@@ -49,7 +49,9 @@ namespace KillChord.Runtime.View.OutGame.Setting
             _vibrationValueLabel = Require<Label>(rootElement, VIBRATION_VALUE_LABEL_NAME);
             _saveButton = Require<Button>(rootElement, SAVE_BUTTON_NAME);
             _cameraSensitivitySlider = Require<SliderInt>(rootElement, CAMERA_SENSITIVITY_SLIDER_NAME);
+            _manualLockOnFollowSpeedSlider = Require<SliderInt>(rootElement, MANUAL_LOCK_ON_FOLLOW_SPEED_SLIDER_NAME);
             _cameraSensitivityValueLabel = Require<Label>(rootElement, CAMERA_SENSITIVITY_VALUE_LABEL_NAME);
+            _manualLockOnFollowSpeedValueLabel = Require<Label>(rootElement, MANUAL_LOCK_ON_FOLLOW_SPEED_VALUE_LABEL_NAME);
             _cameraInvertPrevButton = Require<Button>(rootElement, CAMERA_INVERT_PREV_BUTTON_NAME);
             _cameraInvertNextButton = Require<Button>(rootElement, CAMERA_INVERT_NEXT_BUTTON_NAME);
             _cameraInvertValueLabel = Require<Label>(rootElement, CAMERA_INVERT_VALUE_LABEL_NAME);
@@ -90,6 +92,7 @@ namespace KillChord.Runtime.View.OutGame.Setting
             _buttonLayoutNextButtonPreset.Dispose();
             _buttonLayoutLocalizedText?.Dispose();
             _cameraSensitivitySlider.UnregisterValueChangedCallback(HandleCameraSensitivityChanged);
+            _manualLockOnFollowSpeedSlider.UnregisterValueChangedCallback(HandleManualLockOnFollowSpeedChanged);
             _controlSaveButton.clicked -= HandleSaveButtonClicked;
             _cameraInvertLocalizedText?.Dispose();
             _autoLockOnLocalizedText?.Dispose();
@@ -135,7 +138,9 @@ namespace KillChord.Runtime.View.OutGame.Setting
         private const string VIBRATION_VALUE_LABEL_NAME = "VibrationValueLabel";
         private const string SAVE_BUTTON_NAME = "EnvironmentPanelSaveButton";
         private const string CAMERA_SENSITIVITY_SLIDER_NAME = "CameraSensitivitySlider";
+        private const string MANUAL_LOCK_ON_FOLLOW_SPEED_SLIDER_NAME = "ManualLockOnFollowSpeedSlider";
         private const string CAMERA_SENSITIVITY_VALUE_LABEL_NAME = "CameraSensitivityValueLabel";
+        private const string MANUAL_LOCK_ON_FOLLOW_SPEED_VALUE_LABEL_NAME = "ManualLockOnFollowSpeedValueLabel";
         private const string CAMERA_INVERT_PREV_BUTTON_NAME = "CameraInvertPrevButton";
         private const string CAMERA_INVERT_NEXT_BUTTON_NAME = "CameraInvertNextButton";
         private const string CAMERA_INVERT_VALUE_LABEL_NAME = "CameraInvertValueLabel";
@@ -175,7 +180,9 @@ namespace KillChord.Runtime.View.OutGame.Setting
         private readonly Label _vibrationValueLabel;
         private readonly Button _saveButton;
         private readonly SliderInt _cameraSensitivitySlider;
+        private readonly SliderInt _manualLockOnFollowSpeedSlider;
         private readonly Label _cameraSensitivityValueLabel;
+        private readonly Label _manualLockOnFollowSpeedValueLabel;
         private readonly Button _cameraInvertPrevButton;
         private readonly Button _cameraInvertNextButton;
         private readonly Label _cameraInvertValueLabel;
@@ -234,6 +241,7 @@ namespace KillChord.Runtime.View.OutGame.Setting
             _autoLockOnPrevButtonPreset = _autoLockOnPrevButton.ApplyBasicButtonPreset(HandleAutoLockOnButtonClicked);
             _autoLockOnNextButtonPreset = _autoLockOnNextButton.ApplyBasicButtonPreset(HandleAutoLockOnButtonClicked);
             _cameraSensitivitySlider.RegisterValueChangedCallback(HandleCameraSensitivityChanged);
+            _manualLockOnFollowSpeedSlider.RegisterValueChangedCallback(HandleManualLockOnFollowSpeedChanged);
             _controlSaveButton.clicked += HandleSaveButtonClicked;
             _buttonLayoutPrevButtonPreset = _buttonLayoutPrevButton.ApplyBasicButtonPreset(HandleButtonLayoutButtonClicked);
             _buttonLayoutNextButtonPreset = _buttonLayoutNextButton.ApplyBasicButtonPreset(HandleButtonLayoutButtonClicked);
@@ -276,6 +284,9 @@ namespace KillChord.Runtime.View.OutGame.Setting
                 .AddTo(_subscriptions);
             _environmentSettingsViewModel.CameraSensitivity
                 .Subscribe(HandleCameraSensitivityPublished)
+                .AddTo(_subscriptions);
+            _environmentSettingsViewModel.ManualLockOnFollowSpeed
+                .Subscribe(HandleManualLockOnFollowSpeedPublished)
                 .AddTo(_subscriptions);
             _environmentSettingsViewModel.CameraInvertModeLabel
                 .Subscribe(HandleCameraInvertModeLabelPublished)
@@ -390,6 +401,14 @@ namespace KillChord.Runtime.View.OutGame.Setting
         private void HandleCameraSensitivityChanged(ChangeEvent<int> changeEvent)
         {
             _environmentSettingsCommand.SetCameraSensitivity(changeEvent.newValue);
+        }
+
+        /// <summary>
+        ///     マニュアルロックオン時の追従速度ゲージの変更を環境設定へ渡す。
+        /// </summary>
+        private void HandleManualLockOnFollowSpeedChanged(ChangeEvent<int> changeEvent)
+        {
+            _environmentSettingsCommand.SetManualLockOnFollowSpeed(changeEvent.newValue);
         }
 
         /// <summary>
@@ -536,6 +555,15 @@ namespace KillChord.Runtime.View.OutGame.Setting
         {
             _cameraSensitivitySlider.SetValueWithoutNotify(cameraSensitivity);
             _cameraSensitivityValueLabel.text = cameraSensitivity.ToString();
+        }
+
+        /// <summary>
+        ///     マニュアルロックオン時の追従速度をゲージと数値表示へ反映する。
+        /// </summary>
+        private void HandleManualLockOnFollowSpeedPublished(int manualLockOnFollowSpeed)
+        {
+            _manualLockOnFollowSpeedSlider.SetValueWithoutNotify(manualLockOnFollowSpeed);
+            _manualLockOnFollowSpeedValueLabel.text = manualLockOnFollowSpeed.ToString();
         }
 
         /// <summary>

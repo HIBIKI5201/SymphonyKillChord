@@ -94,11 +94,12 @@ namespace KillChord.Runtime.View.OutGame.Title
         }
 
         /// <inheritdoc />
-        protected override VisualElement InitialFocusElement => _bgmVolumeSlider;
+        protected override VisualElement InitialFocusElement => _masterVolumeSlider;
 
         /// <inheritdoc />
         protected override VisualElement CancelTargetElement => _backButton;
 
+        private const string MASTER_VOLUME_SLIDER_NAME = "MasterVolumeSlider";
         private const string BGM_VOLUME_SLIDER_NAME = "BGMVolumeSlider";
         private const string SOUND_EFFECT_VOLUME_SLIDER_NAME = "SEVolumeSlider";
         private const string VOICE_VOLUME_SLIDER_NAME = "VoiceVolumeSlider";
@@ -122,6 +123,7 @@ namespace KillChord.Runtime.View.OutGame.Title
         /// <summary> ウィンドウのスライドのイージング。 </summary>
         private const Ease SLIDE_EASE = Ease.OutCirc;
 
+        private SliderInt _masterVolumeSlider;
         private SliderInt _bgmVolumeSlider;
         private SliderInt _soundEffectVolumeSlider;
         private SliderInt _voiceVolumeSlider;
@@ -168,6 +170,8 @@ namespace KillChord.Runtime.View.OutGame.Title
 
 
             // 画面の各要素を取得する。見つからない場合は例外を投げる。
+            _masterVolumeSlider = rootElement.Q<SliderInt>(MASTER_VOLUME_SLIDER_NAME)
+                ?? throw new NullReferenceException($"{nameof(MenuScreenView)}: {MASTER_VOLUME_SLIDER_NAME}が見つかりません。");
             _bgmVolumeSlider = rootElement.Q<SliderInt>(BGM_VOLUME_SLIDER_NAME)
                 ?? throw new NullReferenceException($"{nameof(MenuScreenView)}: {BGM_VOLUME_SLIDER_NAME}が見つかりません。");
             _soundEffectVolumeSlider = rootElement.Q<SliderInt>(SOUND_EFFECT_VOLUME_SLIDER_NAME)
@@ -203,6 +207,7 @@ namespace KillChord.Runtime.View.OutGame.Title
         /// </summary>
         private void RegisterButtonCallbacks()
         {
+            _masterVolumeSlider.MakeNavigable();
             _bgmVolumeSlider.MakeNavigable();
             _soundEffectVolumeSlider.MakeNavigable();
             _voiceVolumeSlider.MakeNavigable();
@@ -316,9 +321,13 @@ namespace KillChord.Runtime.View.OutGame.Title
             bool isDown = direction == NavigationMoveEvent.Direction.Down;
             if (isDown || direction == NavigationMoveEvent.Direction.Up)
             {
+                if (source == _masterVolumeSlider)
+                {
+                    return isDown ? _bgmVolumeSlider : _masterVolumeSlider;
+                }
                 if (source == _bgmVolumeSlider)
                 {
-                    return isDown ? _soundEffectVolumeSlider : _bgmVolumeSlider;
+                    return isDown ? _soundEffectVolumeSlider : _masterVolumeSlider;
                 }
                 if (source == _soundEffectVolumeSlider)
                 {
