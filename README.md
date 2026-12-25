@@ -18,7 +18,7 @@ Unity プロジェクトを除いた軽い形で取り、そのあと要るも�
   bash -c "$(curl -fsSL https://raw.githubusercontent.com/HIBIKI5201/SymphonyKillChord/develop/KillChordConductor/Tools/Bootstrap/Get-SymphonyKillChord.command)"
   ```
 
-取り終わったフォルダは、GitHub Desktop・SourceTree・Fork などに「既存のリポジトリ」として足す。Unity を使う人は、Unity を入れたあとに下の手順1・3・4を行う。もうクローンしてある PC では使わない（`KillChordConductor.exe` の「モジュール」で外せる）。
+取り終わったフォルダは、GitHub Desktop・SourceTree・Fork などに「既存のリポジトリ」として足す（この形のリポジトリでの表示と操作は、まだ確かめていない）。Unity を使う人は、Unity を入れたあとに下の手順1・3・4を行う。もうクローンしてある PC では使わない（`KillChordConductor.exe` の「モジュール」で外せる）。
 
 ### すべてを取るとき（プログラマー・リードなど）
 
@@ -54,7 +54,7 @@ Unity プロジェクトはリポジトリのルートから `KillChordUnity/` �
 
 ## プロジェクト管理アプリ KillChord Conductor（Windows）
 
-ルートの `KillChordConductor.exe` をダブルクリックすると、全役職の入口になる管理アプリが開く。ホームから Unity・CRI Atom Craft・Drive の素材・ドキュメント（Notion）を開け、プロジェクトの状態（ブランチ・未コミット・サブモジュール・Unity）と、直すべきことが並ぶ。役職を選ぶと、その役職がよく使う操作が前に並ぶ。スクリプト（初期化・ブランチの掃除・Android 端末へのインストール・ビルドランナーなど）は「すべての操作」にあり、`Ctrl+K` で言葉から探して動かせる。
+ルートの `KillChordConductor.exe` をダブルクリックすると、全役職の入口になる管理アプリが開く。ホームから Unity・CRI Atom Craft・Drive の素材・ドキュメント（Notion）を開け、プロジェクトの状態（ブランチ・未コミット・サブモジュール・Unity）と、直すべきことが並ぶ。初めて開くと「はじめの設定」が出て、役職と、この PC に入れるもの（Unity・サウンドの元データ・仕様の写し）を選べる。あとからは「モジュール」で出し入れする。役職を選ぶと、その役職がよく使う操作が前に並ぶ。スクリプト（初期化・ブランチの掃除・Android 端末へのインストール・ビルドランナーなど）は「すべての操作」にあり、`Ctrl+K` で言葉から探して動かせる。
 
 アプリは自分では何も実行せず、同じフォルダの CLI `conductor.exe` を呼ぶ。操作ごとに同じことをするコマンドが出るので、PowerShell から直接打っても動く（`.\conductor.exe --help`）。画面は Windows の WebView2 で出す。管理者が要るスクリプトだけ、実行のときに UAC の確認が出る。新しい `.bat` / `.command` を足したら `KillChordConductor/launcher-scripts.json` にも登録する（詳しくは [KillChordConductor/README.md](KillChordConductor/README.md)）。
 
