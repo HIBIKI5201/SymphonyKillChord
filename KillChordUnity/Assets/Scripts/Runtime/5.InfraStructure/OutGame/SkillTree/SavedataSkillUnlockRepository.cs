@@ -1,12 +1,12 @@
 using KillChord.Runtime.Application.OutGame.SkillTree;
 using KillChord.Runtime.Domain.OutGame.SkillTree;
 using KillChord.Runtime.Domain.Persistent.Savedata;
-using SymphonyFramework.ManuscriptModule;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using KillChord.Runtime.Domain.OutGame.SkillTree.ValueObject;
+using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 
 namespace KillChord.Runtime.InfraStructure.OutGame.SkillTree
 {
@@ -24,9 +24,9 @@ namespace KillChord.Runtime.InfraStructure.OutGame.SkillTree
             CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            SaveData saveData = Manuscript.IsLoaded<SaveData>()
-                ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>(cancellationToken);
+            SaveData saveData = SaveDataManuscript.IsLoaded()
+                ? SaveDataManuscript.Get()
+                : await SaveDataManuscript.LoadAsync(cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
 
             if (saveData?.SkillUnlock == null)

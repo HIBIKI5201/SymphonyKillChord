@@ -5,11 +5,11 @@ using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Composition.OutGame.Bootstrap;
 using KillChord.Runtime.Composition.Persistent.Bootstrap;
 using KillChord.Runtime.Domain.Persistent.Savedata;
+using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using KillChord.Runtime.Utility.Collections;
 using KillChord.Runtime.Utility.Constant;
 using KillChord.Runtime.Utility.Diagnostics;
 using KillChord.Runtime.View.OutGame.Screen;
-using SymphonyFramework.ManuscriptModule;
 using SymphonyFramework.AttaccaModule;
 using SymphonyFramework.PartituraModule;
 using System;
@@ -228,8 +228,8 @@ namespace KillChord.Runtime.Composition.OutGame
             if (_failureView != null) { return; }
             _failureView = gameObject.AddComponent<OutGameInitializationFailureView>();
             // Localization自体の初期化失敗でも復帰できるよう、ロード済みの言語設定だけを参照する。
-            bool isEnglish = Manuscript.IsLoaded<SaveData>()
-                && Manuscript.Get<SaveData>().EnvironmentSettings.Language == GameLanguage.English;
+            bool isEnglish = SaveDataManuscript.IsLoaded()
+                && SaveDataManuscript.Get().EnvironmentSettings.Language == GameLanguage.English;
             string actionLabel = gameObject.scene.name == _titleSceneName
                 ? isEnglish ? "Reload" : "もう一度読み込む"
                 : isEnglish ? "Return to Title" : "タイトルへ戻る";

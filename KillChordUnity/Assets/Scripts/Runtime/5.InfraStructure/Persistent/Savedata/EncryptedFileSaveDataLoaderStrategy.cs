@@ -11,7 +11,7 @@ using UnityEngine;
 namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
 {
     /// <summary>
-    ///     セーブデータをAES-256-CBCで暗号化し、永続化領域の「型名.sav」へ保存するローダー。
+    ///     セーブデータをAES-256-CBCで暗号化し、永続化領域の「<see cref="SaveDataStorageNames"/> が決める名前.sav」へ保存するローダー。
     ///     以前のローダー（JsonUtilityLoaderStrategy）がPlayerPrefsへ平文で保存したデータは、
     ///     暗号化ファイルが無い場合に読み込み、次の保存で暗号化ファイルへ移す。
     ///     本体JSONには形式のバージョン番号を付けて保存し、保存のたびに1つ前のファイルを「.bak」として残す。
@@ -84,13 +84,13 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
         private static string GetFilePath(Type dataType)
         {
             // Application は KillChord.Runtime.Application と衝突するため完全修飾する。
-            return Path.Combine(UnityEngine.Application.persistentDataPath, dataType.Name + FILE_EXTENSION);
+            return Path.Combine(UnityEngine.Application.persistentDataPath, SaveDataStorageNames.GetFileName(dataType) + FILE_EXTENSION);
         }
 
         /// <summary> 以前のローダーがPlayerPrefsへ保存したときのキーを取得する。 </summary>
         private static string GetLegacyKey(Type dataType)
         {
-            return dataType.FullName;
+            return SaveDataStorageNames.GetLegacyKey(dataType);
         }
 
         /// <summary> 移行前の平文データを削除する。 </summary>

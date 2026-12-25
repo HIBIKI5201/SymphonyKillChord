@@ -4,9 +4,9 @@ using KillChord.Runtime.Domain.OutGame.Resource;
 using KillChord.Runtime.Domain.OutGame.SkillBuild;
 using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.Domain.Player;
+using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using KillChord.Runtime.InfraStructure.Player;
 using KillChord.Runtime.Utility.Constant;
-using SymphonyFramework.ManuscriptModule;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -45,9 +45,9 @@ namespace KillChord.Runtime.InfraStructure.OutGame.SkillBuild
         public async ValueTask<IReadOnlyList<EquippedSkill>> LoadSkillBuild()
         {
             ValidateDependencies();
-            SaveData saveData = Manuscript.IsLoaded<SaveData>()
-                ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>();
+            SaveData saveData = SaveDataManuscript.IsLoaded()
+                ? SaveDataManuscript.Get()
+                : await SaveDataManuscript.LoadAsync();
             BuildEquippedSkills(saveData.SkillBuild.EquipmentSkillIDs);
             return _equippedSkills.AsReadOnly();
         }
@@ -91,15 +91,15 @@ namespace KillChord.Runtime.InfraStructure.OutGame.SkillBuild
             }
 
             List<int> skillIds = BuildSkillIds(equippedSkills);
-            SaveData saveData = Manuscript.IsLoaded<SaveData>()
-                ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>();
+            SaveData saveData = SaveDataManuscript.IsLoaded()
+                ? SaveDataManuscript.Get()
+                : await SaveDataManuscript.LoadAsync();
             List<int> previousSkillIds = new(saveData.SkillBuild.EquipmentSkillIDs);
 
             saveData.SkillBuild.SetEquipmentSkillIDs(skillIds);
             try
             {
-                await Manuscript.SaveAsync<SaveData>();
+                await SaveDataManuscript.SaveAsync();
             }
             catch
             {
@@ -117,9 +117,9 @@ namespace KillChord.Runtime.InfraStructure.OutGame.SkillBuild
         /// </summary>
         public async ValueTask<IReadOnlyDictionary<int, int>> GetSkillLevelsAsync()
         {
-            SaveData saveData = Manuscript.IsLoaded<SaveData>()
-                ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>();
+            SaveData saveData = SaveDataManuscript.IsLoaded()
+                ? SaveDataManuscript.Get()
+                : await SaveDataManuscript.LoadAsync();
 
             Dictionary<int, int> result = new();
             foreach (SkillLevelEntry entry in saveData.SkillBuild.SkillLevels)
@@ -172,7 +172,7 @@ namespace KillChord.Runtime.InfraStructure.OutGame.SkillBuild
             saveData.ResourceInventory.SetAmount(GameResourceIds.SkillLevelupPoint, remainingSkillLevelupPoint);
             try
             {
-                await Manuscript.SaveAsync<SaveData>();
+                await SaveDataManuscript.SaveAsync();
             }
             catch
             {
@@ -207,9 +207,9 @@ namespace KillChord.Runtime.InfraStructure.OutGame.SkillBuild
         /// <returns> セーブデータ。 </returns>
         private static async ValueTask<SaveData> GetSaveDataAsync()
         {
-            return Manuscript.IsLoaded<SaveData>()
-                ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>();
+            return SaveDataManuscript.IsLoaded()
+                ? SaveDataManuscript.Get()
+                : await SaveDataManuscript.LoadAsync();
         }
 
         /// <summary>

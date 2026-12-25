@@ -1,9 +1,9 @@
 using KillChord.Runtime.Adaptor.Persistent.Load;
 using KillChord.Runtime.Composition.OutGame.Bootstrap;
 using KillChord.Runtime.Domain.Persistent.Savedata;
+using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.View.OutGame.Tutorial;
-using SymphonyFramework.ManuscriptModule;
 using SymphonyFramework.PartituraModule;
 using Cysharp.Threading.Tasks;
 using System;
@@ -70,9 +70,9 @@ namespace KillChord.Runtime.Composition.OutGame.Tutorial
         public override async UniTask<bool> ResourceLoadAsync(
             CancellationToken cancellationToken)
         {
-            _loadedSaveData = Manuscript.IsLoaded<SaveData>()
-                ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>(cancellationToken);
+            _loadedSaveData = SaveDataManuscript.IsLoaded()
+                ? SaveDataManuscript.Get()
+                : await SaveDataManuscript.LoadAsync(cancellationToken);
             return _loadedSaveData != null;
         }
 
@@ -221,7 +221,7 @@ namespace KillChord.Runtime.Composition.OutGame.Tutorial
                 // 開始を記録してから、ホーム画面のチュートリアルを進める。
                 if (_loadedSaveData.Tutorial.StartHome())
                 {
-                    await Manuscript.SaveAsync<SaveData>(destroyCancellationToken);
+                    await SaveDataManuscript.SaveAsync(destroyCancellationToken);
                 }
 
                 _outGameUIEvent.OnHomeTutorialStarted?.Invoke();
@@ -230,7 +230,7 @@ namespace KillChord.Runtime.Composition.OutGame.Tutorial
                 // 完了を記録して通知する。
                 if (_loadedSaveData.Tutorial.Complete())
                 {
-                    await Manuscript.SaveAsync<SaveData>(destroyCancellationToken);
+                    await SaveDataManuscript.SaveAsync(destroyCancellationToken);
                 }
 
                 _outGameUIEvent.OnHomeTutorialCompleted?.Invoke();

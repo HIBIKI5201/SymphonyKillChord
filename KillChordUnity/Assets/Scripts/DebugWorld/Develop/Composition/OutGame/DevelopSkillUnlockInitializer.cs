@@ -1,7 +1,7 @@
 using KillChord.Runtime.Composition.OutGame.Bootstrap;
 using KillChord.Runtime.Domain.Persistent.Savedata;
+using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using KillChord.Runtime.Utility.Identity;
-using SymphonyFramework.ManuscriptModule;
 using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
 using System.Threading;
@@ -38,9 +38,9 @@ namespace KillChord.Develop.Composition.OutGame
                 return true;
             }
 
-            SaveData saveData = Manuscript.IsLoaded<SaveData>()
-                ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>();
+            SaveData saveData = SaveDataManuscript.IsLoaded()
+                ? SaveDataManuscript.Get()
+                : await SaveDataManuscript.LoadAsync();
             cancellationToken.ThrowIfCancellationRequested();
 
             if (saveData == null)
@@ -54,7 +54,7 @@ namespace KillChord.Develop.Composition.OutGame
                 return true;
             }
 
-            await Manuscript.SaveAsync<SaveData>();
+            await SaveDataManuscript.SaveAsync();
             return true;
         }
 

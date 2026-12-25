@@ -1,6 +1,5 @@
 using KillChord.Runtime.Application.Persistent.Savedata;
 using KillChord.Runtime.Domain.Persistent.Savedata;
-using SymphonyFramework.ManuscriptModule;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -18,9 +17,9 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
         public async ValueTask<AudioSettingsData> LoadAsync(
             CancellationToken cancellationToken = default)
         {
-            SaveData saveData = Manuscript.IsLoaded<SaveData>()
-                ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>(cancellationToken);
+            SaveData saveData = SaveDataManuscript.IsLoaded()
+                ? SaveDataManuscript.Get()
+                : await SaveDataManuscript.LoadAsync(cancellationToken);
             return saveData.AudioSettings.Copy();
         }
 
@@ -37,9 +36,9 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
                 throw new ArgumentNullException(nameof(audioSettings));
             }
 
-            SaveData saveData = Manuscript.IsLoaded<SaveData>()
-                ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>(cancellationToken);
+            SaveData saveData = SaveDataManuscript.IsLoaded()
+                ? SaveDataManuscript.Get()
+                : await SaveDataManuscript.LoadAsync(cancellationToken);
             AudioSettingsData previousSettings = saveData.AudioSettings.Copy();
 
             saveData.AudioSettings.SetVolumes(
@@ -50,7 +49,7 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
 
             try
             {
-                await Manuscript.SaveAsync<SaveData>(cancellationToken);
+                await SaveDataManuscript.SaveAsync(cancellationToken);
             }
             catch
             {

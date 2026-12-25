@@ -20,7 +20,6 @@ using KillChord.Runtime.View.Persistent.Layout;
 using KillChord.Runtime.View.Persistent.Load;
 using KillChord.Runtime.View.Persistent.SceneManagement;
 using SymphonyFramework.Attribute;
-using SymphonyFramework.ManuscriptModule;
 using SymphonyFramework.PartituraModule;
 using Cysharp.Threading.Tasks;
 using System;
@@ -128,8 +127,8 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
             inputComposition.GetInputMapController.EnableCommonWith(InputMapNames.OUT_GAME);
 
             ApplyInteractionEnabled(!_loadingScreenController.IsLoading);
-            if (!Manuscript.IsLoaded<SaveData>()
-                || Manuscript.Get<SaveData>().Tutorial.Phase >= TutorialPhase.BattleCompleted)
+            if (!SaveDataManuscript.IsLoaded()
+                || SaveDataManuscript.Get().Tutorial.Phase >= TutorialPhase.BattleCompleted)
             {
                 _screenController.ShowHome();
                 _ = RefreshHeaderPointsAsync();

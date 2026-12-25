@@ -9,11 +9,11 @@ using KillChord.Runtime.Composition.Persistent.Bootstrap;
 using KillChord.Runtime.Composition.Persistent.Input;
 using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.InfraStructure.Persistent.Load;
+using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using KillChord.Runtime.InfraStructure.Persistent.SceneManagement;
 using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.View.Persistent.Load;
 using KillChord.Runtime.View.Persistent.SceneManagement;
-using SymphonyFramework.ManuscriptModule;
 using SymphonyFramework.PartituraModule;
 using Cysharp.Threading.Tasks;
 using System;
@@ -58,8 +58,8 @@ namespace KillChord.Runtime.Composition.Persistent.SceneManagement
                 if (Array.IndexOf(ownedScenes, document.gameObject.scene.name) >= 0) { document.enabled = false; }
             }
             _recoveryView = gameObject.AddComponent<OutGameInitializationFailureView>();
-            bool isEnglish = Manuscript.IsLoaded<SaveData>()
-                && Manuscript.Get<SaveData>().EnvironmentSettings.Language == GameLanguage.English;
+            bool isEnglish = SaveDataManuscript.IsLoaded()
+                && SaveDataManuscript.Get().EnvironmentSettings.Language == GameLanguage.English;
             _recoveryView.Initialize(
                 isEnglish ? "Return to Title" : "タイトルへ戻る",
                 isEnglish ? "Failed to load the screen." : "画面の読み込みに失敗しました。",

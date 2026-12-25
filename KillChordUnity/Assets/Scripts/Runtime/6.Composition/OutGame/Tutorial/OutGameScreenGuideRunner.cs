@@ -1,7 +1,7 @@
 using KillChord.Runtime.Domain.Persistent.Savedata;
+using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.View.OutGame.Tutorial;
-using SymphonyFramework.ManuscriptModule;
 using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
@@ -193,7 +193,7 @@ namespace KillChord.Runtime.Composition.OutGame.Tutorial
                 // 最後まで出したときだけ、案内を出し終えたことを保存する。
                 if (!_isDisposed && tutorialData.CompleteScreenGuide(kind))
                 {
-                    await Manuscript.SaveAsync<SaveData>(_cancellationToken);
+                    await SaveDataManuscript.SaveAsync(_cancellationToken);
                 }
             }
             catch (OperationCanceledException)
