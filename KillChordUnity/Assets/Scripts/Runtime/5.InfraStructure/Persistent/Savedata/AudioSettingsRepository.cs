@@ -45,7 +45,8 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
             saveData.AudioSettings.SetVolumes(
                 audioSettings.BgmVolume,
                 audioSettings.SoundEffectVolume,
-                audioSettings.VoiceVolume);
+                audioSettings.VoiceVolume,
+                audioSettings.MasterVolume);
 
             try
             {
@@ -56,7 +57,8 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
                 saveData.AudioSettings.SetVolumes(
                     previousSettings.BgmVolume,
                     previousSettings.SoundEffectVolume,
-                    previousSettings.VoiceVolume);
+                    previousSettings.VoiceVolume,
+                    previousSettings.MasterVolume);
                 throw;
             }
         }

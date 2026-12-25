@@ -341,6 +341,14 @@ namespace KillChord.Runtime.View.InGame.Camera
         private float SettingSensitivityScale => _environmentSettingsViewModel?.CameraSensitivityScale.CurrentValue ?? 1f;
 
         /// <summary>
+        ///     設定画面のマニュアルロックオン時の追従速度による回転の倍率。
+        ///     マニュアルロックオン中以外と、設定を取得できない場合は1倍。
+        /// </summary>
+        private float SettingLockOnFollowSpeedScale => _lockOnState == CameraLockOnState.LockOnManual
+            ? _environmentSettingsViewModel?.ManualLockOnFollowSpeedScale.CurrentValue ?? 1f
+            : 1f;
+
+        /// <summary>
         ///     設定画面のカメラ操作の設定を参照する。設定画面での変更は次の入力から反映される。
         /// </summary>
         /// <param name="environmentSettingsViewModel"> 環境設定のViewModel。nullの場合は既定の挙動になる。 </param>
@@ -645,7 +653,8 @@ namespace KillChord.Runtime.View.InGame.Camera
                     boneTargetRotation,
                     cameraPositionForRotation,
                     frame.Context,
-                    frame.TargetPosition);
+                    frame.TargetPosition,
+                    SettingLockOnFollowSpeedScale);
             }
 
             Quaternion rotation = _cameraBoneRotation * _cameraRotation;
@@ -779,7 +788,8 @@ namespace KillChord.Runtime.View.InGame.Camera
                 _lockOnRotationCalculator.Update(
                     ref _cameraBoneRotation,
                     frame.Context,
-                    frame.TargetPosition);
+                    frame.TargetPosition,
+                    SettingLockOnFollowSpeedScale);
             }
             else if (frame.IsLockOnRotationSuppressed)
             {

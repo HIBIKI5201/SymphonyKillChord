@@ -46,6 +46,12 @@ namespace KillChord.Runtime.Adaptor.Persistent.Environment
         /// <summary> カメラ入力へ掛ける感度の倍率。 </summary>
         ReadOnlyReactiveProperty<float> CameraSensitivityScale { get; }
 
+        /// <summary> マニュアルロックオン時の追従速度（1～10）。 </summary>
+        ReadOnlyReactiveProperty<int> ManualLockOnFollowSpeed { get; }
+
+        /// <summary> マニュアルロックオン中のカメラ回転へ掛ける速さの倍率。 </summary>
+        ReadOnlyReactiveProperty<float> ManualLockOnFollowSpeedScale { get; }
+
         /// <summary> カメラ操作の反転方向の表示ラベル。 </summary>
         ReadOnlyReactiveProperty<string> CameraInvertModeLabel { get; }
 

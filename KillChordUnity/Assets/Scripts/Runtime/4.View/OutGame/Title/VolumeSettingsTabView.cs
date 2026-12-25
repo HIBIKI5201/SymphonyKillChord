@@ -22,14 +22,17 @@ namespace KillChord.Runtime.View.OutGame.Title
                 ?? throw new ArgumentNullException(nameof(audioSettingsViewModel));
             _audioSettingsCommand = audioSettingsCommand
                 ?? throw new ArgumentNullException(nameof(audioSettingsCommand));
+            _masterSlider = Require<SliderInt>(rootElement, MASTER_SLIDER_NAME);
             _bgmSlider = Require<SliderInt>(rootElement, BGM_SLIDER_NAME);
             _soundEffectSlider = Require<SliderInt>(rootElement, SOUND_EFFECT_SLIDER_NAME);
+            _masterValueLabel = Require<Label>(rootElement, MASTER_VALUE_LABEL_NAME);
             _bgmValueLabel = Require<Label>(rootElement, BGM_VALUE_LABEL_NAME);
             _soundEffectValueLabel = Require<Label>(rootElement, SOUND_EFFECT_VALUE_LABEL_NAME);
             _voiceSlider = Require<SliderInt>(rootElement, VOICE_SLIDER_NAME);
             _voiceValueLabel = Require<Label>(rootElement, VOICE_VALUE_LABEL_NAME);
             _subscriptions = new CompositeDisposable();
 
+            _masterSlider.RegisterValueChangedCallback(HandleMasterVolumeChanged);
             _bgmSlider.RegisterValueChangedCallback(HandleBgmVolumeChanged);
             _soundEffectSlider.RegisterValueChangedCallback(HandleSoundEffectVolumeChanged);
             _voiceSlider.RegisterValueChangedCallback(HandleVoiceVolumeChanged);
@@ -41,14 +44,17 @@ namespace KillChord.Runtime.View.OutGame.Title
         /// </summary>
         public void Dispose()
         {
+            _masterSlider.UnregisterValueChangedCallback(HandleMasterVolumeChanged);
             _bgmSlider.UnregisterValueChangedCallback(HandleBgmVolumeChanged);
             _soundEffectSlider.UnregisterValueChangedCallback(HandleSoundEffectVolumeChanged);
             _voiceSlider.UnregisterValueChangedCallback(HandleVoiceVolumeChanged);
             _subscriptions.Dispose();
         }
 
+        private const string MASTER_SLIDER_NAME = "MasterVolumeSlider";
         private const string BGM_SLIDER_NAME = "BGMVolumeSlider";
         private const string SOUND_EFFECT_SLIDER_NAME = "SEVolumeSlider";
+        private const string MASTER_VALUE_LABEL_NAME = "MasterVolumeValue";
         private const string BGM_VALUE_LABEL_NAME = "BGMVolumeValue";
         private const string SOUND_EFFECT_VALUE_LABEL_NAME = "SEVolumeValue";
         private const string VOICE_SLIDER_NAME = "VoiceVolumeSlider";
@@ -56,8 +62,10 @@ namespace KillChord.Runtime.View.OutGame.Title
 
         private readonly IAudioSettingsViewModel _audioSettingsViewModel;
         private readonly IAudioSettingsCommand _audioSettingsCommand;
+        private readonly SliderInt _masterSlider;
         private readonly SliderInt _bgmSlider;
         private readonly SliderInt _soundEffectSlider;
+        private readonly Label _masterValueLabel;
         private readonly Label _bgmValueLabel;
         private readonly Label _soundEffectValueLabel;
         private readonly SliderInt _voiceSlider;
@@ -69,6 +77,9 @@ namespace KillChord.Runtime.View.OutGame.Title
         /// </summary>
         private void SubscribeViewModel()
         {
+            _audioSettingsViewModel.MasterVolume
+                .Subscribe(HandleMasterVolumePublished)
+                .AddTo(_subscriptions);
             _audioSettingsViewModel.BgmVolume
                 .Subscribe(HandleBgmVolumePublished)
                 .AddTo(_subscriptions);
@@ -78,6 +89,14 @@ namespace KillChord.Runtime.View.OutGame.Title
             _audioSettingsViewModel.VoiceVolume
                 .Subscribe(HandleVoiceVolumePublished)
                 .AddTo(_subscriptions);
+        }
+
+        /// <summary>
+        ///     全体の音量ゲージの変更を共通音量設定へ渡す。
+        /// </summary>
+        private void HandleMasterVolumeChanged(ChangeEvent<int> changeEvent)
+        {
+            _audioSettingsCommand.SetMasterVolume(changeEvent.newValue);
         }
 
         /// <summary>
@@ -102,6 +121,14 @@ namespace KillChord.Runtime.View.OutGame.Title
         private void HandleVoiceVolumeChanged(ChangeEvent<int> changeEvent)
         {
             _audioSettingsCommand.SetVoiceVolume(changeEvent.newValue);
+        }
+
+        /// <summary>
+        ///     全体の音量をゲージと数値表示へ反映する。
+        /// </summary>
+        private void HandleMasterVolumePublished(int volume)
+        {
+            SetValue(_masterSlider, _masterValueLabel, volume);
         }
 
         /// <summary>

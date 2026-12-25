@@ -22,6 +22,8 @@ namespace KillChord.Runtime.Adaptor.Persistent.Environment
             float rhythmOffsetSeconds,
             int cameraSensitivity,
             float cameraSensitivityScale,
+            int manualLockOnFollowSpeed,
+            float manualLockOnFollowSpeedScale,
             string cameraInvertModeLabel,
             bool isCameraInvertVertical,
             bool isCameraInvertHorizontal,
@@ -43,6 +45,8 @@ namespace KillChord.Runtime.Adaptor.Persistent.Environment
             RhythmOffsetSeconds = rhythmOffsetSeconds;
             CameraSensitivity = cameraSensitivity;
             CameraSensitivityScale = cameraSensitivityScale;
+            ManualLockOnFollowSpeed = manualLockOnFollowSpeed;
+            ManualLockOnFollowSpeedScale = manualLockOnFollowSpeedScale;
             CameraInvertModeLabel = cameraInvertModeLabel;
             IsCameraInvertVertical = isCameraInvertVertical;
             IsCameraInvertHorizontal = isCameraInvertHorizontal;
@@ -90,6 +94,12 @@ namespace KillChord.Runtime.Adaptor.Persistent.Environment
 
         /// <summary> カメラ入力へ掛ける感度の倍率。 </summary>
         public float CameraSensitivityScale { get; }
+
+        /// <summary> マニュアルロックオン時の追従速度（1～10）。 </summary>
+        public int ManualLockOnFollowSpeed { get; }
+
+        /// <summary> マニュアルロックオン中のカメラ回転へ掛ける速さの倍率。 </summary>
+        public float ManualLockOnFollowSpeedScale { get; }
 
         /// <summary> カメラ操作の反転方向の表示ラベル。 </summary>
         public string CameraInvertModeLabel { get; }

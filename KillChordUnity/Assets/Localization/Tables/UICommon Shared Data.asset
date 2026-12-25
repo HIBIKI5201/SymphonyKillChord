@@ -791,6 +791,10 @@ MonoBehaviour:
     m_Key: ui.setting.cancel_quit_game
     m_Metadata:
       m_Items: []
+  - m_Id: 3158000001
+    m_Key: ui.setting.manual_lock_on_follow_speed
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
