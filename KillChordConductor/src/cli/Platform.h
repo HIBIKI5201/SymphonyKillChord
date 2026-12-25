@@ -107,6 +107,15 @@ namespace skc::conductor::cli
     bool IsProcessRunning(const std::string& name);
 
     /// <summary>
+    ///     アプリが開いている間だけ掴むファイル（Unity の Temp/UnityLockfile など）が、いま使われているかを返す。
+    ///     Windows は、ほかのプロセスがファイルを開いているかで見分ける（強制終了などで残っただけのファイルは数えない）。
+    ///     ほかの OS は、ファイルがあれば使用中とみなす。
+    /// </summary>
+    /// <param name="path">ファイルの場所。</param>
+    /// <returns>使われていれば true。開けない理由が分からないときも、安全のため true。</returns>
+    bool IsLockFileInUse(const std::filesystem::path& path);
+
+    /// <summary>
     ///     プログラムを動かし、終わるまで待つ。標準出力・標準エラーは、どちらもこのプロセスの標準エラーへそのまま流す
     ///     （--json のときに標準出力を汚さないため）。入力は待たせない。
     /// </summary>

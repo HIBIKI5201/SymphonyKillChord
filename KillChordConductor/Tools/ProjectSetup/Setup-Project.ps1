@@ -8,11 +8,13 @@
     - git の設定（submodule.recurse / core.longpaths）
     - サブモジュールの取得（閲覧権限が無ければ招待を頼むよう案内する）
       project-setup.json の RequiredSubmodules にあるものだけ必須。ほかは取れなくても警告に留める
+      KillChord Conductor の「モジュール」で選んでいないものは取らない（まだ選んでいなければ、すべて取る）
     - Unity エディタのバージョンと Android Build Support
     - Unity CLI（unity コマンド。無ければ公式のスクリプトで入れる）
     - 構成変更（2026-11-30。Unity プロジェクトを KillChordUnity/ へ移した）前の場所に残った
       Library などの生成物・サブモジュールの作業フォルダ・ビルド成果物を新しい場所へ移し、要らないものを消す
     - 秘密情報を前の場所（KillChordUnity/UserSettings/KillChord・SinfoniaOperator）から Secrets/secrets.json へ移す
+    Unity プロジェクトを入れていない（KillChordUnity が無い）ときは、Unity についての確認・移行・記録を飛ばす。
     必須の項目がすべて通ったら、KillChordUnity/UserSettings/KillChord/ProjectSetupState.json に記録する。
     Unity はこの記録を起動時に読み、無ければ警告ウィンドウを出す。
     手順を増やしたら project-setup.json の SetupVersion を上げる。既存のメンバーにも再実行を促せる。
@@ -110,6 +112,28 @@ foreach ($key in $gitSettings.Keys) {
     }
 }
 
+# --- 選んだモジュール ------------------------------------------------------
+# 何を入れるかは KillChord Conductor の「モジュール」（conductor modules）で選び、この PC の設定に残る。
+# 選んだことが無ければ $null（すべて取る）。選択はこの PC で1つなので、Unity は設定ではなく、実際にあるかで見分ける。
+$hasUnity = Test-Path -LiteralPath (Join-Path $UnityProject 'ProjectSettings\ProjectVersion.txt')
+function Get-SelectedModules {
+    $settingsPath = $env:KILLCHORD_CONDUCTOR_SETTINGS
+    if (-not $settingsPath -and $env:LOCALAPPDATA) { $settingsPath = Join-Path $env:LOCALAPPDATA 'KillChordConductor\settings.json' }
+    if (-not $settingsPath -or -not (Test-Path -LiteralPath $settingsPath)) { return $null }
+    try { $value = (Get-Content -LiteralPath $settingsPath -Raw -Encoding UTF8 | ConvertFrom-Json).modules }
+    catch { return $null }
+    if (-not $value) { return $null }
+    return @("$value" -split ',' | ForEach-Object { $_.Trim() })
+}
+$selectedModules = Get-SelectedModules
+$modules = (Get-Content -LiteralPath (Join-Path $RepoRoot 'KillChordConductor\modules.json') -Raw -Encoding UTF8 | ConvertFrom-Json).modules
+function Test-SubmoduleWanted([string]$Path) {
+    if ($Path.StartsWith('KillChordUnity/')) { return $hasUnity }
+    if ($null -eq $selectedModules) { return $true }
+    $module = $modules | Where-Object { $_.kind -eq 'submodule' -and $_.path -eq $Path } | Select-Object -First 1
+    return (-not $module) -or ($selectedModules -contains $module.id)
+}
+
 # --- サブモジュール --------------------------------------------------------
 $submodulePaths = (Invoke-Git @('config', '-f', '.gitmodules', '--get-regexp', '^submodule\..*\.path$')).Output -split "`n" |
     Where-Object { $_ } | ForEach-Object { ($_ -split ' ', 2)[1] }
@@ -127,6 +151,10 @@ foreach ($path in $submodulePaths) {
     $hasContent = (Test-Path $fullPath) -and ((Get-ChildItem $fullPath -Force | Measure-Object).Count -gt 0)
     if ($status -and -not $status.StartsWith('-') -and $hasContent) {
         Add-Result "サブモジュール $path" 'OK' '取得済みです。'
+        continue
+    }
+    if (-not (Test-SubmoduleWanted $path)) {
+        Add-Result "サブモジュール $path" 'Info' '入れないと選んだので、取りません（KillChord Conductor の「モジュール」で変えられます）。'
         continue
     }
     if ($Check) {
@@ -247,19 +275,32 @@ function Get-LegacyLeftovers {
     return $names
 }
 
+# Unity は開いている間だけ UnityLockfile を掴む。強制終了などで残っただけのファイルは、使用中と数えない。
+function Test-FileInUse([string]$Path) {
+    if (-not (Test-Path -LiteralPath $Path)) { return $false }
+    try {
+        [IO.File]::Open($Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::None).Dispose()
+        return $false
+    }
+    catch { return $true }
+}
+
 $leftovers = @(Get-LegacyLeftovers)
-$unityRunning = (Test-Path -LiteralPath (Join-Path $RepoRoot 'Temp\UnityLockfile')) -or
-    (Test-Path -LiteralPath (Join-Path $UnityProject 'Temp\UnityLockfile'))
+$unityRunning = (Test-FileInUse (Join-Path $RepoRoot 'Temp\UnityLockfile')) -or
+    (Test-FileInUse (Join-Path $UnityProject 'Temp\UnityLockfile'))
 $runnerRunning = [bool](Get-Process -Name 'Runner.Listener', 'Runner.Worker' -ErrorAction SilentlyContinue)
 
 if ($leftovers.Count -eq 0) {
     Add-Result '構成変更の移行' 'OK' '古い場所に残っているものはありません。'
 }
+elseif (-not $hasUnity) {
+    Add-Result '構成変更の移行' 'Info' "古い場所に残っていますが（$($leftovers -join ', ')）、移す先の Unity プロジェクトを入れていないので、何もしません。"
+}
 elseif ($Check) {
     Add-Result '構成変更の移行' 'Error' "古い場所に残っています（$($leftovers -join ', ')）。Unity を閉じて Setup.bat を実行すると、移して片付けます。"
 }
 elseif ($unityRunning) {
-    Add-Result '構成変更の移行' 'Error' 'Unity が開いています（Temp\UnityLockfile があります）。Unity を閉じてから、もう一度実行してください。'
+    Add-Result '構成変更の移行' 'Error' 'Unity が開いています（Temp\UnityLockfile が使われています）。Unity を閉じてから、もう一度実行してください。'
 }
 elseif ($runnerRunning -and (Test-HasItems (Join-Path $RepoRoot 'BuildRunner'))) {
     Add-Result '構成変更の移行' 'Error' 'ビルドランナーが動いています。ランナーのウィンドウを閉じてから、もう一度実行してください。'
@@ -376,68 +417,73 @@ else {
     }
 }
 
-# --- Unity エディタ --------------------------------------------------------
-$versionText = Get-Content (Join-Path $UnityProject 'ProjectSettings\ProjectVersion.txt') -Raw
-$unityVersion = [regex]::Match($versionText, 'm_EditorVersion:\s*(\S+)').Groups[1].Value
-$unityRevision = [regex]::Match($versionText, 'm_EditorVersionWithRevision:\s*\S+\s*\((\w+)\)').Groups[1].Value
-$hubInstallUri = "unityhub://$unityVersion/$unityRevision"
+if ($hasUnity) {
+    # --- Unity エディタ --------------------------------------------------------
+    $versionText = Get-Content (Join-Path $UnityProject 'ProjectSettings\ProjectVersion.txt') -Raw
+    $unityVersion = [regex]::Match($versionText, 'm_EditorVersion:\s*(\S+)').Groups[1].Value
+    $unityRevision = [regex]::Match($versionText, 'm_EditorVersionWithRevision:\s*\S+\s*\((\w+)\)').Groups[1].Value
+    $hubInstallUri = "unityhub://$unityVersion/$unityRevision"
 
-# Unity Hub の既定のインストール先（.github\unity-paths.json の editorRoots。CI と同じ）と、
-# Hub で変更したインストール先を探す。unity-paths.json を読めないときは固定のパスを使う。
-$editorRoots = New-Object System.Collections.Generic.List[string]
-$unityPathsFile = Join-Path $RepoRoot '.github\unity-paths.json'
-if (Test-Path -LiteralPath $unityPathsFile) {
-    $unityPaths = Get-Content -LiteralPath $unityPathsFile -Raw -Encoding UTF8 | ConvertFrom-Json
-    foreach ($root in @($unityPaths.Windows.editorRoots)) { if ($root) { $editorRoots.Add($root) } }
-}
-if ($editorRoots.Count -eq 0) { $editorRoots.Add((Join-Path $env:ProgramFiles 'Unity\Hub\Editor')) }
-$secondaryPathFile = Join-Path $env:APPDATA 'UnityHub\secondaryInstallPath.json'
-if (Test-Path $secondaryPathFile) {
-    $secondary = (Get-Content $secondaryPathFile -Raw | ConvertFrom-Json)
-    if ($secondary) { $editorRoots.Add($secondary) }
-}
-$editorPath = $editorRoots | ForEach-Object { Join-Path $_ $unityVersion } |
-    Where-Object { Test-Path (Join-Path $_ 'Editor\Unity.exe') } | Select-Object -First 1
+    # Unity Hub の既定のインストール先（.github\unity-paths.json の editorRoots。CI と同じ）と、
+    # Hub で変更したインストール先を探す。unity-paths.json を読めないときは固定のパスを使う。
+    $editorRoots = New-Object System.Collections.Generic.List[string]
+    $unityPathsFile = Join-Path $RepoRoot '.github\unity-paths.json'
+    if (Test-Path -LiteralPath $unityPathsFile) {
+        $unityPaths = Get-Content -LiteralPath $unityPathsFile -Raw -Encoding UTF8 | ConvertFrom-Json
+        foreach ($root in @($unityPaths.Windows.editorRoots)) { if ($root) { $editorRoots.Add($root) } }
+    }
+    if ($editorRoots.Count -eq 0) { $editorRoots.Add((Join-Path $env:ProgramFiles 'Unity\Hub\Editor')) }
+    $secondaryPathFile = Join-Path $env:APPDATA 'UnityHub\secondaryInstallPath.json'
+    if (Test-Path $secondaryPathFile) {
+        $secondary = (Get-Content $secondaryPathFile -Raw | ConvertFrom-Json)
+        if ($secondary) { $editorRoots.Add($secondary) }
+    }
+    $editorPath = $editorRoots | ForEach-Object { Join-Path $_ $unityVersion } |
+        Where-Object { Test-Path (Join-Path $_ 'Editor\Unity.exe') } | Select-Object -First 1
 
-if (-not $editorPath) {
-    Add-Result "Unity $unityVersion" 'Error' "インストールされていません（探した場所: $($editorRoots -join ', ')）。Unity Hub で $hubInstallUri を開き、Android Build Support を付けて入れてください。"
-}
-else {
-    Add-Result "Unity $unityVersion" 'OK' $editorPath
-    # ビルドターゲットが Android なので、ビルドしない役職でも無いとプロジェクトを開いたときに警告が出る。
-    if (Test-Path (Join-Path $editorPath 'Editor\Data\PlaybackEngines\AndroidPlayer')) {
-        Add-Result 'Android Build Support' 'OK' '入っています。'
+    if (-not $editorPath) {
+        Add-Result "Unity $unityVersion" 'Error' "インストールされていません（探した場所: $($editorRoots -join ', ')）。Unity Hub で $hubInstallUri を開き、Android Build Support を付けて入れてください。"
     }
     else {
-        Add-Result 'Android Build Support' 'Error' "入っていません。Unity Hub の「インストール」で $unityVersion の歯車 →「モジュールを加える」から入れてください。"
-    }
-}
-
-# --- Unity CLI --------------------------------------------------------------
-# AI エージェントが Unity を操作するのに使う（エディタの操作は com.unity.pipeline 経由）。
-# 公式のインストールスクリプトで、ユーザーのフォルダ（%LOCALAPPDATA%\Unity\bin）に入る。
-if (Get-Command unity -ErrorAction SilentlyContinue) {
-    Add-Result 'Unity CLI' 'OK' "$(& unity --version 2>$null)"
-}
-elseif ($Check) {
-    Add-Result 'Unity CLI' 'Error' '入っていません。'
-}
-else {
-    Write-Host '  Unity CLI を入れています...'
-    try {
-        Invoke-RestMethod 'https://public-cdn.cloud.unity3d.com/hub/prod/cli/install.ps1' | Invoke-Expression
-        # インストーラーはユーザーの PATH に足すだけなので、このセッションでも使えるよう読み直す。
-        $env:Path = [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + [Environment]::GetEnvironmentVariable('Path', 'Machine')
-        if (Get-Command unity -ErrorAction SilentlyContinue) {
-            Add-Result 'Unity CLI' 'Fixed' "$(& unity --version 2>$null) を入れました。新しく開いたターミナルから unity コマンドを使えます。"
+        Add-Result "Unity $unityVersion" 'OK' $editorPath
+        # ビルドターゲットが Android なので、ビルドしない役職でも無いとプロジェクトを開いたときに警告が出る。
+        if (Test-Path (Join-Path $editorPath 'Editor\Data\PlaybackEngines\AndroidPlayer')) {
+            Add-Result 'Android Build Support' 'OK' '入っています。'
         }
         else {
-            Add-Result 'Unity CLI' 'Error' '入れましたが unity コマンドが見つかりません。ターミナルを開き直してから、もう一度実行してください。'
+            Add-Result 'Android Build Support' 'Error' "入っていません。Unity Hub の「インストール」で $unityVersion の歯車 →「モジュールを加える」から入れてください。"
         }
     }
-    catch {
-        Add-Result 'Unity CLI' 'Error' "入れられませんでした（$($_.Exception.Message)）。ネットワークを確かめて、もう一度実行してください。"
+
+    # --- Unity CLI --------------------------------------------------------------
+    # AI エージェントが Unity を操作するのに使う（エディタの操作は com.unity.pipeline 経由）。
+    # 公式のインストールスクリプトで、ユーザーのフォルダ（%LOCALAPPDATA%\Unity\bin）に入る。
+    if (Get-Command unity -ErrorAction SilentlyContinue) {
+        Add-Result 'Unity CLI' 'OK' "$(& unity --version 2>$null)"
     }
+    elseif ($Check) {
+        Add-Result 'Unity CLI' 'Error' '入っていません。'
+    }
+    else {
+        Write-Host '  Unity CLI を入れています...'
+        try {
+            Invoke-RestMethod 'https://public-cdn.cloud.unity3d.com/hub/prod/cli/install.ps1' | Invoke-Expression
+            # インストーラーはユーザーの PATH に足すだけなので、このセッションでも使えるよう読み直す。
+            $env:Path = [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + [Environment]::GetEnvironmentVariable('Path', 'Machine')
+            if (Get-Command unity -ErrorAction SilentlyContinue) {
+                Add-Result 'Unity CLI' 'Fixed' "$(& unity --version 2>$null) を入れました。新しく開いたターミナルから unity コマンドを使えます。"
+            }
+            else {
+                Add-Result 'Unity CLI' 'Error' '入れましたが unity コマンドが見つかりません。ターミナルを開き直してから、もう一度実行してください。'
+            }
+        }
+        catch {
+            Add-Result 'Unity CLI' 'Error' "入れられませんでした（$($_.Exception.Message)）。ネットワークを確かめて、もう一度実行してください。"
+        }
+    }
+}
+else {
+    Add-Result 'Unity プロジェクト' 'Info' '入れていないので、Unity の確認を飛ばします（KillChord Conductor の「モジュール」で入れたあとに、もう一度実行してください）。'
 }
 
 # --- 役職によって必要なもの ------------------------------------------------
@@ -455,6 +501,11 @@ $errors = @($Results | Where-Object { $_.Status -eq 'Error' })
 if ($errors.Count -gt 0) {
     Write-Host "未完了の必須項目が $($errors.Count) 件あります。上の [Error] の案内に従って直し、もう一度実行してください。" -ForegroundColor Red
     exit 1
+}
+
+if (-not $hasUnity) {
+    Write-Host 'セットアップは完了しています。KillChordConductor.exe を開いてください。' -ForegroundColor Green
+    exit 0
 }
 
 if (-not $Check) {

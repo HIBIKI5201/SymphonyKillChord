@@ -86,7 +86,7 @@
 ```
 
 - 状態は `installed`（入っている）・`incomplete`（一部だけ）・`dirty`（変更がある）・`not_installed`・`access_denied`。
-- 外す前に次を調べ、1つでも当たれば**何も変えずに**終了コード 3 で止まる: コミットしていない変更・追跡していないファイル、サブモジュールの push していないコミット（今いないブランチの分も）、Unity（`Temp/UnityLockfile`）や CRI Atom Craft が開いていること、`--purge-cache` のときは stash。
+- 外す前に次を調べ、1つでも当たれば**何も変えずに**終了コード 3 で止まる: コミットしていない変更・追跡していないファイル、サブモジュールの push していないコミット（今いないブランチの分も）、Unity（`Temp/UnityLockfile` が使われているか。残っているだけのファイルは、Windows では数えない）や CRI Atom Craft が開いていること、`--purge-cache` のときは stash。
 - 外しても、サブモジュールのキャッシュ（`.git/modules`）は残るので、入れ直すのは速い。`--purge-cache` を付けると消して容量を空ける。もう外してあるモジュールに `--disable <id> --purge-cache` とすれば、キャッシュだけを消せる。
 - git の管理外のファイル: Unity の `Library` などは消さずに残し、場所を知らせる。サブモジュールの中のものは deinit で消えるので、動かす前に知らせる。
 - モジュールに書いていないルート直下のフォルダは、いつも手元に出す。外すのは、選んだモジュールだけ。すべてのフォルダを入れると、Sparse Checkout 自体を解除する。
@@ -94,6 +94,17 @@
 - 権限が無いときは終了コード 3、通信の失敗だけのときは 1。
 
 定義の正本は [modules.json](modules.json)。`kind` は `core`（外せない）・`directory`（`path` はルート直下のフォルダ。中のサブモジュールを `submodules` に書くと一緒に出し入れする）・`submodule`。`recommendedRoles` が役職の勧め、`lockFile`・`processes` が「開いているので外せない」と見分けるもの。
+
+### はじめての取得（Tools/Bootstrap）
+
+クローンの前に単体で動かすスクリプト。使う人向けの手順はルートの [README](../README.md) にある。
+
+- `Get-SymphonyKillChord.ps1`（入口は `irm … | iex` か `.bat`）と `Get-SymphonyKillChord.command`（macOS / Linux）。同じ手順にそろえる。
+- Partial Clone（`--filter=blob:none`）で履歴だけを取り、Sparse Checkout で `KillChordUnity` 以外を出す。サブモジュールは取らない。
+- 途中で止まったら、もう一度動かすと続きから始める（印は git の設定 `killchord.bootstrapIncomplete`）。それ以外で、もうフォルダがあるときは何も変えずに止まる。
+- 画面が無い macOS / Linux では、入れるモジュールをスクリプトが聞き、設定の `modules` に残してから `Setup-Project.sh` を動かす。
+- `Setup.bat`・`Setup.command` は設定の `modules` を読み、選んでいないサブモジュールを取らない。設定が無ければ、すべて取る。選択はこの PC で1つなので、同じ PC に2つ目のクローンを作っても同じ選択になる。Unity だけは、フォルダが実際にあるかで見分ける。
+- URL は develop を指すので、develop に入るまでは動かない。
 
 ### 管理者の権限について
 

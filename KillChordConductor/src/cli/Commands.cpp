@@ -347,7 +347,7 @@ namespace skc::conductor::cli
             ReadUnityVersion(context, status);
             status.UnityCliPath = FindOnPath("unity").value_or(std::string());
             status.UnityEditorPath = FindUnityEditor(settings, status.UnityVersion);
-            status.IsUnityOpen = IsFile(UnityProjectRoot(context) / "Temp" / "UnityLockfile");
+            status.IsUnityOpen = IsLockFileInUse(UnityProjectRoot(context) / "Temp" / "UnityLockfile");
             status.CriProjectPath = FindCriProject(context.Root);
             status.CriAppPath = FindCriApp(settings);
             status.DriveFolder = FindDriveFolder(settings);
@@ -367,7 +367,7 @@ namespace skc::conductor::cli
                 return Fail(EXIT_PRECONDITION, "Unity CLI（unity）が見つかりません。「プロジェクトを初期化する」で入れられます。");
             }
 
-            if (!IsFile(UnityProjectRoot(context) / "Temp" / "UnityLockfile"))
+            if (!IsLockFileInUse(UnityProjectRoot(context) / "Temp" / "UnityLockfile"))
             {
                 return Fail(EXIT_PRECONDITION, "Unity でこのプロジェクトが開いていません。先に conductor unity open で開いてください。");
             }
@@ -415,7 +415,7 @@ namespace skc::conductor::cli
 
             if (action != "open") { return Fail(EXIT_USAGE, "unity のあとは open・install・menu のどれかです。"); }
 
-            if (IsFile(UnityProjectRoot(context) / "Temp" / "UnityLockfile") && !context.Args.Has("yes"))
+            if (IsLockFileInUse(UnityProjectRoot(context) / "Temp" / "UnityLockfile") && !context.Args.Has("yes"))
             {
                 WriteOut("Unity でこのプロジェクトはもう開いています（開き直すときは --yes）。\n");
                 return EXIT_OK;

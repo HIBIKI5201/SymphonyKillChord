@@ -240,6 +240,12 @@ namespace skc::conductor::cli
         return false;
     }
 
+    bool IsLockFileInUse(const std::filesystem::path& path)
+    {
+        std::error_code error;
+        return std::filesystem::exists(path, error);
+    }
+
     std::string ScriptPathForThisOs(const ScriptEntry& entry)
     {
         return entry.MacPath;
