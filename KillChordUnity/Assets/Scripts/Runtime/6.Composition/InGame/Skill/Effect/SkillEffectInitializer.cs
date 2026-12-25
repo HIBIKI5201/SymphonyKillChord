@@ -1,6 +1,7 @@
 using KillChord.Runtime.View.Persistent.PostEffect;
 using KillChord.Runtime.Composition.InGame.Bootstrap;
 using KillChord.Runtime.Composition.InGame.Player;
+using KillChord.Runtime.Composition.Persistent.Music;
 using KillChord.Runtime.Domain.InGame.Skill;
 using KillChord.Runtime.Domain.OutGame.SkillBuild;
 using KillChord.Runtime.Utility.Identity;
@@ -38,7 +39,9 @@ namespace KillChord.Runtime.Composition.InGame.Skill.Effect
 
             // ポストプロセスの適用先は常駐カメラ側が持つため、存在する場合のみ注入する。
             Partitura.TryGet(out IPostEffectOverlayPlayer postEffectOverlayPlayer);
-            _skillEffectSpawner.Initialize(postEffectOverlayPlayer);
+            _skillEffectSpawner.Initialize(
+                postEffectOverlayPlayer,
+                AudioVolumeRegistrarLookup.GetOrLogError(nameof(SkillEffectInitializer), this));
 
             _moduleContainer = new SkillEffectModuleContainer(_skillEffectSpawner);
             Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);

@@ -13,7 +13,7 @@ namespace KillChord.Runtime.View.Persistent.Audio
     ///     </para>
     /// </summary>
     [AddComponentMenu("KillChord/View/Audio/PersistentAudioVolumeRegistryView")]
-    public sealed class PersistentAudioVolumeRegistryView : MonoBehaviour
+    public sealed class PersistentAudioVolumeRegistryView : MonoBehaviour, IAudioVolumeRegistrar
     {
         /// <summary>
         ///     音量管理システムを初期化する。
@@ -37,11 +37,8 @@ namespace KillChord.Runtime.View.Persistent.Audio
             return true;
         }
 
-        /// <summary>
-        ///     SE Source を登録する。
-        /// </summary>
-        /// <param name="source"> 登録対象です。 </param>
-        public void RegisterSoundEffectSource(SoundEffectSource source)
+        /// <inheritdoc/>
+        public void RegisterSoundEffect(SoundEffectSource source)
         {
             if (source == null) { return; }
 
@@ -54,21 +51,15 @@ namespace KillChord.Runtime.View.Persistent.Audio
             _soundEffectVolumeManager.Register(source);
         }
 
-        /// <summary>
-        ///     SE Source の登録を解除する。
-        /// </summary>
-        /// <param name="source"> 解除対象です。 </param>
-        public void UnregisterSoundEffectSource(SoundEffectSource source)
+        /// <inheritdoc/>
+        public void UnregisterSoundEffect(SoundEffectSource source)
         {
             _pendingSoundEffectSources.Remove(source);
             _soundEffectVolumeManager?.UnRegister(source);
         }
 
-        /// <summary>
-        ///     Voice Source を登録する。
-        /// </summary>
-        /// <param name="source"> 登録対象です。 </param>
-        public void RegisterVoiceSource(VoiceSource source)
+        /// <inheritdoc/>
+        public void RegisterVoice(VoiceSource source)
         {
             if (source == null) { return; }
 
@@ -81,11 +72,8 @@ namespace KillChord.Runtime.View.Persistent.Audio
             _voiceVolumeManager.Register(source);
         }
 
-        /// <summary>
-        ///     Voice Source の登録を解除する。
-        /// </summary>
-        /// <param name="source"> 解除対象です。 </param>
-        public void UnregisterVoiceSource(VoiceSource source)
+        /// <inheritdoc/>
+        public void UnregisterVoice(VoiceSource source)
         {
             _pendingVoiceSources.Remove(source);
             _voiceVolumeManager?.UnRegister(source);

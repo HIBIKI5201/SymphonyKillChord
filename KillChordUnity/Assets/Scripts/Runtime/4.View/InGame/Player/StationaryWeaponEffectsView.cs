@@ -224,7 +224,7 @@ namespace KillChord.Runtime.View.InGame.Player
                     Destroy(child.gameObject);
                 }
                 shot.Sound.gameObject.SetActive(true);
-                shot.Sound.CopyBaseVolumeFrom(_soundTemplate);
+                shot.Sound.CopyVolumeSettingsFrom(_soundTemplate);
                 shot.Audio = shot.Sound.GetComponent<CriAtomSource>();
                 shot.Audio.playOnStart = false;
             }

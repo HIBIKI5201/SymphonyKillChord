@@ -17,6 +17,7 @@ using KillChord.Runtime.Composition.InGame.Skill;
 using KillChord.Runtime.Composition.InGame.Target;
 using KillChord.Runtime.Composition.InGame.UI;
 using KillChord.Runtime.Composition.Persistent.Camera;
+using KillChord.Runtime.Composition.Persistent.Music;
 using KillChord.Runtime.Domain.InGame.Battle;
 using KillChord.Runtime.Domain.InGame.Character;
 using KillChord.Runtime.Domain.InGame.Player;
@@ -36,6 +37,7 @@ using KillChord.Runtime.View.InGame.Character;
 using KillChord.Runtime.View.InGame.Player;
 using KillChord.Runtime.View.InGame.Skill;
 using KillChord.Runtime.View.InGame.UI;
+using KillChord.Runtime.View.Persistent.Audio;
 using KillChord.Runtime.View.Persistent.Input;
 using KillChord.Runtime.View.Persistent.Music;
 using KillChord.Runtime.Composition.Bootstrap;
@@ -230,6 +232,11 @@ namespace KillChord.Runtime.Composition.InGame.Player
             {
                 return false;
             }
+
+            // 武器やボイスを含む、プレイヤー配下の音源へ音量管理の登録窓口を渡す。
+            AudioVolumeRegistrarBinder.BindHierarchy(
+                _player.gameObject,
+                AudioVolumeRegistrarLookup.GetOrLogError(nameof(PlayerInitializer), this));
 
             // ステータスボーナスを反映したプレイヤーのエンティティを作り、イベントを購読する。
             _playerEntity = CharacterFactory.Create(
