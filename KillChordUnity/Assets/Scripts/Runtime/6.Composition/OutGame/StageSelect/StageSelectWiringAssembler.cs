@@ -5,6 +5,7 @@ using KillChord.Runtime.Adaptor.OutGame.Sortie;
 using KillChord.Runtime.Adaptor.OutGame.StageSelect;
 using KillChord.Runtime.Adaptor.Persistent.Load;
 using KillChord.Runtime.Application.OutGame.StageSelect;
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Domain.OutGame.StageSelect;
 using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.InfraStructure.InGame.Enemy;
@@ -70,20 +71,23 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             UnityEngine.Object owner, out OutGameUIEvent outGameUIEvent,
             out OutGameSortieController outGameSortieController, out SelectedScenarioState selectedScenarioState)
         {
-            if (!Partitura.TryGet(out outGameUIEvent))
+            outGameUIEvent = ServiceLookup.GetOrNull<OutGameUIEvent>();
+            if (outGameUIEvent == null)
             {
                 Debug.LogError($"[{nameof(StageSelectWiringAssembler)}] OutGameUIEvent が取得できませんでした。", owner);
                 outGameSortieController = null;
                 selectedScenarioState = null;
                 return false;
             }
-            if (!Partitura.TryGet(out outGameSortieController))
+            outGameSortieController = ServiceLookup.GetOrNull<OutGameSortieController>();
+            if (outGameSortieController == null)
             {
                 Debug.LogError($"[{nameof(StageSelectWiringAssembler)}] OutGameSortieController が取得できませんでした。", owner);
                 selectedScenarioState = null;
                 return false;
             }
-            if (!Partitura.TryGet(out selectedScenarioState))
+            selectedScenarioState = ServiceLookup.GetOrNull<SelectedScenarioState>();
+            if (selectedScenarioState == null)
             {
                 Debug.LogError($"[{nameof(StageSelectWiringAssembler)}] SelectedScenarioState が取得できませんでした。", owner);
                 return false;

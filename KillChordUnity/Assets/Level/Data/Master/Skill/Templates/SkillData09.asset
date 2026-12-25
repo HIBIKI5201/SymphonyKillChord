@@ -15,6 +15,7 @@ MonoBehaviour:
   _id:
     _id: skill_09
     _hashId: -1306600489
+  _skillNumber: 9
   _displayName: "アッチェレランド・クリティカル"
   _pattern: 02000000040000000800000008000000
   _icon: {fileID: 21300000, guid: d2cd04803627d144e8195b13da46bbb9, type: 3}

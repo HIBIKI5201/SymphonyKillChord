@@ -86,13 +86,8 @@ namespace KillChord.Runtime.Adaptor.OutGame.SkillBuild
 
             List<SkillViewData> unlockedSkills = new();
             List<SkillViewData> lockedSkills = new();
-            foreach (SkillTemplate skillTemplate in allSkills)
+            foreach (SkillTemplate skillTemplate in SortBySkillNumber(allSkills))
             {
-                if (skillTemplate == null)
-                {
-                    continue;
-                }
-
                 bool isUnlocked = ownedSkillIds.Contains(skillTemplate.Id.Value);
                 int level = skillLevels != null && skillLevels.TryGetValue(skillTemplate.Id.Value, out int savedLevel)
                     ? savedLevel
@@ -101,11 +96,6 @@ namespace KillChord.Runtime.Adaptor.OutGame.SkillBuild
                 (isUnlocked ? unlockedSkills : lockedSkills).Add(viewData);
             }
 
-
-            // SkillId は文字列IDから焼き込まれたハッシュ値のため番号順にならない。
-            // 表示名末尾の数字を「スキル番号」として抽出し、昇順に並び替える。
-            unlockedSkills.Sort(CompareBySkillNumber);
-            lockedSkills.Sort(CompareBySkillNumber);
             unlockedSkills.AddRange(lockedSkills);
             SkillBuildViewDTO dto = new(slots, unlockedSkills.ToArray(), ownedPoints);
             _viewModel.Apply(in dto);
@@ -187,43 +177,36 @@ namespace KillChord.Runtime.Adaptor.OutGame.SkillBuild
         }
 
         /// <summary>
-        ///     表示名の末尾から抽出した「スキル番号」で昇順比較する。
+        ///     スキルをスキル番号の昇順に並べた一覧を作る。
+        ///     スキル ID はハッシュ値、表示名は翻訳や改名で変わるため、並び順には使わない。
+        /// </summary>
+        /// <param name="skills"> 並べるスキル一覧。null の要素は除く。 </param>
+        /// <returns> スキル番号順の一覧。 </returns>
+        private static List<SkillTemplate> SortBySkillNumber(IReadOnlyCollection<SkillTemplate> skills)
+        {
+            List<SkillTemplate> result = new(skills.Count);
+            foreach (SkillTemplate skill in skills)
+            {
+                if (skill != null)
+                {
+                    result.Add(skill);
+                }
+            }
+
+            result.Sort(CompareBySkillNumber);
+            return result;
+        }
+
+        /// <summary>
+        ///     スキル番号で昇順比較する。同じ番号の場合は、順序が毎回変わらないよう ID で比べる。
         /// </summary>
         /// <param name="a"> 比較対象。 </param>
         /// <param name="b"> 比較対象。 </param>
         /// <returns> 比較結果。 </returns>
-        private static int CompareBySkillNumber(SkillViewData a, SkillViewData b)
+        private static int CompareBySkillNumber(SkillTemplate a, SkillTemplate b)
         {
-            return ExtractSkillNumber(a.DisplayName).CompareTo(ExtractSkillNumber(b.DisplayName));
-        }
-
-        /// <summary>
-        ///     表示名末尾の数字を「スキル番号」として抽出する。
-        /// </summary>
-        /// <param name="displayName"> 表示名(例: "スキル13")。 </param>
-        /// <returns> 抽出した番号。数字が見つからない場合は int.MaxValue(末尾へ)。 </returns>
-        private static int ExtractSkillNumber(string displayName)
-        {
-            if (string.IsNullOrEmpty(displayName))
-            {
-                return int.MaxValue;
-            }
-
-            int end = displayName.Length;
-            int start = end;
-            while (start > 0 && char.IsDigit(displayName[start - 1]))
-            {
-                start--;
-            }
-
-            if (start == end)
-            {
-                return int.MaxValue;
-            }
-
-            return int.TryParse(displayName.Substring(start, end - start), out int number)
-                ? number
-                : int.MaxValue;
+            int numberComparison = a.SkillNumber.CompareTo(b.SkillNumber);
+            return numberComparison != 0 ? numberComparison : a.Id.Value.CompareTo(b.Id.Value);
         }
 
         /// <summary>

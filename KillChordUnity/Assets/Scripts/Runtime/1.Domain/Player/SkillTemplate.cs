@@ -15,6 +15,9 @@ namespace KillChord.Runtime.Domain.Player
         /// <summary> スキルIDです。 </summary>
         public SkillId Id { get; }
 
+        /// <summary> 一覧で並べる順番に使うスキル番号です。表示名や翻訳には左右されません。 </summary>
+        public int SkillNumber { get; }
+
         /// <summary> スキル表示名です。 </summary>
         public string DisplayName { get; }
 
@@ -86,6 +89,7 @@ namespace KillChord.Runtime.Domain.Player
         /// <param name="effectDisplayMode"> アウトゲーム画面でのスキル効果表示モードです。 </param>
         /// <param name="recoveryBeats"> スキル発動時の攻撃硬直（拍数）です。 </param>
         /// <param name="justBonus"> スキル入力のJustの割合で効果を強くする設定です。nullの場合は既定値です。 </param>
+        /// <param name="skillNumber"> 一覧で並べる順番に使うスキル番号です。 </param>
         public SkillTemplate(
             SkillId id,
             BeatType[] pattern,
@@ -103,7 +107,8 @@ namespace KillChord.Runtime.Domain.Player
             Sprite icon,
             SkillEffectDisplayMode effectDisplayMode,
             AttackRecoveryBeats recoveryBeats,
-            SkillJustBonus justBonus = null)
+            SkillJustBonus justBonus = null,
+            int skillNumber = 0)
         {
             if (cooldownDenominator <= 0)
             {
@@ -131,6 +136,7 @@ namespace KillChord.Runtime.Domain.Player
             EffectDisplayMode = effectDisplayMode;
             RecoveryBeats = recoveryBeats;
             JustBonus = justBonus ?? SkillJustBonus.CreateDefault();
+            SkillNumber = skillNumber;
         }
 
         /// <summary>

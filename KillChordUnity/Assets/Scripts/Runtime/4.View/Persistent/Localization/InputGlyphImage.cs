@@ -1,6 +1,5 @@
 using R3;
 using System;
-using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
@@ -76,15 +75,6 @@ namespace KillChord.Runtime.View.Persistent.Localization
         private const string NO_GLYPH = "-";
         private static readonly Regex SPRITE_NAME_PATTERN = new("<sprite name=\"([^\"]+)\">", RegexOptions.Compiled);
 
-        /// <summary> 日本式と海外式で入れ替える、右ボタンと下ボタンのスプライト名の組です。 </summary>
-        private static readonly Dictionary<string, string> FACE_BUTTON_SWAP = new()
-        {
-            { "xb", "xa" }, { "xa", "xb" },
-            { "po", "px" }, { "px", "po" },
-            { "na", "nb" }, { "nb", "na" },
-            { "fe", "fs" }, { "fs", "fe" },
-        };
-
         private readonly Image _image;
         private readonly TMP_SpriteAsset _spriteAsset;
         private LocalizedElementText _localizedText;
@@ -122,8 +112,9 @@ namespace KillChord.Runtime.View.Persistent.Localization
             }
 
             // 複数のアイコンを並べる操作は1枚の画像にできないため、先頭のアイコンを使う。
-            Match match = SPRITE_NAME_PATTERN.Match(glyph ?? string.Empty);
-            if (!match.Success || !TryGetSpriteRect(ResolveSpriteName(match.Groups[1].Value), out Rect sourceRect))
+            Match match = SPRITE_NAME_PATTERN.Match(
+                FaceButtonGlyphLayout.Apply(glyph, _isJapaneseButtonLayout));
+            if (!match.Success || !TryGetSpriteRect(match.Groups[1].Value, out Rect sourceRect))
             {
                 Debug.LogWarning($"[{nameof(InputGlyphImage)}] 入力アイコンの画像が見つかりませんでした。Glyph: {glyph}");
                 return;
@@ -133,22 +124,6 @@ namespace KillChord.Runtime.View.Persistent.Localization
             _image.sprite = null;
             _image.image = _spriteAsset.spriteSheet;
             _image.sourceRect = sourceRect;
-        }
-
-        /// <summary>
-        ///     ボタン配置に合わせてスプライト名を決めます。
-        ///     翻訳は日本式で書かれているため、海外式のときだけ右ボタンと下ボタンを入れ替えます。
-        /// </summary>
-        /// <param name="spriteName"> 翻訳に書かれたスプライト名です。 </param>
-        /// <returns> 表示するスプライト名です。 </returns>
-        private string ResolveSpriteName(string spriteName)
-        {
-            if (_isJapaneseButtonLayout || !FACE_BUTTON_SWAP.TryGetValue(spriteName, out string swapped))
-            {
-                return spriteName;
-            }
-
-            return swapped;
         }
 
         /// <summary>

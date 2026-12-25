@@ -23,7 +23,7 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
             _allButton = CreateButton(ALL_BUTTON_CLASS_NAME);
             _allButtonText = new LocalizedElementText(
                 UI_COMMON_TABLE, "ui.skill_build.genre_all", text => _allButton.text = text, "全て");
-            _allButton.clicked += HandleAllButtonClickedHandler;
+            _allButtonActivation = _allButton.RegisterActivation(HandleAllButtonClickedHandler);
             _container.Add(_allButton);
         }
 
@@ -52,9 +52,9 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
                 Image iconImage = new() { sprite = icon };
                 iconImage.AddToClassList(GENRE_BUTTON_ICON_CLASS_NAME);
                 button.Add(iconImage);
-                button.clicked += () => HandleGenreButtonClickedHandler(genreId);
+                IDisposable activation = button.RegisterActivation(() => HandleGenreButtonClickedHandler(genreId));
                 _container.Add(button);
-                _genreButtons.Add((genreId, button));
+                _genreButtons.Add((genreId, button, activation));
             }
 
             _currentGenreIds = ExtractGenreIds(genres);
@@ -70,7 +70,7 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
 
             for (int i = 0; i < _genreButtons.Count; i++)
             {
-                (int buttonGenreId, Button button) = _genreButtons[i];
+                (int buttonGenreId, Button button, _) = _genreButtons[i];
                 button.EnableInClassList(ACTIVE_CLASS_NAME, genreId.HasValue && buttonGenreId == genreId.Value);
             }
         }
@@ -80,7 +80,7 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
         /// </summary>
         public void Dispose()
         {
-            _allButton.clicked -= HandleAllButtonClickedHandler;
+            _allButtonActivation.Dispose();
             _allButtonText.Dispose();
             ClearGenreButtons();
             OnGenreFilterSelected = null;
@@ -95,7 +95,8 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
         private readonly VisualElement _container;
         private readonly LocalizedElementText _allButtonText;
         private readonly Button _allButton;
-        private readonly List<(int GenreId, Button Button)> _genreButtons = new();
+        private readonly IDisposable _allButtonActivation;
+        private readonly List<(int GenreId, Button Button, IDisposable Activation)> _genreButtons = new();
         private int[] _currentGenreIds = Array.Empty<int>();
 
         /// <summary>
@@ -118,6 +119,7 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
         {
             for (int i = 0; i < _genreButtons.Count; i++)
             {
+                _genreButtons[i].Activation.Dispose();
                 _genreButtons[i].Button.RemoveFromHierarchy();
             }
 

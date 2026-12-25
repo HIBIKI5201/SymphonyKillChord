@@ -6,6 +6,7 @@ using KillChord.Runtime.Application.OutGame.Scenario;
 using KillChord.Runtime.Application.OutGame.Sortie;
 using KillChord.Runtime.Application.Persistent.Load;
 using KillChord.Runtime.Application.Persistent.Savedata;
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Composition.OutGame.Bootstrap;
 using KillChord.Runtime.Composition.OutGame.Sortie;
 using KillChord.Runtime.Composition.OutGame.StageSelect;
@@ -204,13 +205,15 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
                 return false;
             }
 
-            if (!Partitura.TryGet(out _inputComposition))
+            _inputComposition = ServiceLookup.GetOrNull<InputComposition>();
+            if (_inputComposition == null)
             {
                 Debug.LogError($"[{nameof(ScenarioCom)}] InputComposition が取得できませんでした。", this);
                 return false;
             }
 
-            if (!Partitura.TryGet(out _selectedScenarioState))
+            _selectedScenarioState = ServiceLookup.GetOrNull<SelectedScenarioState>();
+            if (_selectedScenarioState == null)
             {
                 Debug.LogError($"[{nameof(ScenarioCom)}] SelectedScenarioState が取得できませんでした。", this);
                 return false;
@@ -220,7 +223,8 @@ namespace KillChord.Runtime.Composition.OutGame.Scenario
             Partitura.TryGet(out _outGameUIEvent);
             Partitura.TryGet(out _outGameSortieController);
 
-            if (!Partitura.TryGet(out _sceneTransitionController))
+            _sceneTransitionController = ServiceLookup.GetOrNull<SceneTransitionController>();
+            if (_sceneTransitionController == null)
             {
                 Debug.LogError($"[{nameof(ScenarioCom)}] SceneTransitionController が取得できませんでした。", this);
                 return false;

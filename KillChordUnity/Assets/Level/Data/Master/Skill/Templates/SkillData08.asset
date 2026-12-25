@@ -15,6 +15,7 @@ MonoBehaviour:
   _id:
     _id: skill_08
     _hashId: -988157119
+  _skillNumber: 8
   _displayName: "カノン・インフェクション"
   _pattern: 030000000300000003000000030000000300000003000000
   _icon: {fileID: 21300000, guid: 6e336e81be2fe0143b9c12928461c846, type: 3}

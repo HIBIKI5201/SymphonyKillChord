@@ -48,7 +48,7 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
         ///     スキル一覧を再構築する。解放済みが前半、未開放が後半になるよう、
         ///     境界に区切り線を挿入する。
         /// </summary>
-        /// <param name="skills"> 表示するスキル一覧。 </param>
+        /// <param name="skills"> 表示するスキル一覧。解放済み、未開放の順で、それぞれスキル番号順に並んでいるものを渡す。 </param>
         /// <exception cref="ArgumentNullException"></exception>
         public void SetSkills(IReadOnlyList<SkillViewData> skills)
         {
@@ -57,20 +57,13 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
                 throw new ArgumentNullException(nameof(skills));
             }
 
-            // 呼び出し元(Presenter)が渡す順序に関わらず、常にこの一覧側で
-            // 「解放済みを番号昇順→未開放を番号昇順」に並び替える。
-            List<SkillViewData> orderedSkills = skills
-                .OrderBy(data => data.IsUnlocked ? 0 : 1)
-                .ThenBy(data => ExtractSkillNumber(data.DisplayName))
-                .ToList();
-
             Clear();
             _unlockedGroupContainer = CreateGroupContainer();
             _lockedGroupContainer = CreateGroupContainer();
 
-            for (int i = 0; i < orderedSkills.Count; i++)
+            for (int i = 0; i < skills.Count; i++)
             {
-                SkillViewData data = orderedSkills[i];
+                SkillViewData data = skills[i];
 
                 TemplateContainer rootElement = _skillElementTemplate.Instantiate();
                 SkillElementView skillElementView = new(rootElement, _soundEffectCommand);
@@ -366,35 +359,6 @@ namespace KillChord.Runtime.View.OutGame.SkillBuild
             {
                 element.style.marginLeft = 0;
             }
-        }
-
-        /// <summary>
-        ///     表示名末尾の数字を「スキル番号」として抽出する。
-        /// </summary>
-        /// <param name="displayName"> 表示名(例: "スキル13")。 </param>
-        /// <returns> 抽出した番号。数字が見つからない場合は int.MaxValue(末尾へ)。 </returns>
-        private static int ExtractSkillNumber(string displayName)
-        {
-            if (string.IsNullOrEmpty(displayName))
-            {
-                return int.MaxValue;
-            }
-
-            int end = displayName.Length;
-            int start = end;
-            while (start > 0 && char.IsDigit(displayName[start - 1]))
-            {
-                start--;
-            }
-
-            if (start == end)
-            {
-                return int.MaxValue;
-            }
-
-            return int.TryParse(displayName.Substring(start, end - start), out int number)
-                ? number
-                : int.MaxValue;
         }
 
         /// <summary>

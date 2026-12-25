@@ -1,5 +1,6 @@
 using KillChord.Runtime.Adaptor.Persistent.Environment;
 using KillChord.Runtime.View.OutGame.Common;
+using KillChord.Runtime.View.OutGame.Navigation;
 using KillChord.Runtime.View.Persistent.Localization;
 using R3;
 using System;
@@ -93,12 +94,12 @@ namespace KillChord.Runtime.View.OutGame.Setting
             _buttonLayoutLocalizedText?.Dispose();
             _cameraSensitivitySlider.UnregisterValueChangedCallback(HandleCameraSensitivityChanged);
             _manualLockOnFollowSpeedSlider.UnregisterValueChangedCallback(HandleManualLockOnFollowSpeedChanged);
-            _controlSaveButton.clicked -= HandleSaveButtonClicked;
+            _controlSaveButtonActivation.Dispose();
             _cameraInvertLocalizedText?.Dispose();
             _autoLockOnLocalizedText?.Dispose();
             _brightnessSlider.UnregisterValueChangedCallback(HandleBrightnessChanged);
             _rhythmOffsetSlider.UnregisterValueChangedCallback(HandleRhythmOffsetChanged);
-            _saveButton.clicked -= HandleSaveButtonClicked;
+            _saveButtonActivation.Dispose();
             _screenModeLocalizedText?.Dispose();
             _languageLocalizedText?.Dispose();
             _vibrationLocalizedText?.Dispose();
@@ -210,6 +211,8 @@ namespace KillChord.Runtime.View.OutGame.Setting
         private IDisposable _autoLockOnNextButtonPreset;
         private IDisposable _buttonLayoutPrevButtonPreset;
         private IDisposable _buttonLayoutNextButtonPreset;
+        private IDisposable _saveButtonActivation;
+        private IDisposable _controlSaveButtonActivation;
         private LocalizedElementText _screenModeLocalizedText;
         private LocalizedElementText _languageLocalizedText;
         private LocalizedElementText _vibrationLocalizedText;
@@ -235,14 +238,14 @@ namespace KillChord.Runtime.View.OutGame.Setting
             _vibrationNextButtonPreset = _vibrationNextButton.ApplyBasicButtonPreset(HandleVibrationNextButtonClicked);
             _brightnessSlider.RegisterValueChangedCallback(HandleBrightnessChanged);
             _rhythmOffsetSlider.RegisterValueChangedCallback(HandleRhythmOffsetChanged);
-            _saveButton.clicked += HandleSaveButtonClicked;
+            _saveButtonActivation = _saveButton.RegisterActivation(HandleSaveButtonClicked);
             _cameraInvertPrevButtonPreset = _cameraInvertPrevButton.ApplyBasicButtonPreset(HandleCameraInvertPrevButtonClicked);
             _cameraInvertNextButtonPreset = _cameraInvertNextButton.ApplyBasicButtonPreset(HandleCameraInvertNextButtonClicked);
             _autoLockOnPrevButtonPreset = _autoLockOnPrevButton.ApplyBasicButtonPreset(HandleAutoLockOnButtonClicked);
             _autoLockOnNextButtonPreset = _autoLockOnNextButton.ApplyBasicButtonPreset(HandleAutoLockOnButtonClicked);
             _cameraSensitivitySlider.RegisterValueChangedCallback(HandleCameraSensitivityChanged);
             _manualLockOnFollowSpeedSlider.RegisterValueChangedCallback(HandleManualLockOnFollowSpeedChanged);
-            _controlSaveButton.clicked += HandleSaveButtonClicked;
+            _controlSaveButtonActivation = _controlSaveButton.RegisterActivation(HandleSaveButtonClicked);
             _buttonLayoutPrevButtonPreset = _buttonLayoutPrevButton.ApplyBasicButtonPreset(HandleButtonLayoutButtonClicked);
             _buttonLayoutNextButtonPreset = _buttonLayoutNextButton.ApplyBasicButtonPreset(HandleButtonLayoutButtonClicked);
         }
