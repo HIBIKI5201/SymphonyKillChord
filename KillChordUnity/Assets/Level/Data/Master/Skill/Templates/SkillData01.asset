@@ -15,6 +15,7 @@ MonoBehaviour:
   _id:
     _id: skill_01
     _hashId: -1127918619
+  _skillNumber: 1
   _displayName: "クレッシェンド・ピアス"
   _pattern: 020000000400000001000000
   _icon: {fileID: 21300000, guid: 4c65db539275a8f43bac501545e065fd, type: 3}

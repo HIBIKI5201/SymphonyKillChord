@@ -15,6 +15,7 @@ MonoBehaviour:
   _id:
     _id: skill_03
     _hashId: 1389048521
+  _skillNumber: 3
   _displayName: "トリプレット・ランス"
   _pattern: 03000000060000000600000003000000
   _icon: {fileID: 21300000, guid: de3befe15ff12b043b551043e87fed25, type: 3}

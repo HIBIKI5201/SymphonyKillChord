@@ -15,6 +15,7 @@ MonoBehaviour:
   _id:
     _id: skill_02
     _hashId: 634126943
+  _skillNumber: 2
   _displayName: "デミニッシュ・ブレイク"
   _pattern: 040000000400000002000000
   _icon: {fileID: 21300000, guid: b10eed4aa44859e46a4b882d3d37a5ae, type: 3}

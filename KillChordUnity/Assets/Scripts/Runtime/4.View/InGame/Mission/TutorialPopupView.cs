@@ -21,9 +21,11 @@ namespace KillChord.Runtime.View.InGame.Mission
         ///     閉じる案内を、指定した閉じる入力に合わせて切り替えます。
         /// </summary>
         /// <param name="closeInput"> ポップアップを閉じる入力です。 </param>
-        public void SetCloseInput(MissionStepPopupCloseInput closeInput)
+        /// <param name="isJapaneseButtonLayout"> ゲームパッドの決定ボタンの配置が日本式の場合はtrueです。 </param>
+        public void SetCloseInput(MissionStepPopupCloseInput closeInput, bool isJapaneseButtonLayout)
         {
             _closeInput = closeInput;
+            _isJapaneseButtonLayout = isJapaneseButtonLayout;
             if (_isLocalizationReady)
             {
                 ApplyCloseHint();
@@ -61,6 +63,7 @@ namespace KillChord.Runtime.View.InGame.Mission
         private LocalizedElementText _closeIcon;
         private LocalizedElementText _closeLabel;
         private MissionStepPopupCloseInput _closeInput = MissionStepPopupCloseInput.Submit;
+        private bool _isJapaneseButtonLayout = true;
         private bool _isLocalizationReady;
         private bool _isDestroyed;
 
@@ -153,7 +156,7 @@ namespace KillChord.Runtime.View.InGame.Mission
                     _closeIcon = new LocalizedElementText(
                         UI_COMMON_TABLE,
                         GLYPH_ENTRY_PREFIX + glyphKey,
-                        text => _closeIconText.text = text);
+                        text => _closeIconText.text = ResolveCloseIcon(text));
                 }
             }
 
@@ -162,6 +165,19 @@ namespace KillChord.Runtime.View.InGame.Mission
                 string labelEntry = _closeInput == MissionStepPopupCloseInput.ScreenTap ? CLOSE_TAP_ENTRY : CLOSE_ENTRY;
                 _closeLabel = new LocalizedElementText(POPUP_TABLE, labelEntry, text => _closeLabelText.text = text);
             }
+        }
+
+        /// <summary>
+        ///     閉じる案内のアイコンを、ボタン配置に合わせて決める。
+        ///     配置の設定で変わるのは決定ボタンだけのため、攻撃や回避のアイコンは変えない。
+        /// </summary>
+        /// <param name="glyph"> 入力アイコンの翻訳です。 </param>
+        /// <returns> 表示するアイコンの文字列です。 </returns>
+        private string ResolveCloseIcon(string glyph)
+        {
+            return _closeInput == MissionStepPopupCloseInput.Submit
+                ? FaceButtonGlyphLayout.Apply(glyph, _isJapaneseButtonLayout)
+                : glyph;
         }
 
         /// <summary>

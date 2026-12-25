@@ -15,6 +15,7 @@ MonoBehaviour:
   _id:
     _id: skill_07
     _hashId: 1437005520
+  _skillNumber: 7
   _displayName: "デクレッシェンド・サイフォン"
   _pattern: 0800000008000000040000000400000004000000
   _icon: {fileID: 21300000, guid: eb67858c47b93384c8dd04006d2f1f08, type: 3}

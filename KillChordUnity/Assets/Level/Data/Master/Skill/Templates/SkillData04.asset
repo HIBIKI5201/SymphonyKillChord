@@ -15,6 +15,7 @@ MonoBehaviour:
   _id:
     _id: skill_04
     _hashId: -860903574
+  _skillNumber: 4
   _displayName: "レガート・イージス"
   _pattern: 020000000400000004000000
   _icon: {fileID: 21300000, guid: 84dbe340ca37c2e478b3609e71f533df, type: 3}

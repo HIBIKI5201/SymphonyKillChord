@@ -1,4 +1,5 @@
 using KillChord.Runtime.Adaptor.InGame.Mission;
+using KillChord.Runtime.Adaptor.Persistent.Environment;
 using UnityEngine;
 
 namespace KillChord.Runtime.View.InGame.Mission
@@ -11,6 +12,15 @@ namespace KillChord.Runtime.View.InGame.Mission
     [AddComponentMenu("KillChord/View/Mission/MissionStepPopupView")]
     public class MissionStepPopupView : MonoBehaviour, IMissionStepPopupView
     {
+        /// <summary>
+        ///     閉じる案内の決定ボタンを、環境設定のボタン配置に合わせられるようにします。
+        /// </summary>
+        /// <param name="environmentSettingsViewModel"> 環境設定です。nullの場合は既定の日本式で表示します。 </param>
+        public void BindEnvironmentSettings(IEnvironmentSettingsViewModel environmentSettingsViewModel)
+        {
+            _environmentSettingsViewModel = environmentSettingsViewModel;
+        }
+
         /// <inheritdoc />
         public void Show(GameObject popupPrefab, MissionStepPopupCloseInput closeInput)
         {
@@ -24,7 +34,9 @@ namespace KillChord.Runtime.View.InGame.Mission
             _popupInstance = Instantiate(popupPrefab, _popupRoot, false);
             if (_popupInstance.TryGetComponent(out TutorialPopupView popupView))
             {
-                popupView.SetCloseInput(closeInput);
+                popupView.SetCloseInput(
+                    closeInput,
+                    _environmentSettingsViewModel?.IsJapaneseButtonLayout.CurrentValue ?? true);
             }
             else
             {
@@ -49,6 +61,7 @@ namespace KillChord.Runtime.View.InGame.Mission
         [SerializeField, Tooltip("ポップアップPrefabを生成する親。")]
         private RectTransform _popupRoot;
 
+        private IEnvironmentSettingsViewModel _environmentSettingsViewModel;
         private GameObject _popupInstance;
 
         /// <summary>

@@ -15,6 +15,7 @@ MonoBehaviour:
   _id:
     _id: skill_10
     _hashId: -757509582
+  _skillNumber: 10
   _displayName: "フェルマータ・ガード"
   _pattern: 02000000040000000400000002000000
   _icon: {fileID: 21300000, guid: ee9f84548485a134dab8deaf6fe24043, type: 3}
