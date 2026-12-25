@@ -28,13 +28,15 @@ namespace KillChord.Runtime.View.InGame.Camera.Calculation
         /// <param name="cameraPosition"> 現在のカメラ位置。</param>
         /// <param name="context"> 今フレームの更新コンテキスト。</param>
         /// <param name="targetPosition"> ロックオン対象のワールド座標。</param>
+        /// <param name="settingSpeedScale"> 設定画面の追従速度による回転の倍率。解除後に戻す回転には掛けない。</param>
         public void Update(
             bool isLockOn,
             ref Quaternion rotation,
             in Quaternion boneTargetRotation,
             in Vector3 cameraPosition,
             in CameraUpdateContext context,
-            in Vector3 targetPosition
+            in Vector3 targetPosition,
+            float settingSpeedScale
         )
         {
             Quaternion target = Quaternion.identity;
@@ -42,7 +44,7 @@ namespace KillChord.Runtime.View.InGame.Camera.Calculation
             if (isLockOn)
             {
                 // ロックオンで対象へ向ける回転だけを倍率で遅くする。解除後に戻す回転は従来の速さのままにする。
-                rotationSpeed *= Mathf.Max(0f, _parameter.LockOnRotationSpeedScale);
+                rotationSpeed *= Mathf.Max(0f, _parameter.LockOnRotationSpeedScale) * Mathf.Max(0f, settingSpeedScale);
 
                 // プレイヤーのモデル中心位置を求める
                 Vector3 playerCenter = context.FollowPosition + _parameter.CharacterCenterOffset;

@@ -38,6 +38,22 @@ namespace KillChord.Runtime.Adaptor.Persistent.Music
         }
 
         /// <summary>
+        ///     全体の音量を設定する。
+        /// </summary>
+        public void SetMasterVolume(int volume)
+        {
+            int previousVolume = _settings.MasterVolume;
+            _settings.SetMasterVolume(volume);
+            if (previousVolume == _settings.MasterVolume)
+            {
+                return;
+            }
+
+            ApplyAllVolumes();
+            SaveAndPresentSettings();
+        }
+
+        /// <summary>
         ///     BGM音量を設定する。
         /// </summary>
         public void SetBgmVolume(int volume)
@@ -93,7 +109,8 @@ namespace KillChord.Runtime.Adaptor.Persistent.Music
             _settings.SetVolumes(
                 AudioSettingsData.DEFAULT_BGM_VOLUME,
                 AudioSettingsData.DEFAULT_SOUND_EFFECT_VOLUME,
-                AudioSettingsData.DEFAULT_VOICE_VOLUME);
+                AudioSettingsData.DEFAULT_VOICE_VOLUME,
+                AudioSettingsData.DEFAULT_MASTER_VOLUME);
             ApplyAllVolumes();
             SaveAndPresentSettings();
         }
@@ -127,12 +144,13 @@ namespace KillChord.Runtime.Adaptor.Persistent.Music
         }
 
         /// <summary>
-        ///     0～10の表示値を0～1の内部音量へ変換する。
+        ///     0～10の表示値へ全体の音量を掛け、0～1の内部音量へ変換する。
+        ///     全体の音量が既定値のとき、各音量をそのまま使う。
         /// </summary>
-        private static float ToInternalVolume(int volume)
+        private float ToInternalVolume(int volume)
         {
-            return Mathf.Clamp(volume, AudioSettingsData.MIN_VOLUME, AudioSettingsData.MAX_VOLUME)
-                * INTERNAL_VOLUME_SCALE;
+            float masterScale = (float)_settings.MasterVolume / AudioSettingsData.DEFAULT_MASTER_VOLUME;
+            return Mathf.Clamp01(volume * INTERNAL_VOLUME_SCALE * masterScale);
         }
     }
 }

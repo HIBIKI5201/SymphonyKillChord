@@ -425,6 +425,7 @@ namespace KillChord.Runtime.View.OutGame.Screen
             Label rhythmOffsetHeading = Require<Label>(RootElement, "RhythmOffsetHeading");
             Label controlPanelTitle = Require<Label>(RootElement, "ControlPanelTitle");
             Label cameraSensitivityHeading = Require<Label>(RootElement, "CameraSensitivityHeading");
+            Label manualLockOnFollowSpeedHeading = Require<Label>(RootElement, "ManualLockOnFollowSpeedHeading");
             Label cameraInvertHeading = Require<Label>(RootElement, "CameraInvertHeading");
             Label autoLockOnHeading = Require<Label>(RootElement, "AutoLockOnHeading");
             Label buttonLayoutHeading = Require<Label>(RootElement, "ButtonLayoutHeading");
@@ -457,6 +458,11 @@ namespace KillChord.Runtime.View.OutGame.Screen
                     UI_COMMON_TABLE, "ui.setting.control", text => controlPanelTitle.text = text, "操作設定"),
                 new LocalizedElementText(
                     UI_COMMON_TABLE, "ui.setting.camera_sensitivity", text => cameraSensitivityHeading.text = text, "カメラ感度"),
+                new LocalizedElementText(
+                    UI_COMMON_TABLE,
+                    "ui.setting.manual_lock_on_follow_speed",
+                    text => manualLockOnFollowSpeedHeading.text = text,
+                    "ロックオン追従速度"),
                 new LocalizedElementText(
                     UI_COMMON_TABLE, "ui.setting.camera_invert", text => cameraInvertHeading.text = text, "カメラ反転"),
                 new LocalizedElementText(

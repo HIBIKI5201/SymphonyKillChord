@@ -8,6 +8,15 @@
                 <ui:VisualElement name="VolumeSettingsRoot" style="width: 80%; align-self: center;">
                     <ui:VisualElement style="flex-direction: row; align-items: center; background-color: rgba(88, 171, 239, 0.08); border-top-left-radius: 11px; border-top-right-radius: 11px; border-bottom-right-radius: 11px; border-bottom-left-radius: 11px; padding: 14px; margin-bottom: 16px; margin-top: 11px;">
                         <ui:VisualElement style="background-color: rgba(88, 171, 239, 0.08); border-top-left-radius: 8px; border-top-right-radius: 8px; border-bottom-right-radius: 8px; border-bottom-left-radius: 8px; padding: 8px 14px; margin-right: 11px;">
+                            <ui:Label text="Master" style="font-size: 25px; -unity-font-style: bold; color: white;"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement style="background-color: rgba(88, 171, 239, 0.08); border-top-left-radius: 8px; border-top-right-radius: 8px; border-bottom-right-radius: 8px; border-bottom-left-radius: 8px; padding: 8px 14px; margin-right: 14px;">
+                            <ui:Label text="5" name="MasterVolumeValue" style="font-size: 25px; -unity-font-style: bold; color: white; -unity-text-align: middle-center;"/>
+                        </ui:VisualElement>
+                        <ui:SliderInt name="MasterVolumeSlider" low-value="0" high-value="10" value="5" page-size="1" class="volume-slider" style="flex-grow: 1; height: 45px;"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement style="flex-direction: row; align-items: center; background-color: rgba(88, 171, 239, 0.08); border-top-left-radius: 11px; border-top-right-radius: 11px; border-bottom-right-radius: 11px; border-bottom-left-radius: 11px; padding: 14px; margin-bottom: 16px; margin-top: 14px;">
+                        <ui:VisualElement style="background-color: rgba(88, 171, 239, 0.08); border-top-left-radius: 8px; border-top-right-radius: 8px; border-bottom-right-radius: 8px; border-bottom-left-radius: 8px; padding: 8px 14px; margin-right: 11px;">
                             <ui:Label text="BGM" style="font-size: 25px; -unity-font-style: bold; color: white;"/>
                         </ui:VisualElement>
                         <ui:VisualElement style="background-color: rgba(88, 171, 239, 0.08); border-top-left-radius: 8px; border-top-right-radius: 8px; border-bottom-right-radius: 8px; border-bottom-left-radius: 8px; padding: 8px 14px; margin-right: 14px;">

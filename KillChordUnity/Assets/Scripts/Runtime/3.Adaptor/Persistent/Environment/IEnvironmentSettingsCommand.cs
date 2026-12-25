@@ -53,6 +53,12 @@ namespace KillChord.Runtime.Adaptor.Persistent.Environment
         void SetCameraSensitivity(int cameraSensitivity);
 
         /// <summary>
+        ///     マニュアルロックオン時の追従速度を設定する（1～10）。
+        /// </summary>
+        /// <param name="manualLockOnFollowSpeed"> 設定するマニュアルロックオン時の追従速度。 </param>
+        void SetManualLockOnFollowSpeed(int manualLockOnFollowSpeed);
+
+        /// <summary>
         ///     カメラ操作の反転方向を前後に切り替える。
         /// </summary>
         /// <param name="direction"> 1なら次、-1なら前へ切り替える。 </param>
