@@ -1,5 +1,6 @@
 using KillChord.Runtime.Adaptor.Persistent.Environment;
 using KillChord.Runtime.Application.Persistent.Savedata;
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Composition.Persistent.Bootstrap;
 using KillChord.Runtime.Composition.Persistent.Savedata;
 using KillChord.Runtime.Domain.Persistent.Savedata;
@@ -43,10 +44,14 @@ namespace KillChord.Runtime.Composition.Persistent.Environment
         public override bool Build()
         {
             // 各設定の適用先を取得する。
-            if (!Partitura.TryGet(out IResolutionApplier resolutionApplier)
-                || !Partitura.TryGet(out QualityApplier qualityApplier)
-                || !Partitura.TryGet(out BrightnessApplier brightnessApplier)
-                || !Partitura.TryGet(out LanguageApplier languageApplier))
+            IResolutionApplier resolutionApplier = ServiceLookup.GetOrNull<IResolutionApplier>();
+            QualityApplier qualityApplier = ServiceLookup.GetOrNull<QualityApplier>();
+            BrightnessApplier brightnessApplier = ServiceLookup.GetOrNull<BrightnessApplier>();
+            LanguageApplier languageApplier = ServiceLookup.GetOrNull<LanguageApplier>();
+            if (resolutionApplier == null
+                || qualityApplier == null
+                || brightnessApplier == null
+                || languageApplier == null)
             {
                 Debug.LogError(
                     $"[{nameof(EnvironmentSettingsInitializer)}] 環境設定の適用先を取得できませんでした。",

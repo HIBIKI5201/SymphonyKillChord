@@ -1,7 +1,7 @@
 using KillChord.Runtime.Adaptor.Persistent.Music;
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Composition.OutGame.Bootstrap;
 using KillChord.Runtime.Composition.Persistent.Music;
-using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.OutGame.Music
@@ -41,8 +41,8 @@ namespace KillChord.Runtime.Composition.OutGame.Music
                 return false;
             }
 
-            if (!Partitura.TryGet(out MusicPlayerModuleContainer moduleContainer)
-                || moduleContainer?.CuePlayer == null)
+            MusicPlayerModuleContainer moduleContainer = ServiceLookup.GetOrNull<MusicPlayerModuleContainer>();
+            if (moduleContainer?.CuePlayer == null)
             {
                 Debug.LogError(
                     $"[{nameof(OutGameBgmInitializer)}] {nameof(MusicPlayerModuleContainer)}を取得できませんでした。",

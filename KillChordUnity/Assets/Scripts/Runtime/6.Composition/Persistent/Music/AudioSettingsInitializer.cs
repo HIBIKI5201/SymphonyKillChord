@@ -1,5 +1,6 @@
 using KillChord.Runtime.Adaptor.Persistent.Music;
 using KillChord.Runtime.Application.Persistent.Savedata;
+using KillChord.Runtime.Composition.Bootstrap;
 using KillChord.Runtime.Composition.Persistent.Bootstrap;
 using KillChord.Runtime.Composition.Persistent.Savedata;
 using KillChord.Runtime.Domain.Persistent.Savedata;
@@ -44,9 +45,10 @@ namespace KillChord.Runtime.Composition.Persistent.Music
         public override bool Build()
         {
             // 音量を適用する先を取得する。
-            if (!Partitura.TryGet(out MusicPlayer musicPlayer)
-                || !Partitura.TryGet(out SoundEffectVolumeManager soundEffectVolumeManager)
-                || !Partitura.TryGet(out VoiceVolumeManager voiceVolumeManager))
+            MusicPlayer musicPlayer = ServiceLookup.GetOrNull<MusicPlayer>();
+            SoundEffectVolumeManager soundEffectVolumeManager = ServiceLookup.GetOrNull<SoundEffectVolumeManager>();
+            VoiceVolumeManager voiceVolumeManager = ServiceLookup.GetOrNull<VoiceVolumeManager>();
+            if (musicPlayer == null || soundEffectVolumeManager == null || voiceVolumeManager == null)
             {
                 Debug.LogError(
                     $"[{nameof(AudioSettingsInitializer)}] 音量管理サービスを取得できませんでした。",

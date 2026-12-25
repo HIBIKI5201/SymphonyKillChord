@@ -57,9 +57,10 @@ namespace KillChord.Runtime.Composition.OutGame.Sortie
                 return false;
             }
 
-            if (!Partitura.TryGet(out SceneTransitionController transition)
-                || !Partitura.TryGet<ILoadingOperationExecutor>(out var executor)
-                || !Partitura.TryGet(out SceneTransitionInitializer transitionInitializer))
+            SceneTransitionController transition = ServiceLookup.GetOrNull<SceneTransitionController>();
+            ILoadingOperationExecutor executor = ServiceLookup.GetOrNull<ILoadingOperationExecutor>();
+            SceneTransitionInitializer transitionInitializer = ServiceLookup.GetOrNull<SceneTransitionInitializer>();
+            if (transition == null || executor == null || transitionInitializer == null)
             {
                 Debug.LogError($"[{nameof(OutGameSortieInitializer)}] 常駐出撃サービスを取得できませんでした。", this);
                 return false;
@@ -76,7 +77,7 @@ namespace KillChord.Runtime.Composition.OutGame.Sortie
 
             OutGameSortieController controller = new OutGameSortieController(useCase);
 
-            // ステージ詳細画面の出撃ボタンを押した時の処理を外部で呼び出せるようにするため、ServiceLocatorに登録しておく。
+            // ステージ詳細画面の出撃ボタンを押した時の処理を外部で呼び出せるようにするため、Partituraに登録しておく。
             return Partitura.Register(controller, LifetimeEnum.Persistent);
         }
 
@@ -85,9 +86,9 @@ namespace KillChord.Runtime.Composition.OutGame.Sortie
         /// </summary>
         public override bool Ready()
         {
-            if (_outputPort == null
-                || !Partitura.TryGet(out PendingNodeTransitionState pendingState)
-                || !Partitura.TryGet(out SelectedScenarioState selectedState))
+            PendingNodeTransitionState pendingState = ServiceLookup.GetOrNull<PendingNodeTransitionState>();
+            SelectedScenarioState selectedState = ServiceLookup.GetOrNull<SelectedScenarioState>();
+            if (_outputPort == null || pendingState == null || selectedState == null)
             {
                 Debug.LogError($"[{nameof(OutGameSortieInitializer)}] 専用出撃のStateを取得できませんでした。", this);
                 return false;
@@ -97,7 +98,7 @@ namespace KillChord.Runtime.Composition.OutGame.Sortie
         }
 
         /// <summary>
-        ///     登録したコントローラーをServiceLocatorから登録解除します。
+        ///     登録したコントローラーをPartituraから登録解除します。
         /// </summary>
         public override void Shutdown()
         {
