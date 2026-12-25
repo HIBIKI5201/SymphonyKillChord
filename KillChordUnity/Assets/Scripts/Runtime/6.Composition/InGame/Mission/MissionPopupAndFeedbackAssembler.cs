@@ -3,6 +3,7 @@ using KillChord.Runtime.Adaptor.InGame.Player;
 using KillChord.Runtime.Adaptor.InGame.StageSelect;
 using KillChord.Runtime.Application.InGame.Mission;
 using KillChord.Runtime.Composition.InGame.Player;
+using KillChord.Runtime.Composition.Persistent.Environment;
 using KillChord.Runtime.Domain.InGame.Mission.ClearCondition;
 using KillChord.Runtime.View.InGame.Mission;
 using KillChord.Runtime.View.Persistent.Input;
@@ -99,6 +100,7 @@ namespace KillChord.Runtime.Composition.InGame.Mission
                 return false;
             }
 
+            BindPopupEnvironmentSettings();
             _popupController = new MissionStepPopupController(
                 missionRuntimeService,
                 missionEventController,
@@ -120,6 +122,18 @@ namespace KillChord.Runtime.Composition.InGame.Mission
             _popupController = null;
             _mobileTapPopupConfirmInput?.Dispose();
             _mobileTapPopupConfirmInput = null;
+        }
+
+        /// <summary>
+        ///     説明ポップアップの決定ボタンの案内を、環境設定のボタン配置に合わせます。
+        ///     環境設定を取得できない場合は、入力と同じく既定の日本式で表示します。
+        /// </summary>
+        private void BindPopupEnvironmentSettings()
+        {
+            _missionStepPopupView.BindEnvironmentSettings(
+                Partitura.TryGet(out EnvironmentSettingsModuleContainer environmentSettingsContainer)
+                    ? environmentSettingsContainer.ViewModel
+                    : null);
         }
 
         /// <summary>

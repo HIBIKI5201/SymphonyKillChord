@@ -15,6 +15,7 @@ MonoBehaviour:
   _id:
     _id: skill_13
     _hashId: 1271923592
+  _skillNumber: 13
   _displayName: "スタッカート・バラージ"
   _pattern: 020000000800000008000000
   _icon: {fileID: 21300000, guid: c3911bea9360eb84db691f0c717dcc6a, type: 3}

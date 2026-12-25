@@ -76,7 +76,8 @@ namespace KillChord.Runtime.InfraStructure.Player
                 EffectSpec, EffectParameterGrowths, _levelUpCosts, _animationKey,
                 MasterTextLocalizer.Localize(_displayName), MasterTextLocalizer.Localize(_skillDetail), MasterTextLocalizer.Localize(_tips), _icon, _effectDisplayMode,
                 new AttackRecoveryBeats(_recoveryBeats),
-                BuildJustBonus());
+                BuildJustBonus(),
+                _skillNumber);
         }
 
         /// <summary> スキルの攻撃硬直の既定値（拍数）。設定していないスキルはこの値を使う。 </summary>
@@ -85,6 +86,9 @@ namespace KillChord.Runtime.InfraStructure.Player
         [SerializeField, Tooltip("スキルIDです。")]
         [SourceDataCollection("Skill")]
         private DataID _id;
+
+        [SerializeField, Min(0), Tooltip("スキル番号です。改造画面の一覧はこの番号の小さい順に並びます。IDの末尾の数字と同じ値にしてください。")]
+        private int _skillNumber;
 
         [SerializeField, Tooltip("スキル表示名です。")] private string _displayName;
 

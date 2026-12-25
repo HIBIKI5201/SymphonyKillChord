@@ -15,6 +15,7 @@ MonoBehaviour:
   _id:
     _id: skill_06
     _hashId: 581027398
+  _skillNumber: 6
   _displayName: "カンタービレ・ドレイン"
   _pattern: 03000000030000000600000006000000
   _icon: {fileID: 21300000, guid: d0eb912e4309f8447ad3740804b87c75, type: 3}
