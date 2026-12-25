@@ -56,6 +56,7 @@ body:
         - Unityエディタ
         - ビルド（Develop）
         - ビルド（Master）
+        - ビルド（Android実機）
         - 展示機（TGSなど）
         - その他・不明
     validations:
@@ -67,8 +68,24 @@ body:
       options:
         - キーボード・マウス
         - コントローラー
+        - タッチ（Android / スマホ）
         - 両方
         - 関係なし・不明
+  - type: input
+    id: device
+    attributes:
+      label: 端末名・OSバージョン
+      description: Android実機やPCの機種名・OSバージョン（例: Pixel 8 / Android 15、Windows 11）。分からなければ空欄。
+  - type: dropdown
+    id: severity
+    attributes:
+      label: 重要度
+      description: QA・バグ報告ルールの基準（A: 進行不能・クラッシュ / B: 機能不具合・重大な見た目崩れ / C: 軽微な違和感・誤字）。
+      options:
+        - A（進行不能・クラッシュ）
+        - B（機能不具合・重大な崩れ）
+        - C（軽微な違和感・誤字）
+        - 未分類・不明
   - type: input
     id: version
     attributes:
