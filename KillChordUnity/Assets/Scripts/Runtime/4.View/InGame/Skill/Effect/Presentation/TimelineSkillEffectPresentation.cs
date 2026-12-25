@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using KillChord.Runtime.Adaptor.InGame.Skill.Effect;
 using System.Threading;
 using UnityEngine;
@@ -45,8 +46,8 @@ namespace KillChord.Runtime.View.InGame.Skill.Effect.Presentation
         /// </summary>
         /// <param name="context"> エフェクトの参照点です。 </param>
         /// <param name="cancellationToken"> 再生を中断するためのキャンセルトークンです。 </param>
-        /// <returns> 再生完了を待機するAwaitableです。 </returns>
-        protected override async Awaitable OnPlayAsync(SkillEffectContext context, CancellationToken cancellationToken)
+        /// <returns> 再生完了を待機するUniTaskです。 </returns>
+        protected override async UniTask OnPlayAsync(SkillEffectContext context, CancellationToken cancellationToken)
         {
             if (_director == null)
             {
@@ -60,12 +61,12 @@ namespace KillChord.Runtime.View.InGame.Skill.Effect.Presentation
             ApplyPlaybackSpeed(context.PlaybackSpeed);
 
             // Playを呼んだ直後はstateが更新されていないため、1フレーム進めてから監視する。
-            await Awaitable.NextFrameAsync(cancellationToken);
+            await UniTask.NextFrame(cancellationToken, cancelImmediately: true);
             while (_director != null
                 && _director.state == PlayState.Playing
                 && _director.time < _director.duration)
             {
-                await Awaitable.NextFrameAsync(cancellationToken);
+                await UniTask.NextFrame(cancellationToken, cancelImmediately: true);
             }
         }
 

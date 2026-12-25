@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using KillChord.Runtime.Adaptor.OutGame.Title;
 using KillChord.Runtime.Adaptor.Persistent.Input;
 using KillChord.Runtime.Utility.Diagnostics;
@@ -265,8 +266,8 @@ namespace KillChord.Runtime.View.OutGame.Title
         /// <summary>
         ///     アウトゲームシーンへ遷移してゲームを開始する。
         /// </summary>
-        /// <returns> 遷移の完了を待つAwaitable。 </returns>
-        private async Awaitable StartGameAsync()
+        /// <returns> 遷移の完了を待つUniTask。 </returns>
+        private async UniTask StartGameAsync()
         {
             // 開始処理中や操作できない状態では受け付けない。
             if (_isDisposed || _isStarting || !_touchArea.enabledInHierarchy)

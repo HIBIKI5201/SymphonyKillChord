@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
 using UnityEngine;
@@ -60,8 +61,8 @@ namespace KillChord.Runtime.View.InGame.Sequence
         ///     ステージクリア演出を再生します。
         /// </summary>
         /// <param name="cancellationToken"> キャンセル用のトークン。 </param>
-        /// <returns> 演出の再生が完了するまで待機するAwaitable。 </returns>
-        public async Awaitable PlayStageClearAsync(CancellationToken cancellationToken)
+        /// <returns> 演出の再生が完了するまで待機するUniTask。 </returns>
+        public async UniTask PlayStageClearAsync(CancellationToken cancellationToken)
         {
             if (_clearFadeBackground != null) { _clearFadeBackground.SetActive(false); }
             try
@@ -94,8 +95,8 @@ namespace KillChord.Runtime.View.InGame.Sequence
         ///     ゲームオーバー演出を再生します。
         /// </summary>
         /// <param name="cancellationToken"> キャンセル用のトークン。 </param>
-        /// <returns> 演出の再生が完了するまで待機するAwaitable。 </returns>
-        public async Awaitable PlayGameOverAsync(CancellationToken cancellationToken)
+        /// <returns> 演出の再生が完了するまで待機するUniTask。 </returns>
+        public async UniTask PlayGameOverAsync(CancellationToken cancellationToken)
         {
             if (_stageClearCamera != null) { _stageClearCamera.Release(); }
             if (_clearFadeBackground != null) { _clearFadeBackground.SetActive(true); }
@@ -160,8 +161,8 @@ namespace KillChord.Runtime.View.InGame.Sequence
         /// </summary>
         /// <param name="director"> 再生するPlayableDirector。 </param>
         /// <param name="cancellationToken"> キャンセル用のトークン。 </param>
-        /// <returns> 演出の再生が完了するまで待機するAwaitable。 </returns>
-        private static async Awaitable PlayAsync(
+        /// <returns> 演出の再生が完了するまで待機するUniTask。 </returns>
+        private static async UniTask PlayAsync(
             PlayableDirector director,
             CancellationToken cancellationToken)
         {
@@ -178,13 +179,13 @@ namespace KillChord.Runtime.View.InGame.Sequence
                 // 再生が終了するまで待機。
                 while (director.state == PlayState.Playing)
                 {
-                    await Awaitable.NextFrameAsync(cancellationToken);
+                    await UniTask.NextFrame(cancellationToken, cancelImmediately: true);
                 }
             }
             catch (OperationCanceledException)
             {
-                // キャンセルされた場合は演出も停止。
-                director.Stop();
+                // キャンセルされた場合は演出も停止。シーンの破棄で止まったときは、directorも破棄済みのことがある。
+                if (director != null) { director.Stop(); }
                 throw;
             }
         }

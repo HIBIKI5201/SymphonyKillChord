@@ -1,5 +1,5 @@
 using KillChord.Runtime.Domain.Persistent.Savedata;
-using SymphonyFramework.ManuscriptModule;
+using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -17,9 +17,9 @@ namespace KillChord.Editor.AIDebugPlay
         /// </summary>
         internal static object Read()
         {
-            if (!Manuscript.IsLoaded<SaveData>()) { throw new InvalidOperationException("SaveData is not loaded"); }
-            // SaveDataのgetterはnull時に値を生成するため、必ずコピーを参照する。
-            var copy = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(Manuscript.Get<SaveData>()));
+            if (!SaveDataManuscript.IsLoaded()) { throw new InvalidOperationException("SaveData is not loaded"); }
+            // ゲームが使うセーブデータへ影響しないよう、コピーを参照する。
+            var copy = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(SaveDataManuscript.Get()));
             var stages = new List<object>();
             foreach (var stage in copy.StageProgress.ClearDatas)
             {

@@ -9,11 +9,11 @@ using KillChord.Runtime.Domain.OutGame.StageSelect;
 using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.InfraStructure.InGame.Music;
 using KillChord.Runtime.InfraStructure.OutGame.StageSelect;
+using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using KillChord.Runtime.View.InGame.Music;
 using KillChord.Runtime.View.InGame.Sequence;
 using KillChord.Runtime.View.Persistent.Music;
 using KillChord.Runtime.Composition.Bootstrap;
-using SymphonyFramework.ManuscriptModule;
 using SymphonyFramework.PartituraModule;
 using System;
 using System.Collections.Generic;
@@ -198,8 +198,8 @@ namespace KillChord.Runtime.Composition.InGame.Music
             }
 
             // セーブデータが未ロードの場合は、クリア済みのステージが無いものとして扱う。
-            IReadOnlyList<StageId> clearedStageIds = Manuscript.IsLoaded<SaveData>()
-                ? new SaveDataClearStageRepository(Manuscript.Get<SaveData>().StageProgress).GetClearedStageIds()
+            IReadOnlyList<StageId> clearedStageIds = SaveDataManuscript.IsLoaded()
+                ? new SaveDataClearStageRepository(SaveDataManuscript.Get().StageProgress).GetClearedStageIds()
                 : Array.Empty<StageId>();
             BeatTypeUnlockResolver unlockResolver = new(_rhythmJudgmentDefinitionAsset.GetUnlockStageIds());
             IReadOnlyList<BeatType> availableBeatTypes = unlockResolver.ResolveAvailableBeatTypes(

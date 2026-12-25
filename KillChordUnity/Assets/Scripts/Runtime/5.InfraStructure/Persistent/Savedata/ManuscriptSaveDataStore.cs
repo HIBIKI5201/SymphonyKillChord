@@ -1,7 +1,6 @@
 using KillChord.Runtime.Application.Persistent.Savedata;
 using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.Utility.Diagnostics;
-using SymphonyFramework.ManuscriptModule;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -32,17 +31,17 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (Manuscript.IsLoaded<SaveData>())
+            if (SaveDataManuscript.IsLoaded())
             {
-                return Manuscript.Get<SaveData>();
+                return SaveDataManuscript.Get();
             }
 
-            SaveData saveData = await Manuscript.LoadAsync<SaveData>(cancellationToken);
+            SaveData saveData = await SaveDataManuscript.LoadAsync(cancellationToken);
 
             if (LegacyDataIdMigration.TryMigrate(saveData))
             {
                 // 変更後はキャンセルを受け付けず、保存まで終える。途中で止めると変更だけがキャッシュに残るため。
-                await Manuscript.SaveAsync<SaveData>();
+                await SaveDataManuscript.SaveAsync();
                 DevLog.Log($"[{nameof(ManuscriptSaveDataStore)}] 旧IDを統一IDへ移行しました。");
             }
 
@@ -79,7 +78,7 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
                     }
 
                     // 変更後はキャンセルを受け付けず、保存まで終える。途中で止めると変更だけがキャッシュに残るため。
-                    await Manuscript.SaveAsync<SaveData>();
+                    await SaveDataManuscript.SaveAsync();
                     return true;
                 }
                 catch
@@ -105,7 +104,7 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
             await gate.WaitAsync(cancellationToken);
             try
             {
-                await Manuscript.DeleteAsync<SaveData>(cancellationToken);
+                await SaveDataManuscript.DeleteAsync(cancellationToken);
             }
             finally
             {

@@ -1,3 +1,4 @@
+using KillChord.Runtime.InfraStructure.Persistent.Savedata;
 using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.Adaptor.Persistent.Load;
 using KillChord.Runtime.Adaptor.OutGame.Screen;
@@ -15,7 +16,6 @@ using KillChord.Runtime.InfraStructure.OutGame.StageSelect;
 using KillChord.Runtime.Utility.Identity;
 using KillChord.Runtime.View.Persistent.Load;
 using SymphonyFramework.Attribute;
-using SymphonyFramework.ManuscriptModule;
 using SymphonyFramework.PartituraModule;
 using Cysharp.Threading.Tasks;
 using System;
@@ -122,9 +122,9 @@ namespace KillChord.Runtime.Composition.OutGame.Title
                 await _enemyWaveDefinitionRepositoryKey.LoadAssetAsync<EnemyWaveDefinitionRepository>(
                     this,
                     loadToken);
-            _loadedSaveData = Manuscript.IsLoaded<SaveData>()
-                ? Manuscript.Get<SaveData>()
-                : await Manuscript.LoadAsync<SaveData>(loadToken);
+            _loadedSaveData = SaveDataManuscript.IsLoaded()
+                ? SaveDataManuscript.Get()
+                : await SaveDataManuscript.LoadAsync(loadToken);
             _loadedMemberRepository = await CreditDataAssembler.LoadMemberRepositoryAsync(loadToken);
             _loadedThirdPartyNoticeRepository = await CreditDataAssembler.LoadThirdPartyNoticeRepositoryAsync(loadToken);
             loadToken.ThrowIfCancellationRequested();

@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using KillChord.Runtime.Adaptor.InGame.Skill.Effect;
 using KillChord.Runtime.View.InGame.Skill.Effect.Placement;
 using KillChord.Runtime.View.Persistent.PostEffect;
@@ -73,22 +74,22 @@ namespace KillChord.Runtime.View.InGame.Skill.Effect
 
             // 前回の待機者を取り残さないよう、作り直す前に必ず完了させる。
             _completionSource.TrySetResult();
-            _completionSource.Reset();
+            _completionSource = new UniTaskCompletionSource();
             UpdatePlacements();
             ResetCancellation();
 
             // 再生自体は非同期だが、完了は必ずRunAsyncで待機し、返却漏れを起こさない。
-            _ = RunAsync(context, _cancellationTokenSource.Token);
+            RunAsync(context, _cancellationTokenSource.Token).Forget();
             return true;
         }
 
         /// <summary>
         ///     エフェクトの再生完了を待機する。
         /// </summary>
-        /// <returns> 再生完了を待機するAwaitableです。 </returns>
-        public Awaitable WaitForCompletionAsync()
+        /// <returns> 再生完了を待機するUniTaskです。 </returns>
+        public UniTask WaitForCompletionAsync()
         {
-            return _completionSource.Awaitable;
+            return _completionSource.Task;
         }
 
         /// <summary>
@@ -228,8 +229,7 @@ namespace KillChord.Runtime.View.InGame.Skill.Effect
         /// </summary>
         /// <param name="context"> エフェクトの参照点です。 </param>
         /// <param name="cancellationToken"> 再生を中断するためのキャンセルトークンです。 </param>
-        /// <returns> 全再生の完了を待機するAwaitableです。 </returns>
-        private async Awaitable RunAsync(SkillEffectContext context, CancellationToken cancellationToken)
+        private async UniTaskVoid RunAsync(SkillEffectContext context, CancellationToken cancellationToken)
         {
             _runningPlaybacks.Clear();
 
@@ -301,8 +301,8 @@ namespace KillChord.Runtime.View.InGame.Skill.Effect
             _cancellationTokenSource = new CancellationTokenSource();
         }
 
-        private readonly AwaitableCompletionSource _completionSource = new();
-        private readonly List<Awaitable> _runningPlaybacks = new();
+        private UniTaskCompletionSource _completionSource = new();
+        private readonly List<UniTask> _runningPlaybacks = new();
         private CancellationTokenSource _cancellationTokenSource;
         private Action<SkillEffectInstance> _onFinished;
         private SkillEffectContext _context;

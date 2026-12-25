@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using KillChord.Runtime.Adaptor.InGame.Skill.Effect;
 using System.Threading;
 using UnityEngine;
@@ -56,8 +57,8 @@ namespace KillChord.Runtime.View.InGame.Skill.Effect.Presentation
         /// </summary>
         /// <param name="context"> エフェクトの参照点です。 </param>
         /// <param name="cancellationToken"> 再生を中断するためのキャンセルトークンです。 </param>
-        /// <returns> 再生完了を待機するAwaitableです。 </returns>
-        protected override async Awaitable OnPlayAsync(SkillEffectContext context, CancellationToken cancellationToken)
+        /// <returns> 再生完了を待機するUniTaskです。 </returns>
+        protected override async UniTask OnPlayAsync(SkillEffectContext context, CancellationToken cancellationToken)
         {
             if (_visualEffect == null)
             {
@@ -86,15 +87,18 @@ namespace KillChord.Runtime.View.InGame.Skill.Effect.Presentation
 
             if (_fixedDurationSeconds > 0f)
             {
-                await Awaitable.WaitForSecondsAsync(_fixedDurationSeconds / context.PlaybackSpeed, cancellationToken);
+                await UniTask.WaitForSeconds(
+                    _fixedDurationSeconds / context.PlaybackSpeed,
+                    cancellationToken: cancellationToken,
+                    cancelImmediately: true);
                 return;
             }
 
             // スポーン処理は即時に反映されないため、1フレーム進めてから生存数を監視する。
-            await Awaitable.NextFrameAsync(cancellationToken);
+            await UniTask.NextFrame(cancellationToken, cancelImmediately: true);
             while (_visualEffect != null && _visualEffect.aliveParticleCount > 0)
             {
-                await Awaitable.NextFrameAsync(cancellationToken);
+                await UniTask.NextFrame(cancellationToken, cancelImmediately: true);
             }
         }
 

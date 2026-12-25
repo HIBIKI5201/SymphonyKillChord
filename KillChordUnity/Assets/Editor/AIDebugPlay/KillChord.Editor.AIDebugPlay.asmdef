@@ -7,6 +7,7 @@
         "KillChord.Application",
         "KillChord.Adaptor",
         "KillChord.Composition",
+        "KillChord.Structure",
         "KillChord.View",
         "SymphonyFramework",
         "Unity.TextMeshPro",

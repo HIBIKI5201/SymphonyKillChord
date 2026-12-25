@@ -1,5 +1,3 @@
-using KillChord.Runtime.Domain.OutGame.Resource;
-using SymphonyFramework.ManuscriptModule;
 using System;
 using UnityEngine;
 
@@ -10,7 +8,7 @@ namespace KillChord.Runtime.Domain.Persistent.Savedata
     ///     各種セーブデータクラスをメンバー変数として保持している。
     /// </summary>
     [Serializable]
-    public sealed class SaveData : Content
+    public sealed class SaveData
     {
         /// <summary>
         ///     SaveData クラスの新しいインスタンスを初期化する。
@@ -26,38 +24,55 @@ namespace KillChord.Runtime.Domain.Persistent.Savedata
             _environmentSettings = new();
         }
 
-        // 基底クラスにデシリアライズ後フックがないため、各プロパティの公開時に欠損データを補完する。
-
         /// <summary> プレイヤーのスキル解放情報のセーブデータを表すプロパティ。 </summary>
-        public SkillUnlockData SkillUnlock => _skillUnlock ??= new();
+        public SkillUnlockData SkillUnlock => _skillUnlock;
 
         /// <summary> プレイヤーの装備スキル構成のセーブデータを表すプロパティ。 </summary>
-        public SkillBuildData SkillBuild => _skillBuild ??= new();
+        public SkillBuildData SkillBuild => _skillBuild;
 
         /// <summary> プレイヤーのステージ進行状況のセーブデータを表すプロパティ。 </summary>
-        public StageProgressData StageProgress => _stageProgress ??= new();
+        public StageProgressData StageProgress => _stageProgress;
 
         /// <summary> プレイヤーのチュートリアル進行状況のセーブデータを表すプロパティ。 </summary>
-        public TutorialData Tutorial => _tutorial ??= new();
+        public TutorialData Tutorial => _tutorial;
 
         /// <summary> プレイヤーの音量設定を表すプロパティ。 </summary>
-        public AudioSettingsData AudioSettings => _audioSettings ??= new();
+        public AudioSettingsData AudioSettings => _audioSettings;
+
+        /// <summary> プレイヤーが所持するゲーム内リソースのセーブデータを表すプロパティ。 </summary>
+        public ResourceInventoryData ResourceInventory => _resourceInventory;
+
+        /// <summary> プレイヤーの環境設定を表すプロパティ。 </summary>
+        public EnvironmentSettingsData EnvironmentSettings => _environmentSettings;
 
         /// <summary>
-        ///     プレイヤーが所持するゲーム内リソースのセーブデータを表すプロパティ。
-        ///     <para> 旧形式のポイントが残っている場合は、取得時に所持数へ移行する。 </para>
+        ///     読み込んだ内容へ差し替える。
+        ///     <para> このインスタンスを保持している呼び出し元が、読み直し後も同じ参照で新しい内容を見られるようにする。 </para>
         /// </summary>
-        public ResourceInventoryData ResourceInventory
+        /// <param name="skillUnlock"> スキル解放情報。nullの場合は既定値を使う。 </param>
+        /// <param name="skillBuild"> 装備スキル構成。nullの場合は既定値を使う。 </param>
+        /// <param name="stageProgress"> ステージ進行状況。nullの場合は既定値を使う。 </param>
+        /// <param name="tutorial"> チュートリアル進行状況。nullの場合は既定値を使う。 </param>
+        /// <param name="audioSettings"> 音量設定。nullの場合は既定値を使う。 </param>
+        /// <param name="resourceInventory"> リソースの所持数。nullの場合は既定値を使う。 </param>
+        /// <param name="environmentSettings"> 環境設定。nullの場合は既定値を使う。 </param>
+        public void ReplaceContents(
+            SkillUnlockData skillUnlock,
+            SkillBuildData skillBuild,
+            StageProgressData stageProgress,
+            TutorialData tutorial,
+            AudioSettingsData audioSettings,
+            ResourceInventoryData resourceInventory,
+            EnvironmentSettingsData environmentSettings)
         {
-            get
-            {
-                _resourceInventory ??= new();
-                MigrateLegacyPointsIfNeeded();
-                return _resourceInventory;
-            }
+            _skillUnlock = skillUnlock ?? new();
+            _skillBuild = skillBuild ?? new();
+            _stageProgress = stageProgress ?? new();
+            _tutorial = tutorial ?? new();
+            _audioSettings = audioSettings ?? new();
+            _resourceInventory = resourceInventory ?? new();
+            _environmentSettings = environmentSettings ?? new();
         }
-        /// <summary> プレイヤーの環境設定を表すプロパティ。 </summary>
-        public EnvironmentSettingsData EnvironmentSettings => _environmentSettings ??= new();
 
         // セーブデータの各種データを保持するメンバー変数
         [SerializeField, Tooltip("プレイヤーのスキル解放情報のセーブデータ")]
@@ -72,38 +87,6 @@ namespace KillChord.Runtime.Domain.Persistent.Savedata
         private AudioSettingsData _audioSettings;
         [SerializeField, Tooltip("プレイヤーが所持するゲーム内リソースのセーブデータ")]
         private ResourceInventoryData _resourceInventory;
-        [SerializeField, Tooltip("旧形式のポイントをリソース所持数へ移行済みの場合はtrue")]
-        private bool _isLegacyPointMigrated;
-
-        /// <summary>
-        ///     SkillBuild と SkillUnlock に保存されていた旧形式のポイントを、リソースの所持数へ移行する。
-        ///     <para>
-        ///         移行済みフラグはコンストラクタで立てない。
-        ///         旧セーブのデシリアライズ時にコンストラクタの値が残り、移行が飛ばされることを防ぐため。
-        ///     </para>
-        /// </summary>
-        private void MigrateLegacyPointsIfNeeded()
-        {
-            if (_isLegacyPointMigrated)
-            {
-                return;
-            }
-
-            // 途中で例外が出ても部分的に反映されないよう、移行後の所持数を先にすべて計算してから書き込む。
-            // 研究ポイントのsetterは負値を拒否しないため、破損したセーブで移行が例外にならないよう0に丸める。
-            int migratedSkillLevelupPoint = checked(
-                _resourceInventory.GetAmount(GameResourceIds.SkillLevelupPoint)
-                + Math.Max(0, SkillBuild.SkillLevelupPoint));
-            int migratedResearchPoint = checked(
-                _resourceInventory.GetAmount(GameResourceIds.ResearchPoint)
-                + Math.Max(0, SkillUnlock.ResearchPoint));
-
-            _resourceInventory.SetAmount(GameResourceIds.SkillLevelupPoint, migratedSkillLevelupPoint);
-            _resourceInventory.SetAmount(GameResourceIds.ResearchPoint, migratedResearchPoint);
-            SkillBuild.SetSkillLevelupPoint(0);
-            SkillUnlock.SetResearchPoint(0);
-            _isLegacyPointMigrated = true;
-        }
         [SerializeField, Tooltip("プレイヤーの環境設定")]
         private EnvironmentSettingsData _environmentSettings;
     }

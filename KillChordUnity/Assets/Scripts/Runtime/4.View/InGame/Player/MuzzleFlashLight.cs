@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -42,7 +43,10 @@ namespace KillChord.Runtime.View.InGame.Player
         public async ValueTask Flash(CancellationToken token = default)
         {
             _light.enabled = true;
-            await Awaitable.WaitForSecondsAsync(_duration, token);
+            await UniTask.WaitForSeconds(
+                _duration,
+                cancellationToken: token,
+                cancelImmediately: true);
             _light.enabled = false;
         }
 
