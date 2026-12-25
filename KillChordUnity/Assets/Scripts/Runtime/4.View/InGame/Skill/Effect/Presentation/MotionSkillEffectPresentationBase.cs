@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using KillChord.Runtime.Adaptor.InGame.Skill.Effect;
 using LitMotion;
 using System.Threading;
@@ -16,13 +17,13 @@ namespace KillChord.Runtime.View.InGame.Skill.Effect.Presentation
         /// </summary>
         /// <param name="context"> エフェクトの参照点です。 </param>
         /// <param name="cancellationToken"> 再生を中断するためのキャンセルトークンです。 </param>
-        /// <returns> 再生完了を待機するAwaitableです。 </returns>
-        protected override async Awaitable OnPlayAsync(SkillEffectContext context, CancellationToken cancellationToken)
+        /// <returns> 再生完了を待機するUniTaskです。 </returns>
+        protected override async UniTask OnPlayAsync(SkillEffectContext context, CancellationToken cancellationToken)
         {
             CancelMotion();
             _isMotionCompleted = false;
             _motionHandle = CreateMotion(context);
-            await _motionHandle.ToAwaitable(cancellationToken);
+            await _motionHandle.ToUniTask(cancellationToken);
 
             // 最後まで再生できた場合のみ完了扱いとし、停止時に終了値を保持する。
             _isMotionCompleted = true;

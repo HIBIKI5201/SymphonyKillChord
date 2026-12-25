@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using KillChord.Runtime.Adaptor.InGame.Skill.Effect;
 using System.Threading;
 using UnityEngine;
@@ -27,8 +28,8 @@ namespace KillChord.Runtime.View.InGame.Skill.Effect.Presentation
         /// </summary>
         /// <param name="context"> エフェクトの参照点です。 </param>
         /// <param name="cancellationToken"> 再生を中断するためのキャンセルトークンです。 </param>
-        /// <returns> 再生完了を待機するAwaitableです。 </returns>
-        public async Awaitable PlayAsync(SkillEffectContext context, CancellationToken cancellationToken)
+        /// <returns> 再生完了を待機するUniTaskです。 </returns>
+        public async UniTask PlayAsync(SkillEffectContext context, CancellationToken cancellationToken)
         {
             _isPlaying = true;
             try
@@ -55,8 +56,8 @@ namespace KillChord.Runtime.View.InGame.Skill.Effect.Presentation
         /// </summary>
         /// <param name="context"> エフェクトの参照点です。 </param>
         /// <param name="cancellationToken"> 再生を中断するためのキャンセルトークンです。 </param>
-        /// <returns> 再生完了を待機するAwaitableです。 </returns>
-        protected abstract Awaitable OnPlayAsync(SkillEffectContext context, CancellationToken cancellationToken);
+        /// <returns> 再生完了を待機するUniTaskです。 </returns>
+        protected abstract UniTask OnPlayAsync(SkillEffectContext context, CancellationToken cancellationToken);
 
         /// <summary>
         ///     派生クラスごとの停止処理を行う。

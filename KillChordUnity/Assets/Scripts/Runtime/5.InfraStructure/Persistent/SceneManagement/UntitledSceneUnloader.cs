@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -45,7 +46,7 @@ namespace KillChord.Runtime.InfraStructure.Persistent.SceneManagement
                 // 破棄が終わるまで待ち、次のシーンへ進む。
                 while (!operation.isDone)
                 {
-                    await Awaitable.NextFrameAsync(cancellationToken);
+                    await UniTask.NextFrame(cancellationToken, cancelImmediately: true);
                 }
 
                 unloadedCount++;
