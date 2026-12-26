@@ -49577,7 +49577,7 @@ ParticleSystem:
     startSize:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 2.8
+      scalar: 2.3
       minScalar: 0
       maxCurve:
         serializedVersion: 2

@@ -5104,7 +5104,7 @@ ParticleSystem:
     startLifetime:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 0.16
+      scalar: 0.14
       minScalar: 0
       maxCurve:
         serializedVersion: 2
@@ -5210,8 +5210,8 @@ ParticleSystem:
     startColor:
       serializedVersion: 2
       minMaxState: 0
-      minColor: {r: 0.8, g: 0.92, b: 1, a: 1}
-      maxColor: {r: 0.8, g: 0.92, b: 1, a: 1}
+      minColor: {r: 0.3, g: 0.55, b: 1, a: 1}
+      maxColor: {r: 0.3, g: 0.55, b: 1, a: 1}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -5275,7 +5275,7 @@ ParticleSystem:
     startSize:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 1.9
+      scalar: 1.1
       minScalar: 0
       maxCurve:
         serializedVersion: 2
@@ -9932,13 +9932,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4304426940739806}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.866025, z: 0, w: 0.5}
-  m_LocalPosition: {x: 0.995929, y: 1.15, z: -0.575}
+  m_LocalRotation: {x: 0, y: -0.252492, z: 0, w: 0.967599}
+  m_LocalPosition: {x: -1.04225, y: 1.15, z: 0.486011}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 466156648984420892}
-  m_LocalEulerAnglesHint: {x: 0, y: 120, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -29.25, z: 0}
 --- !u!198 &345093976077128606
 ParticleSystem:
   m_ObjectHideFlags: 0
@@ -14851,7 +14851,7 @@ Transform:
   m_GameObject: {fileID: 367589824299319261}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.995929, y: 1.15, z: -0.575}
+  m_LocalPosition: {x: -1.04225, y: 1.15, z: 0.486011}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -14940,7 +14940,7 @@ ParticleSystem:
     startLifetime:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 0.16
+      scalar: 0.14
       minScalar: 0
       maxCurve:
         serializedVersion: 2
@@ -15046,8 +15046,8 @@ ParticleSystem:
     startColor:
       serializedVersion: 2
       minMaxState: 0
-      minColor: {r: 0.8, g: 0.92, b: 1, a: 1}
-      maxColor: {r: 0.8, g: 0.92, b: 1, a: 1}
+      minColor: {r: 0.3, g: 0.55, b: 1, a: 1}
+      maxColor: {r: 0.3, g: 0.55, b: 1, a: 1}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -15111,7 +15111,7 @@ ParticleSystem:
     startSize:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 1.9
+      scalar: 1.1
       minScalar: 0
       maxCurve:
         serializedVersion: 2
@@ -19768,13 +19768,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 668470329499527598}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.866025, z: -0, w: -0.5}
-  m_LocalPosition: {x: -0.995929, y: 1.15, z: -0.575}
+  m_LocalRotation: {x: 0, y: 0.252492, z: 0, w: 0.967599}
+  m_LocalPosition: {x: 1.04225, y: 1.15, z: 0.486011}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 466156648984420892}
-  m_LocalEulerAnglesHint: {x: 0, y: 240, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 29.25, z: 0}
 --- !u!198 &717873262816851658
 ParticleSystem:
   m_ObjectHideFlags: 0
@@ -24687,7 +24687,7 @@ Transform:
   m_GameObject: {fileID: 475816771827014079}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.995929, y: 1.15, z: -0.575}
+  m_LocalPosition: {x: 1.04225, y: 1.15, z: 0.486011}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -24776,7 +24776,7 @@ ParticleSystem:
     startLifetime:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 0.16
+      scalar: 0.14
       minScalar: 0
       maxCurve:
         serializedVersion: 2
@@ -24882,8 +24882,8 @@ ParticleSystem:
     startColor:
       serializedVersion: 2
       minMaxState: 0
-      minColor: {r: 0.8, g: 0.92, b: 1, a: 1}
-      maxColor: {r: 0.8, g: 0.92, b: 1, a: 1}
+      minColor: {r: 0.3, g: 0.55, b: 1, a: 1}
+      maxColor: {r: 0.3, g: 0.55, b: 1, a: 1}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -24947,7 +24947,7 @@ ParticleSystem:
     startSize:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 1.9
+      scalar: 1.1
       minScalar: 0
       maxCurve:
         serializedVersion: 2
