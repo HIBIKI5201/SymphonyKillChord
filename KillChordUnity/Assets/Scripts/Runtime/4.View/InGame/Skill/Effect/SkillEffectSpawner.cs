@@ -1,6 +1,7 @@
 using KillChord.Runtime.Adaptor.InGame.Skill.Effect;
 using System;
 using System.Collections.Generic;
+using KillChord.Runtime.View.Persistent.Audio;
 using KillChord.Runtime.View.Persistent.PostEffect;
 using UnityEngine;
 using UnityEngine.Pool;
@@ -15,12 +16,16 @@ namespace KillChord.Runtime.View.InGame.Skill.Effect
     public sealed class SkillEffectSpawner : MonoBehaviour, ISkillEffectSpawner
     {
         /// <summary>
-        ///     発動時の全画面演出に必要な依存を注入する。
+        ///     発動時の全画面演出と音量管理に必要な依存を注入する。
         /// </summary>
         /// <param name="postEffectOverlayPlayer"> ポストプロセスの適用先です。 </param>
-        public void Initialize(IPostEffectOverlayPlayer postEffectOverlayPlayer)
+        /// <param name="audioVolumeRegistrar"> 生成したエフェクトの音源を登録する窓口です。 </param>
+        public void Initialize(
+            IPostEffectOverlayPlayer postEffectOverlayPlayer,
+            IAudioVolumeRegistrar audioVolumeRegistrar)
         {
             _postEffectOverlayPlayer = postEffectOverlayPlayer;
+            _audioVolumeRegistrar = audioVolumeRegistrar;
         }
 
         /// <summary>
@@ -159,6 +164,7 @@ namespace KillChord.Runtime.View.InGame.Skill.Effect
             Transform parent = _instanceRoot != null ? _instanceRoot : transform;
             SkillEffectInstance instance = Instantiate(prefab, parent);
             instance.name = prefab.name;
+            AudioVolumeRegistrarBinder.BindHierarchy(instance.gameObject, _audioVolumeRegistrar);
 
             // Volumeの適用対象から外すため、エフェクトは専用レイヤーへ揃える。
             SetLayerRecursively(instance.gameObject, _effectLayer);
@@ -224,6 +230,7 @@ namespace KillChord.Runtime.View.InGame.Skill.Effect
         private readonly Dictionary<int, SkillEffectPoolEntry> _pools = new();
         private readonly List<SkillEffectInstance> _activeInstances = new();
         private IPostEffectOverlayPlayer _postEffectOverlayPlayer;
+        private IAudioVolumeRegistrar _audioVolumeRegistrar;
 
         /// <summary>
         ///     エフェクトプレハブ1件分のプールを保持するクラス。

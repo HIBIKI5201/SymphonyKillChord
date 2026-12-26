@@ -64,6 +64,10 @@ namespace KillChord.Runtime.Composition.Persistent.Music
                 _soundEffectSource.gameObject.SetActive(false);
             }
 
+            // 常駐オブジェクトの親が変わっていても届くよう、シーンの走査に頼らず直接渡す。
+            _soundEffectSource.BindVolumeRegistrar(
+                AudioVolumeRegistrarLookup.GetOrLogError(nameof(UISoundEffectInitializer), this));
+
             // UI 操作音のプレイヤーとしてコンテナを登録する。
             _player = _soundEffectSource;
             _moduleContainer = new UISoundEffectModuleContainer(_player);

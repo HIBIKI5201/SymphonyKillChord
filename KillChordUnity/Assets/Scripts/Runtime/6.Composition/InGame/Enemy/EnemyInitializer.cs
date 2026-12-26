@@ -12,6 +12,7 @@ using KillChord.Runtime.Composition.InGame.Music;
 using KillChord.Runtime.Composition.InGame.Player;
 using KillChord.Runtime.Composition.InGame.Sequence;
 using KillChord.Runtime.Composition.InGame.Target;
+using KillChord.Runtime.Composition.Persistent.Music;
 using KillChord.Runtime.Domain.InGame.Character;
 using KillChord.Runtime.Domain.InGame.Enemy;
 using KillChord.Runtime.Domain.InGame.Mission.ClearCondition;
@@ -144,7 +145,9 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                 return false;
             }
 
-            _enemyPools.Initialize(_loadedEnemyDefinitionRepository);
+            _enemyPools.Initialize(
+                _loadedEnemyDefinitionRepository,
+                AudioVolumeRegistrarLookup.GetOrLogError(nameof(EnemyInitializer), this));
             _moduleContainer = new EnemyModuleContainer(new EnemyWaveSpawnerState());
             Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
             _isModuleRegistered = true;
