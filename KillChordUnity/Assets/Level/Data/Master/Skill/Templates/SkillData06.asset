@@ -64,5 +64,5 @@ MonoBehaviour:
   _skillTargetingType: 1
   _statusEffectReapplyPolicy: 2
   _skillNormalAttackDamagePolicy: 0
-  _animationKey: 
+  _animationKey: Skill_Left
   _recoveryBeats: 0.25
