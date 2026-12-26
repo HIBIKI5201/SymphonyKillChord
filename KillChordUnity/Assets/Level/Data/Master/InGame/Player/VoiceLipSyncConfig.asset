@@ -12,4 +12,157 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ddee6860be847b1933cc9a03a63501b, type: 3}
   m_Name: VoiceLipSyncConfig
   m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.Persistent.Voice.VoiceLipSyncConfig
-  _entries: []
+  _entries:
+  - _cueName: VOICE_Symphony_Battlestart
+    _waveSampleCount: 160563
+    _clip: {fileID: 7400000, guid: 6ce7da2a08d5c714e918a09dc65cac09, type: 2}
+  - _cueName: VOICE_Symphony_Battlestart
+    _waveSampleCount: 162151
+    _clip: {fileID: 7400000, guid: 329775c1cb12a86468aa5fe64cfd0219, type: 2}
+  - _cueName: VOICE_Symphony_Battlestart
+    _waveSampleCount: 151035
+    _clip: {fileID: 7400000, guid: 954311a843987ed4fb0cbf0ac683f6e0, type: 2}
+  - _cueName: VOICE_Symphony_Home1
+    _waveSampleCount: 202729
+    _clip: {fileID: 7400000, guid: d60902d8eeb604a4fa2054aede26158f, type: 2}
+  - _cueName: VOICE_Symphony_Home2
+    _waveSampleCount: 203867
+    _clip: {fileID: 7400000, guid: 0869e9815baad3e4ab01a805940991a3, type: 2}
+  - _cueName: VOICE_Symphony_Home3
+    _waveSampleCount: 221469
+    _clip: {fileID: 7400000, guid: 801bc961b0a9d4540aa5bf3995a40543, type: 2}
+  - _cueName: VOICE_Symphony_Damage_Light
+    _waveSampleCount: 17771
+    _clip: {fileID: 7400000, guid: 6ee14809908506f42a61e0e86f204243, type: 2}
+  - _cueName: VOICE_Symphony_Damage_Light
+    _waveSampleCount: 21642
+    _clip: {fileID: 7400000, guid: 1eac8465485984349b0920186305e5f9, type: 2}
+  - _cueName: VOICE_Symphony_Damage_Light
+    _waveSampleCount: 29540
+    _clip: {fileID: 7400000, guid: 7b4a16adafd8fce4dbe49be0e2eaa195, type: 2}
+  - _cueName: VOICE_Symphony_Damage_Light
+    _waveSampleCount: 16418
+    _clip: {fileID: 7400000, guid: 5d85423361ac79249b712928cca67404, type: 2}
+  - _cueName: VOICE_Symphony_Damage_Heavy
+    _waveSampleCount: 145555
+    _clip: {fileID: 7400000, guid: 3024c7678a0e91f4b970afe3ffa15b57, type: 2}
+  - _cueName: VOICE_Symphony_Damage_Heavy
+    _waveSampleCount: 250215
+    _clip: {fileID: 7400000, guid: 26aef04b674ec0b4c9c1d47ebfaebc06, type: 2}
+  - _cueName: VOICE_Symphony_Gameclear1
+    _waveSampleCount: 196498
+    _clip: {fileID: 7400000, guid: 1d3bd7710c09a9840b5c96913c6659ac, type: 2}
+  - _cueName: VOICE_Symphony_Gameclear2
+    _waveSampleCount: 330294
+    _clip: {fileID: 7400000, guid: f1f41c256a0a4f043b826fbdb40430ff, type: 2}
+  - _cueName: VOICE_Symphony_Gameclear3
+    _waveSampleCount: 336277
+    _clip: {fileID: 7400000, guid: c77d7540789af6149afca23fc620e154, type: 2}
+  - _cueName: VOICE_Symphony_Skill
+    _waveSampleCount: 117096
+    _clip: {fileID: 7400000, guid: 35aa535022c343943ab6680962d7f56a, type: 2}
+  - _cueName: VOICE_Symphony_Skill
+    _waveSampleCount: 151879
+    _clip: {fileID: 7400000, guid: c409b242b32d03543ba50cab30b9c765, type: 2}
+  - _cueName: VOICE_Symphony_Skill
+    _waveSampleCount: 157984
+    _clip: {fileID: 7400000, guid: 6611864c852c69f4b98c6b5e3f8b5c53, type: 2}
+  - _cueName: VOICE_Symphony_Scenario1_1
+    _waveSampleCount: 42346
+    _clip: {fileID: 7400000, guid: f71db04daa32dbe4ca5ea11812d5eb69, type: 2}
+  - _cueName: VOICE_Symphony_Scenario1_2
+    _waveSampleCount: 43148
+    _clip: {fileID: 7400000, guid: b497f364ebdc7d544af73491f7dcf7d2, type: 2}
+  - _cueName: VOICE_Symphony_Scenario1_3
+    _waveSampleCount: 27883
+    _clip: {fileID: 7400000, guid: 5d6e5b42bac3cf8478a715e0e972e014, type: 2}
+  - _cueName: VOICE_Symphony_Scenario2_1
+    _waveSampleCount: 30568
+    _clip: {fileID: 7400000, guid: 5434022b1b1b2664889770cf0f4b83f0, type: 2}
+  - _cueName: VOICE_Symphony_Scenario2_2
+    _waveSampleCount: 31984
+    _clip: {fileID: 7400000, guid: 6b7dbe6ee09fb0b4685c5198ba75d3d2, type: 2}
+  - _cueName: VOICE_Symphony_Scenario2_3
+    _waveSampleCount: 36383
+    _clip: {fileID: 7400000, guid: 8acb2a4531d283b45825e2ff84eda58d, type: 2}
+  - _cueName: VOICE_Symphony_Scenario3_1
+    _waveSampleCount: 44136
+    _clip: {fileID: 7400000, guid: 8d4b4721917bae044aec1f66711b17fe, type: 2}
+  - _cueName: VOICE_Symphony_Scenario3_2
+    _waveSampleCount: 53176
+    _clip: {fileID: 7400000, guid: 69a098aa5c7180d419d4d5acf401c32b, type: 2}
+  - _cueName: VOICE_Symphony_Scenario3_3
+    _waveSampleCount: 56325
+    _clip: {fileID: 7400000, guid: b40b7e4ff6d672144b45c51438d4bf98, type: 2}
+  - _cueName: VOICE_Symphony_Scenario4_1
+    _waveSampleCount: 53977
+    _clip: {fileID: 7400000, guid: f8a35bfb24b142f43976042e903aedd8, type: 2}
+  - _cueName: VOICE_Symphony_Scenario4_2
+    _waveSampleCount: 62215
+    _clip: {fileID: 7400000, guid: 07cd41cf658a43544b63da1a3ad82a8f, type: 2}
+  - _cueName: VOICE_Symphony_Scenario4_3
+    _waveSampleCount: 60688
+    _clip: {fileID: 7400000, guid: 7d88d755bf0e081479d5caa6a3f7ff11, type: 2}
+  - _cueName: VOICE_Symphony_Scenario5
+    _waveSampleCount: 39588
+    _clip: {fileID: 7400000, guid: fd7972135f684ae49a7d102855b39b49, type: 2}
+  - _cueName: VOICE_Symphony_Scenario6_1
+    _waveSampleCount: 51125
+    _clip: {fileID: 7400000, guid: 49a7894bea4155f4d833168d523786cf, type: 2}
+  - _cueName: VOICE_Symphony_Scenario6_2
+    _waveSampleCount: 45808
+    _clip: {fileID: 7400000, guid: 95bf8981da04a4c4880c5f7e0fe4aa19, type: 2}
+  - _cueName: VOICE_Symphony_Scenario6_3
+    _waveSampleCount: 32142
+    _clip: {fileID: 7400000, guid: a4d0c28ae6915a84a9c15050ea3df374, type: 2}
+  - _cueName: VOICE_Battlestart
+    _waveSampleCount: 160563
+    _clip: {fileID: 7400000, guid: 6ce7da2a08d5c714e918a09dc65cac09, type: 2}
+  - _cueName: VOICE_Battlestart
+    _waveSampleCount: 162151
+    _clip: {fileID: 7400000, guid: 329775c1cb12a86468aa5fe64cfd0219, type: 2}
+  - _cueName: VOICE_Battlestart
+    _waveSampleCount: 151035
+    _clip: {fileID: 7400000, guid: 954311a843987ed4fb0cbf0ac683f6e0, type: 2}
+  - _cueName: VOICE_Home1
+    _waveSampleCount: 202729
+    _clip: {fileID: 7400000, guid: 6da4debc7a4dcaf499ad4da8e2de0456, type: 2}
+  - _cueName: VOICE_Home3
+    _waveSampleCount: 221469
+    _clip: {fileID: 7400000, guid: eebaadf2ad4e199498709b098ba67525, type: 2}
+  - _cueName: VOICE_Damage_Light
+    _waveSampleCount: 20011
+    _clip: {fileID: 7400000, guid: 5db0fb66f605d3843a2fc999c0c6fdd4, type: 2}
+  - _cueName: VOICE_Damage_Light
+    _waveSampleCount: 26046
+    _clip: {fileID: 7400000, guid: d2ff7383617e97c469ea7f45e77dc5b0, type: 2}
+  - _cueName: VOICE_Damage_Light
+    _waveSampleCount: 29540
+    _clip: {fileID: 7400000, guid: 7b4a16adafd8fce4dbe49be0e2eaa195, type: 2}
+  - _cueName: VOICE_Damage_Light
+    _waveSampleCount: 16418
+    _clip: {fileID: 7400000, guid: 5d85423361ac79249b712928cca67404, type: 2}
+  - _cueName: VOICE_Damage_Heavy
+    _waveSampleCount: 145555
+    _clip: {fileID: 7400000, guid: 3024c7678a0e91f4b970afe3ffa15b57, type: 2}
+  - _cueName: VOICE_Damage_Heavy
+    _waveSampleCount: 250215
+    _clip: {fileID: 7400000, guid: d12d11d1b3eb4234a809e74961d75a2f, type: 2}
+  - _cueName: VOICE_Gameclear1
+    _waveSampleCount: 188197
+    _clip: {fileID: 7400000, guid: 322f885e896f4af46bbc97cf43c19cbe, type: 2}
+  - _cueName: VOICE_Gameclear2
+    _waveSampleCount: 280231
+    _clip: {fileID: 7400000, guid: bf053cf9a9d4133499ea9edaf6e71ef1, type: 2}
+  - _cueName: VOICE_Gameclear3
+    _waveSampleCount: 339787
+    _clip: {fileID: 7400000, guid: 8025d73065edb9841a76b5818d473801, type: 2}
+  - _cueName: VOICE_Skill
+    _waveSampleCount: 119946
+    _clip: {fileID: 7400000, guid: 1556aca603ebbbf448f310cd43a8f0ce, type: 2}
+  - _cueName: VOICE_Skill
+    _waveSampleCount: 155363
+    _clip: {fileID: 7400000, guid: 6dd8b43ca4bd0fd49b18ea4336ddf8c7, type: 2}
+  - _cueName: VOICE_Skill
+    _waveSampleCount: 161040
+    _clip: {fileID: 7400000, guid: 5e065f54fb0b8b244a5a856c1a904c98, type: 2}

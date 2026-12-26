@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using uLipSync;
+using Unity.Collections;
+using Unity.Jobs;
 using UnityEngine;
 
 namespace KillChord.Editor.Voice
@@ -29,25 +31,23 @@ namespace KillChord.Editor.Voice
         /// <returns> 音声の先頭から 1 / FRAME_RATE 秒ごとの口の形。 </returns>
         public MouthShapeWeights[] Analyze(PcmWaveFile wave)
         {
-            int sampleRate = AudioSettings.outputSampleRate;
-            float[] samples = wave.Resample(sampleRate);
-            float[] buffer = new float[sampleRate / FRAME_RATE];
             MouthShapeWeights[] frames = new MouthShapeWeights[Mathf.CeilToInt(wave.DurationSeconds * FRAME_RATE) + 1];
-
             GameObject gameObject = new(nameof(VoiceLipSyncAnalyzer)) { hideFlags = HideFlags.HideAndDontSave };
-            uLipSync.uLipSync lipSync = gameObject.AddComponent<uLipSync.uLipSync>();
+            NativeArray<float> window = new(
+                Mathf.CeilToInt((float)_profile.sampleCount * wave.SampleRate / _profile.targetSampleRate),
+                Allocator.TempJob);
+            NativeArray<float> phonemes = CreatePhonemes();
             try
             {
                 uLipSyncBlendShape smoother = CreateSmoother(gameObject);
-                lipSync.OnBakeStart(_profile);
                 smoother.OnAnimationBakeStart();
 
                 // 解析と平滑化で口の動きが音より遅れる分だけ、結果を前へずらして記録する。
                 for (int i = 0; i < frames.Length + LEAD_FRAMES; i++)
                 {
-                    CopySamples(samples, i * buffer.Length, buffer);
-                    lipSync.OnBakeUpdate(buffer, 1);
-                    smoother.OnAnimationBakeUpdate(lipSync.result, 1f / FRAME_RATE);
+                    int windowEnd = (int)((long)(i + 1) * wave.SampleRate / FRAME_RATE);
+                    CopySamples(wave.Samples, windowEnd - window.Length, window);
+                    smoother.OnAnimationBakeUpdate(AnalyzeWindow(window, phonemes, wave.SampleRate), 1f / FRAME_RATE);
 
                     if (i >= LEAD_FRAMES)
                     {
@@ -57,7 +57,8 @@ namespace KillChord.Editor.Voice
             }
             finally
             {
-                lipSync.OnBakeEnd();
+                window.Dispose();
+                phonemes.Dispose();
                 UnityEngine.Object.DestroyImmediate(gameObject);
             }
 
@@ -98,17 +99,66 @@ namespace KillChord.Editor.Voice
         }
 
         /// <summary>
-        ///     指定した位置から1回分のサンプルを写す。音声の終わりより後は無音にする。
+        ///     指定した位置から窓1つ分のサンプルを写す。音声の範囲外は無音にする。
         /// </summary>
-        private static void CopySamples(float[] samples, int offset, float[] buffer)
+        private static void CopySamples(float[] samples, int offset, NativeArray<float> window)
         {
-            int count = Mathf.Clamp(samples.Length - offset, 0, buffer.Length);
-            if (count > 0)
+            for (int i = 0; i < window.Length; i++)
             {
-                Array.Copy(samples, offset, buffer, 0, count);
+                int index = offset + i;
+                window[i] = index >= 0 && index < samples.Length ? samples[index] : 0f;
+            }
+        }
+
+        /// <summary>
+        ///     プロファイルの音素ごとの特徴量を、解析ジョブへ渡す1列の並びにする。
+        /// </summary>
+        private NativeArray<float> CreatePhonemes()
+        {
+            NativeArray<float> phonemes = new(_profile.mfccs.Count * _profile.mfccNum, Allocator.TempJob);
+            for (int i = 0; i < _profile.mfccs.Count; i++)
+            {
+                NativeArray<float>.Copy(
+                    _profile.mfccs[i].mfccNativeArray, 0, phonemes, i * _profile.mfccNum, _profile.mfccNum);
             }
 
-            Array.Clear(buffer, count, buffer.Length - count);
+            return phonemes;
+        }
+
+        /// <summary>
+        ///     窓1つ分の音から、音量と最も近い音素を求める。
+        ///     uLipSyncコンポーネントはUnity標準の音声の周波数を使うが、このプロジェクトでは標準の音声が無効で取得できない。
+        ///     そのため、周波数を直接渡せる解析ジョブを使う。
+        /// </summary>
+        private LipSyncInfo AnalyzeWindow(NativeArray<float> window, NativeArray<float> phonemes, int sampleRate)
+        {
+            using NativeArray<float> means = new(_profile.means, Allocator.TempJob);
+            using NativeArray<float> standardDeviations = new(_profile.standardDeviation, Allocator.TempJob);
+            using NativeArray<float> mfcc = new(_profile.mfccNum, Allocator.TempJob);
+            using NativeArray<float> scores = new(_profile.mfccs.Count, Allocator.TempJob);
+            using NativeArray<LipSyncJob.Info> info = new(1, Allocator.TempJob);
+
+            new LipSyncJob
+            {
+                input = window,
+                startIndex = 0,
+                outputSampleRate = sampleRate,
+                targetSampleRate = _profile.targetSampleRate,
+                melFilterBankChannels = _profile.melFilterBankChannels,
+                compareMethod = _profile.compareMethod,
+                means = means,
+                standardDeviations = standardDeviations,
+                phonemes = phonemes,
+                mfcc = mfcc,
+                scores = scores,
+                info = info,
+            }.Run();
+
+            return new LipSyncInfo
+            {
+                phoneme = _profile.GetPhoneme(info[0].mainPhonemeIndex),
+                rawVolume = info[0].volume,
+            };
         }
 
         /// <summary>

@@ -72,30 +72,6 @@ namespace KillChord.Editor.Voice
             throw new InvalidDataException($"WAVに音声データがありません: {path}");
         }
 
-        /// <summary>
-        ///     指定した周波数へ変換したサンプルを返す。
-        /// </summary>
-        /// <param name="targetSampleRate"> 変換後のサンプリング周波数。 </param>
-        /// <returns> 変換したサンプル。 </returns>
-        public float[] Resample(int targetSampleRate)
-        {
-            if (targetSampleRate == SampleRate)
-            {
-                return Samples;
-            }
-
-            float[] resampled = new float[(int)((long)Samples.Length * targetSampleRate / SampleRate)];
-            for (int i = 0; i < resampled.Length; i++)
-            {
-                double position = (double)i * SampleRate / targetSampleRate;
-                int index = (int)position;
-                float next = index + 1 < Samples.Length ? Samples[index + 1] : 0f;
-                resampled[i] = Samples[index] + (next - Samples[index]) * (float)(position - index);
-            }
-
-            return resampled;
-        }
-
         private const int CHUNK_HEADER_SIZE = 8;
         private const int CHUNK_ID_SIZE = 4;
         private const int BITS_PER_BYTE = 8;

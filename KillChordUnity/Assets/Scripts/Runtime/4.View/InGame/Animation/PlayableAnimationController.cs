@@ -15,7 +15,7 @@ namespace KillChord.Runtime.View.InGame.Animation
         /// <summary> PlayableAnimationControllerを初期化してPlayableGraphを構築する。 </summary>
         /// <param name="animator"> アニメーションを再生するAnimator。 </param>
         /// <param name="clips"> アニメーションクリップの配列。 </param>
-        /// <param name="faceClips"> 体の動きに重ねる、表情だけを動かすクリップの配列。使わない場合はnull。 </param>
+        /// <param name="faceClips"> 体の動きに重ねる、表情だけを動かすクリップの配列。末尾で表情が無い状態に戻ること。使わない場合はnull。 </param>
         public PlayableAnimationController(
             Animator animator, AnimationClip[] clips, AnimationClip[] faceClips = null)
         {
@@ -54,6 +54,7 @@ namespace KillChord.Runtime.View.InGame.Animation
 
             if (faceClips != null && faceClips.Length > 0)
             {
+                _faceClips = faceClips;
                 _faceMixer = CreateFaceMixer(faceClips);
                 _faceMask = CreateFaceMask();
                 _layerMixer = AnimationLayerMixerPlayable.Create(_graph, LAYER_COUNT);
@@ -77,7 +78,7 @@ namespace KillChord.Runtime.View.InGame.Animation
         /// </summary>
         /// <param name="index"> 表情クリップのインデックス。範囲外の場合は、直前のクリップのまま重みだけを変える。 </param>
         /// <param name="time"> クリップ内の再生位置（秒）。 </param>
-        /// <param name="weight"> 表情の重み（0〜1）。 </param>
+        /// <param name="weight"> 表情の重み（0〜1）。0にすると表情が無い状態に戻す。 </param>
         public void SetFaceClip(int index, double time, float weight)
         {
             if (!_faceMixer.IsValid())
@@ -87,7 +88,7 @@ namespace KillChord.Runtime.View.InGame.Animation
 
             if (index >= 0 && index < _faceMixer.GetInputCount())
             {
-                if (index != _faceClipIndex)
+                if (index != _faceClipIndex && _faceClips[index] != null)
                 {
                     if (_faceClipIndex >= 0)
                     {
@@ -103,6 +104,14 @@ namespace KillChord.Runtime.View.InGame.Animation
                 {
                     playable.SetTime(time);
                 }
+            }
+
+            if (weight <= 0f && _faceClipIndex >= 0)
+            {
+                // 重みが0のレイヤーは評価されず、直前の表情が残ってしまう。
+                // 表情クリップは末尾で必ず表情が無い状態に戻るため、末尾を表示して元の顔に戻す。
+                _faceMixer.GetInput(_faceClipIndex).SetTime(_faceClips[_faceClipIndex].length);
+                weight = 1f;
             }
 
             _layerMixer.SetInputWeight(FACE_LAYER, Mathf.Clamp01(weight));
@@ -221,6 +230,7 @@ namespace KillChord.Runtime.View.InGame.Animation
         // Playableをリストで管理することで、状態追加時もコード変更不要にする。
         private readonly List<AnimationClipPlayable> _playables;
         private readonly AnimationClip[] _clips;
+        private readonly AnimationClip[] _faceClips;
         private readonly AnimationMixerPlayable _faceMixer;
         private readonly AnimationLayerMixerPlayable _layerMixer;
         private readonly AvatarMask _faceMask;
