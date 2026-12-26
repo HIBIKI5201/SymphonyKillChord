@@ -5,6 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.AddressableAssets.ResourceLocators;
 using UnityEngine.ResourceManagement.AsyncOperations;
@@ -145,6 +146,8 @@ namespace KillChord.Tests.EditMode.Addressables
                     yield break;
                 }
 
+                // Addressables は MonoBehaviour の Update で処理を進める。編集中は自動では呼ばれないため、毎回要求する。
+                EditorApplication.QueuePlayerLoopUpdate();
                 yield return null;
             }
 
