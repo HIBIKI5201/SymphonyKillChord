@@ -229,6 +229,12 @@ namespace KillChord.Tests.EditMode.Addressables
         /// </summary>
         private sealed class ManualProvider : ResourceProviderBase
         {
+            /// <summary>
+            ///     インスタンスごとに別の識別子。
+            ///     ResourceManager は Provider を識別子ごとに覚え、登録を外しても忘れないため、共有すると前のテストの Provider が使われる。
+            /// </summary>
+            public override string ProviderId { get; } = $"{nameof(ManualProvider)}-{Guid.NewGuid():N}";
+
             /// <summary> ロードを始めた回数。 </summary>
             public int ProvideCount { get; private set; }
 
