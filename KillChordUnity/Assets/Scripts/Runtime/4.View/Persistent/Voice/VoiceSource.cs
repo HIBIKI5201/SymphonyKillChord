@@ -1,6 +1,7 @@
 using CriWare;
 using KillChord.Runtime.Adaptor.Persistent.Music;
 using KillChord.Runtime.View.Persistent.Audio;
+using System;
 using UnityEngine;
 
 namespace KillChord.Runtime.View.Persistent.Voice
@@ -28,6 +29,7 @@ namespace KillChord.Runtime.View.Persistent.Voice
             }
             _trackedVoice = _source.Play(cueName);
             _hasTrackedVoice = _trackedVoice.id != CriAtomExPlayback.invalidId;
+            RecordLatestPlayback(_trackedVoice, cueName);
             return _hasTrackedVoice;
         }
 
@@ -61,11 +63,52 @@ namespace KillChord.Runtime.View.Persistent.Voice
         }
 
         /// <summary>
+        ///     最後に再生を始めたVoiceの再生状況を取得する。
+        /// </summary>
+        /// <param name="snapshot"> 再生状況。 </param>
+        /// <returns> 音が鳴っている間（ポーズ中を含む）はtrue。 </returns>
+        public bool TryGetPlaybackSnapshot(out VoicePlaybackSnapshot snapshot)
+        {
+            snapshot = default;
+            if (!_hasLatestPlayback)
+            {
+                return false;
+            }
+
+            CriAtomExPlayback.Status status = _latestPlayback.GetStatus();
+            if (status == CriAtomExPlayback.Status.Removed)
+            {
+                _hasLatestPlayback = false;
+                return false;
+            }
+
+            if (status != CriAtomExPlayback.Status.Playing)
+            {
+                return false;
+            }
+
+            if (_latestWaveSampleCount <= 0 && _latestPlayback.GetFormatInfo(out CriAtomEx.FormatInfo formatInfo))
+            {
+                _latestWaveSampleCount = formatInfo.numSamples;
+            }
+
+            // 音とのずれを小さくするため、再生済みサンプル数を優先し、取れないときだけ経過時間を使う。
+            double playedSeconds =
+                _latestPlayback.GetNumPlayedSamples(out long playedSamples, out int samplingRate) && samplingRate > 0
+                    ? (double)playedSamples / samplingRate
+                    : _latestPlayback.GetTime() / MILLISECONDS_PER_SECOND;
+
+            snapshot = new VoicePlaybackSnapshot(
+                _latestPlayback.id, _latestCueName, _latestWaveSampleCount, Math.Max(0d, playedSeconds));
+            return true;
+        }
+
+        /// <summary>
         ///     CriAtomSourceに設定されているVoice Cueを再生する。
         /// </summary>
         public void Play()
         {
-            _source.Play();
+            RecordLatestPlayback(_source.Play(), _source.cueName);
         }
 
         /// <summary>
@@ -81,7 +124,7 @@ namespace KillChord.Runtime.View.Persistent.Voice
             }
 
             _source.cueName = cueName;
-            _source.Play();
+            Play();
         }
 
         /// <summary>
@@ -108,7 +151,13 @@ namespace KillChord.Runtime.View.Persistent.Voice
             Registration.Bind(registrar);
         }
 
+        private const double MILLISECONDS_PER_SECOND = 1000d;
+
         private CriAtomSource _source;
+        private CriAtomExPlayback _latestPlayback;
+        private string _latestCueName;
+        private long _latestWaveSampleCount;
+        private bool _hasLatestPlayback;
         private CriAtomExPlayback _trackedVoice;
         private bool _hasTrackedVoice;
         private AudioVolumeRegistration _registration;
@@ -144,6 +193,17 @@ namespace KillChord.Runtime.View.Persistent.Voice
         {
             StopVoice();
             Registration.Deactivate();
+        }
+
+        /// <summary>
+        ///     再生状況を調べられるよう、最後に始めた再生を記録する。
+        /// </summary>
+        private void RecordLatestPlayback(CriAtomExPlayback playback, string cueName)
+        {
+            _latestPlayback = playback;
+            _latestCueName = cueName;
+            _latestWaveSampleCount = 0;
+            _hasLatestPlayback = playback.id != CriAtomExPlayback.invalidId;
         }
 
         /// <summary>
