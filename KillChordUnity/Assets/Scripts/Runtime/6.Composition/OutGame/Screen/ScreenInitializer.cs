@@ -6,6 +6,7 @@ using KillChord.Runtime.Adaptor.Persistent.Input;
 using KillChord.Runtime.Adaptor.Persistent.SceneManagement;
 using KillChord.Runtime.Application.OutGame.Screen;
 using KillChord.Runtime.Composition.OutGame.Bootstrap;
+using KillChord.Runtime.Composition.Persistent.Environment;
 using KillChord.Runtime.Composition.Persistent.Input;
 using KillChord.Runtime.Domain.OutGame.Screen;
 using KillChord.Runtime.Domain.Persistent.Savedata;
@@ -158,6 +159,8 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
             _screenViewRegistry = null;
             _aspectRatioLimiter?.Dispose();
             _aspectRatioLimiter = null;
+            _inputGuideView?.Dispose();
+            _inputGuideView = null;
             // 自身が登録した画面状態のリポジトリだけを解除する。
             if (_registeredScreenStateRepository != null
                 && Partitura.TryGet(out IScreenStateRepository registeredRepository)
@@ -303,6 +306,12 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
             // 横長の画面でUIが引き延ばされないよう、16:9 の範囲に収める。
             _aspectRatioLimiter?.Dispose();
             _aspectRatioLimiter = new UIDocumentAspectRatioLimiter(rootElement);
+
+            // 画面下の操作案内を、表示言語とボタン配置の設定に合わせる。
+            _inputGuideView?.Dispose();
+            _inputGuideView = new OutGameInputGuideView(
+                rootElement,
+                ServiceLookup.GetOrNull<EnvironmentSettingsModuleContainer>()?.ViewModel?.IsJapaneseButtonLayout);
 
             VisualElement homeRoot = rootElement.Q<VisualElement>(HOMESCREEN_NAME);
             VisualElement stageSelectRoot = rootElement.Q<VisualElement>(STAGESELECTSCREEN_NAME);
@@ -814,6 +823,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
         private IScreenStateRepository _screenStateRepository;
         private IScreenStateRepository _registeredScreenStateRepository;
         private UIDocumentAspectRatioLimiter _aspectRatioLimiter;
+        private OutGameInputGuideView _inputGuideView;
         private bool _isSceneTransitioning = false;
 
     }

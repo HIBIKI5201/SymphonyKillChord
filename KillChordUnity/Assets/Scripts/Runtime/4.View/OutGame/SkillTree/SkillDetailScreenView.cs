@@ -127,7 +127,8 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
             _unlockButtonLocalizedText = null;
             if (_isDemoLocked)
             {
-                _unlockButton.text = DEMO_LOCKED_UNLOCK_LABEL;
+                _unlockButtonLocalizedText = new LocalizedElementText(
+                    UI_COMMON_TABLE, "ui.demo.locked", text => _unlockButton.text = text, DEMO_LOCKED_UNLOCK_LABEL);
             }
             else
             {

@@ -1,3 +1,5 @@
+using KillChord.Runtime.Adaptor.Persistent.Localization;
+using KillChord.Runtime.View.Persistent.Localization;
 using System;
 using TMPro;
 using UnityEngine;
@@ -26,9 +28,13 @@ namespace KillChord.Runtime.View.InGame.Battle
             _viewModel.OnChanged += HandleChanged;
         }
 
+        private const string CRITICAL_TEXT_KEY = "ui.battle.critical";
+        private const string CRITICAL_TEXT_FALLBACK = "Critical!";
+
         [SerializeField, Tooltip("ダメージ量を表示するテキスト。")] private TMP_Text _damageText;
         [SerializeField, Tooltip("会心かどうかを表示するテキスト。")] private TMP_Text _criticalText;
 
+        private readonly UiCommonTextProvider _textProvider = new();
         private AttackResultViewModel _viewModel;
 
         /// <summary>
@@ -39,7 +45,9 @@ namespace KillChord.Runtime.View.InGame.Battle
         private void HandleChanged(float damage, bool isCritical)
         {
             _damageText.text = damage.ToString();
-            _criticalText.text = isCritical ? "Critical!" : "";
+            _criticalText.text = isCritical
+                ? UiText.Get(_textProvider, CRITICAL_TEXT_KEY, CRITICAL_TEXT_FALLBACK)
+                : string.Empty;
         }
 
         /// <summary>

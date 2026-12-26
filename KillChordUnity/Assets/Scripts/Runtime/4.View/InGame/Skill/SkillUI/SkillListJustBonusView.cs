@@ -1,4 +1,6 @@
 using KillChord.Runtime.Adaptor.InGame.Skill;
+using KillChord.Runtime.Adaptor.Persistent.Localization;
+using KillChord.Runtime.View.Persistent.Localization;
 using LitMotion;
 using LitMotion.Extensions;
 using TMPro;
@@ -31,6 +33,10 @@ namespace KillChord.Runtime.View.InGame.Skill.SkillUI
 
             EnsureRateLabel();
             ShowPlaceholder();
+            // 言語の読み込み完了と切り替えに合わせて、入力前の文字を差し替える。
+            _placeholderLocalizedText?.Dispose();
+            _placeholderLocalizedText = new LocalizedElementText(
+                UI_COMMON_TABLE, "ui.skill_list.just_bonus_hint", ApplyPlaceholderText, PLACEHOLDER_TEXT);
         }
 
         /// <summary>
@@ -86,17 +92,27 @@ namespace KillChord.Runtime.View.InGame.Skill.SkillUI
         private static readonly Vector2 RATE_LABEL_SIZE = new Vector2(240f, 40f);
         /// <summary> まだ入力していないときに出す文字です。 </summary>
         private const string PLACEHOLDER_TEXT = "Justで威力UP";
+        /// <summary> 効果の割合の書式を取得できないときに使う日本語の書式です。 </summary>
+        private const string POWER_RATE_FORMAT_FALLBACK = "威力 {0}%";
+        private const string UI_COMMON_TABLE = "UICommon";
+
+        private readonly UiCommonTextProvider _textProvider = new();
 
         private Image[] _justMarks = System.Array.Empty<Image>();
         private TextMeshProUGUI _rateLabel;
         private MotionHandle _punchHandle;
+        private LocalizedElementText _placeholderLocalizedText;
+        private string _placeholderText = PLACEHOLDER_TEXT;
+        private bool _isPlaceholderShown;
 
         /// <summary>
-        ///     破棄時に再生中の演出を止めます。
+        ///     破棄時に再生中の演出を止め、文字の購読を解除します。
         /// </summary>
         private void OnDestroy()
         {
             _punchHandle.TryCancel();
+            _placeholderLocalizedText?.Dispose();
+            _placeholderLocalizedText = null;
         }
 
         /// <summary>
@@ -171,8 +187,22 @@ namespace KillChord.Runtime.View.InGame.Skill.SkillUI
                 return;
             }
 
-            _rateLabel.text = PLACEHOLDER_TEXT;
+            _isPlaceholderShown = true;
+            _rateLabel.text = _placeholderText;
             _rateLabel.color = _rateMinColor;
+        }
+
+        /// <summary>
+        ///     入力前の文字を選択中の言語の文に替えます。効果の割合を出している間は、文だけを覚えておきます。
+        /// </summary>
+        /// <param name="text"> 選択中の言語の文です。 </param>
+        private void ApplyPlaceholderText(string text)
+        {
+            _placeholderText = text;
+            if (_isPlaceholderShown && _rateLabel != null)
+            {
+                _rateLabel.text = text;
+            }
         }
 
         /// <summary>
@@ -187,7 +217,12 @@ namespace KillChord.Runtime.View.InGame.Skill.SkillUI
                 return;
             }
 
-            _rateLabel.text = $"威力 {Mathf.RoundToInt(effectRate * 100f)}%";
+            _isPlaceholderShown = false;
+            _rateLabel.text = UiText.Format(
+                _textProvider,
+                "ui.skill_list.power_rate_format",
+                POWER_RATE_FORMAT_FALLBACK,
+                Mathf.RoundToInt(effectRate * 100f));
             // 100%〜200%の間で色を変え、200%に近いほど金色にする。
             _rateLabel.color = Color.Lerp(_rateMinColor, _rateMaxColor, Mathf.InverseLerp(COLOR_MIN_RATE, COLOR_MAX_RATE, effectRate));
 

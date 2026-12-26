@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using KillChord.Runtime.View.OutGame.Navigation;
+using KillChord.Runtime.View.Persistent.Localization;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -75,6 +77,9 @@ namespace KillChord.Runtime.View.OutGame.Scenario
         }
 
         private const string SKIP_ACTION_NAME = "Scenario/Skip";
+        private const string UI_COMMON_TABLE = "UICommon";
+        /// <summary> 表示ルートから見た、確認の文のオブジェクトの場所です。 </summary>
+        private const string PROMPT_PATH = "Panel/Prompt";
 
         [SerializeField, Tooltip("背景遮蔽と確認パネルを含む表示ルート。")]
         private GameObject _dialogRoot;
@@ -84,6 +89,7 @@ namespace KillChord.Runtime.View.OutGame.Scenario
         private UnityEngine.UI.Button _cancelButton;
 
         private readonly List<ButtonControl> _openingControls = new();
+        private readonly List<LocalizedElementText> _localizedTexts = new();
         private InputAction _skipAction;
         private InputAction _cancelAction;
         private InputAction _submitAction;
@@ -93,12 +99,17 @@ namespace KillChord.Runtime.View.OutGame.Scenario
         private bool _isReady;
 
         /// <summary>
-        ///     ボタンのクリック通知を登録する。
+        ///     ボタンのクリック通知を登録し、文言をローカライズに登録する。
         /// </summary>
         private void Awake()
         {
             _skipButton.onClick.AddListener(HandleConfirmClickedHandler);
             _cancelButton.onClick.AddListener(HandleCancelClickedHandler);
+
+            Transform prompt = _dialogRoot.transform.Find(PROMPT_PATH);
+            BindText(prompt != null ? prompt.GetComponent<TMP_Text>() : null, "ui.scenario.skip_message");
+            BindText(_skipButton.GetComponentInChildren<TMP_Text>(true), "ui.scenario.skip_confirm");
+            BindText(_cancelButton.GetComponentInChildren<TMP_Text>(true), "ui.scenario.skip_cancel");
         }
 
         /// <summary>
@@ -157,6 +168,28 @@ namespace KillChord.Runtime.View.OutGame.Scenario
             UnsubscribeCancel();
             if (_skipButton != null) { _skipButton.onClick.RemoveListener(HandleConfirmClickedHandler); }
             if (_cancelButton != null) { _cancelButton.onClick.RemoveListener(HandleCancelClickedHandler); }
+            foreach (LocalizedElementText localizedText in _localizedTexts)
+            {
+                localizedText.Dispose();
+            }
+            _localizedTexts.Clear();
+        }
+
+        /// <summary>
+        ///     テキストを選択中の言語の文に連携する。翻訳を取得できないときはPrefabの文のままにする。
+        /// </summary>
+        /// <param name="label"> 表示先のテキスト。 </param>
+        /// <param name="entry"> UICommonテーブルのキー。 </param>
+        private void BindText(TMP_Text label, string entry)
+        {
+            if (label == null)
+            {
+                Debug.LogWarning($"[{nameof(ScenarioSkipConfirmationView)}] 文言の表示先が見つかりませんでした。Entry: {entry}", this);
+                return;
+            }
+
+            _localizedTexts.Add(new LocalizedElementText(
+                UI_COMMON_TABLE, entry, text => label.text = text, label.text));
         }
 
         /// <summary>

@@ -171,6 +171,15 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
                         }
                     }, "出撃"),
                 new LocalizedElementText(
+                    UI_COMMON_TABLE, "ui.demo.locked", text =>
+                    {
+                        _demoLockedSortieText = text;
+                        if (_isDemoLocked)
+                        {
+                            _sortieButtonMainLabel.text = text;
+                        }
+                    }, DEMO_LOCKED_SORTIE_LABEL),
+                new LocalizedElementText(
                     UI_COMMON_TABLE, "ui.stage_select.first_reward", text => firstClearHeading.text = text, "初回報酬"),
                 new LocalizedElementText(
                     UI_COMMON_TABLE, "ui.stage_select.success_reward", text => successHeading.text = text, "成功報酬"),
@@ -216,7 +225,7 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
         {
             _isDemoLocked = dto.IsDemoLocked;
             _sortieButton.SetEnabled(!_isDemoLocked);
-            _sortieButtonMainLabel.text = _isDemoLocked ? DEMO_LOCKED_SORTIE_LABEL : _sortieButtonDefaultText;
+            _sortieButtonMainLabel.text = _isDemoLocked ? _demoLockedSortieText : _sortieButtonDefaultText;
 
             // フレーバーテキストは「ステージ名\n本文」の2行構成でマスターデータに入力されているため、
             // 生のステージ番号(dto.StageName)は表示せず、フレーバーテキストの1行目を見出しとして使う。
@@ -522,6 +531,7 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
         private IDisposable _skillBuildShortcutButtonActivation;
         private IDisposable _cancelActivation;
         private string _sortieButtonDefaultText = "出撃";
+        private string _demoLockedSortieText = DEMO_LOCKED_SORTIE_LABEL;
         private bool _isDemoLocked;
         private bool _isForcedSortieMode;
         /// <summary> ウィンドウ表示中、フォーカスをウィンドウ内へ閉じ込めます。 </summary>

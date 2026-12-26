@@ -795,6 +795,58 @@ MonoBehaviour:
     m_Key: ui.setting.manual_lock_on_follow_speed
     m_Metadata:
       m_Items: []
+  - m_Id: 2416000001
+    m_Key: ui.scenario.skip_message
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000002
+    m_Key: ui.scenario.skip_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000003
+    m_Key: ui.scenario.skip_cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000004
+    m_Key: ui.outgame.input_guide.submit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000005
+    m_Key: ui.outgame.input_guide.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000006
+    m_Key: ui.demo.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000007
+    m_Key: ui.demo.end.message
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000008
+    m_Key: ui.demo.end.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000009
+    m_Key: ui.demo.end.prompt_mobile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000010
+    m_Key: ui.demo.end.info
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000011
+    m_Key: ui.skill_list.just_bonus_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000012
+    m_Key: ui.skill_list.power_rate_format
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000013
+    m_Key: ui.battle.critical
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
