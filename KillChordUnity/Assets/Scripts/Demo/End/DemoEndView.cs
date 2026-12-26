@@ -1,7 +1,9 @@
+using KillChord.Runtime.View.Persistent.Localization;
 using LitMotion;
 using LitMotion.Extensions;
 using Cysharp.Threading.Tasks;
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using TMPro;
 using UnityEngine;
@@ -82,6 +84,12 @@ namespace KillChord.Demo.End
             SetAlpha(_promptCanvasGroup, isVisible ? 1.0f : 0.0f);
         }
 
+        private const string UI_COMMON_TABLE = "UICommon";
+        /// <summary> 案内UIの中の、お礼の文のオブジェクト名です。 </summary>
+        private const string MESSAGE_NAME = "Message";
+        /// <summary> 案内UIの中の、QRコードの説明文のオブジェクト名です。 </summary>
+        private const string QR_CAPTION_NAME = "QrCaption";
+
         [SerializeField, Tooltip("Timelineがアニメートする暗転用CanvasGroupです。")]
         private CanvasGroup _blackoutCanvasGroup;
 
@@ -97,6 +105,7 @@ namespace KillChord.Demo.End
         [SerializeField, Tooltip("スマホで表示するプロンプトの文言です。")]
         private string _mobilePromptText = "画面をタップしてタイトルへ戻る";
 
+        private readonly List<LocalizedElementText> _localizedTexts = new();
         private MotionHandle _endUiFadeHandle;
 
         /// <summary>
@@ -109,19 +118,65 @@ namespace KillChord.Demo.End
             SetAlpha(_endUiCanvasGroup, 0.0f);
             SetPromptVisible(false);
 
-            // スマホには攻撃ボタンが無いため、タップで戻れることを案内する。
-            if (UnityEngine.Application.isMobilePlatform && _promptText != null)
+            BindEndUiText(MESSAGE_NAME, "ui.demo.end.message");
+            BindEndUiText(QR_CAPTION_NAME, "ui.demo.end.info");
+            if (_promptText == null)
             {
-                _promptText.text = _mobilePromptText;
+                return;
+            }
+
+            // スマホには攻撃ボタンが無いため、タップで戻れることを案内する。
+            if (UnityEngine.Application.isMobilePlatform)
+            {
+                BindText(_promptText, "ui.demo.end.prompt_mobile", _mobilePromptText);
+            }
+            else
+            {
+                BindText(_promptText, "ui.demo.end.prompt", _promptText.text);
             }
         }
 
         /// <summary>
-        ///     破棄時に再生中のモーションを停止します。
+        ///     破棄時に再生中のモーションを停止し、文言の購読を解除します。
         /// </summary>
         private void OnDestroy()
         {
             CancelEndUiFade();
+            foreach (LocalizedElementText localizedText in _localizedTexts)
+            {
+                localizedText.Dispose();
+            }
+            _localizedTexts.Clear();
+        }
+
+        /// <summary>
+        ///     案内UIの中のテキストを名前で探し、選択中の言語の文に連携します。
+        /// </summary>
+        /// <param name="objectName"> 案内UIの直下にあるテキストのオブジェクト名です。 </param>
+        /// <param name="entry"> UICommonテーブルのキーです。 </param>
+        private void BindEndUiText(string objectName, string entry)
+        {
+            Transform target = _endUiCanvasGroup != null ? _endUiCanvasGroup.transform.Find(objectName) : null;
+            TMP_Text label = target != null ? target.GetComponent<TMP_Text>() : null;
+            if (label == null)
+            {
+                Debug.LogWarning($"[{nameof(DemoEndView)}] {objectName} のテキストが見つかりませんでした。", this);
+                return;
+            }
+
+            BindText(label, entry, label.text);
+        }
+
+        /// <summary>
+        ///     テキストを選択中の言語の文に連携します。
+        /// </summary>
+        /// <param name="label"> 表示先のテキストです。 </param>
+        /// <param name="entry"> UICommonテーブルのキーです。 </param>
+        /// <param name="fallback"> 翻訳を取得できないときの文です。 </param>
+        private void BindText(TMP_Text label, string entry, string fallback)
+        {
+            _localizedTexts.Add(new LocalizedElementText(
+                UI_COMMON_TABLE, entry, text => label.text = text, fallback));
         }
 
         /// <summary>

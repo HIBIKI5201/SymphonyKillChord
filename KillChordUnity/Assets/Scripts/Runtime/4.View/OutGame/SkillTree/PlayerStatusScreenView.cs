@@ -83,7 +83,7 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
             anyChanged |= ApplyStat(_criticalDamageCurrentLabel, _criticalDamageArrowLabel, _criticalDamageDeltaLabel,
                 dto.CriticalDamage, dto.PreviewCriticalDamage, SkillTreeStatValueFormatter.FormatPercentage);
             anyChanged |= ApplyStat(_areaAttackRangeCurrentLabel, _areaAttackRangeArrowLabel, _areaAttackRangeDeltaLabel,
-                dto.AreaAttackRangeMultiplier, dto.PreviewAreaAttackRangeMultiplier, SkillTreeStatValueFormatter.FormatMultiplier);
+                dto.AreaAttackRangeMultiplier, dto.PreviewAreaAttackRangeMultiplier, FormatMultiplier);
 
             SetDeltaColumnVisible(anyChanged);
             _panelRoot.style.width = anyChanged ? WIDE_PANEL_WIDTH : NARROW_PANEL_WIDTH;
@@ -133,6 +133,16 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
         }
 
         /// <summary>
+        ///     倍率を、選択中の言語の表記へ変換する。
+        /// </summary>
+        /// <param name="value"> 倍率。 </param>
+        /// <returns> 倍率表記の文字列。 </returns>
+        private string FormatMultiplier(float value)
+        {
+            return SkillTreeStatValueFormatter.FormatMultiplier(value, _textProvider);
+        }
+
+        /// <summary>
         ///     指定した名前のLabelを取得する。見つからない場合はエラーログを出して例外を投げる。
         /// </summary>
         /// <param name="root"> 検索対象のルート要素。 </param>
@@ -179,6 +189,7 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
         }
 
         private readonly LocalizedElementText[] _headingLocalizedTexts;
+        private readonly UiCommonTextProvider _textProvider = new();
 
         private const string PREVIEW_ARROW = "→";
         private const float NARROW_PANEL_WIDTH = 390f;

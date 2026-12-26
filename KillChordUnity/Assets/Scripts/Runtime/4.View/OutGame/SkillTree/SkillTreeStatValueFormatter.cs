@@ -1,4 +1,6 @@
+using KillChord.Runtime.Adaptor.Persistent.Localization;
 using System;
+using System.Globalization;
 
 namespace KillChord.Runtime.View.OutGame.SkillTree
 {
@@ -28,13 +30,21 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
         }
 
         /// <summary>
-        ///     倍率を小数点2桁の「倍」表記へ変換する。
+        ///     倍率を小数点2桁にし、選択中の言語の倍率表記（日本語なら「倍」）へ変換する。
         /// </summary>
         /// <param name="value"> 倍率。 </param>
-        /// <returns> 「倍」表記の文字列。 </returns>
-        public static string FormatMultiplier(float value)
+        /// <param name="textProvider"> 文言の取得元。nullなら日本語で表記する。 </param>
+        /// <returns> 倍率表記の文字列。 </returns>
+        public static string FormatMultiplier(float value, IUiTextProvider textProvider)
         {
-            return $"{value:0.00}倍";
+            return UiText.Format(
+                textProvider,
+                MULTIPLIER_FORMAT_KEY,
+                MULTIPLIER_FORMAT_FALLBACK,
+                value.ToString("0.00", CultureInfo.InvariantCulture));
         }
+
+        private const string MULTIPLIER_FORMAT_KEY = "ui.skill.value_multiplier_format";
+        private const string MULTIPLIER_FORMAT_FALLBACK = "{0}倍";
     }
 }
