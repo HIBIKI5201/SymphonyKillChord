@@ -1,5 +1,6 @@
 using KillChord.Runtime.Adaptor.InGame.Animation;
 using KillChord.Runtime.Adaptor.InGame.Music;
+using KillChord.Runtime.View.Persistent.Voice;
 using System;
 using UnityEngine;
 
@@ -41,7 +42,7 @@ namespace KillChord.Runtime.View.InGame.Animation
                 _animator = GetComponent<Animator>();
             }
 
-            _playableController = new PlayableAnimationController(_animator, clips);
+            _playableController = new PlayableAnimationController(_animator, clips, CreateLipSyncClips());
             if (_context?.Signal is CharacterAnimationSignal signal)
             {
                 signal.OnRequested += HandleRequestedHandler;
@@ -105,6 +106,8 @@ namespace KillChord.Runtime.View.InGame.Animation
             {
                 _playableController.SetWeight(i, _weights[i]);
             }
+
+            UpdateLipSync();
         }
 
         /// <summary>
@@ -232,8 +235,15 @@ namespace KillChord.Runtime.View.InGame.Animation
         private float _reserveBlendSeconds = 0.1f;
         [SerializeField, Tooltip("IdleとWalkを切り替えるブレンド時間（秒）です。")]
         private float _locomotionBlendSeconds = 0.15f;
+        [SerializeField, Tooltip("口パクを合わせるVoiceの再生元です。口パクをしないキャラクターでは未設定にします。")]
+        private VoiceSource _lipSyncVoiceSource;
+        [SerializeField, Tooltip("VoiceのCueと口パクのクリップの対応表です。口パクをしないキャラクターでは未設定にします。")]
+        private VoiceLipSyncConfig _lipSyncConfig;
+        [SerializeField, Min(0f), Tooltip("Voiceが途中で止まったときに、口を閉じきるまでの時間（秒）です。")]
+        private float _lipSyncCloseSeconds = 0.1f;
 
         private PlayableAnimationController _playableController;
+        private VoiceLipSyncTracker _lipSyncTracker;
         private CharacterAnimationLocomotionCalculator _locomotionCalculator;
         private CharacterAnimationOneShotTimingCalculator _oneShotTimingCalculator;
         private ICharacterAnimationViewContext _context;
@@ -256,6 +266,51 @@ namespace KillChord.Runtime.View.InGame.Animation
         private bool _hasStoppedSinceOverlayStarted;
         private bool _hasNotifiedOneShotEnded;
         private bool _hasSyncedLocomotionPhase;
+
+        /// <summary>
+        ///     口パクの設定があれば追跡を始め、重ねて再生するクリップの一覧を返す。
+        /// </summary>
+        /// <returns> 口パクのクリップ一覧。口パクをしない場合はnull。 </returns>
+        private AnimationClip[] CreateLipSyncClips()
+        {
+            if (_lipSyncVoiceSource == null || _lipSyncConfig == null || _lipSyncConfig.Entries.Count == 0)
+            {
+                return null;
+            }
+
+            AnimationClip[] clips = new AnimationClip[_lipSyncConfig.Entries.Count];
+            for (int i = 0; i < clips.Length; i++)
+            {
+                clips[i] = _lipSyncConfig.Entries[i].Clip;
+            }
+
+            _lipSyncTracker = new VoiceLipSyncTracker(_lipSyncConfig, _lipSyncCloseSeconds);
+            return clips;
+        }
+
+        /// <summary>
+        ///     Voiceの再生位置に合わせて口を動かす。
+        /// </summary>
+        private void UpdateLipSync()
+        {
+            if (_lipSyncTracker == null)
+            {
+                return;
+            }
+
+            // ポーズで時間が止まっていても、止まったVoiceの口は閉じる。
+            if (_lipSyncVoiceSource.TryGetPlaybackSnapshot(out VoicePlaybackSnapshot snapshot))
+            {
+                _lipSyncTracker.UpdatePlaying(snapshot, Time.unscaledDeltaTime);
+            }
+            else
+            {
+                _lipSyncTracker.UpdateStopped(Time.unscaledDeltaTime);
+            }
+
+            _playableController.SetFaceClip(
+                _lipSyncTracker.ClipIndex, _lipSyncTracker.ClipTime, _lipSyncTracker.Weight);
+        }
 
         /// <summary>
         ///     ワンショットオーバーレイが有効か判定する。
