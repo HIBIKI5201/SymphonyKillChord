@@ -131,7 +131,7 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
             anyStatChanged |= ApplyStatRow(_criticalDamageRow, _criticalDamageValueLabel,
                 dto.CriticalDamage, dto.PreviewCriticalDamage, SkillTreeStatValueFormatter.FormatPercentage);
             anyStatChanged |= ApplyStatRow(_areaAttackRangeRow, _areaAttackRangeValueLabel,
-                dto.AreaAttackRangeMultiplier, dto.PreviewAreaAttackRangeMultiplier, SkillTreeStatValueFormatter.FormatMultiplier);
+                dto.AreaAttackRangeMultiplier, dto.PreviewAreaAttackRangeMultiplier, FormatMultiplier);
             _statsHeader.style.display = anyStatChanged ? DisplayStyle.Flex : DisplayStyle.None;
 
             // 解放されるスキルの名前を並べる。
@@ -212,6 +212,7 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
         private const string UI_COMMON_TABLE = "UICommon";
 
         private readonly OutGameUIEvent _outGameUIEvent;
+        private readonly UiCommonTextProvider _textProvider = new();
         private readonly VisualElement _dialog;
         private readonly Label _pointsLabel;
         private ScrollViewDragManipulator _scrollDragManipulator;
@@ -256,6 +257,16 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
             }
 
             return changed;
+        }
+
+        /// <summary>
+        ///     倍率を、選択中の言語の表記へ変換する。
+        /// </summary>
+        /// <param name="value"> 倍率。 </param>
+        /// <returns> 倍率表記の文字列。 </returns>
+        private string FormatMultiplier(float value)
+        {
+            return SkillTreeStatValueFormatter.FormatMultiplier(value, _textProvider);
         }
 
         /// <summary>

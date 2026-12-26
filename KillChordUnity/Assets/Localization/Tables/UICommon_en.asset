@@ -840,6 +840,58 @@ MonoBehaviour:
     m_Localized: Lock-on Follow Speed
     m_Metadata:
       m_Items: []
+  - m_Id: 2416000001
+    m_Localized: "Skip this scenario?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000002
+    m_Localized: "Skip"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000003
+    m_Localized: "Cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000004
+    m_Localized: "Confirm"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000005
+    m_Localized: "Back"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000006
+    m_Localized: "Full Version Only"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000007
+    m_Localized: "Thank you for playing the demo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000008
+    m_Localized: "Press the attack button to return to the title"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000009
+    m_Localized: "Tap the screen to return to the title"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000010
+    m_Localized: "Get the latest on the full version here"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000011
+    m_Localized: "Just Boosts Power"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000012
+    m_Localized: "Power {0}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416000013
+    m_Localized: "Critical!"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
