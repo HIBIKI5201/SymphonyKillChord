@@ -55,6 +55,9 @@ namespace KillChord.Runtime.Application.Persistent.Load
             // ロードセッションの作成。
             ILoadingSession session = _sessionFactory.Begin(options.IsActiveSessionReused);
 
+            // 同じセッションを後から引き継いだ処理があるかを、成功時に見分けるための番号を取る。
+            int operationNumber = ++_latestOperationNumber;
+
             if (!options.IsActiveSessionReused || _loadingTimeStamp == 0L)
             {
                 _loadingTimeStamp = Stopwatch.GetTimestamp();
@@ -98,7 +101,20 @@ namespace KillChord.Runtime.Application.Persistent.Load
 
                 if (options.IsCompletedOnSuccess)
                 {
+                    // 後の処理へ引き継いだロード画面は、引き継いだ側が閉じる。
+                    // 先に閉じると、後の処理が画面を引き継げずに失敗するか、読み込み中の画面が見えてしまう。
+                    if (IsTakenOver(operationNumber))
+                    {
+                        return true;
+                    }
+
                     await WaitForMinimumDisplayTimeAsync(cancellationToken);
+
+                    // 最低表示時間を待つ間に引き継がれた場合も閉じない。
+                    if (IsTakenOver(operationNumber))
+                    {
+                        return true;
+                    }
 
                     // ロード画面の上を暗転させてから閉じ、遷移先を暗転から表示する。
                     await session.CompleteAsync(cancellationToken);
@@ -154,6 +170,17 @@ namespace KillChord.Runtime.Application.Persistent.Load
         private readonly ILoadingSessionFactory _sessionFactory;
         private readonly ILoadingWaitTimeResolver _waitTimeResolver;
 
+        /// <summary>
+        ///     ロード画面が後から始まった処理へ引き継がれたかどうかを判定する。
+        /// </summary>
+        /// <param name="operationNumber"> 判定する処理の番号。 </param>
+        /// <returns> 後の処理へ引き継がれている場合はtrue。 </returns>
+        private bool IsTakenOver(int operationNumber)
+        {
+            return operationNumber != _latestOperationNumber;
+        }
+
+        private int _latestOperationNumber;
         private long _loadingTimeStamp;
         private string _fromSceneName;
         private string _toSceneName;
