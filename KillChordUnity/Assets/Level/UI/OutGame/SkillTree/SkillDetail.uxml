@@ -33,7 +33,7 @@
             </ui:VisualElement>
             <ui:VisualElement name="DividerBottom" style="height: 2px; background-color: rgb(58, 84, 135); margin-bottom: 8px; display: none; flex-shrink: 0;"/>
             <ui:VisualElement name="Buttons" style="flex-grow: initial; flex-shrink: 0; justify-content: flex-end; align-self: stretch; flex-direction: column; align-content: flex-start;">
-                <ui:Button text="キルコードを解放する　必要ポイント：99999" name="UnlockButton" class="skilltree-info-action-button" style="width: auto; height: auto; font-size: 24px;"/>
+                <ui:Button text="キルコードを解放する　必要ポイント：99999" name="UnlockButton" class="skilltree-info-action-button" style="width: auto; height: auto; font-size: 24px; white-space: normal;"/>
                 <ui:VisualElement name="BottomButtonsRow" style="flex-direction: row; display: none;">
                     <ui:Button text="キルコード動画を表示する" name="PreviewButton" class="skilltree-info-action-button" style="flex-grow: 1; font-size: 19px; margin-right: 6px;"/>
                     <ui:Button text="戻る" name="BackButton" class="skilltree-info-action-button ui-se-cancel" style="flex-grow: 1; width: auto; height: auto; font-size: 24px; position: relative; translate: 0 0; top: auto; left: auto; right: auto; bottom: auto;"/>

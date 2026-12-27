@@ -4,7 +4,7 @@
         <ui:VisualElement name="TopHeader" picking-mode="Ignore" style="position: relative; width: 569px; height: 129px; align-self: center; margin-top: 10px; justify-content: center; background-image: url(&quot;project://database/Assets/Arts/Images/Sprites/UI/OutGame/OutGame_NameTab.png?fileID=2800000&amp;guid=18615c4bf6c358c419b0f3486d76158e&amp;type=3#OutGame_NameTab&quot;); -unity-background-scale-mode: scale-and-crop; -unity-background-image-tint-color: rgba(255, 255, 255, 0.2); background-color: rgba(0, 0, 0, 0);">
             <ui:VisualElement picking-mode="Ignore" style="position: relative; flex-direction: column;">
                 <ui:Label text="Label" name="StageNameLabel" picking-mode="Ignore" style="-unity-text-align: middle-center; width: 100%; height: 40px; font-size: 32px; -unity-font-style: bold; white-space: nowrap; color: rgb(255, 255, 255);"/>
-                <ui:Label text="Label" name="FlavorTextLabel" picking-mode="Ignore" style="-unity-text-align: middle-center; width: 100%; height: 32px; font-size: 20px; -unity-font-style: normal; white-space: nowrap; color: rgb(255, 255, 255);"/>
+                <ui:Label text="Label" name="FlavorTextLabel" picking-mode="Ignore" style="-unity-text-align: middle-center; width: 100%; height: auto; min-height: 32px; font-size: 20px; -unity-font-style: normal; white-space: normal; color: rgb(255, 255, 255);"/>
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="Mission" class="mission-card-panel" style="position: relative; width: 568px; align-self: center; margin-bottom: 10px; padding-top: 10px; padding-right: 10px; padding-bottom: 10px; padding-left: 10px; margin-top: 27px; height: 264px;">

@@ -124,7 +124,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1724416025
-    m_Localized: "Unlock Kill Chord (Required Points: {0})"
+    m_Localized: "Unlock Kill Chord (Points: {0})"
     m_Metadata:
       m_Items: []
   - m_Id: 1724416026
