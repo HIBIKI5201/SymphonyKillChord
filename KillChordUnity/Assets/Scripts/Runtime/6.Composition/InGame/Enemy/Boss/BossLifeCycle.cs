@@ -413,7 +413,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
         }
 
         /// <summary>
-        ///     ロード済みアセットを解放します。
+        ///     攻撃の予約を取り消し、ロード済みアセットを解放します。
         /// </summary>
         private void OnDestroy()
         {
@@ -427,6 +427,8 @@ namespace KillChord.Runtime.Composition.InGame.Enemy.Boss
                 _enemyHealthHudPresenter.OnDamaged -= _view.PlayDamageFeedback;
             }
 
+            // 攻撃前に破棄された場合に、残った予約が破棄済みのボスを動かさないようにする。
+            _reservationUsecase?.Dispose();
             _healthHudPresenter?.Deactivate();
             _targetingSystem?.UnregisterTarget(_targetable);
             _targetable?.Dispose();
