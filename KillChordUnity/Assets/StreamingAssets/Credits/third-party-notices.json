@@ -187,6 +187,12 @@
 			"text": "Unity Asset Store"
 		},
 		{
+			"name": "URP Dissolve 2020",
+			"holder": "NOTT",
+			"license": "Unity Asset Store EULA",
+			"text": "https://assetstore.unity.com/packages/vfx/shaders/urp-dissolve-2020-191256"
+		},
+		{
 			"name": "Bullets Pack",
 			"holder": "DuNguyn",
 			"license": "Unity Asset Store EULA",
