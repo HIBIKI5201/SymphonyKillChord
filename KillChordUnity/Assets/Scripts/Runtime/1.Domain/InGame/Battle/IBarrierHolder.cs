@@ -1,3 +1,5 @@
+using System;
+
 namespace KillChord.Runtime.Domain.InGame.Battle
 {
     /// <summary>
@@ -5,6 +7,9 @@ namespace KillChord.Runtime.Domain.InGame.Battle
     /// </summary>
     public interface IBarrierHolder
     {
+        /// <summary> バリア量が変わった時に発火するイベント。引数は変化後のバリア量。 </summary>
+        event Action<float> OnBarrierChanged;
+
         /// <summary> 現在のバリア量を取得する。 </summary>
         float CurrentBarrier { get; }
 

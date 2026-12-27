@@ -12,6 +12,7 @@ namespace KillChord.Runtime.View.InGame.UI
     ///     現在HPをゲージの充填量で表示するViewクラス。
     ///     被弾時は減った分を赤い残像として残して遅れて縮め、ゲージを白く点滅させる。
     ///     回復時は緑のフラッシュを重ねて増加を伝える。
+    ///     バリアは、ゲージの上へ重ねた青いバーの長さで表示する。
     /// </summary>
     [AddComponentMenu("KillChord/View/UI/HealthBarView")]
     public sealed class HealthBarView : MonoBehaviour
@@ -31,6 +32,9 @@ namespace KillChord.Runtime.View.InGame.UI
             _viewModel = vm;
             vm.HealthRatio
                 .Subscribe(UpdateHealthBar)
+                .RegisterTo(destroyCancellationToken);
+            vm.BarrierRatio
+                .Subscribe(UpdateBarrierBar)
                 .RegisterTo(destroyCancellationToken);
         }
 
@@ -61,9 +65,13 @@ namespace KillChord.Runtime.View.InGame.UI
         [SerializeField, Tooltip("被弾時にゲージへ重ねて白く点滅させるImage。ゲージの前に置く")]
         private Image _damageFlashImage;
 
+        [SerializeField, Tooltip("バリア量を表示する青いImage。ゲージの前、点滅用Imageの後ろに置く")]
+        private Image _barrierImage;
+
         private IHealthHudViewModel _viewModel;
         private MotionHandle _handle;
         private MotionHandle _trailHandle;
+        private MotionHandle _barrierHandle;
 
         /// <summary>
         ///     インスペクター参照の設定漏れを検知する。
@@ -84,6 +92,11 @@ namespace KillChord.Runtime.View.InGame.UI
             {
                 Debug.LogError($"[{nameof(HealthBarView)}] {nameof(_damageFlashImage)} が未設定です。", this);
             }
+
+            if (_barrierImage == null)
+            {
+                Debug.LogError($"[{nameof(HealthBarView)}] {nameof(_barrierImage)} が未設定です。", this);
+            }
         }
 
         /// <summary>
@@ -93,6 +106,23 @@ namespace KillChord.Runtime.View.InGame.UI
         {
             _handle.TryCancel();
             _trailHandle.TryCancel();
+            _barrierHandle.TryCancel();
+        }
+
+        /// <summary>
+        ///     バリアの変化を青いバーの長さへ反映する。
+        /// </summary>
+        /// <param name="barrierRatio"> 最大HPに対するバリア量の割合。 </param>
+        private void UpdateBarrierBar(float barrierRatio)
+        {
+            if (_barrierImage == null)
+            {
+                return;
+            }
+
+            _barrierHandle.TryCancel();
+            _barrierHandle = LMotion.Create(_barrierImage.fillAmount, barrierRatio, FILL_DURATION_SECONDS)
+                .BindToFillAmount(_barrierImage);
         }
 
         /// <summary>

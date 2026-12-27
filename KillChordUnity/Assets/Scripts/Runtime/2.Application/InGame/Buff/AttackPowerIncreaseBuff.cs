@@ -34,6 +34,9 @@ namespace KillChord.Runtime.Application.InGame.Buff
             _increaseAmount = increaseAmount;
         }
 
+        /// <summary> 状態効果の識別子。 </summary>
+        public static StatusEffectId EffectId => EFFECT_ID;
+
         /// <summary>
         ///     攻撃力に加算量を足す。
         /// </summary>

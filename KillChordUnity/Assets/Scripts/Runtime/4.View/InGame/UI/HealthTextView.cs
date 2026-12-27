@@ -9,7 +9,7 @@ using UnityEngine;
 namespace KillChord.Runtime.View.InGame.UI
 {
     /// <summary>
-    ///     現在HPと最大HPをテキストのみで表示するViewクラス。
+    ///     現在HPと最大HP、バリア量をテキストのみで表示するViewクラス。
     /// </summary>
     [AddComponentMenu("KillChord/View/UI/HealthTextView")]
     public sealed class HealthTextView : MonoBehaviour
@@ -27,12 +27,17 @@ namespace KillChord.Runtime.View.InGame.UI
             vm.MaxHealth
                 .Subscribe(UpdateMaxHealthText)
                 .RegisterTo(destroyCancellationToken);
+            vm.Barrier
+                .Subscribe(UpdateBarrierText)
+                .RegisterTo(destroyCancellationToken);
         }
 
         [SerializeField, Tooltip("現在HPを表示するテキスト")] 
         private TextMeshProUGUI _currentHealthText;
         [SerializeField, Tooltip("最大HPを表示するテキスト")] 
         private TextMeshProUGUI _maxHealthText;
+        [SerializeField, Tooltip("現在HPに添えてバリア量を「+○○」で表示するテキスト。バリアが無い間は隠す")]
+        private TextMeshProUGUI _barrierText;
 
         private MotionHandle _handle;
         private int _health;
@@ -42,7 +47,7 @@ namespace KillChord.Runtime.View.InGame.UI
         /// </summary>
         private void Awake()
         {
-            if (_currentHealthText == null || _maxHealthText == null)
+            if (_currentHealthText == null || _maxHealthText == null || _barrierText == null)
             {
                 Debug.LogError($"[{nameof(HealthTextView)}] UIの参照が失われています。", this);
             }
@@ -66,6 +71,21 @@ namespace KillChord.Runtime.View.InGame.UI
             if (_maxHealthText == null) { return; }
 
             _maxHealthText.SetText("{0}", Mathf.CeilToInt(maxHealth));
+        }
+
+        /// <summary>
+        ///     バリア量のテキストを更新する。バリアが無い間は隠す。
+        /// </summary>
+        /// <param name="barrier"> 現在のバリア量。 </param>
+        private void UpdateBarrierText(float barrier)
+        {
+            // 参照欠落時は更新しない
+            if (_barrierText == null) { return; }
+
+            // HPと同じく、端数を切り上げて整数表示にする
+            int displayBarrier = Mathf.CeilToInt(barrier);
+            _barrierText.enabled = displayBarrier > 0;
+            _barrierText.SetText("+{0}", displayBarrier);
         }
 
         /// <summary>

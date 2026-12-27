@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 206be853ee0b8bd279578af8025e0bad, type: 3}
+  m_Name: StatusVisualCatalogConfig
+  m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.InGame.Skill.StatusVisual.StatusVisualCatalogConfig
+  _entries:
+  - _type: 0
+    _prefab: {fileID: 177525291360226326, guid: 24a54f534b928b139ea46db9e36daca8, type: 3}
+  - _type: 1
+    _prefab: {fileID: 272253336448486634, guid: 9fbf010f2ce8d410ce6d0f2ba2255091, type: 3}
+  - _type: 2
+    _prefab: {fileID: 996183971558894876, guid: e67ea34d23cab19695778ed5a58a553f, type: 3}
+  - _type: 3
+    _prefab: {fileID: 1025270470351171335, guid: ac6c01b354c0775faffa01973d413464, type: 3}
+  - _type: 4
+    _prefab: {fileID: 397125595775674942, guid: 23dc31e785d2672b168637a5917fd740, type: 3}
+  - _type: 5
+    _prefab: {fileID: 884956633526734393, guid: db7d056a1f8e548ad853afccc6e4def4, type: 3}
+  - _type: 6
+    _prefab: {fileID: 197259424040579180, guid: 5c5a67b122a81c41730b91be0ef17abd, type: 3}
+  - _type: 7
+    _prefab: {fileID: 303894549979614091, guid: d5f88166faf61494931bf02af18589e7, type: 3}
+  - _type: 8
+    _prefab: {fileID: 857488972206393154, guid: c02a693c7cbcfb537532350cc75abb16, type: 3}
+  - _type: 9
+    _prefab: {fileID: 478815133686307626, guid: 67aa5880f5db8df59f84d1c33c78c8ae, type: 3}

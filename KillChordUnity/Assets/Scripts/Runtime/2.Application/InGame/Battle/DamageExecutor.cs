@@ -126,6 +126,7 @@ namespace KillChord.Runtime.Application.InGame.Battle
                 .WithAppliedDamage(appliedDamage);
 
             NotifySkillDamage(defender, result, attackType, notifyNormalDamage);
+            NotifyBarrierAbsorbed(attacker, defender, barrierDamage);
 
             // 攻撃者と防御者のステータス効果システムにダメージを通知する
             defender.StatusEffectSystem.NotifyDamageTaken(
@@ -168,6 +169,24 @@ namespace KillChord.Runtime.Application.InGame.Battle
                 attacker, defender, attackResult.WithFinalDamage(confirmedDamage));
 
             return confirmedResult.FinalDamage;
+        }
+
+        /// <summary>
+        ///     バリアがダメージを吸収したことを通知します。
+        /// </summary>
+        /// <param name="attacker"> 攻撃者です。 </param>
+        /// <param name="defender"> ダメージを受ける防御者です。 </param>
+        /// <param name="barrierDamage"> バリアが吸収したダメージです。 </param>
+        private static void NotifyBarrierAbsorbed(IAttacker attacker, IDefender defender, Damage barrierDamage)
+        {
+            if (barrierDamage.Value <= 0f || defender is not CharacterEntity defenderCharacter)
+            {
+                return;
+            }
+
+            Guid attackerId = attacker is CharacterEntity attackerCharacter ? attackerCharacter.Id : Guid.Empty;
+            EventBus<EOnBarrierAbsorbed>.Raise(
+                new EOnBarrierAbsorbed(defenderCharacter.Id, attackerId, barrierDamage.Value));
         }
 
         /// <summary>

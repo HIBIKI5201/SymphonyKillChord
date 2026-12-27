@@ -51,6 +51,9 @@ namespace KillChord.Runtime.Application.InGame.Buff
             _maxHealPerHit = maxHealPerHit;
         }
 
+        /// <summary> 状態効果の識別子。 </summary>
+        public static StatusEffectId EffectId => EFFECT_ID;
+
         /// <inheritdoc />
         public void OnDamageDealt(in DamageDealtContext context)
         {
