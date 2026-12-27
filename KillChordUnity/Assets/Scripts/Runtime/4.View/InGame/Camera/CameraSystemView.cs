@@ -55,6 +55,7 @@ namespace KillChord.Runtime.View.InGame.Camera
         /// <param name="viewSettings"> View が利用するカメラ設定値。</param>
         /// <param name="playerT"> プレイヤーの Transform。</param>
         /// <param name="playerInputView"> プレイヤー入力の View クラス。</param>
+        /// <param name="mainCamera"> 画面内の判定に使うメインカメラ。</param>
         public void Initialize(
             Action<Vector3, Vector3, bool, bool> changeTargetAction,
             Action clearTargetAction,
@@ -75,7 +76,8 @@ namespace KillChord.Runtime.View.InGame.Camera
             CameraFovPunchCalculator fovPunchCalculator,
             CameraConfig viewSettings,
             Transform playerT,
-            PlayerInputView playerInputView)
+            PlayerInputView playerInputView,
+            UnityEngine.Camera mainCamera)
         {
             // 受け取った処理と計算クラスを保持する。
             _changeTargetAction = changeTargetAction;
@@ -99,9 +101,12 @@ namespace KillChord.Runtime.View.InGame.Camera
             _playerT = playerT;
             _inputView = playerInputView;
             // カメラの参照と初期状態を設定する。
-            _camera = _cameraT != null
-                ? _cameraT.GetComponent<UnityEngine.Camera>() ?? UnityEngine.Camera.main
-                : UnityEngine.Camera.main;
+            _camera = mainCamera;
+            if (_camera == null)
+            {
+                Debug.LogError($"[{nameof(CameraSystemView)}] メインカメラを受け取れないため、画面内の判定と画面方向でのロックオン切り替えを行えません。", this);
+            }
+
             _worldToViewportFunc = WorldToViewportPoint;
             // 画角はCinemachineCameraのレンズ設定がメインカメラへ反映されるため、そちらを元の値として控える。
             if (_virtualCamera == null && _cameraT != null && _cameraT.TryGetComponent(out _virtualCamera))
@@ -365,11 +370,6 @@ namespace KillChord.Runtime.View.InGame.Camera
         /// <returns> 視界範囲内として扱う場合は true。 </returns>
         public bool IsWithinLockOnView(Vector3 targetPosition)
         {
-            if (_camera == null)
-            {
-                _camera = UnityEngine.Camera.main;
-            }
-
             return _camera == null
                 || _lockOnRangeChecker == null
                 || _lockOnRangeChecker.IsWithinRange(_camera, targetPosition);
@@ -613,11 +613,6 @@ namespace KillChord.Runtime.View.InGame.Camera
             if (!_hasRequiredDependencies || _playerT == null || _cameraT == null)
             {
                 return;
-            }
-
-            if (_camera == null)
-            {
-                _camera = UnityEngine.Camera.main;
             }
 
             CameraUpdateFrame frame = BuildFrame(deltaTime);

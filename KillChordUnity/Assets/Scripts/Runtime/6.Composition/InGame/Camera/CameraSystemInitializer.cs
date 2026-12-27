@@ -132,7 +132,8 @@ namespace KillChord.Runtime.Composition.InGame.Camera
                 followCalculator, lockOnRotationCalculator,
                 freeLookRotationCalculator, lookAtRotationCalculator, lockOnRangeChecker, autoLockOnReleaseTracker,
                 lookInputOverrideTracker, shakeCalculator, fovPunchCalculator, _config, playerModuleContainer.PlayerView.transform,
-                ServiceLookup.GetOrNull<PlayerInputView>());
+                ServiceLookup.GetOrNull<PlayerInputView>(),
+                ServiceLookup.GetOrNull<SceneDependencyModuleContainer>()?.MainCamera);
 
             // ジャスト回避（回避中に敵の攻撃を無効にした瞬間）で画角を一瞬広げる。
             UnsubscribeJustDodge();
