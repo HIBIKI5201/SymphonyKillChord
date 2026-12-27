@@ -34,7 +34,9 @@ namespace KillChord.Tests.EditMode.Addressables
         {
             AsyncOperationHandle<IResourceLocator> initialization = UnityAddressables.InitializeAsync();
             _synchronizationContext = new ManualSynchronizationContext();
-            yield return WaitUntil(() => initialization.IsDone, "Addressables の初期化");
+            yield return WaitUntil(
+                () => initialization.IsDone,
+                () => $"Addressables の初期化（進み具合: {initialization.PercentComplete:P0}、状態: {initialization.Status}）");
 
             _context = ScriptableObject.CreateInstance<TestContext>();
             _asset = new TextAsset(nameof(ScriptableObjectAddressableLoaderTests));
@@ -132,6 +134,7 @@ namespace KillChord.Tests.EditMode.Addressables
         private const string KEY = "KillChord.Tests.ManualAsset";
         private const string LOCATOR_ID = "KillChord.Tests.ManualLocator";
         private const int MAX_WAIT_FRAME = 600;
+        private const double MIN_WAIT_SECONDS = 30d;
 
         private TestContext _context;
         private TextAsset _asset;
@@ -158,7 +161,19 @@ namespace KillChord.Tests.EditMode.Addressables
         /// <param name="description"> 失敗したときに表示する、待っている内容です。 </param>
         private IEnumerator WaitUntil(Func<bool> condition, string description)
         {
-            for (int i = 0; i < MAX_WAIT_FRAME; i++)
+            return WaitUntil(condition, () => description);
+        }
+
+        /// <summary>
+        ///     条件を満たすまでフレームを進める。
+        ///     編集中のフレームは一瞬で進み、ファイルの読み込みが追いつかないことがあるため、フレーム数と時間の両方が上限を超えたら失敗にする。
+        /// </summary>
+        /// <param name="condition"> 待つ条件です。 </param>
+        /// <param name="describe"> 失敗したときに表示する、待っている内容を作る処理です。 </param>
+        private IEnumerator WaitUntil(Func<bool> condition, Func<string> describe)
+        {
+            double startTime = EditorApplication.timeSinceStartup;
+            for (int i = 0; i < MAX_WAIT_FRAME || EditorApplication.timeSinceStartup - startTime < MIN_WAIT_SECONDS; i++)
             {
                 _synchronizationContext.ExecutePending();
                 if (condition())
@@ -171,7 +186,8 @@ namespace KillChord.Tests.EditMode.Addressables
                 yield return null;
             }
 
-            Assert.Fail($"{MAX_WAIT_FRAME}フレーム待っても条件を満たしませんでした。待っていたもの: {description}");
+            Assert.Fail(
+                $"{MAX_WAIT_FRAME}フレームかつ{MIN_WAIT_SECONDS}秒待っても条件を満たしませんでした。待っていたもの: {describe()}");
         }
 
         /// <summary>
