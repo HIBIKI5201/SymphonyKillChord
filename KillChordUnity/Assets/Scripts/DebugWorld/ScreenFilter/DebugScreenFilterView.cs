@@ -18,6 +18,7 @@ namespace KillChord.DebugWorld.ScreenFilter
         private const int DEFAULT_BRIGHTNESS_INDEX = 2;
         private static readonly int BRIGHTNESS_PROPERTY_ID = Shader.PropertyToID("_Brightness");
         private static readonly int SATURATION_PROPERTY_ID = Shader.PropertyToID("_Saturation");
+        private static readonly int SCREEN_SCALE_OFFSET_PROPERTY_ID = Shader.PropertyToID("_ScreenScaleOffset");
         private static readonly Key GRAYSCALE_KEY = Key.F9;
         private static readonly Key BRIGHTNESS_KEY = Key.F10;
 
@@ -110,6 +111,12 @@ namespace KillChord.DebugWorld.ScreenFilter
             }
 
             _material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+
+            // 上から下へ並ぶグラフィックスAPIでは、写し取った画面が上下逆になる。
+            // mainTextureScaleはGraphics.Blitに上書きされて効かないため、専用の値で渡す。
+            _material.SetVector(
+                SCREEN_SCALE_OFFSET_PROPERTY_ID,
+                SystemInfo.graphicsUVStartsAtTop ? new Vector4(1f, -1f, 0f, 1f) : new Vector4(1f, 1f, 0f, 0f));
             return true;
         }
 
@@ -124,11 +131,6 @@ namespace KillChord.DebugWorld.ScreenFilter
                 yield return _endOfFrame;
                 EnsureCapturedScreen();
                 ScreenCapture.CaptureScreenshotIntoRenderTexture(_capturedScreen);
-
-                // 上から下へ並ぶグラフィックスAPIでは、写し取った画面が上下逆になる。
-                bool isFlipped = SystemInfo.graphicsUVStartsAtTop;
-                _material.mainTextureScale = new Vector2(1f, isFlipped ? -1f : 1f);
-                _material.mainTextureOffset = new Vector2(0f, isFlipped ? 1f : 0f);
                 Graphics.Blit(_capturedScreen, (RenderTexture)null, _material);
             }
         }

@@ -87,7 +87,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                 return;
             }
 
-            int artilleryCount = 0;
+            int shellCount = 0;
             IReadOnlyList<EnemyDefinitionId> enemyDefinitionIds = enemyWaves.GetAllEnemyDefinitionIds();
             for (int i = 0; i < enemyDefinitionIds.Count; i++)
             {
@@ -106,12 +106,14 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
 
                 if (definition.EnemyType == EnemyType.Artillery)
                 {
-                    artilleryCount += prewarmCount;
+                    // 砲兵は1回の攻撃で、着弾タイミングの数だけ砲弾を撃つ。
+                    int shellCountPerAttack = Math.Max(1, definition.ShellDetonateMusicSpecs.Count);
+                    shellCount += prewarmCount * shellCountPerAttack;
                 }
             }
 
-            // 砲弾は砲兵が1発ずつ撃つ分を用意する。
-            enemyPools.PrewarmShells(artilleryCount);
+            // 砲弾はすべての砲兵が1回ずつ攻撃する分を用意する。
+            enemyPools.PrewarmShells(shellCount);
         }
 
         /// <summary>
