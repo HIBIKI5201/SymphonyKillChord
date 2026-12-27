@@ -818,6 +818,270 @@ MonoBehaviour:
     m_Localized: "被検体14号の攻撃は予兆を見て回避し、隙に高火力のキルコードを叩き込もう"
     m_Metadata:
       m_Items: []
+  - m_Id: 1900000200
+    m_Localized: "キルコード効果\nターゲットを行っている敵単体に\n攻撃力1300％の一回攻撃\n\nキルコード効果\nターゲットを行っている敵単体に\n攻撃力300％の5回攻撃を行う。\nこの攻撃でクリティカルが発生した\n場合、ダメージは2倍になる\n\nキルコード効果\nターゲットに強力な一回攻撃\n確定でクリティカル発生"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000201
+    m_Localized: "キルコード効果\nSymphonyを中心に\n半径14メートルのフィールド\nを10秒間展開\n\nフィールド内の敵に対する\nクリティカル率を30%上げ、\nクリティカルダメージを\n5倍にする"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000202
+    m_Localized: "キルコード効果\n3回までダメージを50%\n軽減する効果を付与(重複不可)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000203
+    m_Localized: "キルコード効果\n通常攻撃のショットガンの攻撃を\n発動し、その攻撃対象に\n被ダメージ量40%増加のデバフを\n6秒間付与する"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000204
+    m_Localized: "キルコード効果\nターゲットに対して単発高火力\n\nターゲットに的中した後、\nプレイヤーと敵との\n半直線上にいる敵に対して\nキルコード火力の60％の\nダメージを与える"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000205
+    m_Localized: "キルコード効果\n\n6秒間、攻撃で与えたダメージの\n5%をバリアとして獲得する\n(バリアの上限:50)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000206
+    m_Localized: "キルコード効果\n自身の最大体力の30%を消費して、\n(消費量×10)×950%の\nダメージを与える"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000207
+    m_Localized: "キルコード効果\n自身に6秒間、\n「ダメージの3%を回復する」\nを付与(一発の回復上限:10)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000208
+    m_Localized: "キルコード効果\n自身前方の扇形の\n敵に対して4拍の\n通常攻撃を3回行う\n\n攻撃した対象の攻撃力を\n1回につき15%(上限10)、\n10秒間減少させる\nその後、自身の攻撃力を10秒間、\n減少させた敵の攻撃力の\n10倍分上昇させる"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000209
+    m_Localized: "キルコード効果\n3拍攻撃を行い、攻撃対象と\n対象の周囲10メートル以内の\n敵に感染を付与\n\n感染状態\n感染状態の敵を攻撃すると、\n感染状態の敵すべてに\nそのダメージの150%を与える\n(5回発生すると効果が消滅)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000210
+    m_Localized: "ステージ01「市街制圧」"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000211
+    m_Localized: "廃市街を占領する連邦軍の先遣部隊を殲滅し、突破口を開け。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000212
+    m_Localized: "ステージ02「防衛戦」"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000213
+    m_Localized: "ステージ03「殲滅戦」"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000214
+    m_Localized: "ステージ04「復讐」"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000215
+    m_Localized: "前線拠点に迫る連邦軍の偵察隊を迎え撃ち、複数戦の流れを掴め。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000216
+    m_Localized: "ステージ05「強攻」"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000217
+    m_Localized: "降下作戦を前に現れた連邦軍の増援を撃滅し、戦場のリズムを体に刻め。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000218
+    m_Localized: "ステージ06「潜入」"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000219
+    m_Localized: "行政中央区への降下直後、周囲から迫る連邦軍の包囲をスキルを駆使して耐え抜け。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000220
+    m_Localized: "ステージ07「計画」"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000221
+    m_Localized: "連邦軍キャンプへ奇襲を仕掛け、重装備の守備隊を殲滅せよ。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000222
+    m_Localized: "ステージ08「疑問」"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000223
+    m_Localized: "崩落道路で包囲された。強化したスキル構成を総動員し、連邦軍の猛攻を耐え抜け。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000224
+    m_Localized: "ステージ09「休息」"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000225
+    m_Localized: "廃キャンプ跡地の掃討戦。研ぎ澄ましたリズムとスキルで連邦兵を一掃せよ。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000226
+    m_Localized: "ステージ10「斥候」"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000227
+    m_Localized: "敵の核心に迫る中、波状攻撃が押し寄せる。最適な立ち回りで包囲網を凌ぎ切れ。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000228
+    m_Localized: "ステージ11「残響」"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000229
+    m_Localized: "不穏な気配の漂う市街地で、解放した全スキルを試し最適な編成で敵主力部隊を殲滅せよ。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000230
+    m_Localized: "ステージ12「再開」"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000231
+    m_Localized: "《14号運用計画》の最重要資料を確保した直後、敵精鋭の総攻撃が始まる。全技術と成長を出し切れ。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000232
+    m_Localized: "ボス「被検体14号」"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000233
+    m_Localized: "燃える戦場で対峙するもう一人の少女・被検体14号。これまでの全てを出し切り決着をつけろ。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000234
+    m_Localized: "廃市街へ潜入し、kill Chordと基本戦術を確認せよ。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000235
+    m_Localized: "セカンドチュートリアル"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000236
+    m_Localized: "3拍子と6拍子の攻撃を覚えよう"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000237
+    m_Localized: "殲滅戦1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000238
+    m_Localized: "殲滅戦2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000239
+    m_Localized: "リズムゲージを見て、ジャストのタイミングで攻撃(<size=24>{input.attack_button}</size>)してみよう。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000240
+    m_Localized: "全ての敵兵を殲滅する"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000241
+    m_Localized: "120秒以内にクリア"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000242
+    m_Localized: "累計被ダメージ75以下"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000243
+    m_Localized: "最大コンボ15以上"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000244
+    m_Localized: "140秒以内にクリア"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000245
+    m_Localized: "最大コンボ20以上"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000246
+    m_Localized: "戦場で120秒間生き残れ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000247
+    m_Localized: "武器を2種類以上使用"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000248
+    m_Localized: "150秒以内にクリア"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000249
+    m_Localized: "最大コンボ25以上"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000250
+    m_Localized: "高難易度・耐久戦"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000251
+    m_Localized: "戦場で150秒間生き残れ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000252
+    m_Localized: "累計被ダメージ60以下"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000253
+    m_Localized: "最大コンボ30以上"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000254
+    m_Localized: "130秒以内にクリア"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000255
+    m_Localized: "累計被ダメージ50以下"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000256
+    m_Localized: "武器を3種類以上使用"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000257
+    m_Localized: "最大コンボ35以上"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000258
+    m_Localized: "170秒以内にクリア"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000259
+    m_Localized: "最大コンボ40以上"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000260
+    m_Localized: "戦場で180秒間生き残れ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000261
+    m_Localized: "ボス戦"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000262
+    m_Localized: "被検体14号を撃破する"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000263
+    m_Localized: "180秒以内にクリア"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000264
+    m_Localized: "累計被ダメージ100以下"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000265
+    m_Localized: "3拍子と6拍子を覚えよう"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1,5 +1,6 @@
 using KillChord.Runtime.Adaptor.OutGame.Skill;
 using KillChord.Runtime.Adaptor.OutGame.SkillBuild;
+using KillChord.Runtime.Adaptor.Persistent.Localization;
 using KillChord.Runtime.Domain.InGame.Battle;
 using KillChord.Runtime.Domain.InGame.Music;
 using KillChord.Runtime.Domain.InGame.Skill;
@@ -11,7 +12,7 @@ using System;
 namespace KillChord.Tests.EditMode.Skill
 {
     /// <summary>
-    ///     改造画面のスキル一覧の並び順（解放済みを番号順、続けて未開放を番号順）を確認するテストです。
+    ///     改造画面のスキル一覧の並び順（解放済みを番号順、続けて未開放を番号順）と、言語を切り替えた後の文を確認するテストです。
     /// </summary>
     public sealed class SkillBuildPresenterOrderTests
     {
@@ -42,13 +43,40 @@ namespace KillChord.Tests.EditMode.Skill
         }
 
         /// <summary>
-        ///     並び順の確認に使うスキルテンプレートを生成します。
+        ///     言語を切り替えた後にもう一度表示すると、前の言語のスキル名や説明が残らないことを確認します。
+        /// </summary>
+        [Test]
+        public void Push_AfterLanguageChanged_UsesNewLanguage()
+        {
+            SkillTemplate skill = CreateTemplate(id: 1, skillNumber: 1, displayName: "名前", skillDetail: "説明");
+            PrefixMasterTextProvider masterTextProvider = new() { Prefix = "ja:" };
+            RecordingViewModel viewModel = new();
+            SkillBuildPresenter presenter = new(
+                viewModel,
+                new SkillDisplayTextFormatter(
+                    new SkillEffectDescriptionFormatter(), masterTextProvider: masterTextProvider),
+                null);
+
+            presenter.Push(Array.Empty<EquippedSkill>(), new[] { skill }, new[] { skill }, 0, null);
+            Assert.That(viewModel.FirstSkillName, Is.EqualTo("ja:名前"));
+            Assert.That(viewModel.FirstSkillDescription, Does.Contain("ja:説明"));
+
+            masterTextProvider.Prefix = "en:";
+            presenter.Push(Array.Empty<EquippedSkill>(), new[] { skill }, new[] { skill }, 0, null);
+            Assert.That(viewModel.FirstSkillName, Is.EqualTo("en:名前"));
+            Assert.That(viewModel.FirstSkillDescription, Does.Contain("en:説明"));
+        }
+
+        /// <summary>
+        ///     確認に使うスキルテンプレートを生成します。
         /// </summary>
         /// <param name="id"> スキルIDです。 </param>
         /// <param name="skillNumber"> スキル番号です。 </param>
         /// <param name="displayName"> 表示名です。 </param>
+        /// <param name="skillDetail"> スキルの説明です。 </param>
         /// <returns> スキルテンプレートです。 </returns>
-        private static SkillTemplate CreateTemplate(int id, int skillNumber, string displayName)
+        private static SkillTemplate CreateTemplate(
+            int id, int skillNumber, string displayName, string skillDetail = "")
         {
             return new SkillTemplate(
                 new SkillId(id),
@@ -62,7 +90,7 @@ namespace KillChord.Tests.EditMode.Skill
                 null,
                 string.Empty,
                 displayName,
-                string.Empty,
+                skillDetail,
                 string.Empty,
                 null,
                 SkillEffectDisplayMode.FullDescription,
@@ -78,14 +106,37 @@ namespace KillChord.Tests.EditMode.Skill
             /// <summary> 最後に反映されたスキルIDの並びです。 </summary>
             public int[] SkillIds { get; private set; } = Array.Empty<int>();
 
+            /// <summary> 最後に反映された先頭のスキルの名前です。 </summary>
+            public string FirstSkillName { get; private set; }
+
+            /// <summary> 最後に反映された先頭のスキルの説明です。 </summary>
+            public string FirstSkillDescription { get; private set; }
+
             /// <inheritdoc/>
             public void Apply(in SkillBuildViewDTO dto)
             {
+                FirstSkillName = dto.Skills[0].DisplayName;
+                FirstSkillDescription = dto.Skills[0].EffectDescription;
                 SkillIds = new int[dto.Skills.Length];
                 for (int i = 0; i < dto.Skills.Length; i++)
                 {
                     SkillIds[i] = dto.Skills[i].SkillId;
                 }
+            }
+        }
+
+        /// <summary>
+        ///     選択中の言語の代わりに、文の前へ印を付けて返すテスト用Providerです。
+        /// </summary>
+        private sealed class PrefixMasterTextProvider : IMasterTextProvider
+        {
+            /// <summary> 文の前へ付ける印です。 </summary>
+            public string Prefix { get; set; }
+
+            /// <inheritdoc/>
+            public string GetText(string source)
+            {
+                return Prefix + source;
             }
         }
     }

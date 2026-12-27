@@ -65,6 +65,7 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
                 new LocalizedElementText("UICommon", "ui.player_status.critical_damage", text => localizedCriticalDamageLabel.text = text, localizedCriticalDamageLabel.text),
                 new LocalizedElementText("UICommon", "ui.player_status.range", text => localizedAreaAttackRangeLabel.text = text, localizedAreaAttackRangeLabel.text)
             };
+            _languageChangeNotifier = new LanguageChangeNotifier(HandleLanguageChanged);
         }
 
         /// <summary>
@@ -84,6 +85,10 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
                 dto.CriticalDamage, dto.PreviewCriticalDamage, SkillTreeStatValueFormatter.FormatPercentage);
             anyChanged |= ApplyStat(_areaAttackRangeCurrentLabel, _areaAttackRangeArrowLabel, _areaAttackRangeDeltaLabel,
                 dto.AreaAttackRangeMultiplier, dto.PreviewAreaAttackRangeMultiplier, FormatMultiplier);
+
+            _areaAttackRange = dto.AreaAttackRangeMultiplier;
+            _previewAreaAttackRange = dto.PreviewAreaAttackRangeMultiplier;
+            _hasAppliedStatus = true;
 
             SetDeltaColumnVisible(anyChanged);
             _panelRoot.style.width = anyChanged ? WIDE_PANEL_WIDTH : NARROW_PANEL_WIDTH;
@@ -130,6 +135,20 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
             _criticalDamageDeltaLabel.style.display = display;
             _areaAttackRangeArrowLabel.style.display = display;
             _areaAttackRangeDeltaLabel.style.display = display;
+        }
+
+        /// <summary>
+        ///     言語が変わったときに、単位の表記が言語で変わる射程範囲を作り直す。
+        /// </summary>
+        private void HandleLanguageChanged()
+        {
+            if (!_hasAppliedStatus)
+            {
+                return;
+            }
+
+            ApplyStat(_areaAttackRangeCurrentLabel, _areaAttackRangeArrowLabel, _areaAttackRangeDeltaLabel,
+                _areaAttackRange, _previewAreaAttackRange, FormatMultiplier);
         }
 
         /// <summary>
@@ -182,6 +201,7 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
         public override void Dispose()
         {
             base.Dispose();
+            _languageChangeNotifier.Dispose();
             foreach (LocalizedElementText localizedText in _headingLocalizedTexts)
             {
                 localizedText.Dispose();
@@ -190,6 +210,10 @@ namespace KillChord.Runtime.View.OutGame.SkillTree
 
         private readonly LocalizedElementText[] _headingLocalizedTexts;
         private readonly UiCommonTextProvider _textProvider = new();
+        private readonly LanguageChangeNotifier _languageChangeNotifier;
+        private float _areaAttackRange;
+        private float _previewAreaAttackRange;
+        private bool _hasAppliedStatus;
 
         private const string PREVIEW_ARROW = "→";
         private const float NARROW_PANEL_WIDTH = 390f;

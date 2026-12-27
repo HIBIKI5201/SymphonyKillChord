@@ -9,7 +9,6 @@ using System.Threading.Tasks;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.AddressableAssets.ResourceLocators;
-using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceLocations;
 using UnityEngine.ResourceManagement.ResourceProviders;
 using UnityEngine.TestTools;
@@ -27,14 +26,15 @@ namespace KillChord.Tests.EditMode.Addressables
     public sealed class ScriptableObjectAddressableLoaderTests
     {
         /// <summary>
-        ///     Addressables の初期化を待ち、テスト用の Provider とキーを登録する。
+        ///     Addressables の初期化を終わらせ、テスト用の Provider とキーを登録する。
         /// </summary>
-        [UnitySetUp]
-        public IEnumerator SetUp()
+        [SetUp]
+        public void SetUp()
         {
-            AsyncOperationHandle<IResourceLocator> initialization = UnityAddressables.InitializeAsync();
+            // 初期化は Update で進むが、Play する前の編集中は Update が呼ばれず、フレームを待っても終わらない。
+            // 同期で終わらせる。完了後のハンドルは自動で解放されるため、状態は読まない。
+            UnityAddressables.InitializeAsync().WaitForCompletion();
             _synchronizationContext = new ManualSynchronizationContext();
-            yield return WaitUntil(() => initialization.IsDone, "Addressables の初期化");
 
             _context = ScriptableObject.CreateInstance<TestContext>();
             _asset = new TextAsset(nameof(ScriptableObjectAddressableLoaderTests));

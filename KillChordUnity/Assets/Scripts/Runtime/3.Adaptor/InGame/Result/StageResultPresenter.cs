@@ -1,4 +1,5 @@
 using KillChord.Runtime.Adaptor.InGame.StageSelect;
+using KillChord.Runtime.Adaptor.Persistent.Localization;
 using KillChord.Runtime.Application.InGame.Mission;
 using KillChord.Runtime.Domain.InGame.Mission;
 using System;
@@ -17,12 +18,13 @@ namespace KillChord.Runtime.Adaptor.InGame.Result
         /// <param name="missionRuntimeService"> ミッションのランタイムサービス。 </param>
         /// <param name="selectedBattleStageState">選択されたバトルステージの状態。 </param>
         /// <param name="viewModel">ステージ結果のViewModel。 </param>
+        /// <param name="masterTextProvider"> ステージ名の訳文の取得元。null の場合は日本語で表示する。 </param>
         /// <exception cref="ArgumentNullException"></exception>
         public StageResultPresenter(
             MissionRuntimeService missionRuntimeService,
             SelectedBattleStageState selectedBattleStageState,
-            IStageResultViewModel viewModel
-            )
+            IStageResultViewModel viewModel,
+            IMasterTextProvider masterTextProvider = null)
         {
             _missionRuntimeService = missionRuntimeService
                 ?? throw new ArgumentNullException(
@@ -35,6 +37,8 @@ namespace KillChord.Runtime.Adaptor.InGame.Result
             _stageResultViewModel = viewModel
                 ?? throw new ArgumentNullException(
                     nameof(viewModel));
+
+            _masterTextProvider = masterTextProvider;
         }
 
         /// <summary>
@@ -53,7 +57,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Result
 
             StageResultDTO dto = new(
                 StageResultType.Victory,
-                _selectedBattleStageState.StageName,
+                GetStageName(),
                 _missionRuntimeService.MissionDefinition.MainMissionText,
                 subMissionItems,
                 _missionRuntimeService.MissionProgress.ElapsedTime.Value,
@@ -71,7 +75,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Result
         {
             StageResultDTO dto = new(
                 StageResultType.Defeat,
-                _selectedBattleStageState.StageName,
+                GetStageName(),
                 _missionRuntimeService.MissionDefinition.MainMissionText,
                 Array.Empty<StageResultMissionItemDTO>(),
                 _missionRuntimeService.MissionProgress.ElapsedTime.Value,
@@ -85,6 +89,17 @@ namespace KillChord.Runtime.Adaptor.InGame.Result
         private readonly MissionRuntimeService _missionRuntimeService;
         private readonly SelectedBattleStageState _selectedBattleStageState;
         private readonly IStageResultViewModel _stageResultViewModel;
+        private readonly IMasterTextProvider _masterTextProvider;
+
+        /// <summary>
+        ///     選択中の言語のステージ名を取得する。
+        /// </summary>
+        /// <returns> 選択中の言語のステージ名。取得元が無い場合は日本語のステージ名。 </returns>
+        private string GetStageName()
+        {
+            string stageName = _selectedBattleStageState.StageName;
+            return _masterTextProvider != null ? _masterTextProvider.GetText(stageName) : stageName;
+        }
 
         /// <summary>
         ///     サブミッションの結果をDTOに変換する。

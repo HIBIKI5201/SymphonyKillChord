@@ -215,11 +215,13 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         }
 
         /// <summary>
-        ///     ロード済みアセットを解放します。
+        ///     着弾と予告の予約を取り消し、ロード済みアセットを解放します。
         /// </summary>
         private void OnDestroy()
         {
             ReleaseIndicatorOwner();
+            // 着弾前に破棄された場合に、残った予約が破棄済みの砲弾を動かさないようにする。
+            _controller?.Dispose();
             _attackDataKey.ReleaseLoadedAsset(this);
             _musicDataKey.ReleaseLoadedAsset(this);
             _loadedAttackData = null;

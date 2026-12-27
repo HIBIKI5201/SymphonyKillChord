@@ -46,9 +46,9 @@ namespace KillChord.Runtime.Domain.OutGame.StageSelect
         public StageId StageId => _stageId;
         /// <summary> ステージの種類。 </summary>
         public abstract StageType StageType { get; }
-        /// <summary> ステージの名前。 </summary>
+        /// <summary> マスターデータの日本語のステージ名。表示するときに選択中の言語へ訳します。 </summary>
         public string StageName => _stageName;
-        /// <summary> ステージのフレーバーテキスト。 </summary>
+        /// <summary> マスターデータの日本語のフレーバーテキスト。表示するときに選択中の言語へ訳します。 </summary>
         public string FlavorText => _flavorText;
         /// <summary> 初回クリア時にのみ付与する報酬。 </summary>
         public StageReward FirstClearReward => _firstClearReward;

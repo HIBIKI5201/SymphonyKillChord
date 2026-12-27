@@ -55,7 +55,7 @@ namespace KillChord.Runtime.Domain.OutGame.SkillTree.Entity
         public SkillNodeId SkillNodeIdVO { get; }
         /// <summary> 解放に必要なコスト。 </summary>
         public UnlockCost UnlockCost { get; }
-        /// <summary> スキルの詳細文。 </summary>
+        /// <summary> マスターデータの日本語のスキル詳細文。表示するときに選択中の言語へ訳します。 </summary>
         public string SkillDetail { get; }
         /// <summary> 1回以上解放されているか。 </summary>
         public bool IsUnlocked => _level > 0;

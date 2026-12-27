@@ -16,6 +16,7 @@ using KillChord.Runtime.View.InGame.Skill.SkillUI;
 using KillChord.Runtime.View.OutGame.Navigation;
 using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.View.OutGame.StageSelect;
+using KillChord.Runtime.View.Persistent.Localization;
 using SymphonyFramework.PartituraModule;
 using Cysharp.Threading.Tasks;
 using System;
@@ -217,7 +218,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
             nodeDisplayAssembler.SetSubMissionAchievementResolver(subMissionAchievementResolver);
             var detailPresenter = new StageDetailPresenter(
                 detailScreenView, missionDefinitionRepository, subMissionAchievementResolver,
-                saveData, stageLockPolicy);
+                saveData, stageLockPolicy, new MasterTextProvider());
             var stageSelectController = new StageSelectController(
                 stageTree, detailPresenter, detailScreenView, stageLockPolicy);
             return (stageSelectController, subMissionAchievementResolver);

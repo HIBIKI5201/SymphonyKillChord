@@ -1,4 +1,5 @@
 using KillChord.Runtime.Adaptor.Persistent.Load;
+using KillChord.Runtime.View.Persistent.Localization;
 using LitMotion;
 using LitMotion.Extensions;
 using TMPro;
@@ -45,6 +46,7 @@ namespace KillChord.Runtime.View.Persistent.Load
         private void OnDestroy()
         {
             Unsubscribe();
+            DisposeTipTexts();
             _handle.TryCancel();
             _medalHandle.TryCancel();
             _visibilityHandle.TryCancel();
@@ -172,15 +174,28 @@ namespace KillChord.Runtime.View.Persistent.Load
             // Tips設定が存在する場合はランダムにTipsを取得し、存在しない場合はデフォルト値（空文字列）を設定する。
             LoadingTip tip = _tipsConfig != null ? _tipsConfig.GetRandomTip() : default;
 
+            // 起動直後は保存された言語がまだ反映されていないため、言語が決まった後にも訳し直す。
+            DisposeTipTexts();
             if (_tipsTitleText != null)
             {
-                _tipsTitleText.SetText(tip.Title);
+                _tipTitleLocalizedText = new LocalizedMasterText(tip.Title, text => _tipsTitleText.SetText(text));
             }
 
             if (_tipsText != null)
             {
-                _tipsText.SetText(tip.Body);
+                _tipBodyLocalizedText = new LocalizedMasterText(tip.Body, text => _tipsText.SetText(text));
             }
+        }
+
+        /// <summary>
+        ///     表示中のTipsの、言語の変更通知を解除する。
+        /// </summary>
+        private void DisposeTipTexts()
+        {
+            _tipTitleLocalizedText?.Dispose();
+            _tipBodyLocalizedText?.Dispose();
+            _tipTitleLocalizedText = null;
+            _tipBodyLocalizedText = null;
         }
 
         /// <summary>
@@ -532,5 +547,7 @@ namespace KillChord.Runtime.View.Persistent.Load
         private MotionHandle _medalHandle;
         private MotionHandle _visibilityHandle;
         private MotionHandle[] _loadingTextHandles;
+        private LocalizedMasterText _tipTitleLocalizedText;
+        private LocalizedMasterText _tipBodyLocalizedText;
     }
 }

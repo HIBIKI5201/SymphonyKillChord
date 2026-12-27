@@ -157,7 +157,7 @@
     </ui:VisualElement>
     <ui:VisualElement name="Overlay" enabled="true" picking-mode="Ignore" style="flex-grow: 1; position: absolute; top: 0; left: 0; right: auto; bottom: auto; display: flex; visibility: visible; opacity: 1; background-color: rgba(255, 255, 255, 0); -unity-background-image-tint-color: rgba(255, 255, 255, 0); width: 100%; height: 100%;">
         <ui:Instance template="SkillDetail" name="SkillDetail" enabled="true" style="position: absolute; top: 130px; right: 16px; left: auto; bottom: auto; display: flex; align-self: flex-end; width: 520px; height: auto;"/>
-        <ui:Instance template="PlayerStatus" name="PlayerStatus" picking-mode="Ignore" enabled="false" style="position: absolute; left: 16px; bottom: 16px; top: auto; right: auto; opacity: 1; align-self: auto; align-items: stretch; width: 260px; height: auto;"/>
+        <ui:Instance template="PlayerStatus" name="PlayerStatus" picking-mode="Ignore" enabled="false" style="position: absolute; left: 16px; bottom: 68px; top: auto; right: auto; opacity: 1; align-self: auto; align-items: stretch; width: 260px; height: auto;"/>
         <ui:VisualElement name="PreviewVideoContainer" picking-mode="Position" enabled="true" style="flex-grow: 0; align-content: center; align-items: center; flex-shrink: 1; justify-content: center; background-color: rgba(0, 0, 0, 0.24); display: none; visibility: visible; align-self: stretch; width: 100%; height: 100%;">
             <ui:VisualElement name="PreviewVideo" style="flex-grow: 0; width: 66%; height: 66%; background-color: rgb(155, 155, 155); display: flex;"/>
             <ui:Button text="動画を閉じる" name="ClosePreviewButton" style="font-size: 24px; -unity-font-style: bold;"/>

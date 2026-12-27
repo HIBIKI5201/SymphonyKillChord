@@ -18,13 +18,13 @@ namespace KillChord.Runtime.Domain.Player
         /// <summary> 一覧で並べる順番に使うスキル番号です。表示名や翻訳には左右されません。 </summary>
         public int SkillNumber { get; }
 
-        /// <summary> スキル表示名です。 </summary>
+        /// <summary> マスターデータの日本語のスキル表示名です。表示するときに選択中の言語へ訳します。 </summary>
         public string DisplayName { get; }
 
-        /// <summary> スキル詳細です。 </summary>
+        /// <summary> マスターデータの日本語のスキル詳細です。表示するときに選択中の言語へ訳します。 </summary>
         public string SkillDetail { get; }
 
-        /// <summary> 改造画面に表示するスキルTipsです。 </summary>
+        /// <summary> 改造画面に表示する、マスターデータの日本語のスキルTipsです。表示するときに選択中の言語へ訳します。 </summary>
         public string Tips { get; }
 
         /// <summary> アウトゲーム画面で表示するスキルアイコンです。 </summary>
