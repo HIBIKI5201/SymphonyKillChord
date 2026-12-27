@@ -67,7 +67,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1900000012
-    m_Localized: "Survive the battlefield for 120 seconds"
+    m_Localized: "Survive for 120 seconds"
     m_Metadata:
       m_Items: []
   - m_Id: 1900000013

@@ -54,12 +54,12 @@
                     </ui:ScrollView>
                     <ui:VisualElement name="LevelPointRow" class="skillbuild-level-point-row" style="height: 75px;">
                         <ui:VisualElement name="LevelRow" class="skillbuild-info-row skillbuild-info-row-half skillbuild-info-row-left" style="height: 84px;">
-                            <ui:Label name="LevelHeading" text="レベル" class="skillbuild-info-row-heading" style="font-size: 30px; -unity-text-align: middle-left;"/>
-                            <ui:Label text="" name="skill-level-label" class="skillbuild-info-row-value" style="font-size: 30px;"/>
+                            <ui:Label name="LevelHeading" text="レベル" class="skillbuild-info-row-heading" style="font-size: 24px; -unity-text-align: middle-left;"/>
+                            <ui:Label text="" name="skill-level-label" class="skillbuild-info-row-value" style="font-size: 24px;"/>
                         </ui:VisualElement>
                         <ui:VisualElement name="PointRow" class="skillbuild-info-row skillbuild-info-row-half" style="height: 84px;">
-                            <ui:Label name="ModPointsHeading" text="改造P" class="skillbuild-info-row-heading" style="font-size: 30px; -unity-text-align: middle-left;"/>
-                            <ui:Label text="" name="skill-levelup-point-label" class="skillbuild-info-row-value" style="font-size: 30px;"/>
+                            <ui:Label name="ModPointsHeading" text="改造P" class="skillbuild-info-row-heading" style="font-size: 24px; -unity-text-align: middle-left;"/>
+                            <ui:Label text="" name="skill-levelup-point-label" class="skillbuild-info-row-value" style="font-size: 24px;"/>
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement class="skillbuild-panel-button-row" style="align-self: auto; justify-content: center; align-items: stretch; align-content: auto; margin-bottom: 14px;">

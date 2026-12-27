@@ -88,6 +88,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
         private SkillBuildDefinition _skillBuildDefinition;
         private SkillBuildPresenter _skillBuildPresenter;
         private OutGameUIEvent _outGameUIEvent;
+        private LanguageChangeNotifier _languageChangeNotifier;
         private SkillElementDragAndDropSetup _skillElementDragAndDropSetup;
         private SkillElementControllerEquipController _skillElementControllerEquipController;
         private OwnedSkillRepository _loadedOwnedSkillRepository;
@@ -593,6 +594,7 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
             _outGameUIEvent.OnOwnedSkillChanged += HandleOwnedSkillChangedHandler;
             _outGameUIEvent.OnShownSkillBuildScreen += HandleShownSkillBuildScreenHandler;
             _outGameUIEvent.OnSkillLevelUp += HandleSkillLevelUpHandler;
+            _languageChangeNotifier = new LanguageChangeNotifier(HandleLanguageChangedHandler);
             _isSubscribed = true;
         }
 
@@ -609,6 +611,8 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
             _outGameUIEvent.OnOwnedSkillChanged -= HandleOwnedSkillChangedHandler;
             _outGameUIEvent.OnShownSkillBuildScreen -= HandleShownSkillBuildScreenHandler;
             _outGameUIEvent.OnSkillLevelUp -= HandleSkillLevelUpHandler;
+            _languageChangeNotifier?.Dispose();
+            _languageChangeNotifier = null;
             _isSubscribed = false;
         }
 
@@ -638,6 +642,16 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
         {
             _skillElementControllerEquipController?.ClearCarry();
             _ = RefreshOwnedSkillsAsync(true);
+        }
+
+        /// <summary>
+        ///     言語の変更を処理します。
+        ///     改造画面を開いたまま設定で言語を変えたときに、スキルの文を新しい言語で作り直します。
+        ///     編集中の未保存の装備と、表示中のスキルは変えません。
+        /// </summary>
+        private void HandleLanguageChangedHandler()
+        {
+            _ = RefreshOwnedSkillsAsync(false);
         }
 
         /// <summary>
