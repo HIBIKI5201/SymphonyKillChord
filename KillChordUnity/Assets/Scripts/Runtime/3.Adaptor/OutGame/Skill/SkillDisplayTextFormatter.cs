@@ -20,16 +20,29 @@ namespace KillChord.Runtime.Adaptor.OutGame.Skill
         /// <param name="descriptionFormatter"> 効果説明フォーマッター。 </param>
         /// <param name="beatColors"> 発動コマンドの拍子(BeatType)と色の対応表。 </param>
         /// <param name="textProvider"> 発動コンボ・スキル種類の文言の取得元。nullなら日本語で表示する。 </param>
+        /// <param name="masterTextProvider"> スキル名や効果説明などマスターデータの文の取得元。nullなら日本語で表示する。 </param>
         /// <exception cref="ArgumentNullException"></exception>
         public SkillDisplayTextFormatter(
             SkillEffectDescriptionFormatter descriptionFormatter,
             IReadOnlyDictionary<int, Color> beatColors = null,
-            IUiTextProvider textProvider = null)
+            IUiTextProvider textProvider = null,
+            IMasterTextProvider masterTextProvider = null)
         {
             _descriptionFormatter = descriptionFormatter ??
                 throw new ArgumentNullException(nameof(descriptionFormatter));
             _beatColors = beatColors;
             _textProvider = textProvider;
+            _masterTextProvider = masterTextProvider;
+        }
+
+        /// <summary>
+        ///     マスターデータの日本語の文を、選択中の言語の文にする。
+        /// </summary>
+        /// <param name="source"> マスターデータの日本語の文。 </param>
+        /// <returns> 選択中の言語の文。取得元が無い場合は日本語の文。 </returns>
+        public string GetMasterText(string source)
+        {
+            return _masterTextProvider != null ? _masterTextProvider.GetText(source) : source;
         }
 
         /// <summary>
@@ -53,7 +66,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.Skill
             bool isGrown = currentLevel.HasValue && currentLevel.Value > skillTemplate.Level.Value;
             string formattedEffect = hasFormattedEffect
                 ? _descriptionFormatter.Format(
-                    skillTemplate.SkillDetail,
+                    GetMasterText(skillTemplate.SkillDetail),
                     skillTemplate.GetEffectSpec(currentLevel).Parameters,
                     isGrown ? skillTemplate.EffectParameterGrowths : null)
                 : string.Empty;
@@ -82,6 +95,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.Skill
         private readonly SkillEffectDescriptionFormatter _descriptionFormatter;
         private readonly IReadOnlyDictionary<int, Color> _beatColors;
         private readonly IUiTextProvider _textProvider;
+        private readonly IMasterTextProvider _masterTextProvider;
         private readonly StringBuilder _comboBuilder = new();
         private readonly StringBuilder _skillTypeBuilder = new();
 

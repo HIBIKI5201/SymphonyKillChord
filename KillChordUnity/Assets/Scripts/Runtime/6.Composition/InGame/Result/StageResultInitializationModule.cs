@@ -7,6 +7,7 @@ using KillChord.Runtime.Composition.InGame.Bootstrap;
 using KillChord.Runtime.Composition.InGame.Mission;
 using KillChord.Runtime.View;
 using KillChord.Runtime.View.InGame.Result;
+using KillChord.Runtime.View.Persistent.Localization;
 using KillChord.Runtime.Composition.Bootstrap;
 using SymphonyFramework.PartituraModule;
 using System.Threading;
@@ -91,7 +92,8 @@ namespace KillChord.Runtime.Composition.InGame.Result
             _container.SetPresenter(new StageResultPresenter(
                 missionContainer.MissionRuntimeService,
                 selectedBattleStageState,
-                viewModel));
+                viewModel,
+                new MasterTextProvider()));
             _container.SetController(new StageResultController(
                 sceneTransitionUsecase,
                 selectedBattleStageState,

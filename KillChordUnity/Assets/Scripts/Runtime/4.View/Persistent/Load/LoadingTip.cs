@@ -1,4 +1,3 @@
-using KillChord.Runtime.View.Persistent.Localization;
 using System;
 using UnityEngine;
 
@@ -10,11 +9,11 @@ namespace KillChord.Runtime.View.Persistent.Load
     [Serializable]
     public struct LoadingTip
     {
-        /// <summary> Tipsのタイトル（例：「○○について」）。 </summary>
-        public string Title => MasterTextLocalizer.Localize(_title);
+        /// <summary> マスターデータの日本語のタイトル（例：「○○について」）。表示するときに選択中の言語へ訳す。 </summary>
+        public string Title => _title;
 
-        /// <summary> Tipsの本文（例：「○○はなんとかかんとかである」）。 </summary>
-        public string Body => MasterTextLocalizer.Localize(_body);
+        /// <summary> マスターデータの日本語の本文（例：「○○はなんとかかんとかである」）。表示するときに選択中の言語へ訳す。 </summary>
+        public string Body => _body;
 
         [SerializeField, Tooltip("Tipsのタイトル（例：「○○について」）")]
         private string _title;

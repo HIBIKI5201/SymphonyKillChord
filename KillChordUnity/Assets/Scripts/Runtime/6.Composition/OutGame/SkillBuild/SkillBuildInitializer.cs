@@ -307,7 +307,8 @@ namespace KillChord.Runtime.Composition.OutGame.SkillBuild
             SkillEffectDescriptionFormatter skillEffectDescriptionFormatter =
                 new SkillEffectDescriptionFormatter(uiTextProvider);
             SkillDisplayTextFormatter textFormatter =
-                new SkillDisplayTextFormatter(skillEffectDescriptionFormatter, _skillBeatColors, uiTextProvider);
+                new SkillDisplayTextFormatter(
+                    skillEffectDescriptionFormatter, _skillBeatColors, uiTextProvider, new MasterTextProvider());
             _skillBuildPresenter = new(_skillBuildViewModel, textFormatter, _skillGenreIcons);
 
             _skillElementDragAndDropSetup = new SkillElementDragAndDropSetup(
