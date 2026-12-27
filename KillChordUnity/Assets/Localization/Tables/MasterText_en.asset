@@ -818,6 +818,270 @@ MonoBehaviour:
     m_Localized: "Watch Subject No. 14's telegraphs to dodge, then unleash high-power Kill Chords during openings."
     m_Metadata:
       m_Items: []
+  - m_Id: 1900000200
+    m_Localized: "Kill Chord Effect\nA single attack at 1300% Attack\non the targeted enemy.\n\nKill Chord Effect\nFive attacks at 300% Attack\non the targeted enemy.\nIf this attack lands a critical hit,\nits damage is doubled.\n\nKill Chord Effect\nA powerful single strike on the target.\nAlways lands a critical hit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000201
+    m_Localized: "Kill Chord Effect\nDeploys a field with a radius of\n14 meters centered on Symphony\nfor 10 seconds.\n\nAgainst enemies inside the field,\nraises Crit Rate by 30% and\nmultiplies Crit Damage by 5."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000202
+    m_Localized: "Kill Chord Effect\nGrants an effect that reduces damage\nby 50% for up to 3 hits\n(does not stack)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000203
+    m_Localized: "Kill Chord Effect\nFires the shotgun's normal attack\nand applies a debuff that increases\ndamage taken by 40%\nto the target for 6 seconds."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000204
+    m_Localized: "Kill Chord Effect\nA single high-power shot at the target.\n\nAfter hitting the target,\ndeals 60% of the Kill Chord's power\nto enemies on the line\nextending from the player through the enemy."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000205
+    m_Localized: "Kill Chord Effect\n\nFor 6 seconds, gain a barrier equal to\n5% of the damage you deal\n(barrier cap: 50)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000206
+    m_Localized: "Kill Chord Effect\nConsumes 30% of your max HP\nand deals damage equal to\n(HP consumed × 10) × 950%."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000207
+    m_Localized: "Kill Chord Effect\nGrants yourself \"recover 3% of damage dealt\"\nfor 6 seconds (cap per hit: 10)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000208
+    m_Localized: "Kill Chord Effect\nPerforms a 4-beat normal attack\n3 times on enemies in a fan\nin front of you.\n\nEach hit reduces the target's Attack\nby 15% (cap: 10) for 10 seconds.\nThen your Attack rises for 10 seconds\nby 10 times the amount of\nAttack reduced."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000209
+    m_Localized: "Kill Chord Effect\nPerforms a 3-beat attack and infects\nthe target and enemies\nwithin 10 meters of it.\n\nInfected\nAttacking an infected enemy deals\n150% of that damage to every\ninfected enemy\n(ends after triggering 5 times)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000210
+    m_Localized: "Stage 01: \"Urban Suppression\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000211
+    m_Localized: "Wipe out the Federation vanguard occupying the ruined city and open a way through."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000212
+    m_Localized: "Stage 02: \"Defense\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000213
+    m_Localized: "Stage 03: \"Annihilation\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000214
+    m_Localized: "Stage 04: \"Revenge\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000215
+    m_Localized: "Intercept the Federation scouts closing in on the forward base and learn the flow of consecutive battles."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000216
+    m_Localized: "Stage 05: \"Assault\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000217
+    m_Localized: "Destroy the Federation reinforcements that appeared ahead of the airdrop, and carve the rhythm of battle into your body."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000218
+    m_Localized: "Stage 06: \"Infiltration\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000219
+    m_Localized: "Right after dropping into the central district, use your skills to survive the closing Federation encirclement."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000220
+    m_Localized: "Stage 07: \"The Project\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000221
+    m_Localized: "Launch a surprise attack on the Federation camp and wipe out its heavily armed garrison."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000222
+    m_Localized: "Stage 08: \"Doubt\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000223
+    m_Localized: "Surrounded on a collapsed road. Bring your full upgraded skill set to bear and withstand the Federation's onslaught."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000224
+    m_Localized: "Stage 09: \"Respite\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000225
+    m_Localized: "A sweep through the ruins of an abandoned camp. Clear out the Federation soldiers with your honed rhythm and skills."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000226
+    m_Localized: "Stage 10: \"Scout\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000227
+    m_Localized: "As you close in on the enemy's core, wave after wave attacks. Outlast the encirclement by fighting smart."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000228
+    m_Localized: "Stage 11: \"Echoes\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000229
+    m_Localized: "In a city thick with unease, try out every skill you've unlocked and wipe out the main enemy force with your best loadout."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000230
+    m_Localized: "Stage 12: \"Reunion\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000231
+    m_Localized: "You have the key files of the \"Subject 14 Operation Plan.\" Now the enemy elite strike in full force. Give it everything you have learned."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000232
+    m_Localized: "Boss: \"Subject 14\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000233
+    m_Localized: "Another girl faces you on the burning battlefield: Subject 14. Give it everything you have and settle this."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000234
+    m_Localized: "Infiltrate the ruined city and get to grips with Kill Chords and basic tactics."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000235
+    m_Localized: "Second Tutorial"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000236
+    m_Localized: "Learn 3-beat and 6-beat attacks."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000237
+    m_Localized: "Annihilation 1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000238
+    m_Localized: "Annihilation 2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000239
+    m_Localized: "Watch the rhythm gauge and attack (<size=24>{input.attack_button}</size>) with Just timing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000240
+    m_Localized: "Wipe out every enemy soldier"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000241
+    m_Localized: "Clear within 120 seconds"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000242
+    m_Localized: "Take 75 damage or less"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000243
+    m_Localized: "Max combo of 15 or more"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000244
+    m_Localized: "Clear within 140 seconds"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000245
+    m_Localized: "Max combo of 20 or more"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000246
+    m_Localized: "Survive for 120 seconds"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000247
+    m_Localized: "Use 2 or more weapon types"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000248
+    m_Localized: "Clear within 150 seconds"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000249
+    m_Localized: "Max combo of 25 or more"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000250
+    m_Localized: "High Difficulty: Survival"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000251
+    m_Localized: "Survive for 150 seconds"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000252
+    m_Localized: "Take 60 damage or less"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000253
+    m_Localized: "Max combo of 30 or more"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000254
+    m_Localized: "Clear within 130 seconds"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000255
+    m_Localized: "Take 50 damage or less"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000256
+    m_Localized: "Use 3 or more weapon types"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000257
+    m_Localized: "Max combo of 35 or more"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000258
+    m_Localized: "Clear within 170 seconds"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000259
+    m_Localized: "Max combo of 40 or more"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000260
+    m_Localized: "Survive for 180 seconds"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000261
+    m_Localized: "Boss Battle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000262
+    m_Localized: "Defeat Subject 14"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000263
+    m_Localized: "Clear within 180 seconds"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000264
+    m_Localized: "Take 100 damage or less"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000265
+    m_Localized: "Learn 3- and 6-beat attacks"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

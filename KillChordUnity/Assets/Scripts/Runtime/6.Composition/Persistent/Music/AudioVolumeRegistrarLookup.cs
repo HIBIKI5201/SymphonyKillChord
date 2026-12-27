@@ -21,7 +21,7 @@ namespace KillChord.Runtime.Composition.Persistent.Music
             if (registrar == null)
             {
                 Debug.LogError(
-                    $"[{ownerName}] {nameof(IAudioVolumeRegistrar)} が見つかりません。生成した音源に音量設定が反映されません。",
+                    $"[{nameof(AudioVolumeRegistrarLookup)}] {ownerName} が使う {nameof(IAudioVolumeRegistrar)} が見つかりません。生成した音源に音量設定が反映されません。",
                     logContext);
             }
 

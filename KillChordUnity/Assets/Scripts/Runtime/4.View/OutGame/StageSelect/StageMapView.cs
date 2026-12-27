@@ -1,6 +1,7 @@
 using KillChord.Runtime.Adaptor.OutGame.StageSelect;
 using KillChord.Runtime.View.OutGame.Navigation;
 using KillChord.Runtime.View.OutGame.SkillTree;
+using KillChord.Runtime.View.Persistent.Localization;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -398,6 +399,7 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
         private Dictionary<int, Vector2> _nodeCenterMap;
         private Dictionary<int, List<IStageConnectionViewModel>> _incomingConnectionMap;
         private Dictionary<int, VisualElement> _starRowMap;
+        private readonly List<LocalizedMasterText> _stageNameTexts = new();
         private VisualElement _initialFocusElement;
         private VisualElement _backgroundImageElement;
         private IVisualElementScheduledItem _backgroundParallaxItem;
@@ -441,6 +443,12 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
         /// </summary>
         private void UnregisterCallbacks()
         {
+            foreach (LocalizedMasterText stageNameText in _stageNameTexts)
+            {
+                stageNameText.Dispose();
+            }
+            _stageNameTexts.Clear();
+
             if (_scrollView != null)
             {
                 _scrollView.contentViewport?.UnregisterCallback<GeometryChangedEvent>(HandleViewportGeometryChanged);
@@ -634,10 +642,11 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
                 icon.AddToClassList(node.IsBattle ? NODE_ICON_BATTLE_USS_CLASS : NODE_ICON_SCENARIO_USS_CLASS);
                 nodeElement.Add(icon);
 
-                Label label = new(node.StageName)
+                Label label = new()
                 {
                     pickingMode = PickingMode.Ignore,
                 };
+                _stageNameTexts.Add(new LocalizedMasterText(node.StageName, text => label.text = text));
                 label.AddToClassList(NODE_LABEL_USS_CLASS);
                 nodeElement.Add(label);
 

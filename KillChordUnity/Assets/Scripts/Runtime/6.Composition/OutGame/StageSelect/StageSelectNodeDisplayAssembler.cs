@@ -9,6 +9,7 @@ using KillChord.Runtime.Domain.Persistent.Savedata;
 using KillChord.Runtime.View.InGame.Skill;
 using KillChord.Runtime.View.OutGame.Screen;
 using KillChord.Runtime.View.OutGame.StageSelect;
+using KillChord.Runtime.View.Persistent.Localization;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -152,7 +153,7 @@ namespace KillChord.Runtime.Composition.OutGame.StageSelect
                     && _loadedSkillRepository != null
                     && _loadedSkillRepository.TryGetSkill(new SkillId(skillId), out SkillTemplate template))
                 {
-                    displayName = template.DisplayName;
+                    displayName = MasterTextLocalizer.Localize(template.DisplayName);
                     icon = template.Icon;
                     steps = BuildSkillCommandColors(template);
                 }

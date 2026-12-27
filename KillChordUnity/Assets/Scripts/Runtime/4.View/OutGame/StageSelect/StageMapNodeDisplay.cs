@@ -12,7 +12,7 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
         /// <param name="column"> 配置する列（左から0始まり）。 </param>
         /// <param name="row"> 配置する行（上から0始まり）。 </param>
         /// <param name="isBattle"> バトルステージの場合はtrue。 </param>
-        /// <param name="stageName"> ノードに表示するステージ名。 </param>
+        /// <param name="stageName"> ノードに表示する、マスターデータの日本語のステージ名。 </param>
         public StageMapNodeDisplay(int stageId, int column, int row, bool isBattle, string stageName)
         {
             StageId = stageId;
@@ -34,7 +34,7 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
         /// <summary> バトルステージの場合はtrue。 </summary>
         public bool IsBattle { get; }
 
-        /// <summary> ノードに表示するステージ名。 </summary>
+        /// <summary> ノードに表示する、マスターデータの日本語のステージ名。 </summary>
         public string StageName { get; }
     }
 }

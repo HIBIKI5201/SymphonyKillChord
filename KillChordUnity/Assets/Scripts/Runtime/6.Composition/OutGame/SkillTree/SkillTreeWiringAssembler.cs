@@ -291,7 +291,8 @@ namespace KillChord.Runtime.Composition.OutGame.SkillTree
                 _skillPreviewVideos, skillTreeEntity, () => outGameUIEvent.OnOwnedSkillChanged?.Invoke(),
                 skillRepository,
                 new SkillDisplayTextFormatter(
-                    new SkillEffectDescriptionFormatter(uiTextProvider), textProvider: uiTextProvider),
+                    new SkillEffectDescriptionFormatter(uiTextProvider), textProvider: uiTextProvider,
+                    masterTextProvider: new MasterTextProvider()),
                 _skillGenreIcons, _skillBeatColors, _skillTreeScreenView.SetPoints,
                 () => _skillTreeScreenView.ListSeparator);
             _skillTreeScreenView.OnListSeparatorChanged += _skillTreeController.RefreshSelectedText;

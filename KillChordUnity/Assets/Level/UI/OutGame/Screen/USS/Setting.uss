@@ -11,7 +11,8 @@
     top: 0;
     width: 572px;
     height: 1090px;
-    padding: 40px 40px;
+    /* 下の余白は、画面下の操作案内（InputGuide）に最下段のボタンを重ねないため。 */
+    padding: 40px 40px 80px 40px;
     -unity-background-scale-mode: scale-to-fit;
 }
 
@@ -159,23 +160,20 @@
 }
 
 .setting-row-header {
-    width: 90px;
+    width: 216px;
+    flex-shrink: 0;
     flex-direction: row;
     align-items: center;
 }
 
 .setting-row-label {
-    width: 90px;
-    font-size: 24px;
-    -unity-font-style: bold;
-    color: white;
-}
-
-/* 長い見出しを、スライダーに重ねず2行で見せる。 */
-.setting-row-label--compact {
+    /* 日本語と英語のどちらの見出しも、右のボタンやスライダーに重ねない。長い見出しは2行にする。 */
+    width: 216px;
     margin: 0;
     padding: 0;
-    font-size: 17px;
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: white;
     white-space: normal;
 }
 
@@ -228,6 +226,9 @@
 
 .setting-select-value-label {
     flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    white-space: normal;
     -unity-text-align: middle-center;
     font-size: 22px;
     color: white;

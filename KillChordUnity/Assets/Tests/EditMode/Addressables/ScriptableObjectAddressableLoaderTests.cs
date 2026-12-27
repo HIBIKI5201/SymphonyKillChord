@@ -2,9 +2,11 @@ using KillChord.Runtime.InfraStructure.Addressables;
 using NUnit.Framework;
 using System;
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.AddressableAssets.ResourceLocators;
 using UnityEngine.ResourceManagement.AsyncOperations;
@@ -17,7 +19,10 @@ namespace KillChord.Tests.EditMode.Addressables
 {
     /// <summary>
     ///     Addressables ロード補助のキャンセルと、共有ハンドルの解放を確認するテスト。
-    ///     <para> 完了のタイミングをテストから決められるよう、専用の Provider でロードする。 </para>
+    ///     <para>
+    ///         完了のタイミングをテストから決められるよう、専用の Provider でロードする。
+    ///         await の続きもテストランナーに頼らず、専用の同期コンテキストで進める。
+    ///     </para>
     /// </summary>
     public sealed class ScriptableObjectAddressableLoaderTests
     {
@@ -28,7 +33,8 @@ namespace KillChord.Tests.EditMode.Addressables
         public IEnumerator SetUp()
         {
             AsyncOperationHandle<IResourceLocator> initialization = UnityAddressables.InitializeAsync();
-            yield return WaitUntil(() => initialization.IsDone);
+            _synchronizationContext = new ManualSynchronizationContext();
+            yield return WaitUntil(() => initialization.IsDone, "Addressables の初期化");
 
             _context = ScriptableObject.CreateInstance<TestContext>();
             _asset = new TextAsset(nameof(ScriptableObjectAddressableLoaderTests));
@@ -61,18 +67,18 @@ namespace KillChord.Tests.EditMode.Addressables
         public IEnumerator LoadAssetAsync_CanceledWhileLoading_ThrowsBeforeCompletionAndReleasesAfter()
         {
             using CancellationTokenSource cancellation = new();
-            Task<TextAsset> load = KEY.LoadAssetAsync<TextAsset>(_context, cancellation.Token);
-            yield return WaitUntil(() => _provider.PendingCount == 1);
+            Task<TextAsset> load = Load(cancellation.Token);
+            yield return WaitUntil(() => _provider.PendingCount == 1, "ロードの開始");
 
             cancellation.Cancel();
-            yield return WaitUntil(() => load.IsCompleted);
+            yield return WaitUntil(() => load.IsCompleted, "ロードの終了");
 
             Assert.That(load.IsCanceled, Is.True, "ロードの完了を待たずにキャンセルになる。");
             Assert.That(_provider.PendingCount, Is.EqualTo(1), "ロード自体はまだ終わっていない。");
             Assert.That(_provider.ReleaseCount, Is.Zero, "ロード中のハンドルは解放しない。");
 
             _provider.CompleteAll(_asset);
-            yield return WaitUntil(() => _provider.ReleaseCount > 0);
+            yield return WaitUntil(() => _provider.ReleaseCount > 0, "ハンドルの解放");
 
             Assert.That(_provider.ReleaseCount, Is.EqualTo(1));
         }
@@ -84,14 +90,14 @@ namespace KillChord.Tests.EditMode.Addressables
         public IEnumerator LoadAssetAsync_OneOfSharedLoadsCanceled_KeepsHandleForOther()
         {
             using CancellationTokenSource cancellation = new();
-            Task<TextAsset> canceledLoad = KEY.LoadAssetAsync<TextAsset>(_context, cancellation.Token);
-            Task<TextAsset> remainingLoad = KEY.LoadAssetAsync<TextAsset>(_context, CancellationToken.None);
-            yield return WaitUntil(() => _provider.PendingCount == 1);
+            Task<TextAsset> canceledLoad = Load(cancellation.Token);
+            Task<TextAsset> remainingLoad = Load(CancellationToken.None);
+            yield return WaitUntil(() => _provider.PendingCount == 1, "ロードの開始");
 
             cancellation.Cancel();
-            yield return WaitUntil(() => canceledLoad.IsCompleted);
+            yield return WaitUntil(() => canceledLoad.IsCompleted, "キャンセルしたロードの終了");
             _provider.CompleteAll(_asset);
-            yield return WaitUntil(() => remainingLoad.IsCompleted);
+            yield return WaitUntil(() => remainingLoad.IsCompleted, "残したロードの終了");
 
             Assert.That(canceledLoad.IsCanceled, Is.True);
             Assert.That(remainingLoad.Result, Is.SameAs(_asset));
@@ -99,7 +105,7 @@ namespace KillChord.Tests.EditMode.Addressables
             Assert.That(_provider.ReleaseCount, Is.Zero, "使用中の共有ハンドルを解放しない。");
 
             KEY.ReleaseLoadedAsset(_context);
-            yield return WaitUntil(() => _provider.ReleaseCount > 0);
+            yield return WaitUntil(() => _provider.ReleaseCount > 0, "ハンドルの解放");
 
             Assert.That(_provider.ReleaseCount, Is.EqualTo(1));
         }
@@ -110,13 +116,13 @@ namespace KillChord.Tests.EditMode.Addressables
         [UnityTest]
         public IEnumerator LoadAssetAsync_CanceledTokenAfterDelivery_KeepsLoadedAsset()
         {
-            Task<TextAsset> load = KEY.LoadAssetAsync<TextAsset>(_context, CancellationToken.None);
-            yield return WaitUntil(() => _provider.PendingCount == 1);
+            Task<TextAsset> load = Load(CancellationToken.None);
+            yield return WaitUntil(() => _provider.PendingCount == 1, "ロードの開始");
             _provider.CompleteAll(_asset);
-            yield return WaitUntil(() => load.IsCompleted);
+            yield return WaitUntil(() => load.IsCompleted, "ロードの終了");
 
-            Task<TextAsset> canceledLoad = KEY.LoadAssetAsync<TextAsset>(_context, new CancellationToken(true));
-            yield return WaitUntil(() => canceledLoad.IsCompleted);
+            Task<TextAsset> canceledLoad = Load(new CancellationToken(true));
+            yield return WaitUntil(() => canceledLoad.IsCompleted, "キャンセルしたロードの終了");
 
             Assert.That(canceledLoad.IsCanceled, Is.True);
             Assert.That(load.Result, Is.SameAs(_asset));
@@ -131,24 +137,41 @@ namespace KillChord.Tests.EditMode.Addressables
         private TextAsset _asset;
         private ManualProvider _provider;
         private ResourceLocationMap _locator;
+        private ManualSynchronizationContext _synchronizationContext;
+
+        /// <summary>
+        ///     await の続きを <see cref="_synchronizationContext"/> で受け取るように、ロードを始める。
+        /// </summary>
+        /// <param name="cancellationToken"> キャンセルトークンです。 </param>
+        /// <returns> ロードのタスク。 </returns>
+        private Task<TextAsset> Load(CancellationToken cancellationToken)
+        {
+            Task<TextAsset> load = null;
+            _synchronizationContext.Run(() => load = KEY.LoadAssetAsync<TextAsset>(_context, cancellationToken));
+            return load;
+        }
 
         /// <summary>
         ///     条件を満たすまでフレームを進める。上限を超えたら失敗にする。
         /// </summary>
         /// <param name="condition"> 待つ条件です。 </param>
-        private static IEnumerator WaitUntil(Func<bool> condition)
+        /// <param name="description"> 失敗したときに表示する、待っている内容です。 </param>
+        private IEnumerator WaitUntil(Func<bool> condition, string description)
         {
             for (int i = 0; i < MAX_WAIT_FRAME; i++)
             {
+                _synchronizationContext.ExecutePending();
                 if (condition())
                 {
                     yield break;
                 }
 
+                // Addressables は MonoBehaviour の Update で処理を進める。編集中は自動では呼ばれないため、毎回要求する。
+                EditorApplication.QueuePlayerLoopUpdate();
                 yield return null;
             }
 
-            Assert.Fail($"{MAX_WAIT_FRAME}フレーム待っても条件を満たしませんでした。");
+            Assert.Fail($"{MAX_WAIT_FRAME}フレーム待っても条件を満たしませんでした。待っていたもの: {description}");
         }
 
         /// <summary>
@@ -159,10 +182,59 @@ namespace KillChord.Tests.EditMode.Addressables
         }
 
         /// <summary>
+        ///     await の続きをためておき、テストから指示したときに実行する同期コンテキスト。
+        /// </summary>
+        private sealed class ManualSynchronizationContext : SynchronizationContext
+        {
+            /// <summary>
+            ///     この同期コンテキストを現在のものにして処理を実行し、終わったら元に戻す。
+            /// </summary>
+            /// <param name="action"> 実行する処理です。 </param>
+            public void Run(Action action)
+            {
+                SynchronizationContext previous = Current;
+                SetSynchronizationContext(this);
+                try
+                {
+                    action();
+                }
+                finally
+                {
+                    SetSynchronizationContext(previous);
+                }
+            }
+
+            /// <summary>
+            ///     たまっている続きを、すべて実行する。
+            /// </summary>
+            public void ExecutePending()
+            {
+                while (_pendingActions.TryDequeue(out Action action))
+                {
+                    Run(action);
+                }
+            }
+
+            /// <inheritdoc/>
+            public override void Post(SendOrPostCallback callback, object state)
+            {
+                _pendingActions.Enqueue(() => callback(state));
+            }
+
+            private readonly ConcurrentQueue<Action> _pendingActions = new();
+        }
+
+        /// <summary>
         ///     テストから指示するまでロードを完了させない Provider。
         /// </summary>
         private sealed class ManualProvider : ResourceProviderBase
         {
+            /// <summary>
+            ///     インスタンスごとに別の識別子。
+            ///     ResourceManager は Provider を識別子ごとに覚え、登録を外しても忘れないため、共有すると前のテストの Provider が使われる。
+            /// </summary>
+            public override string ProviderId { get; } = $"{nameof(ManualProvider)}-{Guid.NewGuid():N}";
+
             /// <summary> ロードを始めた回数。 </summary>
             public int ProvideCount { get; private set; }
 

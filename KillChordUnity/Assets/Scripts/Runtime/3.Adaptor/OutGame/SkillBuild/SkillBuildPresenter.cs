@@ -106,7 +106,6 @@ namespace KillChord.Runtime.Adaptor.OutGame.SkillBuild
         private readonly ISkillBuildViewModelWriter _viewModel;
         private readonly SkillDisplayTextFormatter _textFormatter;
         private readonly IReadOnlyDictionary<SkillType, Sprite> _skillGenreIcons;
-        private readonly Dictionary<(int SkillId, int Level), SkillDisplayText> _textCache = new();
 
         /// <summary>
         ///     スキルテンプレートから表示用データを構築する。
@@ -117,17 +116,17 @@ namespace KillChord.Runtime.Adaptor.OutGame.SkillBuild
         /// <returns> 表示用データ。 </returns>
         private SkillViewData BuildSkillViewData(SkillTemplate skillTemplate, bool isUnlocked, int level)
         {
-            SkillDisplayText text = GetOrCreateText(skillTemplate, level);
+            SkillDisplayText text = _textFormatter.Format(skillTemplate, level);
             skillTemplate.TryGetLevelUpCost(level, out int levelUpCost);
             return new SkillViewData(
                 skillTemplate.Id.Value,
-                skillTemplate.DisplayName,
+                _textFormatter.GetMasterText(skillTemplate.DisplayName),
                 skillTemplate.Icon,
                 text.ComboLabel,
                 text.SkillTypeLabel,
                 text.HasEffectDescription,
                 text.EffectDescription,
-                skillTemplate.Tips,
+                _textFormatter.GetMasterText(skillTemplate.Tips),
                 level,
                 skillTemplate.MaxLevel,
                 levelUpCost,
@@ -207,24 +206,6 @@ namespace KillChord.Runtime.Adaptor.OutGame.SkillBuild
         {
             int numberComparison = a.SkillNumber.CompareTo(b.SkillNumber);
             return numberComparison != 0 ? numberComparison : a.Id.Value.CompareTo(b.Id.Value);
-        }
-
-        /// <summary>
-        ///     スキルテンプレートの共通表示文字列を取得する。
-        /// </summary>
-        /// <param name="skillTemplate"> スキルテンプレート。 </param>
-        /// <returns> 表示文字列。 </returns>
-        private SkillDisplayText GetOrCreateText(SkillTemplate skillTemplate, int level)
-        {
-            (int SkillId, int Level) key = (skillTemplate.Id.Value, level);
-            if (_textCache.TryGetValue(key, out SkillDisplayText cachedText))
-            {
-                return cachedText;
-            }
-
-            SkillDisplayText text = _textFormatter.Format(skillTemplate, level);
-            _textCache.Add(key, text);
-            return text;
         }
     }
 }

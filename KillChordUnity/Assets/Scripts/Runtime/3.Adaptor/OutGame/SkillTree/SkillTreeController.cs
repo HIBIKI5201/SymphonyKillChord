@@ -143,7 +143,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.SkillTree
                 ResolveSkillGenre(entity.UnlockSkillIds),
                 ResolveSkillGenreIcon(entity.UnlockSkillIds),
                 ResolveSkillIcon(entity.UnlockSkillIds),
-                entity.SkillDetail,
+                _skillDisplayTextFormatter.GetMasterText(entity.SkillDetail),
                 _costToUnlock,
                 canUnlock,
                 !entity.IsLevelUpAvailable,
@@ -476,7 +476,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.SkillTree
                 {
                     builder.Append(_getListSeparator());
                 }
-                builder.Append(skillData.DisplayName);
+                builder.Append(_skillDisplayTextFormatter.GetMasterText(skillData.DisplayName));
             }
 
             return builder.ToString();
@@ -506,7 +506,7 @@ namespace KillChord.Runtime.Adaptor.OutGame.SkillTree
                 {
                     if (_skillRepository.TryGetSkill(node.UnlockSkillIds[i], out SkillTemplate skillData))
                     {
-                        names.Add(skillData.DisplayName);
+                        names.Add(_skillDisplayTextFormatter.GetMasterText(skillData.DisplayName));
                     }
                 }
             }

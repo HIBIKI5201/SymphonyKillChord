@@ -181,7 +181,7 @@
                 </ui:VisualElement>
                 <ui:VisualElement class="setting-row">
                     <ui:VisualElement class="setting-row-header">
-                        <ui:Label name="ManualLockOnFollowSpeedHeading" text="ロックオン追従速度" class="setting-row-label setting-row-label--compact"/>
+                        <ui:Label name="ManualLockOnFollowSpeedHeading" text="ロックオン追従速度" class="setting-row-label"/>
                     </ui:VisualElement>
                     <ui:VisualElement class="setting-control-row">
                         <ui:Label text="5" name="ManualLockOnFollowSpeedValueLabel" class="setting-value-label"/>
