@@ -24804,7 +24804,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.InGame.Skill.Effect.Presentation.TracerSkillEffectPresentation
   _lineRenderer: {fileID: 713281703457316819}
   _muzzle: {fileID: 980197571894301579}
-  _targetHeightOffset: 1
+  _targetHeightOffset: 0
   _delaySeconds: 0.66
   _visibleSeconds: 0.05
   _penetrationDistance: 14
@@ -24974,7 +24974,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.InGame.Skill.Effect.Presentation.TracerSkillEffectPresentation
   _lineRenderer: {fileID: 965313308672291598}
   _muzzle: {fileID: 980197571894301579}
-  _targetHeightOffset: 1
+  _targetHeightOffset: 0
   _delaySeconds: 0.73
   _visibleSeconds: 0.05
   _penetrationDistance: 14
@@ -25144,7 +25144,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.InGame.Skill.Effect.Presentation.TracerSkillEffectPresentation
   _lineRenderer: {fileID: 1087473797928704305}
   _muzzle: {fileID: 980197571894301579}
-  _targetHeightOffset: 1
+  _targetHeightOffset: 0
   _delaySeconds: 0.8
   _visibleSeconds: 0.07
   _penetrationDistance: 14
@@ -25210,7 +25210,7 @@ Transform:
   m_GameObject: {fileID: 1079962667400457505}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.15, z: 0}
+  m_LocalPosition: {x: 0, y: 0.742, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -30160,7 +30160,7 @@ Transform:
   m_GameObject: {fileID: 843938840455945633}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.15, z: 0}
+  m_LocalPosition: {x: 0, y: 0.309, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -35110,7 +35110,7 @@ Transform:
   m_GameObject: {fileID: 797659986976734192}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.15, z: 0}
+  m_LocalPosition: {x: 0, y: -0.11, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -40028,7 +40028,7 @@ Transform:
   m_GameObject: {fileID: 307194137167146022}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -44946,7 +44946,7 @@ Transform:
   m_GameObject: {fileID: 1131783203091063307}
   serializedVersion: 2
   m_LocalRotation: {x: 0.707107, y: 0, z: 0, w: 0.707107}
-  m_LocalPosition: {x: 0, y: 0.06, z: 0}
+  m_LocalPosition: {x: 0, y: -1.25, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -49864,7 +49864,7 @@ Transform:
   m_GameObject: {fileID: 1111549945479701242}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -54773,7 +54773,7 @@ Transform:
   m_GameObject: {fileID: 1085156331251196636}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

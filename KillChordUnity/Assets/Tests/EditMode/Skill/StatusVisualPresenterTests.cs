@@ -140,6 +140,21 @@ namespace KillChord.Tests.EditMode.Skill
         }
 
         /// <summary>
+        ///     敵の現在位置が体の中心を指していても、表示は足元に出すことを検証します。
+        /// </summary>
+        [Test]
+        public void Tick_敵の表示は表示範囲の下端の高さに出す()
+        {
+            _enemy.StatusEffectSystem.Add(
+                new AttackPowerReductionDebuff(10f, 8f));
+
+            _presenter.Tick();
+
+            Assert.That(_spawner.LastShowPosition, Is.EqualTo(new Vector3(0f, 1f, 5f)));
+            Assert.That(_spawner.LastMovedPosition, Is.EqualTo(new Vector3(0f, 1f, 5f)));
+        }
+
+        /// <summary>
         ///     敵の登録が外れたら、弱体化が残っていても表示を消すことを検証します。
         /// </summary>
         [Test]
@@ -219,10 +234,17 @@ namespace KillChord.Tests.EditMode.Skill
             /// <summary> 続く表示を出した回数。 </summary>
             public int ShowCount { get; private set; }
 
+            /// <summary> 最後に続く表示を出した位置。 </summary>
+            public Vector3 LastShowPosition { get; private set; }
+
+            /// <summary> 最後に表示を動かした位置。 </summary>
+            public Vector3 LastMovedPosition { get; private set; }
+
             /// <inheritdoc />
             public void Show(Guid ownerId, StatusVisualType type, Vector3 position)
             {
                 ShowCount++;
+                LastShowPosition = position;
                 Visible.Add((ownerId, type));
             }
 
@@ -241,6 +263,7 @@ namespace KillChord.Tests.EditMode.Skill
             /// <inheritdoc />
             public void MoveOwner(Guid ownerId, Vector3 position)
             {
+                LastMovedPosition = position;
             }
 
             /// <inheritdoc />
@@ -253,7 +276,7 @@ namespace KillChord.Tests.EditMode.Skill
         /// <summary>
         ///     位置が固定のテスト用ターゲット。
         /// </summary>
-        private sealed class StubTarget : ITargetableViewModel
+        private sealed class StubTarget : ITargetableViewModel, ITargetBoundsViewModel
         {
             /// <summary>
             ///     IDと位置を指定して生成します。
@@ -271,6 +294,9 @@ namespace KillChord.Tests.EditMode.Skill
 
             /// <inheritdoc />
             public Vector3 Position { get; }
+
+            /// <summary> 高さ2の体の中心に現在位置がある範囲。 </summary>
+            public Bounds WorldBounds => new Bounds(Position, new Vector3(1f, 2f, 1f));
 
             /// <inheritdoc />
             public bool IsAlive => true;

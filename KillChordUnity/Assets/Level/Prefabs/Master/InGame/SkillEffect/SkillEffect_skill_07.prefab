@@ -68,7 +68,7 @@ MonoBehaviour:
   - _partRoot: {fileID: 1098553041061452750}
     _attachMode: 3
     _betweenRatio: 0.5
-    _positionOffset: {x: 0, y: 0, z: 0}
+    _positionOffset: {x: 0, y: -1.31, z: 0}
     _rotationOffset: {x: 0, y: 0, z: 0}
     _followsRotation: 0
     _presentations:
@@ -68835,6 +68835,7 @@ MonoBehaviour:
   _startRatio: 1
   _endRatio: 0
   _worldOffset: {x: 0, y: 1, z: 0}
+  _targetOffset: {x: 0, y: -1, z: 0}
   _delaySeconds: 1.01
   _durationSeconds: 0.34
   _ease: 3
@@ -73706,6 +73707,7 @@ MonoBehaviour:
   _startRatio: 1
   _endRatio: 0
   _worldOffset: {x: 0, y: 1, z: 0}
+  _targetOffset: {x: 0, y: -1, z: 0}
   _delaySeconds: 1.13
   _durationSeconds: 0.34
   _ease: 3

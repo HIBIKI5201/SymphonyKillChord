@@ -68,7 +68,7 @@ MonoBehaviour:
   - _partRoot: {fileID: 651047473949667945}
     _attachMode: 3
     _betweenRatio: 0.5
-    _positionOffset: {x: 0, y: 0, z: 0}
+    _positionOffset: {x: 0, y: -1.31, z: 0}
     _rotationOffset: {x: 0, y: 0, z: 0}
     _followsRotation: 0
     _presentations:
@@ -10053,7 +10053,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.InGame.Skill.Effect.Presentation.TracerSkillEffectPresentation
   _lineRenderer: {fileID: 304844661589855393}
   _muzzle: {fileID: 483873502943047622}
-  _targetHeightOffset: 1
+  _targetHeightOffset: 0
   _delaySeconds: 0.66
   _visibleSeconds: 0.05
   _penetrationDistance: 0.5

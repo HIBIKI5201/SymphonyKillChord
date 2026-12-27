@@ -25,6 +25,9 @@ namespace KillChord.Runtime.View.InGame.Skill.Effect.Presentation
         [SerializeField, Tooltip("移動経路に加算するワールドオフセットです。")]
         private Vector3 _worldOffset;
 
+        [SerializeField, Tooltip("対象側の端だけに加算するワールドオフセットです。足元が原点のプレイヤーと、体の中心が原点の敵との高さの差を埋めるときに使います。")]
+        private Vector3 _targetOffset;
+
         [SerializeField, Min(0f), Tooltip("移動開始までの待機時間です。")]
         private float _delaySeconds;
 
@@ -58,6 +61,7 @@ namespace KillChord.Runtime.View.InGame.Skill.Effect.Presentation
 
             // 対象が消滅している場合も、解決済みのワールド座標を終点として扱う。
             Vector3 endAnchor = context.HasTarget ? context.TargetTransform.position : context.WorldPosition;
+            endAnchor += _targetOffset;
 
             Vector3 startPosition = Vector3.Lerp(startAnchor, endAnchor, _startRatio) + _worldOffset;
             Vector3 endPosition = Vector3.Lerp(startAnchor, endAnchor, _endRatio) + _worldOffset;

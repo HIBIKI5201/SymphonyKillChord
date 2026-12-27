@@ -191,12 +191,28 @@ namespace KillChord.Runtime.Adaptor.InGame.Skill.StatusVisual
             }
 
             int flags = CollectEffects(entity, _enemyEntries);
-            Vector3 position = target.Position;
+            Vector3 position = ResolveFootPosition(target);
             Apply(target.TargetId, flags, position);
             if (flags != 0)
             {
                 _spawner.MoveOwner(target.TargetId, position);
             }
+        }
+
+        /// <summary>
+        ///     敵の足元の位置を求める。敵の現在位置は体の中心を指すため、高さだけ表示範囲の下端に合わせる。
+        /// </summary>
+        /// <param name="target"> 対象の敵。 </param>
+        /// <returns> 足元の位置。表示範囲を持たない対象では現在位置。 </returns>
+        private static Vector3 ResolveFootPosition(ITargetableViewModel target)
+        {
+            Vector3 position = target.Position;
+            if (target is ITargetBoundsViewModel boundsViewModel)
+            {
+                position.y = boundsViewModel.WorldBounds.min.y;
+            }
+
+            return position;
         }
 
         /// <summary>
