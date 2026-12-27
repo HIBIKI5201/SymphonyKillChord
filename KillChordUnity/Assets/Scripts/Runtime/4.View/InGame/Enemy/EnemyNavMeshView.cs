@@ -72,11 +72,12 @@ namespace KillChord.Runtime.View.InGame.Enemy
         }
 
         /// <summary>
-        ///     有効な場合のみ移動を再開する。
+        ///     有効かつNavMesh上にいる場合のみ移動を再開する。
+        ///     ボスはゲーム開始時、NavMesh上へ配置される前に再開を指示されるため、接地前は何もしない。
         /// </summary>
         public void Resume()
         {
-            if (_navMeshAgent == null || !_navMeshAgent.enabled)
+            if (_navMeshAgent == null || !_navMeshAgent.enabled || !_navMeshAgent.isOnNavMesh)
             {
                 return;
             }

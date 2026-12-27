@@ -1,0 +1,31 @@
+name: "[CI/CD] Cue Name Check"
+
+# シーン・Prefab・アセット・コードが指定している Cue が、CRI の Cue シートに実在するかを調べる。
+# Cue シートを書き出し直した PR でも、参照する側を直した PR でも動かす。
+on:
+  pull_request:
+    paths:
+      - 'KillChordUnity/Assets/StreamingAssets/*.acb'
+      - 'KillChordUnity/Assets/Level/**/*.asset'
+      - 'KillChordUnity/Assets/Level/**/*.prefab'
+      - 'KillChordUnity/Assets/Level/**/*.unity'
+      - 'KillChordUnity/Assets/Scripts/**/*.cs'
+      - 'KillChordConductor/Tools/sound/**'
+      - '.github/workflows/CueNameCheck.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test the checker
+        run: python -m unittest discover -s KillChordConductor/Tools/sound -p 'test_*.py'
+      - name: Check cue names
+        run: python KillChordConductor/Tools/sound/check_cue_names.py
