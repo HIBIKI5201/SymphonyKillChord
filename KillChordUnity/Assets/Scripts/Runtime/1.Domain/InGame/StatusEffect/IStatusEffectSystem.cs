@@ -17,6 +17,13 @@ namespace KillChord.Runtime.Domain.InGame.StatusEffect
         /// <summary> すべての状態効果をクリアします。 </summary>
         void Clear();
 
+        /// <summary>
+        ///     状態効果の残り時間を進め、期限が切れた効果を取り除いて通知します。
+        ///     <para> 期限切れの処理はここだけで行い、取得や補正の呼び出しでは状態を変えません。 </para>
+        /// </summary>
+        /// <param name="deltaTime"> 進める時間（秒）です。 </param>
+        void Tick(float deltaTime);
+
         /// <summary> 与ダメージ補正を適用します。 </summary>
         AttackResult ApplyOutgoingDamageModifiers(
             IAttacker attacker,

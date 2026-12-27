@@ -3,31 +3,37 @@ using System;
 namespace KillChord.Runtime.Domain.InGame.StatusEffect
 {
     /// <summary>
-    ///     付与中の状態効果と有効期限を保持するエンティティです。
+    ///     付与中の状態効果と残り時間を保持するエンティティです。
     /// </summary>
     public class StatusEffectRuntimeEntity
     {
         /// <summary>
-        ///     状態効果を指定して生成し、現在時刻から持続時間を設定する。
+        ///     状態効果を指定して生成し、その継続時間を残り時間に設定する。
         /// </summary>
-        public StatusEffectRuntimeEntity(IStatusEffect effect, float currentTime)
+        /// <param name="effect"> 付与する状態効果です。 </param>
+        public StatusEffectRuntimeEntity(IStatusEffect effect)
         {
             Effect = effect ?? throw new ArgumentNullException(nameof(effect));
 
-            RefreshDuration(effect.Duration, currentTime);
+            RefreshDuration(effect.Duration);
         }
 
         /// <summary> 付与中の状態効果です。 </summary>
         public IStatusEffect Effect { get; private set; }
 
+        /// <summary> 残りの継続時間（秒）です。解除されるまで続く効果では無限大です。 </summary>
+        public float RemainingSeconds { get; private set; }
+
+        /// <summary> 期限切れの場合はtrueです。 </summary>
+        public bool IsExpired => RemainingSeconds <= 0f;
+
         /// <summary>
-        ///     指定した時間で期限切れかどうかを判定します。
+        ///     残りの継続時間を進めます。
         /// </summary>
-        /// <param name="currentTime"> 判定する現在時刻。 </param>
-        /// <returns> 期限切れの場合はtrue、それ以外の場合はfalse。 </returns>
-        public bool IsExpired(float currentTime)
+        /// <param name="deltaTime"> 進める時間（秒）です。 </param>
+        public void Advance(float deltaTime)
         {
-            return !_isUntilRemoved && currentTime >= _expireAt;
+            RemainingSeconds = Math.Max(0f, RemainingSeconds - deltaTime);
         }
 
         /// <summary>
@@ -36,58 +42,37 @@ namespace KillChord.Runtime.Domain.InGame.StatusEffect
         /// <param name="duration"> 延長する継続時間。 </param>
         public void ExtendDuration(StatusEffectDuration duration)
         {
-            if (_isUntilRemoved)
-            {
-                return;
-            }
-
-            if (duration.IsUntilRemoved)
-            {
-                _isUntilRemoved = true;
-                _expireAt = float.PositiveInfinity;
-                return;
-            }
-
-            _expireAt += duration.Seconds;
+            RemainingSeconds += ToSeconds(duration);
         }
 
         /// <summary>
         ///     効果時間を更新します。
         /// </summary>
         /// <param name="duration"> 更新する継続時間。 </param>
-        /// <param name="currentTime"> 現在時刻。 </param>
-        public void RefreshDuration(StatusEffectDuration duration, float currentTime)
+        public void RefreshDuration(StatusEffectDuration duration)
         {
-            _isUntilRemoved = duration.IsUntilRemoved;
-
-            _expireAt = duration.IsUntilRemoved
-                ? float.PositiveInfinity
-                : currentTime + duration.Seconds;
+            RemainingSeconds = ToSeconds(duration);
         }
 
         /// <summary>
         ///     状態効果を置き換えます。
         /// </summary>
         /// <param name="effect"> 置き換える状態効果。 </param>
-        /// <param name="currentTime"> 現在時刻。 </param>
-        public void Replace(IStatusEffect effect, float currentTime)
+        public void Replace(IStatusEffect effect)
         {
             Effect = effect ?? throw new ArgumentNullException(nameof(effect));
 
-            RefreshDuration(effect.Duration, currentTime);
+            RefreshDuration(effect.Duration);
         }
 
         /// <summary>
-        ///     残りの継続時間を取得します。
+        ///     継続時間を秒数に直します。
         /// </summary>
-        /// <param name="currentTime"> 現在時刻。 </param>
-        /// <returns> 残りの継続時間。 </returns>
-        public float GetRemainingDuration(float currentTime)
+        /// <param name="duration"> 直す継続時間です。 </param>
+        /// <returns> 秒数です。解除されるまで続く場合は無限大です。 </returns>
+        private static float ToSeconds(StatusEffectDuration duration)
         {
-            return _isUntilRemoved ? float.PositiveInfinity : Math.Max(0f, _expireAt - currentTime);
+            return duration.IsUntilRemoved ? float.PositiveInfinity : duration.Seconds;
         }
-
-        private bool _isUntilRemoved;
-        private float _expireAt;
     }
 }

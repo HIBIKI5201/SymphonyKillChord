@@ -122,7 +122,7 @@ namespace KillChord.Tests.EditMode.Skill
         [Test]
         public void CriticalStep_UsesStatusEffectCriticalChanceModifiers()
         {
-            StatusEffectSystem statusEffectSystem = new StatusEffectSystem(() => 0f);
+            StatusEffectSystem statusEffectSystem = new StatusEffectSystem();
             CharacterEntity player = CreateCharacter("Player", 100f, 0f, statusEffectSystem);
             CharacterEntity inRangeEnemy = CreateCharacter("InRange", 1000f, 0f);
             CharacterEntity outOfRangeEnemy = CreateCharacter("OutOfRange", 1000f, 0f);
@@ -195,7 +195,7 @@ namespace KillChord.Tests.EditMode.Skill
                 new HealthEntity(maxHealth),
                 new CharacterCombatSpec(Array.Empty<AttackDefinition>()),
                 new Damage(100f),
-                statusEffectSystem ?? new StatusEffectSystem(() => 0f),
+                statusEffectSystem ?? new StatusEffectSystem(),
                 new CriticalChance(criticalChance));
         }
 
