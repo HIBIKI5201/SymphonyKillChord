@@ -123,6 +123,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         public void Activate(EnemyBattleState enemyBattleState, int shotIndex)
         {
             ReleaseIndicatorOwner();
+            _isInUse = true;
             gameObject.SetActive(true);
 
             // Viewの有効化に失敗した(=攻撃対象を失っている)場合、着弾予告SE・爆発予約を
@@ -141,10 +142,17 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         }
 
         /// <summary>
-        ///     無効化処理。
+        ///     無効化処理。返却済みの場合は何もしない。
         /// </summary>
         public void Deactivate()
         {
+            // 着弾のダメージで発射元が止まると、爆発の処理の途中で先に返却されるため、二重の返却を防ぐ。
+            if (!_isInUse)
+            {
+                return;
+            }
+
+            _isInUse = false;
             _controller.Deactivate();
             _view.Deactivate();
             ReleaseIndicatorOwner();
@@ -166,6 +174,8 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         private EnemyMusicSpecAsset _loadedMusicData;
         private EnemyBattleState _indicatorOwner;
         private uint _indicatorOwnerGeneration;
+        /// <summary> プールから取り出され、まだ返却していないか。 </summary>
+        private bool _isInUse;
 
         /// <summary>
         ///     表示開始時の発射元へ一度だけ終了を通知し、取り消し通知の購読を解除する。
