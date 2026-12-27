@@ -6,6 +6,7 @@ using KillChord.Runtime.Domain.InGame.Enemy;
 using KillChord.Runtime.Domain.InGame.Mission.ClearCondition;
 using KillChord.Runtime.Domain.InGame.Stage;
 using KillChord.Runtime.InfraStructure.InGame.Enemy;
+using System;
 using System.Collections.Generic;
 
 namespace KillChord.Runtime.Composition.InGame.Enemy
@@ -70,7 +71,8 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
         }
 
         /// <summary>
-        ///     敵Waveに登場する敵定義を対象に、敵プールを事前生成します。
+        ///     敵Waveに登場する敵定義を対象に、敵プールと砲弾プールを事前生成します。
+        ///     <para> 敵は1回のWaveで出る最大数まで作り、Waveの開始時に生成が起きないようにします。 </para>
         /// </summary>
         /// <param name="enemyWaves"> 対象の敵Waveです。 </param>
         /// <param name="enemyDefinitionRepository"> 個別の敵定義のリポジトリです。 </param>
@@ -85,6 +87,7 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                 return;
             }
 
+            int artilleryCount = 0;
             IReadOnlyList<EnemyDefinitionId> enemyDefinitionIds = enemyWaves.GetAllEnemyDefinitionIds();
             for (int i = 0; i < enemyDefinitionIds.Count; i++)
             {
@@ -94,8 +97,21 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                     continue;
                 }
 
-                enemyPools.PrewarmEnemy(id, definition.DefaultPoolSize);
+                // プールの上限を超えた分は返却時に破棄されるため、上限までにとどめる。
+                int maxPoolSize = Math.Max(definition.DefaultPoolSize, definition.MaxPoolSize);
+                int prewarmCount = Math.Min(
+                    Math.Max(definition.DefaultPoolSize, enemyWaves.GetMaxSpawnCountPerWave(id)),
+                    maxPoolSize);
+                enemyPools.PrewarmEnemy(id, prewarmCount);
+
+                if (definition.EnemyType == EnemyType.Artillery)
+                {
+                    artilleryCount += prewarmCount;
+                }
             }
+
+            // 砲弾は砲兵が1発ずつ撃つ分を用意する。
+            enemyPools.PrewarmShells(artilleryCount);
         }
 
         /// <summary>

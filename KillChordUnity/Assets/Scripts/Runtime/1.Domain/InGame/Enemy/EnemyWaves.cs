@@ -82,6 +82,33 @@ namespace KillChord.Runtime.Domain.InGame.Enemy
             return ids;
         }
 
+        /// <summary>
+        ///     指定した敵が1回のWaveで出る最大数を取得します。
+        /// </summary>
+        /// <param name="enemyDefinitionId"> 調べる敵定義IDです。 </param>
+        /// <returns> 1回のWaveで出る最大数です。登場しない場合は0です。 </returns>
+        public int GetMaxSpawnCountPerWave(EnemyDefinitionId enemyDefinitionId)
+        {
+            int maxCount = 0;
+            for (int i = 0; i < _waves.Length; i++)
+            {
+                // 同じ敵が1つのWaveに複数の行で書かれることがあるため、合計してから比べる。
+                int waveCount = 0;
+                EnemyWaveDetail[] details = _waves[i].Details;
+                for (int j = 0; j < details.Length; j++)
+                {
+                    if (details[j].EnemyDefinitionId.Equals(enemyDefinitionId))
+                    {
+                        waveCount += details[j].EnemyAmount;
+                    }
+                }
+
+                maxCount = Math.Max(maxCount, waveCount);
+            }
+
+            return maxCount;
+        }
+
         private readonly EnemyWaveDefinition[] _waves;
         private readonly bool _loopFlg;
         private readonly int _loopStart;
