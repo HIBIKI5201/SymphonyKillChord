@@ -23,6 +23,25 @@ export function numberOption(options, key, fallback, minimum, maximum, integer =
   return value;
 }
 
+/**
+ * 期待値の指定（例: sections.mission.value.isFinished==true,sections.player.value.health>0）を条件の列に変える。
+ * パスは最後のスナップショットのJSONをたどる。右辺はJSONの値として読み、読めなければ文字列とする。
+ */
+export function parseExpectations(text) {
+  if (text === undefined) { return []; }
+  return text.split(',').map(part => {
+    const match = /^\s*([A-Za-z_]\w*(?:\.\w+)*)\s*(==|!=|>=|<=|>|<)\s*(.+?)\s*$/.exec(part);
+    if (!match) { throw new Error(`--expect must be PATH OP VALUE (OP: == != >= <= > <): ${part}`); }
+    const [, path, operator, raw] = match;
+    let expected;
+    try { expected = JSON.parse(raw); } catch { expected = raw; }
+    if (!['==', '!='].includes(operator) && typeof expected !== 'number') {
+      throw new Error(`--expect ${operator} requires a number: ${part}`);
+    }
+    return { path, operator, expected };
+  });
+}
+
 /** state の指定を、呼び出す専用コマンドの列に変える。--clear は付与より先に行う。 */
 export function stateRequests(options) {
   const requests = options.clear ? [['state_clear']] : [];

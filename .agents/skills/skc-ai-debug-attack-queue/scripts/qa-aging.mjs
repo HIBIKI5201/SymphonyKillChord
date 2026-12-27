@@ -33,8 +33,32 @@ export async function collectQaProvenance(root = process.cwd(), snapshot = null)
   };
 }
 
+/**
+ * 最後のスナップショットを期待値と比べる。値が取れなかった条件は、不一致と分けて Missing にする。
+ * 結果は条件の成否だけを表し、QAシートの合否（qaVerdict）は変えない。
+ */
+export function evaluateExpectations(expectations, snapshot) {
+  return expectations.map(expectation => {
+    const { path, operator, expected } = expectation;
+    const actual = path.split('.').reduce(
+      (value, key) => (value !== null && typeof value === 'object' && Object.hasOwn(value, key) ? value[key] : undefined),
+      snapshot);
+    if (actual === undefined || actual === null) { return { ...expectation, actual: null, result: 'Missing' }; }
+    const isComparable = typeof actual === 'number';
+    const isMet = {
+      '==': () => actual === expected,
+      '!=': () => actual !== expected,
+      '>=': () => isComparable && actual >= expected,
+      '<=': () => isComparable && actual <= expected,
+      '>': () => isComparable && actual > expected,
+      '<': () => isComparable && actual < expected,
+    }[operator]();
+    return { ...expectation, actual, result: isMet ? 'Met' : 'NotMet' };
+  });
+}
+
 /** 有限の観測と攻撃列の反復を行い、項目IDに結び付いた証跡を追記保存する。 */
-export async function runAging(call, { seconds, repeat, queue, qa, signal }, root = process.cwd()) {
+export async function runAging(call, { seconds, repeat, queue, qa, signal, expectations = [] }, root = process.cwd()) {
   const runId = randomUUID();
   const directory = join(root, '.ai-debug-qa/runs', runId);
   await mkdir(directory, { recursive: true });
@@ -45,7 +69,8 @@ export async function runAging(call, { seconds, repeat, queue, qa, signal }, roo
   const journal = join(directory, 'observations.jsonl');
   const provenance = await collectQaProvenance(root, null);
   const summary = { schemaVersion: 1, runId, qa, queue, seconds, repeat, environment: 'UnityEditor',
-    ...provenance, state: 'Running', qaVerdict: 'Unverified', completedQueues: 0, cleanupErrors: [] };
+    ...provenance, state: 'Running', qaVerdict: 'Unverified', completedQueues: 0, cleanupErrors: [],
+    expectations };
   let attackId, monitorOwned = false, monitor, snapshot;
   const start = performance.now();
   let observationStart = start;
@@ -133,6 +158,7 @@ export async function runAging(call, { seconds, repeat, queue, qa, signal }, roo
     summary.elapsedSeconds = (performance.now() - start) / 1000;
     summary.lastMonitor = monitor;
     summary.lastSnapshot = snapshot;
+    summary.expectations = evaluateExpectations(expectations, snapshot);
     try { await writeFile(join(directory, 'summary.json'), JSON.stringify(summary, null, 2), 'utf8'); }
     finally { await unlink(lockPath); }
   }

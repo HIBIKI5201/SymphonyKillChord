@@ -18,11 +18,12 @@ node .agents/skills/skc-ai-debug-attack-queue/scripts/ai-debug-qa.mjs snapshot
 node .agents/skills/skc-ai-debug-attack-queue/scripts/ai-debug-qa.mjs snapshot --no-ui
 node .agents/skills/skc-ai-debug-attack-queue/scripts/ai-debug-qa.mjs run --qa CBT:12-3 --seconds 900
 node .agents/skills/skc-ai-debug-attack-queue/scripts/ai-debug-qa.mjs run --qa CBT:4-3 --seconds 120 --repeat 2 --queue "purple:1,blue:1,cyan:1,green:1,yellow:1,orange:1"
+node .agents/skills/skc-ai-debug-attack-queue/scripts/ai-debug-qa.mjs run --qa CBT:12-3 --seconds 60 --expect "sections.player.available==true,sections.debugStates.value.usedInThisPlay==false"
 ```
 
 Snapshots include scene/frame/time, HP, rhythm history, targets, mission progress, loaded save data and active UI. Uninitialized sections are `available: false`. Current timing windows are not past input judgments. Start a monitor to capture actual attack judgments, weapon hits, skill IDs and damage events.
 
-`run` writes request.json, observations.jsonl and summary.json under `.ai-debug-qa/runs/<runId>/`. Every attack queue is primed. It stops on duration, repeat limit, mission end, Unity error, interruption or Ctrl+C. Without --queue it only observes; ordinary gameplay/input must be provided separately. The --qa value labels evidence; it is not an executable assertion. qaVerdict remains Unverified. Inspect the evidence and fill the original QA sheet separately.
+`run` writes request.json, observations.jsonl and summary.json under `.ai-debug-qa/runs/<runId>/`. Every attack queue is primed. It stops on duration, repeat limit, mission end, Unity error, interruption or Ctrl+C. Without --queue it only observes; ordinary gameplay/input must be provided separately. The --qa value labels evidence; it is not an executable assertion. `--expect` compares the last snapshot with conditions and records expected, actual and `Met` / `NotMet` / `Missing` in `summary.expectations`; any result other than `Met` exits nonzero. qaVerdict remains Unverified even when every condition is met. Inspect the evidence and fill the original QA sheet separately.
 
 `monitor-start --run-id <UUID> --seconds 900`, `monitor-status`, and `monitor-stop --run-id <UUID>` expose observation without the JS loop. Export evidence before starting another monitor, which resets bounded history. The monitor and attack queue each enforce deadlines even if JS disconnects.
 

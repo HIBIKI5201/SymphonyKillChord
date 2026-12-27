@@ -3,7 +3,24 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { collectQaProvenance, runAging } from '../../../.agents/skills/skc-ai-debug-attack-queue/scripts/qa-aging.mjs';
+import { collectQaProvenance, evaluateExpectations, runAging } from '../../../.agents/skills/skc-ai-debug-attack-queue/scripts/qa-aging.mjs';
+import { parseExpectations } from '../../../.agents/skills/skc-ai-debug-attack-queue/scripts/qa-options.mjs';
+
+test('expectations separate met, not met and missing values', () => {
+  const snapshot = { isPlaying: true, sections: { player: { available: true, value: { health: 80, name: 'Symphony' } }, mission: { available: false } } };
+  const conditions = parseExpectations(
+    'isPlaying==true, sections.player.value.health>=100,sections.player.value.name==Symphony,sections.mission.value.isFinished==true,sections.player.value.name>1');
+  assert.deepEqual(
+    evaluateExpectations(conditions, snapshot).map(({ actual, result }) => [actual, result]),
+    [[true, 'Met'], [80, 'NotMet'], ['Symphony', 'Met'], [null, 'Missing'], ['Symphony', 'NotMet']]);
+  assert.deepEqual(parseExpectations(undefined), []);
+});
+
+test('parseExpectations rejects malformed conditions', () => {
+  for (const text of ['health', '==1', 'health>=many', 'a==1,']) {
+    assert.throws(() => parseExpectations(text), /--expect/);
+  }
+});
 
 test('collectQaProvenance returns git metadata without absolute local paths', async () => {
   const repoRoot = process.cwd();
@@ -45,11 +62,14 @@ test('runAging writes provenance fields into summary.json', async () => {
     };
 
     const controller = new AbortController();
-    const result = await runAging(fakeCall, { seconds: 0, repeat: 1, queue: '', qa: 'CBT:1-1', signal: controller.signal }, tempRoot);
+    const result = await runAging(fakeCall, { seconds: 0, repeat: 1, queue: '', qa: 'CBT:1-1', signal: controller.signal,
+      expectations: parseExpectations('sections.scene.value.name==Stage_01,sections.mission.value.isFinished==true') }, tempRoot);
     assert.equal(stopCalled, true);
     const summary = JSON.parse(readFileSync(join(result.directory, 'summary.json'), 'utf8'));
     assert.equal(summary.evidenceKind, 'assisted-editor');
     assert.equal(summary.scene, 'Stage_01');
+    assert.equal(summary.qaVerdict, 'Unverified');
+    assert.deepEqual(summary.expectations.map(({ result: outcome }) => outcome), ['Met', 'Missing']);
     assert.equal('gitSha' in summary, true);
     assert.equal('isDirty' in summary, true);
     assert.equal('specRevision' in summary, true);
