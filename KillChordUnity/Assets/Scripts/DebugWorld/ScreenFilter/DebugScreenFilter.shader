@@ -6,6 +6,7 @@ Shader "Hidden/KillChord/DebugScreenFilter"
         _MainTex ("Texture", 2D) = "white" {}
         _Brightness ("Brightness", Float) = 1
         _Saturation ("Saturation", Float) = 1
+        _ScreenScaleOffset ("Screen Scale Offset", Vector) = (1, 1, 0, 0)
     }
 
     SubShader
@@ -22,7 +23,7 @@ Shader "Hidden/KillChord/DebugScreenFilter"
             #include "UnityCG.cginc"
 
             sampler2D _MainTex;
-            float4 _MainTex_ST;
+            float4 _ScreenScaleOffset;
             float _Brightness;
             float _Saturation;
 
@@ -30,7 +31,7 @@ Shader "Hidden/KillChord/DebugScreenFilter"
             {
                 v2f_img output;
                 output.pos = UnityObjectToClipPos(input.vertex);
-                output.uv = TRANSFORM_TEX(input.texcoord, _MainTex);
+                output.uv = input.texcoord * _ScreenScaleOffset.xy + _ScreenScaleOffset.zw;
                 return output;
             }
 
