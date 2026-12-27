@@ -1,6 +1,7 @@
 using KillChord.Runtime.Adaptor.InGame.Mission;
 using KillChord.Runtime.Adaptor.InGame.Music;
 using KillChord.Runtime.Adaptor.InGame.Skill;
+using KillChord.Runtime.Adaptor.InGame.StatusEffect;
 using KillChord.Runtime.Adaptor.InGame.Skill.Effect;
 using KillChord.Runtime.Adaptor.InGame.Target;
 using KillChord.Runtime.Application.InGame.Battle;
@@ -270,12 +271,16 @@ namespace KillChord.Runtime.Composition.InGame.Skill
             }
             _skillController.OnSkillVoiceRequested += playerModuleContainer.PlayerView.PlaySkillVoice;
             _boundPlayerView = playerModuleContainer.PlayerView;
-            // 連撃の適用を毎フレーム進めるループを接続する。
+            // 連撃の適用と状態効果の残り時間を毎フレーム進めるループを接続する。
             _skillHitController = new SkillHitController(_skillHitScheduler);
             SkillHitLoopView skillHitLoopView = FindAnyObjectByType<SkillHitLoopView>();
             if (skillHitLoopView != null)
             {
-                skillHitLoopView.Initialize(_skillHitController);
+                skillHitLoopView.Initialize(
+                    _skillHitController,
+                    new StatusEffectTickController(
+                        playerModuleContainer.PlayerEntity,
+                        targetSystemContainer.TargetEntityRegistry));
 
                 // ゲームプレイ開始通知を受けないと更新が回らないため、Directorへ登録する。
                 InGamePlayDirector inGamePlayDirector = FindAnyObjectByType<InGamePlayDirector>();
@@ -290,7 +295,7 @@ namespace KillChord.Runtime.Composition.InGame.Skill
             }
             else
             {
-                Debug.LogWarning($"[{nameof(SkillInitializer)}] {nameof(SkillHitLoopView)} が見つからないため、連撃が進行しません。", this);
+                Debug.LogWarning($"[{nameof(SkillInitializer)}] {nameof(SkillHitLoopView)} が見つからないため、連撃と状態効果の残り時間が進みません。", this);
             }
 
             _moduleContainer.SetSkillController(_skillController);
