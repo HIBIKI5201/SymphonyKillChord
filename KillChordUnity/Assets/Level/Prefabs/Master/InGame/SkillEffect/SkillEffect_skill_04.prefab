@@ -9932,7 +9932,7 @@ MonoBehaviour:
   - _partRoot: {fileID: 159972707400839504}
     _attachMode: 3
     _betweenRatio: 0.5
-    _positionOffset: {x: 0, y: 0, z: 0}
+    _positionOffset: {x: 0, y: -1, z: 0}
     _rotationOffset: {x: 0, y: 0, z: 0}
     _followsRotation: 0
     _presentations:
@@ -9952,7 +9952,7 @@ MonoBehaviour:
   - _partRoot: {fileID: 127693278618578196}
     _attachMode: 3
     _betweenRatio: 0.5
-    _positionOffset: {x: 0, y: 0, z: 0}
+    _positionOffset: {x: 0, y: -1.31, z: 0}
     _rotationOffset: {x: 0, y: 0, z: 0}
     _followsRotation: 0
     _presentations:
@@ -10133,7 +10133,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.InGame.Skill.Effect.Presentation.TracerSkillEffectPresentation
   _lineRenderer: {fileID: 160504372687398562}
   _muzzle: {fileID: 784163784381800049}
-  _targetHeightOffset: 1
+  _targetHeightOffset: 0
   _delaySeconds: 0.66
   _visibleSeconds: 0.05
   _penetrationDistance: 4
@@ -49798,6 +49798,7 @@ MonoBehaviour:
   _startRatio: 1
   _endRatio: 0
   _worldOffset: {x: 0, y: 1, z: 0}
+  _targetOffset: {x: 0, y: -1, z: 0}
   _delaySeconds: 0.71
   _durationSeconds: 0.34
   _ease: 3
@@ -54669,6 +54670,7 @@ MonoBehaviour:
   _startRatio: 1
   _endRatio: 0
   _worldOffset: {x: 0, y: 1, z: 0}
+  _targetOffset: {x: 0, y: -1, z: 0}
   _delaySeconds: 0.71
   _durationSeconds: 0.34
   _ease: 3

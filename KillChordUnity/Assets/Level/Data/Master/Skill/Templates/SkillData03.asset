@@ -83,7 +83,7 @@ MonoBehaviour:
   _skillTargetingType: 4
   _statusEffectReapplyPolicy: 4
   _skillNormalAttackDamagePolicy: 1
-  _animationKey: Skill_Right
+  _animationKey: Skill_Left
   _recoveryBeats: 0.25
   _justBonusBaseRate: 1
   _justBonusMaxRate: 2

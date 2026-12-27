@@ -31,6 +31,9 @@ namespace KillChord.Runtime.Application.InGame.SkillEffect
             _reapplyPolicy = reapplyPolicy;
         }
 
+        /// <summary> 付与する感染デバフの識別子。 </summary>
+        public static StatusEffectId InfectionEffectId => InfectionDebuff.EffectId;
+
         /// <inheritdoc/>
         public void Apply(IAttacker attacker, IDefender defender, in AttackResult attackResult)
         {

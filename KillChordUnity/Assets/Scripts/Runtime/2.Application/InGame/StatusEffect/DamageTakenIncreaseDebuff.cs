@@ -33,6 +33,9 @@ namespace KillChord.Runtime.Application.InGame.StatusEffect
             _increaseRate = increaseRate;
         }
 
+        /// <summary> 状態効果の識別子。 </summary>
+        public static StatusEffectId EffectId => EFFECT_ID;
+
         /// <summary>
         ///     最終ダメージに増加率を掛けて返す。
         /// </summary>
