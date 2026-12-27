@@ -46,7 +46,8 @@
 
 .stage-node__label {
     position: absolute;
-    top: -40px;
+    /* 下端を固定し、2行の名前は上へ伸ばす。ノードの円には重ねない。 */
+    bottom: 104px;
     left: 0;
     width: 100%;
     font-size: 30px;
@@ -157,7 +158,7 @@
 
 /* 選択中のステージ名は隣のステージ名と重ならないよう、通常位置より上へ離す。 */
 .stage-node.stage-node--focus-frame > .stage-node__label {
-    top: -90px;
+    bottom: 154px;
 }
 
 .stage-map-canvas {

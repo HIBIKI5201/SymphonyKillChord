@@ -51,7 +51,13 @@ namespace KillChord.Demo
                         ? GetOutGameBottom(screenId)
                         : _battleBottom;
             Vector2 position = _timerPanel.anchoredPosition;
-            position.x = _isSkillBuildActive ? _skillBuildLeft : _defaultLeft;
+            bool isSettingActive = !isResultActive && !isScenarioActive && isOutGameActive
+                && screenId == ScreenId.Setting;
+            position.x = _isSkillBuildActive
+                ? _skillBuildLeft
+                : isSettingActive
+                    ? _settingLeft
+                    : _defaultLeft;
             position.y = bottom;
             _timerPanel.anchoredPosition = position;
         }
@@ -194,11 +200,14 @@ namespace KillChord.Demo
         [SerializeField, Tooltip("改造画面でのタイマー下端座標です。")]
         private float _skillBuildBottom = 8f;
 
-        [SerializeField, Tooltip("改造画面以外のタイマー左端座標です。")]
+        [SerializeField, Tooltip("改造画面と設定画面以外のタイマー左端座標です。")]
         private float _defaultLeft = 24f;
 
         [SerializeField, Tooltip("改造画面の操作案内を避けるタイマー左端座標です。")]
         private float _skillBuildLeft = 320f;
+
+        [SerializeField, Tooltip("設定画面のボタンを避け、設定ウィンドウの右隣へ置くタイマー左端座標です。")]
+        private float _settingLeft = 596f;
 
         [SerializeField, Tooltip("設定画面でのタイマー下端座標です。")]
         private float _settingBottom = 160f;

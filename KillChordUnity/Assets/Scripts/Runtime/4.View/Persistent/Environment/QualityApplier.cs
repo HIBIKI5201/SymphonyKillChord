@@ -38,11 +38,12 @@ namespace KillChord.Runtime.View.Persistent.Environment
         }
 
         /// <summary>
-        ///     画質プリセットを適用する。
+        ///     画質プリセットを適用する。垂直同期の設定も画質ごとの値に戻るため、続けて目標FPSを適用する。
         /// </summary>
         public void Apply(int qualityLevelIndex)
         {
             QualitySettings.SetQualityLevel(qualityLevelIndex, true);
+            FrameRateLimiter.Apply();
         }
 
         /// <summary>
