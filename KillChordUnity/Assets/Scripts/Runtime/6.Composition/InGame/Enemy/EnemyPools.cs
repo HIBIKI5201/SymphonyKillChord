@@ -107,13 +107,43 @@ namespace KillChord.Runtime.Composition.InGame.Enemy
                 EnemyLifeCycle instance = GetEnemy(enemyDefinitionId);
                 warmedInstances[i] = instance;
 
-                RenderForShaderWarmup(instance);
+                // 同じ敵定義の敵は同じシェーダーを使うため、描画は最初の1体だけでよい。
+                if (i == 0)
+                {
+                    RenderForShaderWarmup(instance);
+                }
+
                 instance.gameObject.SetActive(false);
             }
 
             for (int i = 0; i < count; i++)
             {
                 ReleaseEnemy(enemyDefinitionId, warmedInstances[i]);
+            }
+        }
+
+        /// <summary>
+        ///     砲弾のObject Poolを事前にウォームアップします。上限を超える数は上限までにします。
+        /// </summary>
+        /// <param name="count"> 事前生成する数です。 </param>
+        public void PrewarmShells(int count)
+        {
+            int prewarmCount = Mathf.Min(count, _maxShellPoolSize);
+            if (prewarmCount <= 0)
+            {
+                return;
+            }
+
+            ShellLifeCycle[] warmedShells = new ShellLifeCycle[prewarmCount];
+            for (int i = 0; i < prewarmCount; i++)
+            {
+                warmedShells[i] = _shellPool.Get();
+                warmedShells[i].gameObject.SetActive(false);
+            }
+
+            for (int i = 0; i < prewarmCount; i++)
+            {
+                ReleaseShell(warmedShells[i]);
             }
         }
 
