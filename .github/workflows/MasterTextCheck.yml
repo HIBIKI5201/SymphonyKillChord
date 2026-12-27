@@ -1,0 +1,30 @@
+name: "[CI/CD] Master Text Check"
+
+# マスターデータの日本語の文に英訳が登録されているかを調べ、抜けているものを PR の警告として出す。
+# 日本語の文を書き換えると英訳との結び付きが切れるため、文を直した PR でも動かす。
+on:
+  pull_request:
+    paths:
+      - 'KillChordUnity/Assets/Level/Data/**/*.asset'
+      - 'KillChordUnity/Assets/Localization/Tables/MasterText*'
+      - 'KillChordConductor/Tools/localization/**'
+      - '.github/workflows/MasterTextCheck.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install PyYAML
+        run: python -m pip install pyyaml==6.0.2
+      - name: Test the checker
+        run: python -m unittest discover -s KillChordConductor/Tools/localization -p 'test_*.py'
+      - name: Check English translations of master data
+        run: python KillChordConductor/Tools/localization/check_master_text.py
