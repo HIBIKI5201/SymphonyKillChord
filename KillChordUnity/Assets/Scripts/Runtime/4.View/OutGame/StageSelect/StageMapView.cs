@@ -339,6 +339,10 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
         private const string FOCUS_FRAME_USS_CLASS = "stage-node-focus-frame";
         /// <summary> 牙フレームを表示しているノードのUSSクラス名。 </summary>
         private const string FOCUS_FRAME_NODE_USS_CLASS = "stage-node--focus-frame";
+        /// <summary> 日本語のステージ名で、題名が始まる文字。 </summary>
+        private const char JAPANESE_TITLE_OPENING = '「';
+        /// <summary> 英語のステージ名で、題名が始まる文字。 </summary>
+        private const char ENGLISH_TITLE_OPENING = '"';
         /// <summary> フレーム要素名。 </summary>
         private const string FOCUS_FRAME_NAME = "StageNodeFocusFrame";
         /// <summary> 作戦マップScrollView要素名。 </summary>
@@ -646,7 +650,7 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
                 {
                     pickingMode = PickingMode.Ignore,
                 };
-                _stageNameTexts.Add(new LocalizedMasterText(node.StageName, text => label.text = text));
+                _stageNameTexts.Add(new LocalizedMasterText(node.StageName, text => label.text = BreakBeforeTitle(text)));
                 label.AddToClassList(NODE_LABEL_USS_CLASS);
                 nodeElement.Add(label);
 
@@ -680,6 +684,26 @@ namespace KillChord.Runtime.View.OutGame.StageSelect
             }
 
             return nodeElementMap;
+        }
+
+        /// <summary>
+        ///     ステージ名を、番号と題名の間で改行する。1行のままでは、隣のノードの名前と重なるため。
+        /// </summary>
+        /// <param name="stageName"> 表示言語のステージ名。 </param>
+        /// <returns> 改行を入れたステージ名。題名の区切りが無い場合は元の文字列。 </returns>
+        private static string BreakBeforeTitle(string stageName)
+        {
+            if (string.IsNullOrEmpty(stageName)) { return stageName; }
+
+            int titleIndex = stageName.IndexOf(JAPANESE_TITLE_OPENING);
+            if (titleIndex < 0)
+            {
+                titleIndex = stageName.IndexOf(ENGLISH_TITLE_OPENING);
+            }
+
+            return titleIndex <= 0
+                ? stageName
+                : $"{stageName[..titleIndex].TrimEnd()}\n{stageName[titleIndex..]}";
         }
 
         /// <summary>

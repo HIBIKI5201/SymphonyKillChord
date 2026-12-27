@@ -77,4 +77,6 @@ buttonはButton.onClickの発行。completionVerifiedとinputDeviceVerifiedはfa
 
 runは標準出力にJSON、診断を標準エラーへ出す。通信/API拒否・観測失敗・キャンセル・後始末失敗では非ゼロ終了。終了コード0もQA合格ではない。summary.jsonのqaVerdictは常にUnverified。
 
+`run --expect "パス==値,パス>=数値"` は、最後のスナップショットの値を条件と比べ、summary.jsonの`expectations`に期待・実際・結果（Met、NotMet、値が取れなければMissing）を残す。Met以外が1つでもあれば非ゼロ終了。条件の成否だけを表し、QAシートの合否は人が決める。
+
 リズムの時間制御はEditor内で行う。Nodeの待機は観測頻度だけに使用する。
