@@ -5,7 +5,7 @@ using System;
 namespace KillChord.Runtime.Adaptor.InGame.Player
 {
     /// <summary>
-    ///     プレイヤーのHPをHUDに反映するPresenter。
+    ///     プレイヤーのHPとバリアをHUDに反映するPresenter。
     /// </summary>
     public class PlayerHealthHudPresenter : IHealthHudPresenter
     {
@@ -17,10 +17,10 @@ namespace KillChord.Runtime.Adaptor.InGame.Player
             if (entity == null) throw new ArgumentNullException(nameof(entity), "プレイヤーEntityがNULL。");
             if (healthHudViewModel == null) throw new ArgumentNullException(nameof(healthHudViewModel), "プレイヤーHPのViewModelがNULL。");
             _entity = entity;
+            _barrierHolder = entity as IBarrierHolder;
             _healthHudViewModel = healthHudViewModel;
 
-            _entity.OnHealthChanged += UpdateHealthHud;
-            _isActive = true;
+            Activate();
         }
 
         /// <summary>
@@ -30,7 +30,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Player
         public event Action OnDamaged;
 
         /// <summary>
-        ///     HP 変化イベントの購読を解除する。
+        ///     HP とバリアの変化イベントの購読を解除する。
         /// </summary>
         public void Dispose()
         {
@@ -45,6 +45,12 @@ namespace KillChord.Runtime.Adaptor.InGame.Player
         {
             if (_isActive) return;
             _entity.OnHealthChanged += UpdateHealthHud;
+            if (_barrierHolder != null)
+            {
+                _barrierHolder.OnBarrierChanged += HandleBarrierChanged;
+                HandleBarrierChanged(_barrierHolder.CurrentBarrier);
+            }
+
             _isActive = true;
         }
 
@@ -55,6 +61,11 @@ namespace KillChord.Runtime.Adaptor.InGame.Player
         {
             if (!_isActive) return;
             _entity.OnHealthChanged -= UpdateHealthHud;
+            if (_barrierHolder != null)
+            {
+                _barrierHolder.OnBarrierChanged -= HandleBarrierChanged;
+            }
+
             _isActive = false;
         }
 
@@ -77,7 +88,17 @@ namespace KillChord.Runtime.Adaptor.InGame.Player
         }
 
         private IDefender _entity;
+        private IBarrierHolder _barrierHolder;
         private IHealthHudViewModel _healthHudViewModel;
         private bool _isActive;
+
+        /// <summary>
+        ///     バリア量の変化をHUDへ反映する。
+        /// </summary>
+        /// <param name="barrier"> 変化後のバリア量。 </param>
+        private void HandleBarrierChanged(float barrier)
+        {
+            _healthHudViewModel.UpdateBarrier(barrier);
+        }
     }
 }

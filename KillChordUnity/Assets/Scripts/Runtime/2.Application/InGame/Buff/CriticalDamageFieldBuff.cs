@@ -59,6 +59,9 @@ namespace KillChord.Runtime.Application.InGame.Buff
             _criticalChanceBonus = criticalChanceBonus;
         }
 
+        /// <summary> 状態効果の識別子。 </summary>
+        public static StatusEffectId EffectId => EFFECT_ID;
+
         /// <summary>
         ///     防御者が効果範囲内にいる場合、会心ダメージ倍率を上書きする。
         /// </summary>

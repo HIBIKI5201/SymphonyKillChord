@@ -4060,6 +4060,7 @@ GameObject:
   - component: {fileID: 438459095}
   - component: {fileID: 438459098}
   - component: {fileID: 438459099}
+  - component: {fileID: 438459100}
   m_Layer: 0
   m_Name: IngameComposition
   m_TagString: Untagged
@@ -4234,6 +4235,79 @@ MonoBehaviour:
   m_EditorClassIdentifier: KillChord.Composition::KillChord.Runtime.Composition.InGame.Skill.Effect.SkillEffectInitializer
   _skillEffectSpawner: {fileID: 664140147}
   _fallbackEquippedSkills: []
+--- !u!114 &438459100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 438459088}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21b4a9f1a016b49f3959b761e69290ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KillChord.Composition::KillChord.Runtime.Composition.InGame.Skill.StatusVisual.StatusVisualInitializer
+  _spawner: {fileID: 438459192}
+  _loopView: {fileID: 438459193}
+--- !u!1 &438459190
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 438459191}
+  - component: {fileID: 438459192}
+  - component: {fileID: 438459193}
+  m_Layer: 0
+  m_Name: StatusVisualSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &438459191
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 438459190}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2100000001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &438459192
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 438459190}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53d601505ded8607e2a9240acf7ee5d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.InGame.Skill.StatusVisual.StatusVisualSpawner
+  _catalog: {fileID: 11400000, guid: 034961906f53f09371c66483a5a30fd8, type: 2}
+  _effectLayer: 9
+--- !u!114 &438459193
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 438459190}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63710663716637c0363d2513052ea690, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KillChord.View::KillChord.Runtime.View.InGame.Skill.StatusVisual.StatusVisualLoopView
 --- !u!1 &438738242
 GameObject:
   m_ObjectHideFlags: 0
@@ -15727,6 +15801,7 @@ Transform:
   - {fileID: 2200000001}
   - {fileID: 1776231712}
   - {fileID: 664140146}
+  - {fileID: 438459191}
   - {fileID: 1515403293}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

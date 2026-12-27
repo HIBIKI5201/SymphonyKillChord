@@ -56,6 +56,9 @@ namespace KillChord.Runtime.Domain.InGame.Character
         /// <summary> 回避成功時に発火するイベント。 </summary>
         public event Action<Damage> OnDamageAvoided;
 
+        /// <inheritdoc />
+        public event Action<float> OnBarrierChanged;
+
         /// <summary> キャラクター名を取得する。 </summary>
         public CharacterName Name => _name;
 
@@ -223,7 +226,7 @@ namespace KillChord.Runtime.Domain.InGame.Character
             _health.ChangeHealth(new Health(_health.MaxHealth.Value));
 
             _statusEffectSystem.Clear();
-            _barrierEntity.Clear();
+            ClearBarrier();
 
             _isDeadNotified = false;
             _isInvincible = false;
@@ -233,21 +236,28 @@ namespace KillChord.Runtime.Domain.InGame.Character
         public void AddBarrier(float amount)
         {
             // バリアの上限は最大HPと同じ量にする。
+            float previousBarrier = CurrentBarrier;
             _barrierEntity.Add(amount, _health.MaxHealth.Value);
+            NotifyBarrierChanged(previousBarrier);
         }
 
         /// <inheritdoc />
         public Damage AbsorbBarrier(Damage damage, out Damage absorbedDamage)
         {
-            return _barrierEntity.Absorb(
+            float previousBarrier = CurrentBarrier;
+            Damage remainingDamage = _barrierEntity.Absorb(
                 damage,
                 out absorbedDamage);
+            NotifyBarrierChanged(previousBarrier);
+            return remainingDamage;
         }
 
         /// <inheritdoc />
         public void ClearBarrier()
         {
+            float previousBarrier = CurrentBarrier;
             _barrierEntity.Clear();
+            NotifyBarrierChanged(previousBarrier);
         }
 
         private readonly BarrierEntity _barrierEntity = new();
@@ -260,5 +270,19 @@ namespace KillChord.Runtime.Domain.InGame.Character
         private Damage _baseDamage;
         private IStatusEffectSystem _statusEffectSystem;
         private CriticalChance _criticalChance;
+
+        /// <summary>
+        ///     バリア量が前の値から変わっていれば通知する。
+        /// </summary>
+        /// <param name="previousBarrier"> 変化前のバリア量。 </param>
+        private void NotifyBarrierChanged(float previousBarrier)
+        {
+            if (previousBarrier == CurrentBarrier)
+            {
+                return;
+            }
+
+            OnBarrierChanged?.Invoke(CurrentBarrier);
+        }
     }
 }

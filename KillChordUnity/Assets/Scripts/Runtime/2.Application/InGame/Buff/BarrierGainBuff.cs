@@ -50,6 +50,9 @@ namespace KillChord.Runtime.Application.InGame.Buff
             _barrierCap = barrierCap;
         }
 
+        /// <summary> 状態効果の識別子。 </summary>
+        public static StatusEffectId EffectId => EFFECT_ID;
+
         /// <summary>
         ///     所有者が与えたダメージに応じてバリアを獲得する。
         ///     攻撃者が所有者でない場合は何もしない。
