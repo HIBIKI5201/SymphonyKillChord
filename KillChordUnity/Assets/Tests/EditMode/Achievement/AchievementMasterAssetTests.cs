@@ -22,7 +22,7 @@ namespace KillChord.Tests.EditMode.Achievement
             Assert.That(master, Is.Not.Null);
 
             IReadOnlyList<AchievementDefinition> definitions = master.CreateDefinitions();
-            Assert.That(definitions, Has.Count.EqualTo(15));
+            Assert.That(definitions.Count, Is.EqualTo(15));
             Assert.That(definitions.Select(definition => definition.Id.Value), Is.Unique);
             Assert.That(
                 definitions.Where(definition => definition.ConditionKind == AchievementConditionKind.StageClear),

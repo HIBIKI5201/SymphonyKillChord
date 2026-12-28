@@ -41,7 +41,7 @@
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="AchievementWrapper" class="home-button-wrapper home-achievement-card btn-scale-feedback">
-                <ui:VisualElement name="AchievementPanel" class="home-button-panel"/>
+                <ui:VisualElement name="AchievementPanel" class="home-button-panel" style="right: 3px;"/>
                 <ui:Button name="Achievement" class="button home-achievement-card home-achievement-button ui-se-window">
                     <ui:Label name="AchievementNameLabel" text="実績" picking-mode="Ignore" class="home-achievement-label"/>
                     <ui:Label name="AchievementCountLabel" text="0 / 0" picking-mode="Ignore" class="home-achievement-label"/>
