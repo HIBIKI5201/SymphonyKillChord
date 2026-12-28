@@ -5,6 +5,7 @@
     "com.cysharp.unitask": "2.5.11",
     "com.cysharp.zstring": "2.6.0",
     "com.github-glitchenzo.nugetforunity": "https://github.com/GlitchEnzo/NuGetForUnity.git?path=/src/NuGetForUnity#c2af83c9d4f8cdaada9d4a0e94de2f195d8e1d01",
+    "com.hecomi.ulipsync": "https://github.com/hecomi/uLipSync.git#ece3272762f2148dd8d3e658ec04fcbd79d4d97e",
     "com.rlabrecque.steamworks.net": "https://github.com/rlabrecque/Steamworks.NET.git?path=/com.rlabrecque.steamworks.net#2025.165.0",
     "com.ruccho.bitonicpixelsorter": "https://github.com/ruccho/BitonicPixelSorter.git?path=/Packages/com.ruccho.bitonicpixelsorter#922f50ed0aabceda9f3f8a8ebcfbb960d1a5117a",
     "com.unity.2d.sprite": "1.0.0",

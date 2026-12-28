@@ -79,6 +79,12 @@
 			"text": "https://github.com/unity3d-jp/UnityChanSpringBone"
 		},
 		{
+			"name": "uLipSync",
+			"holder": "Copyright (c) 2021 hecomi",
+			"license": "MIT License",
+			"text": "https://github.com/hecomi/uLipSync"
+		},
+		{
 			"name": "Steamworks.NET",
 			"holder": "Copyright (c) 2013-2022 Riley Labrecque",
 			"license": "MIT License",

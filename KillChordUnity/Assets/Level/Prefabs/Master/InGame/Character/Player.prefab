@@ -5804,6 +5804,9 @@ MonoBehaviour:
   _animator: {fileID: 8446418960943113669}
   _reserveBlendSeconds: 0.1
   _locomotionBlendSeconds: 0.15
+  _lipSyncVoiceSource: {fileID: 795784838904872616}
+  _lipSyncConfig: {fileID: 11400000, guid: af5a4e8bb3094078be1901d1cd3b721d, type: 2}
+  _lipSyncCloseSeconds: 0.1
 --- !u!114 &703303106090174236
 MonoBehaviour:
   m_ObjectHideFlags: 0
