@@ -78,6 +78,14 @@ namespace KillChord.Runtime.Adaptor.OutGame.Screen
         }
 
         /// <summary>
+        ///     実績画面を表示します。
+        /// </summary>
+        public void ShowAchievement()
+        {
+            _showScreenUseCase.Execute(new ShowScreenCommand(ScreenId.Achievement));
+        }
+
+        /// <summary>
         ///     設定画面を表示します。
         /// </summary>
         public void ShowSetting()

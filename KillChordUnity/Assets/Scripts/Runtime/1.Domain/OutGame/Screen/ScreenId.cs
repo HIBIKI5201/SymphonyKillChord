@@ -23,5 +23,7 @@ namespace KillChord.Runtime.Domain.OutGame.Screen
         Menu,
         /// <summary> クレジット画面。 </summary>
         Credit,
+        /// <summary> 実績画面。 </summary>
+        Achievement,
     }
 }

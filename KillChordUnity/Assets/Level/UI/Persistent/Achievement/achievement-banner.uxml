@@ -1,0 +1,9 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xmlns:screen="KillChord.Runtime.View.OutGame.Screen" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/Level/UI/Persistent/Achievement/achievement-banner.uss?fileID=7433441132597879392&amp;guid=84c5e7ebebf444499fd41d5f29e09c86&amp;type=3#achievement-banner"/>
+    <ui:VisualElement name="AchievementBannerRoot" picking-mode="Ignore" class="achievement-banner-root">
+        <ui:VisualElement name="AchievementBanner" picking-mode="Ignore" class="achievement-banner">
+            <ui:Label name="AchievementBannerHeading" text="実績を解除しました" picking-mode="Ignore" class="achievement-banner-heading"/>
+            <ui:Label name="AchievementBannerName" text="最初の調律" picking-mode="Ignore" class="achievement-banner-name"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

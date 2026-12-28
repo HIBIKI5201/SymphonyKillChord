@@ -1,0 +1,180 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 618873f6ffcd47afbf470a444c1fb2d8, type: 3}
+  m_Name: AchievementMasterAsset
+  m_EditorClassIdentifier: KillChord.Structure::KillChord.Runtime.InfraStructure.Persistent.Achievement.AchievementMasterAsset
+  _entries:
+  - _achievementId: ACH_TUTORIAL
+    _category: 0
+    _displayName: "\u6700\u521D\u306E\u8ABF\u5F8B"
+    _conditionText: "\u30C1\u30E5\u30FC\u30C8\u30EA\u30A2\u30EB\u3092\u30AF\u30EA\u30A2\u3059\u308B"
+    _conditionKind: 0
+    _stageId:
+      _id: stage_Tutorial
+      _hashId: -851627015
+    _targetCount: 1
+    _isIncremental: 0
+    _isHidden: 0
+  - _achievementId: ACH_STAGE_03
+    _category: 0
+    _displayName: "\u7B2C\u4E00\u697D\u7AE0"
+    _conditionText: "\u30B9\u30C6\u30FC\u30B803\u3092\u30AF\u30EA\u30A2\u3059\u308B"
+    _conditionKind: 0
+    _stageId:
+      _id: stage_03
+      _hashId: -1875319344
+    _targetCount: 1
+    _isIncremental: 0
+    _isHidden: 0
+  - _achievementId: ACH_STAGE_06
+    _category: 0
+    _displayName: "\u8EE2\u8ABF\u306E\u5146\u3057"
+    _conditionText: "\u30B9\u30C6\u30FC\u30B806\u3092\u30AF\u30EA\u30A2\u3059\u308B"
+    _conditionKind: 0
+    _stageId:
+      _id: stage_06
+      _hashId: -531492513
+    _targetCount: 1
+    _isIncremental: 0
+    _isHidden: 0
+  - _achievementId: ACH_STAGE_09
+    _category: 0
+    _displayName: "\u7D42\u697D\u7AE0\u3078"
+    _conditionText: "\u30B9\u30C6\u30FC\u30B809\u3092\u30AF\u30EA\u30A2\u3059\u308B"
+    _conditionKind: 0
+    _stageId:
+      _id: stage_09
+      _hashId: 1894583502
+    _targetCount: 1
+    _isIncremental: 0
+    _isHidden: 0
+  - _achievementId: ACH_BOSS_CLEAR
+    _category: 0
+    _displayName: "\u4E0D\u5354\u548C\u97F3\u306E\u679C\u3066"
+    _conditionText: "\u30DC\u30B9\u3092\u6483\u7834\u3059\u308B"
+    _conditionKind: 0
+    _stageId:
+      _id: stage_Boss
+      _hashId: 2031084639
+    _targetCount: 1
+    _isIncremental: 0
+    _isHidden: 1
+  - _achievementId: ACH_FIRST_S
+    _category: 1
+    _displayName: "\u5B8C\u74A7\u306A\u6F14\u594F"
+    _conditionText: "\u30D0\u30C8\u30EB\u30B9\u30C6\u30FC\u30B8\u3067\u521D\u3081\u3066S\u30E9\u30F3\u30AF\u3092\u7372\u5F97\u3059\u308B"
+    _conditionKind: 1
+    _stageId:
+      _id: 
+      _hashId: 0
+    _targetCount: 1
+    _isIncremental: 0
+    _isHidden: 0
+  - _achievementId: ACH_S_COUNT_5
+    _category: 1
+    _displayName: "\u6307\u63EE\u8005\u306E\u4FE1\u983C"
+    _conditionText: "\u30D0\u30C8\u30EB\u30B9\u30C6\u30FC\u30B8\u3067S\u30E9\u30F3\u30AF\u3092\u5408\u8A085\u3064\u7372\u5F97\u3059\u308B"
+    _conditionKind: 1
+    _stageId:
+      _id: 
+      _hashId: 0
+    _targetCount: 5
+    _isIncremental: 1
+    _isHidden: 0
+  - _achievementId: ACH_NO_DAMAGE
+    _category: 1
+    _displayName: "\u7121\u50B7\u306E\u72EC\u594F"
+    _conditionText: "\u4EFB\u610F\u306E\u30D0\u30C8\u30EB\u30B9\u30C6\u30FC\u30B8\u3092\u30CE\u30FC\u30C0\u30E1\u30FC\u30B8\u3067\u30AF\u30EA\u30A2\u3059\u308B"
+    _conditionKind: 4
+    _stageId:
+      _id: 
+      _hashId: 0
+    _targetCount: 1
+    _isIncremental: 0
+    _isHidden: 0
+  - _achievementId: ACH_COMBO_20
+    _category: 2
+    _displayName: "\u97FF\u304D\u5408\u3046\u9F13\u52D5"
+    _conditionText: "1\u30B9\u30C6\u30FC\u30B8\u5185\u306720\u30B3\u30F3\u30DC\u3092\u9054\u6210\u3059\u308B"
+    _conditionKind: 5
+    _stageId:
+      _id: 
+      _hashId: 0
+    _targetCount: 20
+    _isIncremental: 0
+    _isHidden: 0
+  - _achievementId: ACH_JUST_DODGE_1
+    _category: 2
+    _displayName: "\u62CD\u306E\u72ED\u9593"
+    _conditionText: "\u521D\u3081\u3066\u30B8\u30E3\u30B9\u30C8\u56DE\u907F\u3092\u6210\u529F\u3055\u305B\u308B"
+    _conditionKind: 6
+    _stageId:
+      _id: 
+      _hashId: 0
+    _targetCount: 1
+    _isIncremental: 0
+    _isHidden: 0
+  - _achievementId: ACH_JUST_DODGE_50
+    _category: 2
+    _displayName: "\u898B\u5207\u308A\u306E\u30EF\u30EB\u30C4"
+    _conditionText: "\u30B8\u30E3\u30B9\u30C8\u56DE\u907F\u3092\u7D2F\u8A0850\u56DE\u6210\u529F\u3055\u305B\u308B"
+    _conditionKind: 6
+    _stageId:
+      _id: 
+      _hashId: 0
+    _targetCount: 50
+    _isIncremental: 1
+    _isHidden: 0
+  - _achievementId: ACH_KILL_300
+    _category: 2
+    _displayName: "\u6226\u5834\u306E\u93AE\u9B42\u6B4C"
+    _conditionText: "\u6575\u3092\u7D2F\u8A08300\u4F53\u6483\u7834\u3059\u308B"
+    _conditionKind: 7
+    _stageId:
+      _id: 
+      _hashId: 0
+    _targetCount: 300
+    _isIncremental: 1
+    _isHidden: 0
+  - _achievementId: ACH_FIRST_SKILL
+    _category: 3
+    _displayName: "\u899A\u9192\u3059\u308B\u548C\u97F3"
+    _conditionText: "\u521D\u3081\u3066\u30AD\u30EB\u30B3\u30FC\u30C9\u3092\u767A\u52D5\u3059\u308B"
+    _conditionKind: 8
+    _stageId:
+      _id: 
+      _hashId: 0
+    _targetCount: 1
+    _isIncremental: 0
+    _isHidden: 0
+  - _achievementId: ACH_SKILL_LV_MAX
+    _category: 3
+    _displayName: "\u6975\u9650\u306E\u5171\u9CF4"
+    _conditionText: "\u3044\u305A\u308C\u304B\u306E\u30AD\u30EB\u30B3\u30FC\u30C9\u3092\u6700\u5927\u30EC\u30D9\u30EB\uFF08Lv10\uFF09\u307E\u3067\u5F37\u5316\u3059\u308B"
+    _conditionKind: 2
+    _stageId:
+      _id: 
+      _hashId: 0
+    _targetCount: 10
+    _isIncremental: 0
+    _isHidden: 0
+  - _achievementId: ACH_TREE_NODES_10
+    _category: 3
+    _displayName: "\u6A39\u3092\u767B\u308B\u8005"
+    _conditionText: "\u7814\u7A76\u753B\u9762\u306E\u30B9\u30AD\u30EB\u30C4\u30EA\u30FC\u3067\u30CE\u30FC\u30C9\u309210\u500B\u89E3\u653E\u3059\u308B"
+    _conditionKind: 3
+    _stageId:
+      _id: 
+      _hashId: 0
+    _targetCount: 10
+    _isIncremental: 1
+    _isHidden: 0

@@ -892,6 +892,46 @@ MonoBehaviour:
     m_Localized: "Critical!"
     m_Metadata:
       m_Items: []
+  - m_Id: 2267000001
+    m_Localized: "Achievements"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2267000002
+    m_Localized: "All"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2267000003
+    m_Localized: "Story"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2267000004
+    m_Localized: "Rank"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2267000005
+    m_Localized: "Rhythm & Technique"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2267000006
+    m_Localized: "Kill Chord & Research"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2267000007
+    m_Localized: "Achievement Unlocked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2267000008
+    m_Localized: "???"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2267000009
+    m_Localized: "Hidden condition"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2267000010
+    m_Localized: "Unlocked"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

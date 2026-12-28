@@ -13,15 +13,24 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
     /// </summary>
     public sealed class ScreenViewRegistry : IScreenViewRegistry, IDisposable
     {
-        /// <summary> Registry を初期化します。 </summary>
+        /// <summary>
+        ///     Registry を初期化します。
+        /// </summary>
+        /// <param name="homeScreenView"> ホーム画面です。 </param>
+        /// <param name="stageSelectScreenView"> 作戦画面です。 </param>
+        /// <param name="skillTreeScreenView"> 研究画面です。 </param>
+        /// <param name="skillBuildScreenView"> 改造画面です。 </param>
+        /// <param name="settingScreenView"> 設定画面です。 </param>
+        /// <param name="achievementScreenView"> 実績画面です。実績を使えない場合はnullです。 </param>
         public ScreenViewRegistry(
             ScreenViewBase homeScreenView,
             ScreenViewBase stageSelectScreenView,
             ScreenViewBase skillTreeScreenView,
             ScreenViewBase skillBuildScreenView,
-            ScreenViewBase settingScreenView)
+            ScreenViewBase settingScreenView,
+            ScreenViewBase achievementScreenView)
         {
-            _views = new Dictionary<ScreenId, ScreenViewBase>
+            Dictionary<ScreenId, ScreenViewBase> views = new()
             {
                 { ScreenId.Home, homeScreenView },
                 { ScreenId.StageSelect, stageSelectScreenView },
@@ -29,6 +38,13 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
                 { ScreenId.SkillBuild, skillBuildScreenView },
                 { ScreenId.Setting, settingScreenView },
             };
+
+            if (achievementScreenView != null)
+            {
+                views.Add(ScreenId.Achievement, achievementScreenView);
+            }
+
+            _views = views;
         }
 
         /// <summary>

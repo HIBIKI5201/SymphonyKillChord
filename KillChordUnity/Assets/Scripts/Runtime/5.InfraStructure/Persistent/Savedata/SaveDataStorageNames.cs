@@ -1,3 +1,4 @@
+using KillChord.Runtime.InfraStructure.Persistent.Achievement;
 using System;
 
 namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
@@ -15,7 +16,12 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
         /// <returns> 拡張子の無いファイル名。 </returns>
         public static string GetFileName(Type dataType)
         {
-            return dataType == typeof(SaveDataContent) ? SAVE_DATA_FILE_NAME : dataType.Name;
+            if (dataType == typeof(SaveDataContent))
+            {
+                return SAVE_DATA_FILE_NAME;
+            }
+
+            return dataType == typeof(AchievementSaveDataContent) ? ACHIEVEMENT_FILE_NAME : dataType.Name;
         }
 
         /// <summary>
@@ -29,6 +35,7 @@ namespace KillChord.Runtime.InfraStructure.Persistent.Savedata
         }
 
         private const string SAVE_DATA_FILE_NAME = "SaveData";
+        private const string ACHIEVEMENT_FILE_NAME = "AchievementSaveData";
         private const string SAVE_DATA_LEGACY_KEY = "KillChord.Runtime.Domain.Persistent.Savedata.SaveData";
     }
 }

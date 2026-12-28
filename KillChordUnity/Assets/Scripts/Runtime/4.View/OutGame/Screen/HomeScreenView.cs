@@ -1,3 +1,4 @@
+using KillChord.Runtime.View.OutGame.Achievement;
 using KillChord.Runtime.View.OutGame.Common;
 using KillChord.Runtime.View.OutGame.Navigation;
 using KillChord.Runtime.View.Persistent.Localization;
@@ -48,7 +49,17 @@ namespace KillChord.Runtime.View.OutGame.Screen
                 ?? throw new System.InvalidOperationException(
                     $"{CHARACTER_IMAGE_NAME} が見つかりません。");
 
-            // ポイント名のローカライズを登録する。
+            _achievementButton = RootElement.Q<Button>(ACHIEVEMENT_BUTTON_NAME)
+                ?? throw new System.InvalidOperationException(
+                    $"{ACHIEVEMENT_BUTTON_NAME} が見つかりません。");
+
+            _achievementCountLabel = RootElement.Q<Label>(ACHIEVEMENT_COUNT_LABEL_NAME)
+                ?? throw new System.InvalidOperationException(
+                    $"{ACHIEVEMENT_COUNT_LABEL_NAME} が見つかりません。");
+            _achievementButton.Insert(0, new TrophyIconElement());
+
+            // ポイント名と実績ボタンのローカライズを登録する。
+            Label achievementName = RootElement.Q<Label>("AchievementNameLabel");
             Label rebuildPointsName = RootElement.Q<Label>("RebuildPointsNameLabel");
             Label unlockPointsName = RootElement.Q<Label>("UnlockPointsNameLabel");
             _localizedTexts = new[]
@@ -57,6 +68,8 @@ namespace KillChord.Runtime.View.OutGame.Screen
                     UI_COMMON_TABLE, "ui.home.mod_points", text => rebuildPointsName.text = text, "改造ポイント"),
                 new LocalizedElementText(
                     UI_COMMON_TABLE, "ui.home.unlock_points", text => unlockPointsName.text = text, "解放ポイント"),
+                new LocalizedElementText(
+                    UI_COMMON_TABLE, "ui.achievement.title", text => achievementName.text = text, "実績"),
             };
             // ボタンの操作を登録する。
             RegisterButtonCallbacks();
@@ -77,6 +90,25 @@ namespace KillChord.Runtime.View.OutGame.Screen
         {
             _rebuildPointsLabel.text = rebuildPoints.ToString();
             _unlockPointsLabel.text = unlockPoints.ToString();
+        }
+
+        /// <summary>
+        ///     実績ボタンを表示するかどうかを設定します。
+        /// </summary>
+        /// <param name="isVisible"> 表示する場合はtrueです。 </param>
+        public void SetAchievementButtonVisible(bool isVisible)
+        {
+            _achievementButton.parent.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        /// <summary>
+        ///     実績ボタンに表示する解除数を更新します。
+        /// </summary>
+        /// <param name="unlockedCount"> 解除した実績の数です。 </param>
+        /// <param name="totalCount"> 実績の総数です。 </param>
+        public void SetAchievementCount(int unlockedCount, int totalCount)
+        {
+            _achievementCountLabel.text = $"{unlockedCount} / {totalCount}";
         }
 
         /// <summary>
@@ -110,6 +142,7 @@ namespace KillChord.Runtime.View.OutGame.Screen
             _skillTreeButton.MakeNavigable();
             _skillBuildButton.MakeNavigable();
             _settingButton.MakeNavigable();
+            _achievementButton.MakeNavigable();
 
             RootElement.RegisterCallback<NavigationMoveEvent>(
                 HandleNavigationMoveHandler, TrickleDown.TrickleDown);
@@ -118,17 +151,20 @@ namespace KillChord.Runtime.View.OutGame.Screen
             _skillTreeActivation = _skillTreeButton.RegisterActivation(HandleSkillTreeActivationHandler);
             _skillBuildActivation = _skillBuildButton.RegisterActivation(HandleSkillBuildActivationHandler);
             _settingActivation = _settingButton.RegisterActivation(HandleSettingActivationHandler);
+            _achievementActivation = _achievementButton.RegisterActivation(HandleAchievementActivationHandler);
 
             // マウスホバーと同じ見た目(白パネルのon画像)をコントローラー選択時にも反映する。
             _stageSelectFocusSync = _stageSelectButton.SyncFocusClassToParent(FOCUSED_CLASS_NAME);
             _skillTreeFocusSync = _skillTreeButton.SyncFocusClassToParent(FOCUSED_CLASS_NAME);
             _skillBuildFocusSync = _skillBuildButton.SyncFocusClassToParent(FOCUSED_CLASS_NAME);
+            _achievementFocusSync = _achievementButton.SyncFocusClassToParent(FOCUSED_CLASS_NAME);
 
             // hover/focus中のスケール演出は .btn-scale-feedback (Button.uss) + パルスManipulatorで行う。
             // ボタン単体ではなく、背景パネルも含むラッパー(親要素)に付与し、両方をまとめて拡縮させる。
             _stageSelectPulse = _stageSelectButton.parent.EnableButtonPulseAnimation();
             _skillTreePulse = _skillTreeButton.parent.EnableButtonPulseAnimation();
             _skillBuildPulse = _skillBuildButton.parent.EnableButtonPulseAnimation();
+            _achievementPulse = _achievementButton.parent.EnableButtonPulseAnimation();
         }
 
         /// <summary>
@@ -143,10 +179,12 @@ namespace KillChord.Runtime.View.OutGame.Screen
             _skillTreeActivation?.Dispose();
             _skillBuildActivation?.Dispose();
             _settingActivation?.Dispose();
+            _achievementActivation?.Dispose();
 
             _stageSelectFocusSync?.Dispose();
             _skillTreeFocusSync?.Dispose();
             _skillBuildFocusSync?.Dispose();
+            _achievementFocusSync?.Dispose();
 
             if (_stageSelectPulse != null)
             {
@@ -161,6 +199,11 @@ namespace KillChord.Runtime.View.OutGame.Screen
             if (_skillBuildPulse != null)
             {
                 _skillBuildButton.parent.RemoveManipulator(_skillBuildPulse);
+            }
+
+            if (_achievementPulse != null)
+            {
+                _achievementButton.parent.RemoveManipulator(_achievementPulse);
             }
         }
 
@@ -177,7 +220,8 @@ namespace KillChord.Runtime.View.OutGame.Screen
 
             VisualElement destination;
             if (navigationEvent.direction == NavigationMoveEvent.Direction.Left
-                && (source == _stageSelectButton || source == _skillTreeButton || source == _skillBuildButton))
+                && (source == _stageSelectButton || source == _skillTreeButton || source == _skillBuildButton
+                    || source == _achievementButton))
             {
                 destination = source == _skillTreeButton ? _skillBuildButton : _settingButton;
             }
@@ -259,6 +303,14 @@ namespace KillChord.Runtime.View.OutGame.Screen
             OutGameUIEvent.OnShownSettingScreen?.Invoke();
         }
 
+        /// <summary>
+        ///     実績ボタンが作動したときのコールバックです。
+        ///     実績画面を表示するイベントを発行します。
+        /// </summary>
+        private void HandleAchievementActivationHandler()
+        {
+            OutGameUIEvent.OnShownAchievementScreen?.Invoke();
+        }
 
         /// <inheritdoc />
         protected override VisualElement InitialFocusElement => _stageSelectButton;
@@ -285,6 +337,8 @@ namespace KillChord.Runtime.View.OutGame.Screen
         private const string SKILL_TREE_BUTTON_NAME = "SkillTree";
         private const string SKILL_BUILD_BUTTON_NAME = "SkillBuild";
         private const string SETTING_BUTTON_NAME = "OptionIcon";
+        private const string ACHIEVEMENT_BUTTON_NAME = "Achievement";
+        private const string ACHIEVEMENT_COUNT_LABEL_NAME = "AchievementCountLabel";
         private const string REBUILD_POINTS_LABEL_NAME = "RebuildPointsValueLabel";
         private const string UNLOCK_POINTS_LABEL_NAME = "UnlockPointsValueLabel";
         private const string CHARACTER_IMAGE_NAME = "CharacterImage";
@@ -296,6 +350,8 @@ namespace KillChord.Runtime.View.OutGame.Screen
         private readonly Button _skillTreeButton;
         private readonly Button _skillBuildButton;
         private readonly Button _settingButton;
+        private readonly Button _achievementButton;
+        private readonly Label _achievementCountLabel;
         private readonly Label _rebuildPointsLabel;
         private readonly Label _unlockPointsLabel;
         private readonly Image _characterImage;
@@ -303,11 +359,14 @@ namespace KillChord.Runtime.View.OutGame.Screen
         private IDisposable _skillTreeActivation;
         private IDisposable _skillBuildActivation;
         private IDisposable _settingActivation;
+        private IDisposable _achievementActivation;
         private IDisposable _stageSelectFocusSync;
         private IDisposable _skillTreeFocusSync;
         private IDisposable _skillBuildFocusSync;
+        private IDisposable _achievementFocusSync;
         private IManipulator _stageSelectPulse;
         private IManipulator _skillTreePulse;
         private IManipulator _skillBuildPulse;
+        private IManipulator _achievementPulse;
     }
 }

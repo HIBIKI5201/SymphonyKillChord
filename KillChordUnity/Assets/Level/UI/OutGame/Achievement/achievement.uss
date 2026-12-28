@@ -1,0 +1,188 @@
+/*
+    実績画面。
+    カードは AchievementCardElement、トロフィーの記号は TrophyIconElement が作る。
+*/
+.achievement-screen {
+    flex-grow: 1;
+    width: 100%;
+    height: 100%;
+    background-color: rgb(53, 65, 72);
+    background-image: url("project://database/Assets/Arts/Images/Sprites/BackGround_Home_Blur.png?fileID=21300000&guid=dc434a71b6c90494e80f63bac4fd68b5&type=3#BackGround_Home_Blur");
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.achievement-top-bar {
+    position: absolute;
+    left: 8px;
+    top: 0;
+    width: 572px;
+    height: 131px;
+    background-image: url("project://database/Assets/Arts/Images/Sprites/UI/OutGame/UI_OutGame_SceneTab.png?fileID=21300000&guid=96c8d94dd68b3104fa34a3f388529d63&type=3#UI_OutGame_SceneTab");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.achievement-title {
+    position: absolute;
+    left: 230px;
+    top: 16px;
+    width: 320px;
+    height: 100px;
+    font-size: 36px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: rgb(255, 255, 255);
+}
+
+.achievement-summary {
+    position: absolute;
+    right: 120px;
+    top: 36px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.achievement-count,
+.achievement-rate {
+    font-size: 32px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.achievement-rate {
+    width: 100px;
+    -unity-text-align: middle-right;
+}
+
+.achievement-bar {
+    height: 14px;
+    border-radius: 7px;
+    overflow: hidden;
+    background-color: rgba(255, 255, 255, 0.25);
+}
+
+.achievement-bar-fill {
+    height: 100%;
+    width: 0;
+    background-color: rgb(118, 251, 253);
+}
+
+.achievement-rate-bar {
+    width: 420px;
+    margin-left: 24px;
+}
+
+.achievement-tabs {
+    position: absolute;
+    left: 120px;
+    right: 120px;
+    top: 150px;
+    height: 64px;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.achievement-tab {
+    width: 326px;
+    height: 64px;
+    margin: 0;
+    padding: 0 8px;
+    font-size: 24px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: rgb(255, 255, 255);
+    background-color: rgba(0, 4, 32, 0.8);
+    border-width: 2px;
+    border-color: rgba(255, 255, 255, 0.35);
+    border-radius: 4px;
+}
+
+.achievement-tab:hover {
+    background-color: rgba(40, 60, 110, 0.9);
+}
+
+.achievement-tab--selected,
+.achievement-tab--selected:hover {
+    color: rgb(20, 20, 30);
+    background-color: rgb(118, 251, 253);
+}
+
+.achievement-list {
+    position: absolute;
+    left: 120px;
+    right: 96px;
+    top: 236px;
+    bottom: 84px;
+}
+
+.achievement-card {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 132px;
+    margin: 0 24px 14px 0;
+    padding: 14px 28px;
+    background-color: rgba(0, 4, 32, 0.8);
+    border-width: 2px;
+    border-color: rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    color: rgb(170, 178, 190);
+}
+
+.achievement-card--unlocked {
+    border-color: rgb(255, 214, 102);
+    color: rgb(255, 255, 255);
+}
+
+.achievement-card .trophy-icon {
+    width: 84px;
+    height: 84px;
+    flex-shrink: 0;
+    margin-right: 28px;
+    color: rgb(98, 106, 120);
+}
+
+.achievement-card--unlocked .trophy-icon {
+    color: rgb(255, 214, 102);
+}
+
+.achievement-card-body {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.achievement-card-name {
+    font-size: 32px;
+    -unity-font-style: bold;
+}
+
+.achievement-card-condition {
+    font-size: 24px;
+    white-space: normal;
+}
+
+.achievement-card-progress-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 6px;
+}
+
+.achievement-card-progress-row .achievement-bar {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.achievement-card-progress-label {
+    width: 160px;
+    font-size: 22px;
+    -unity-text-align: middle-right;
+}
+
+.achievement-card-state {
+    width: 200px;
+    flex-shrink: 0;
+    font-size: 26px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-right;
+    color: rgb(255, 214, 102);
+}
