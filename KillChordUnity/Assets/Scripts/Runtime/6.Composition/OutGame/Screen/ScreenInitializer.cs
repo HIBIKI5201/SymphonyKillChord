@@ -5,7 +5,9 @@ using KillChord.Runtime.Adaptor.OutGame.Screen;
 using KillChord.Runtime.Adaptor.Persistent.Input;
 using KillChord.Runtime.Adaptor.Persistent.SceneManagement;
 using KillChord.Runtime.Application.OutGame.Screen;
+using KillChord.Runtime.Composition.OutGame.Achievement;
 using KillChord.Runtime.Composition.OutGame.Bootstrap;
+using KillChord.Runtime.Composition.Persistent.Achievement;
 using KillChord.Runtime.Composition.Persistent.Environment;
 using KillChord.Runtime.Composition.Persistent.Input;
 using KillChord.Runtime.Domain.OutGame.Screen;
@@ -134,6 +136,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
             {
                 _screenController.ShowHome();
                 _ = RefreshHeaderPointsAsync();
+                NotifyAchievementHomeShown();
             }
             return true;
         }
@@ -155,6 +158,8 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
             Partitura.Unregister<StageSelectScreenView>();
             Partitura.Unregister<HomeScreenView>();
             Partitura.Unregister<SettingScreenView>();
+            _achievementScreen?.Dispose();
+            _achievementScreen = null;
             _screenViewRegistry?.Dispose();
             _screenViewRegistry = null;
             _aspectRatioLimiter?.Dispose();
@@ -194,6 +199,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
         private void HandleLoadingCompleted(bool success)
         {
             ApplyInteractionEnabled(true);
+            NotifyAchievementHomeShown();
         }
 
         /// <summary>
@@ -377,12 +383,22 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
             // SettingComposition から取得できるように登録する。
             Partitura.Register(settingScreenView, LifetimeEnum.Persistent);
 
+            // 実績を用意できなかった場合は、ボタンを隠して実績画面を使わない。
+            VisualElement achievementRoot = rootElement.Q<VisualElement>(ACHIEVEMENTSCREEN_NAME);
+            _achievementScreen = achievementRoot != null
+                && Partitura.TryGet(out AchievementModuleContainer achievementContainer)
+                    ? new AchievementScreenAssembler(
+                        achievementRoot, homeScreenView, _outGameUIEvent, achievementContainer)
+                    : null;
+            homeScreenView.SetAchievementButtonVisible(_achievementScreen != null);
+
             ScreenViewRegistry screenViewRegistry = new(
                 homeScreenView,
                 stageSelectScreenView,
                 skillTreeScreenView,
                 skillBuildScreenView,
-                settingScreenView);
+                settingScreenView,
+                _achievementScreen?.ScreenView);
 
             _screenViewRegistry = screenViewRegistry;
             screenViewRegistry.HideAllImmediately();
@@ -445,6 +461,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
             _outGameUIEvent.OnShownSkillTreeScreen += HandleSkillTreeScreenShown;
             _outGameUIEvent.OnShownSkillBuildScreen += HandleSkillBuildScreenShown;
             _outGameUIEvent.OnShownSettingScreen += HandleSettingsShown;
+            _outGameUIEvent.OnShownAchievementScreen += HandleAchievementScreenShown;
             _outGameUIEvent.OnScreenClosed += HandleScreenClosed;
             _outGameUIEvent.OnStartGame += HandleStartGame;
             _outGameUIEvent.OnReturnToTitleRequested += HandleReturnToTitleRequested;
@@ -464,6 +481,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
             _outGameUIEvent.OnShownSkillTreeScreen -= HandleSkillTreeScreenShown;
             _outGameUIEvent.OnShownSkillBuildScreen -= HandleSkillBuildScreenShown;
             _outGameUIEvent.OnShownSettingScreen -= HandleSettingsShown;
+            _outGameUIEvent.OnShownAchievementScreen -= HandleAchievementScreenShown;
             _outGameUIEvent.OnScreenClosed -= HandleScreenClosed;
             _outGameUIEvent.OnStartGame -= HandleStartGame;
             _outGameUIEvent.OnReturnToTitleRequested -= HandleReturnToTitleRequested;
@@ -494,6 +512,18 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
             _screenController.ShowHome();
             _ = RefreshHeaderPointsAsync();
             _ = ShowSaveDataRecoveryNoticeAsync();
+            NotifyAchievementHomeShown();
+        }
+
+        /// <summary>
+        ///     ロードが終わってホーム画面が見えている場合に、実績の評価と解除バナーの表示を求めます。
+        /// </summary>
+        private void NotifyAchievementHomeShown()
+        {
+            if (_loadingScreenController is { IsLoading: false } && _homeScreenView is { IsVisible: true })
+            {
+                _achievementScreen?.NotifyHomeShown();
+            }
         }
 
         /// <summary>
@@ -594,6 +624,16 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
         }
 
         /// <summary>
+        ///     実績画面表示イベントを処理します。
+        /// </summary>
+        private void HandleAchievementScreenShown()
+        {
+            if (IsForcedSortieMode) { return; }
+
+            _screenController.ShowAchievement();
+        }
+
+        /// <summary>
         ///     画面クローズイベントを処理します。
         /// </summary>
         private void HandleScreenClosed()
@@ -607,6 +647,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
 
             _screenController.CloseCurrent();
             _ = RefreshHeaderPointsAsync();
+            NotifyAchievementHomeShown();
         }
 
         /// <summary>
@@ -787,6 +828,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
         private const string SKILLTREESCREEN_PLAYERSTATUS_NAME = "PlayerStatus";
         private const string SKILLBUILDSCREEN_NAME = "SkillBuildContainer";
         private const string SETTINGSCREEN_NAME = "SettingContainer";
+        private const string ACHIEVEMENTSCREEN_NAME = "AchievementContainer";
 
         /// <summary> セーブデータを既定値で始めたことを知らせる通知のUICommonエントリです。 </summary>
         private const string SAVE_RECOVERED_NOTIFICATION_ENTRY = "ui.notification.save_recovered";
@@ -809,6 +851,7 @@ namespace KillChord.Runtime.Composition.OutGame.Screen
         private SceneTransitionController _sceneTransitionController;
         private ScreenRuleData _loadedScreenRuleData;
         private HomeScreenView _homeScreenView;
+        private AchievementScreenAssembler _achievementScreen;
         private SkillBuildScreenView _skillBuildScreenView;
         private SkillTreeScreenView _skillTreeScreenView;
         private GetHomePointsUseCase _getHomePointsUseCase;

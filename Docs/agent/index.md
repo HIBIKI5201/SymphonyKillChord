@@ -44,6 +44,10 @@
 | `reports/2026-12-02_build-layout-and-asset-budget.md` | Addressables `buildlayout.json` と `StreamingAssets` の実測解析・AAB 200 MiB 予算比較と削減方針 |
 | `reports/2026-12-14_unity67-baseline.md` | Unity 6.7 移行前（6.3 時点）の rg 一括調査とベースラインテスト結果（移行計画書 01 の Step 1） |
 | `reports/2026-12-14_unity67-auditor.md` | Unity 6.7 移行後の Project Auditor 結果（Critical・Error 0 件）と CoreCLR 移行メモ（移行計画書 03 の Step 2） |
+| `reports/2026-12-27_drive-plans-status.md` | 個人タスクの実装計画書（12月9〜22日）を develop と突き合わせた済み・残り・待ちの一覧と NEW-11 の結論 |
+| `reports/2026-12-27_asset-delivery-check.md` | 未納品アセット105件を Drive・Notion・リポジトリと突き合わせた結果と、担当職種別の回収リスト（NEW-18） |
+| `reports/2026-12-27_symphonyframework-7.11-impact.md` | SymphonyFramework を 7.3.0 から 7.11.2 へ更新したときの影響と更新の手順案（NEW-13） |
+| `reports/2026-12-27_cuesheet-split-proposal.md` | `CueSheet_0` の127キューの棚卸しと、用途別の分割案（NEW-15） |
 | `handoffs/2026-12-02_rc-release-and-exhibition-procedure.md` | RC タグ固定（`vX.Y.Z-rc.N`）・展示用コピー・署名済み Android ビルド確認手順 |
 | `handoffs/2026-12-02_device-performance-baseline-protocol.md` | 実機性能基準計測（`#2100`）の端末確定・5 シナリオ計測プロトコルと記録テンプレート |
 

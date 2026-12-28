@@ -26,7 +26,7 @@ namespace KillChord.Tests.EditMode.Player
                 new HealthEntity(100f),
                 new CharacterCombatSpec(Array.Empty<AttackDefinition>()),
                 new Damage(10f),
-                new StatusEffectSystem(() => 0f),
+                new StatusEffectSystem(),
                 new CriticalChance(0f));
             _player.OnDamageAvoided += _ => _avoidedCount++;
         }

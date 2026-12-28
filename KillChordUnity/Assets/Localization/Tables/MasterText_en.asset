@@ -1082,6 +1082,126 @@ MonoBehaviour:
     m_Localized: "Learn 3- and 6-beat attacks"
     m_Metadata:
       m_Items: []
+  - m_Id: 1900000266
+    m_Localized: "First Tuning"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000267
+    m_Localized: "First Movement"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000268
+    m_Localized: "Signs of Modulation"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000269
+    m_Localized: "Toward the Finale"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000270
+    m_Localized: "End of Dissonance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000271
+    m_Localized: "Perfect Performance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000272
+    m_Localized: "The Conductor's Trust"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000273
+    m_Localized: "Unscathed Solo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000274
+    m_Localized: "Resonating Heartbeats"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000275
+    m_Localized: "Between the Beats"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000276
+    m_Localized: "Waltz of Evasion"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000277
+    m_Localized: "Battlefield Requiem"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000278
+    m_Localized: "Awakening Chord"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000279
+    m_Localized: "Ultimate Resonance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000280
+    m_Localized: "Tree Climber"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000281
+    m_Localized: "Clear the tutorial"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000282
+    m_Localized: "Clear Stage 03"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000283
+    m_Localized: "Clear Stage 06"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000284
+    m_Localized: "Clear Stage 09"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000285
+    m_Localized: "Defeat the boss"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000286
+    m_Localized: "Earn your first S rank in a battle stage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000287
+    m_Localized: "Earn an S rank in 5 battle stages"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000288
+    m_Localized: "Clear any battle stage without taking damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000289
+    m_Localized: "Reach a max combo of 20 in a single stage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000290
+    m_Localized: "Perform your first Just Dodge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000291
+    m_Localized: "Perform 50 Just Dodges in total"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000292
+    m_Localized: "Defeat 300 enemies in total"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000293
+    m_Localized: "Use a Kill Chord for the first time"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000294
+    m_Localized: "Upgrade any Kill Chord to the maximum level (Lv. 10)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000295
+    m_Localized: "Unlock 10 nodes in the skill tree on the Research screen"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

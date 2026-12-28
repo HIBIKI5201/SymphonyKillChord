@@ -46,6 +46,17 @@ namespace KillChord.Runtime.Adaptor.InGame.Target
             return _entities.TryGetValue(targetId, out entity);
         }
 
+        /// <summary>
+        ///     登録中の CharacterEntity を全て書き出す。
+        ///     <para> 書き出した後に登録が変わっても安全に列挙できるよう、写しを渡す。 </para>
+        /// </summary>
+        /// <param name="results"> 書き出し先。中身は入れ替わる。</param>
+        public void CopyEntitiesTo(List<CharacterEntity> results)
+        {
+            results.Clear();
+            results.AddRange(_entities.Values);
+        }
+
         private readonly Dictionary<Guid, CharacterEntity> _entities = new();
     }
 }

@@ -4,7 +4,6 @@ using KillChord.Runtime.Domain.InGame.StatusEffect;
 using KillChord.Runtime.Utility.Diagnostics;
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 
 namespace KillChord.Runtime.Application.InGame.StatusEffect
 {
@@ -13,15 +12,6 @@ namespace KillChord.Runtime.Application.InGame.StatusEffect
     /// </summary>
     public class StatusEffectSystem : IStatusEffectSystem
     {
-        /// <summary>
-        ///     現在時刻の取得方法を指定して生成する。
-        ///     省略した場合は既定の時刻を使う。
-        /// </summary>
-        public StatusEffectSystem(Func<float> timeProvider = null)
-        {
-            _timeProvider = timeProvider ?? GetCurrentTime;
-        }
-
         /// <inheritdoc />
         public void Add(IStatusEffect statusEffect)
         {
@@ -30,14 +20,10 @@ namespace KillChord.Runtime.Application.InGame.StatusEffect
                 throw new ArgumentNullException(nameof(statusEffect));
             }
 
-            float currentTime = _timeProvider();
-
-            RemoveExpiredEffects(currentTime);
-
             // 別効果なら状態効果と時間を追加する
             if (statusEffect.ReapplyPolicy == StatusEffectReapplyPolicy.Stack)
             {
-                _statusEffects.Add(new StatusEffectRuntimeEntity(statusEffect, currentTime));
+                _statusEffects.Add(new StatusEffectRuntimeEntity(statusEffect));
                 DevLog.Log($"{statusEffect.Id}を重複で付与" +
                           $"{statusEffect.ReapplyPolicy}で処理" +
                           $"{statusEffect.Duration.Seconds}秒の継続時間");
@@ -48,7 +34,7 @@ namespace KillChord.Runtime.Application.InGame.StatusEffect
             int index = FindEffectIndex(statusEffect.Id);
             if (index < 0)
             {
-                _statusEffects.Add(new StatusEffectRuntimeEntity(statusEffect, currentTime));
+                _statusEffects.Add(new StatusEffectRuntimeEntity(statusEffect));
                 DevLog.Log($"{statusEffect.Id}を新規で付与" +
                           $"{statusEffect.ReapplyPolicy}で処理" +
                           $"{statusEffect.Duration.Seconds}秒の継続時間");
@@ -56,7 +42,7 @@ namespace KillChord.Runtime.Application.InGame.StatusEffect
             }
 
             StatusEffectRuntimeEntity runtime = _statusEffects[index];
-            float beforeDuration = runtime.GetRemainingDuration(currentTime);
+            float beforeDuration = runtime.RemainingSeconds;
 
             // 状態効果がIAccumulatingStatusEffectを実装している場合、再付与ポリシーに従って状態効果を累積する。
             if (runtime.Effect is IAccumulatingStatusEffect accumulatingStatusEffect &&
@@ -74,11 +60,11 @@ namespace KillChord.Runtime.Application.InGame.StatusEffect
                     break;
 
                 case StatusEffectReapplyPolicy.RefreshDuration:
-                    runtime.RefreshDuration(statusEffect.Duration, currentTime);
+                    runtime.RefreshDuration(statusEffect.Duration);
                     break;
 
                 case StatusEffectReapplyPolicy.Replace:
-                    runtime.Replace(statusEffect, currentTime);
+                    runtime.Replace(statusEffect);
                     break;
 
                 case StatusEffectReapplyPolicy.Ignore:
@@ -93,7 +79,7 @@ namespace KillChord.Runtime.Application.InGame.StatusEffect
                         "未対応の状態再付与ルールです。");
             }
 
-            float afterDuration = runtime.GetRemainingDuration(currentTime);
+            float afterDuration = runtime.RemainingSeconds;
             DevLog.Log($"{statusEffect.Id}の再付与を処理" +
                       $"Before: {beforeDuration}, After: {afterDuration}");
         }
@@ -127,22 +113,54 @@ namespace KillChord.Runtime.Application.InGame.StatusEffect
         }
 
         /// <inheritdoc />
+        public void Tick(float deltaTime)
+        {
+            List<IStatusEffectExpiredHandler> expiredHandlers = null;
+
+            for (int i = _statusEffects.Count - 1; i >= 0; i--)
+            {
+                StatusEffectRuntimeEntity runtime = _statusEffects[i];
+                runtime.Advance(deltaTime);
+                if (!runtime.IsExpired)
+                {
+                    continue;
+                }
+
+                DevLog.Log($"{runtime.Effect.Id}の状態効果が期限切れのため削除されました。");
+
+                if (runtime.Effect is IStatusEffectExpiredHandler handler)
+                {
+                    expiredHandlers ??= new List<IStatusEffectExpiredHandler>();
+                    expiredHandlers.Add(handler);
+                }
+
+                _statusEffects.RemoveAt(i);
+            }
+
+            if (expiredHandlers == null)
+            {
+                return;
+            }
+
+            // 通知先がこのシステムを参照しても一覧が崩れないよう、削除を終えてから通知する。
+            for (int i = 0; i < expiredHandlers.Count; i++)
+            {
+                expiredHandlers[i].OnExpired();
+            }
+        }
+
+        /// <inheritdoc />
         public AttackResult ApplyIncomingDamageModifiers(
             IAttacker attacker,
             IDefender defender,
             AttackResult attackResult)
         {
-            float currentTime = _timeProvider();
-
-            // 現在の時間を取得して、期限切れの状態効果を削除する
-            RemoveExpiredEffects(currentTime);
-
             AttackResult modifiedResult = attackResult;
 
             // 状態効果のリストをループして、各実装しているかどうかを確認する
             for (int i = 0; i < _statusEffects.Count; i++)
             {
-                if (_statusEffects[i].Effect is not IIncomingDamageModifier modifier)
+                if (_statusEffects[i].IsExpired || _statusEffects[i].Effect is not IIncomingDamageModifier modifier)
                 {
                     continue;
                 }
@@ -160,16 +178,12 @@ namespace KillChord.Runtime.Application.InGame.StatusEffect
             IDefender defender,
             AttackResult attackResult)
         {
-            float currentTime = _timeProvider();
-
-            RemoveExpiredEffects(currentTime);
-
             AttackResult modifiedResult = attackResult;
 
             // incomingと同様に、状態効果のリストをループして、各実装しているかどうかを確認する
             for (int i = 0; i < _statusEffects.Count; i++)
             {
-                if (_statusEffects[i].Effect is not IOutgoingDamageModifier modifier)
+                if (_statusEffects[i].IsExpired || _statusEffects[i].Effect is not IOutgoingDamageModifier modifier)
                 {
                     continue;
                 }
@@ -181,7 +195,7 @@ namespace KillChord.Runtime.Application.InGame.StatusEffect
         }
 
         /// <summary>
-        ///     Idが同じ状態効果をリストから検索し、インデックスを返す。
+        ///     Idが同じ、期限の切れていない状態効果をリストから検索し、インデックスを返す。
         ///     見つからない場合は-1を返す。
         /// </summary>
         /// <param name="id"> 検索する状態効果のID。 </param>
@@ -190,7 +204,7 @@ namespace KillChord.Runtime.Application.InGame.StatusEffect
         {
             for (int i = 0; i < _statusEffects.Count; i++)
             {
-                if (_statusEffects[i].Effect.Id == id)
+                if (!_statusEffects[i].IsExpired && _statusEffects[i].Effect.Id == id)
                 {
                     return i;
                 }
@@ -199,52 +213,12 @@ namespace KillChord.Runtime.Application.InGame.StatusEffect
             return -1;
         }
 
-        /// <summary>
-        ///     現在の時間を取得し、期限切れの状態効果を削除する。
-        /// </summary>
-        /// <param name="currentTime"> 現在の時間。 </param>
-        private void RemoveExpiredEffects(float currentTime)
-        {
-            List<IStatusEffectExpiredHandler> expiredHandlers = null;
-
-            for (int i = _statusEffects.Count - 1; i >= 0; i--)
-            {
-                if (_statusEffects[i].IsExpired(currentTime))
-                {
-                    DevLog.Log($"{_statusEffects[i].Effect.Id}の状態効果が期限切れのため削除されました。");
-
-                    if (_statusEffects[i].Effect is IStatusEffectExpiredHandler handler)
-                    {
-                        expiredHandlers ??= new List<IStatusEffectExpiredHandler>();
-                        expiredHandlers.Add(handler);
-                    }
-
-                    _statusEffects.RemoveAt(i);
-                }
-            }
-
-            if (expiredHandlers == null)
-            {
-                return;
-            }
-
-            // 通知先がこのシステムを参照しても一覧が崩れないよう、削除を終えてから通知する。
-            for (int i = 0; i < expiredHandlers.Count; i++)
-            {
-                expiredHandlers[i].OnExpired();
-            }
-        }
-
         /// <inheritdoc />
         public void NotifyDamageDealt(in DamageDealtContext context)
         {
-            float currentTime = _timeProvider();
-
-            RemoveExpiredEffects(currentTime);
-
             for (int i = 0; i < _statusEffects.Count; i++)
             {
-                if (_statusEffects[i].Effect is IDamageDealtHandler handler)
+                if (!_statusEffects[i].IsExpired && _statusEffects[i].Effect is IDamageDealtHandler handler)
                 {
                     handler.OnDamageDealt(context);
                 }
@@ -254,13 +228,9 @@ namespace KillChord.Runtime.Application.InGame.StatusEffect
         /// <inheritdoc />
         public void NotifyDamageTaken(in DamageTakenContext context)
         {
-            float currentTime = _timeProvider();
-
-            RemoveExpiredEffects(currentTime);
-
             for (int i = 0; i < _statusEffects.Count; i++)
             {
-                if (_statusEffects[i].Effect is IDamageTakenHandler handler)
+                if (!_statusEffects[i].IsExpired && _statusEffects[i].Effect is IDamageTakenHandler handler)
                 {
                     handler.OnDamageTaken(context);
                 }
@@ -272,8 +242,6 @@ namespace KillChord.Runtime.Application.InGame.StatusEffect
         /// <inheritdoc />
         public bool TryGet(StatusEffectId id, out IStatusEffect statusEffect)
         {
-            RemoveExpiredEffects(_timeProvider());
-
             int index = FindEffectIndex(id);
             if (index >= 0)
             {
@@ -289,15 +257,11 @@ namespace KillChord.Runtime.Application.InGame.StatusEffect
         public float ApplyCriticalDamageMultiplierModifiers(
             IAttacker attacker, IDefender defender, float criticalDamageMultiplier)
         {
-            float currentTime = _timeProvider();
-
-            RemoveExpiredEffects(currentTime);
-
             float modifiedMultiplier = criticalDamageMultiplier;
 
             for (int i = 0; i < _statusEffects.Count; i++)
             {
-                if (_statusEffects[i].Effect is ICriticalDamageMultiplierModifier modifier)
+                if (!_statusEffects[i].IsExpired && _statusEffects[i].Effect is ICriticalDamageMultiplierModifier modifier)
                 {
                     modifiedMultiplier = modifier.ModifyCriticalDamageMultiplier(attacker, defender, modifiedMultiplier);
                 }
@@ -310,15 +274,11 @@ namespace KillChord.Runtime.Application.InGame.StatusEffect
         public CriticalChance ApplyCriticalChanceModifiers(
             IAttacker attacker, IDefender defender, CriticalChance criticalChance)
         {
-            float currentTime = _timeProvider();
-
-            RemoveExpiredEffects(currentTime);
-
             CriticalChance modifiedChance = criticalChance;
 
             for (int i = 0; i < _statusEffects.Count; i++)
             {
-                if (_statusEffects[i].Effect is ICriticalChanceModifier modifier)
+                if (!_statusEffects[i].IsExpired && _statusEffects[i].Effect is ICriticalChanceModifier modifier)
                 {
                     modifiedChance = modifier.ModifyCriticalChance(attacker, defender, modifiedChance);
                 }
@@ -330,15 +290,11 @@ namespace KillChord.Runtime.Application.InGame.StatusEffect
         /// <inheritdoc />
         public Damage ApplyAttackPowerModifiers(IAttacker attacker, IDefender defender, Damage attackPower)
         {
-            float currentTime = _timeProvider();
-
-            RemoveExpiredEffects(currentTime);
-
             Damage modifiedPower = attackPower;
 
             for (int i = 0; i < _statusEffects.Count; i++)
             {
-                if (_statusEffects[i].Effect is IAttackPowerModifier modifier)
+                if (!_statusEffects[i].IsExpired && _statusEffects[i].Effect is IAttackPowerModifier modifier)
                 {
                     modifiedPower = modifier.ModifyAttackPower(attacker, defender, modifiedPower);
                 }
@@ -346,7 +302,6 @@ namespace KillChord.Runtime.Application.InGame.StatusEffect
             return modifiedPower;
         }
 
-        private readonly Func<float> _timeProvider;
         private readonly List<StatusEffectRuntimeEntity> _statusEffects = new();
 
         /// <summary>
@@ -362,15 +317,6 @@ namespace KillChord.Runtime.Application.InGame.StatusEffect
                     _statusEffects.RemoveAt(i);
                 }
             }
-        }
-
-        /// <summary>
-        ///     現在の時間を取得する。
-        /// </summary>
-        /// <returns> 現在の時間。 </returns>
-        private static float GetCurrentTime()
-        {
-            return Time.time;
         }
     }
 }

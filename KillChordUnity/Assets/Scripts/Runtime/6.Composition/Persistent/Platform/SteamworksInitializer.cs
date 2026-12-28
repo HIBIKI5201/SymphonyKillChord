@@ -1,5 +1,7 @@
 using KillChord.Runtime.Composition.Persistent.Bootstrap;
+using KillChord.Runtime.InfraStructure.Persistent.Achievement;
 using KillChord.Runtime.InfraStructure.Persistent.Platform;
+using SymphonyFramework.PartituraModule;
 using UnityEngine;
 
 namespace KillChord.Runtime.Composition.Persistent.Platform
@@ -47,10 +49,32 @@ namespace KillChord.Runtime.Composition.Persistent.Platform
         }
 
         /// <summary>
+        ///     実績の送信先を公開します。体験版アプリには実績が無いため公開しません。
+        /// </summary>
+        /// <returns> 成功した場合はtrue。 </returns>
+        public override bool Build()
+        {
+#if !KILLCHORD_STEAM_DEMO
+            if (_client != null)
+            {
+                _moduleContainer = new SteamworksModuleContainer(new SteamAchievementGateway(_client));
+                Partitura.Register(_moduleContainer, LifetimeEnum.Persistent);
+            }
+#endif
+            return true;
+        }
+
+        /// <summary>
         ///     Steamworks APIから切断します。
         /// </summary>
         public override void Shutdown()
         {
+            if (_moduleContainer != null)
+            {
+                Partitura.Unregister<SteamworksModuleContainer>();
+                _moduleContainer = null;
+            }
+
             _client?.Shutdown();
             _client = null;
         }
@@ -65,6 +89,7 @@ namespace KillChord.Runtime.Composition.Persistent.Platform
 #pragma warning restore CS0414
 
         private SteamworksClient _client;
+        private SteamworksModuleContainer _moduleContainer;
 
         /// <summary>
         ///     このビルドが接続するAppIDを取得します。

@@ -30,6 +30,7 @@ DISPLAY_FIELDS = {
     "SkillDetail",
     "_attackName",
     "_body",
+    "_conditionText",
     "_defeatTips",
     "_displayName",
     "_displayText",

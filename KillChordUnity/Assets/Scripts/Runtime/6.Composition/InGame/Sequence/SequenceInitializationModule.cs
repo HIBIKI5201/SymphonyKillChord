@@ -8,11 +8,13 @@ using KillChord.Runtime.Adaptor.Persistent.Load;
 using KillChord.Runtime.Adaptor.Persistent.SceneManagement;
 using KillChord.Runtime.Application.InGame.Mission;
 using KillChord.Runtime.Application.Persistent.Savedata;
+using KillChord.Runtime.Composition.InGame.Achievement;
 using KillChord.Runtime.Composition.InGame.Bootstrap;
 using KillChord.Runtime.Composition.InGame.Music;
 using KillChord.Runtime.Composition.InGame.Mission;
 using KillChord.Runtime.Composition.InGame.Player;
 using KillChord.Runtime.Composition.InGame.Result;
+using KillChord.Runtime.Composition.Persistent.Achievement;
 using KillChord.Runtime.Composition.Persistent.Savedata;
 using KillChord.Runtime.Domain.InGame.Battle;
 using KillChord.Runtime.Domain.InGame.Mission;
@@ -210,6 +212,15 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
 
             Partitura.TryGet(out _pendingNodeTransitionState);
 
+            // 実績は無くても戦闘を進められるため、登録が無い場合は記録しない。
+            if (Partitura.TryGet(out AchievementModuleContainer achievementContainer))
+            {
+                _achievementBinding = new AchievementBattleBinding(
+                    achievementContainer.Controller,
+                    _missionRuntimeService.MissionProgress,
+                    playerContainer.PlayerEntity);
+            }
+
             // ポーズ入力とミッションの終了を購読し、ロード完了後にゲームを開始する。
             _playerInputView.OnOptionInput += HandlePauseInput;
             _missionRuntimeService.OnMissionFinished += HandleMissionFinished;
@@ -233,6 +244,8 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
             UnsubscribeLoadingCompleted();
 
             _container?.SequenceDirector?.Cancel();
+            _achievementBinding?.Dispose();
+            _achievementBinding = null;
 
             if (_missionRuntimeService != null)
             {
@@ -453,15 +466,19 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
                                 _missionRuntimeService.BuildEvaluationResult();
 
                             await SaveClearResultAsync(evaluationResult);
+                            _achievementBinding?.RecordClear(
+                                _selectedBattleStageState.CurrentStageDefinition.IsTutorial);
 
                             await _container.SequenceDirector.ClearAsync(
                                 evaluationResult,
                                 destroyCancellationToken);
+                            _achievementBinding?.NotifyResultShown();
                             break;
 
                         case MissionEndReason.Fail:
                             await _container.SequenceDirector.GameOverAsync(
                                 destroyCancellationToken);
+                            _achievementBinding?.NotifyResultShown();
                             break;
                     }
                 }
@@ -566,6 +583,7 @@ namespace KillChord.Runtime.Composition.InGame.Sequence
         private PlayerInputView _playerInputView;
         private BattlePauseModule _battlePauseModule;
         private BattlePauseController _battlePauseController;
+        private AchievementBattleBinding _achievementBinding;
         private bool _isWaitingForLoadingCompleted;
         private bool _isRegistered;
         private bool _hasStarted;

@@ -218,7 +218,7 @@ namespace KillChord.Runtime.Adaptor.InGame.Battle
         {
             CurrentRecoveryBeats = recoveryBeats.Value;
             AttackInterval attackInterval = recoveryBeats.ToInterval(_musicSyncState.BeatLength);
-            _attackIntervalEvaluator.EvaluateInterval(attackInterval);
+            _attackIntervalEvaluator.StartInterval(attackInterval);
             // 移動硬直は攻撃硬直と同時に始め、倍率の分だけ長く続ける。
             _moveRecoveryRemaining = attackInterval.Value * _moveRecoveryRate;
         }
@@ -229,9 +229,11 @@ namespace KillChord.Runtime.Adaptor.InGame.Battle
             _attackCooldownRemainig = _attackCooldown;
         }
 
-        /// <summary> 毎フレームクールダウンの減算と多段ヒットの消化を行う。 </summary>
+        /// <summary> 毎フレーム攻撃硬直とクールダウンの減算、多段ヒットの消化を行う。 </summary>
         public void UpdateAttackCooldown(double deltaTime)
         {
+            _attackIntervalEvaluator.Tick(deltaTime);
+
             if (_attackCooldownRemainig > 0f)
             {
                 _attackCooldownRemainig -= deltaTime;

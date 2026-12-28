@@ -70,9 +70,39 @@
     height: 210px;
 }
 
+.home-achievement-card {
+    width: 800px;
+    height: 110px;
+}
+
+.home-achievement-button {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    border-width: 8px;
+    border-color: rgb(0, 0, 0);
+    color: rgb(0, 0, 0);
+}
+
+.home-achievement-button .trophy-icon {
+    width: 76px;
+    height: 76px;
+    margin-right: 20px;
+}
+
+.home-achievement-label {
+    margin: 0 16px;
+    font-size: 40px;
+    -unity-font-style: bold;
+}
+
 .home-button-wrapper {
     position: relative;
     margin-top: 10px;
+}
+
+.home-button-wrapper.home-achievement-card {
+    margin-top: 24px;
 }
 
 .home-button-wrapper > .button {
