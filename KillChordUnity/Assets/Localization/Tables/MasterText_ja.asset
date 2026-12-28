@@ -1082,6 +1082,126 @@ MonoBehaviour:
     m_Localized: "3拍子と6拍子を覚えよう"
     m_Metadata:
       m_Items: []
+  - m_Id: 1900000266
+    m_Localized: "最初の調律"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000267
+    m_Localized: "第一楽章"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000268
+    m_Localized: "転調の兆し"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000269
+    m_Localized: "終楽章へ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000270
+    m_Localized: "不協和音の果て"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000271
+    m_Localized: "完璧な演奏"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000272
+    m_Localized: "指揮者の信頼"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000273
+    m_Localized: "無傷の独奏"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000274
+    m_Localized: "響き合う鼓動"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000275
+    m_Localized: "拍の狭間"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000276
+    m_Localized: "見切りのワルツ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000277
+    m_Localized: "戦場の鎮魂歌"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000278
+    m_Localized: "覚醒する和音"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000279
+    m_Localized: "極限の共鳴"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000280
+    m_Localized: "樹を登る者"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000281
+    m_Localized: "チュートリアルをクリアする"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000282
+    m_Localized: "ステージ03をクリアする"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000283
+    m_Localized: "ステージ06をクリアする"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000284
+    m_Localized: "ステージ09をクリアする"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000285
+    m_Localized: "ボスを撃破する"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000286
+    m_Localized: "バトルステージで初めてSランクを獲得する"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000287
+    m_Localized: "バトルステージでSランクを合計5つ獲得する"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000288
+    m_Localized: "任意のバトルステージをノーダメージでクリアする"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000289
+    m_Localized: "1ステージ内で20コンボを達成する"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000290
+    m_Localized: "初めてジャスト回避を成功させる"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000291
+    m_Localized: "ジャスト回避を累計50回成功させる"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000292
+    m_Localized: "敵を累計300体撃破する"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000293
+    m_Localized: "初めてキルコードを発動する"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000294
+    m_Localized: "いずれかのキルコードを最大レベル（Lv10）まで強化する"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1900000295
+    m_Localized: "研究画面のスキルツリーでノードを10個解放する"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

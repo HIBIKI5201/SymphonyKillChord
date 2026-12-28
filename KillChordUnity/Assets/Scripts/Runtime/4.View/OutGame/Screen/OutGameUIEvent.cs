@@ -40,6 +40,9 @@ namespace KillChord.Runtime.View.OutGame.Screen
         /// <summary> 改造画面を表示するイベント。 </summary>
         public Action OnShownSkillBuildScreen;
 
+        /// <summary> 実績画面を表示するイベント。 </summary>
+        public Action OnShownAchievementScreen;
+
         /// <summary> OutGame UIの表示状態を切り替えるイベント。 </summary>
         public Action<bool> OnOutGameUiVisibilityChanged;
 

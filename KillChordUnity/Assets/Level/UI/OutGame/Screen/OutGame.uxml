@@ -1,5 +1,6 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <ui:Template name="Home" src="project://database/Assets/Level/UI/OutGame/Screen/Home.uxml?fileID=9197481963319205126&amp;guid=d6056ed1cde932548a8de79a607b99c6&amp;type=3#Home"/>
+    <ui:Template name="Achievement" src="project://database/Assets/Level/UI/OutGame/Achievement/achievement.uxml?fileID=9197481963319205126&amp;guid=288de50885294e9cb6fd58f7f063e332&amp;type=3#achievement"/>
     <ui:Template name="Setting" src="project://database/Assets/Level/UI/OutGame/Screen/Setting.uxml?fileID=9197481963319205126&amp;guid=c0bfd75645ca6fd4e95372f8837c05d5&amp;type=3#Setting"/>
     <ui:Template name="SkillConfiguration" src="project://database/Assets/Level/UI/OutGame/Screen/SkillBuild.uxml?fileID=9197481963319205126&amp;guid=d25d21c4589e34248aa3ead41ca37903&amp;type=3#SkillBuild"/>
     <ui:Template name="SkillTree" src="project://database/Assets/Level/UI/OutGame/Screen/SkillTree.uxml?fileID=9197481963319205126&amp;guid=71fa5cfbe14c0f24a9c468147eb5fef7&amp;type=3#SkillTree"/>
@@ -14,6 +15,7 @@
             <ui:Instance template="StageSelect" name="StageSelectContainer" class="screen" style="position: absolute; width: 100%; height: 100%; display: none;"/>
             <ui:Instance template="SkillTree" name="SkillTreeContainer" class="screen" style="position: absolute; width: 100%; height: 100%; display: none;"/>
             <ui:Instance template="SkillConfiguration" name="SkillBuildContainer" class="screen" style="position: absolute; width: 100%; height: 100%; display: none;"/>
+            <ui:Instance template="Achievement" name="AchievementContainer" class="screen" style="position: absolute; width: 100%; height: 100%; display: none;"/>
         </ui:VisualElement>
         <ui:VisualElement name="OverlayLayer" picking-mode="Ignore" class="layer" style="flex-grow: 1;">
             <ui:Instance template="Setting" name="SettingContainer" picking-mode="Position" style="position: absolute; width: 100%; height: 100%; display: flex; color: rgba(0, 0, 0, 0.4); background-color: rgba(0, 0, 0, 0.4);"/>

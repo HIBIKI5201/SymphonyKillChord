@@ -1,0 +1,26 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xmlns:screen="KillChord.Runtime.View.OutGame.Screen" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/Level/UI/OutGame/Screen/USS/OutGameScreen.uss?fileID=7433441132597879392&amp;guid=2873ded5d140af5419fca59e2bf1d22c&amp;type=3#OutGameScreen"/>
+    <Style src="project://database/Assets/Level/UI/OutGame/Screen/USS/Button.uss?fileID=7433441132597879392&amp;guid=1e78d0c0c6f33384896221d772a80442&amp;type=3#Button"/>
+    <Style src="project://database/Assets/Level/UI/OutGame/Screen/USS/TopBar.uss?fileID=7433441132597879392&amp;guid=bb5c6f023ae9b494f9e906f04015c185&amp;type=3#TopBar"/>
+    <Style src="project://database/Assets/Level/UI/OutGame/Achievement/achievement.uss?fileID=7433441132597879392&amp;guid=9278583048764769a60887d0c82e8440&amp;type=3#achievement"/>
+    <ui:VisualElement name="AchievementScreenRoot" class="achievement-screen">
+        <ui:VisualElement name="TopBarBackground" picking-mode="Ignore" class="achievement-top-bar"/>
+        <screen:AlphaHitTestButton name="BackButton" tabindex="-1" class="button back-button ui-se-cancel"/>
+        <ui:Label name="Title" text="実績" picking-mode="Ignore" class="achievement-title"/>
+        <ui:VisualElement name="AchievementSummary" picking-mode="Ignore" class="achievement-summary">
+            <ui:Label name="AchievementCountLabel" text="0 / 0" picking-mode="Ignore" class="achievement-count"/>
+            <ui:VisualElement name="AchievementRateBar" picking-mode="Ignore" class="achievement-bar achievement-rate-bar">
+                <ui:VisualElement name="AchievementRateBarFill" picking-mode="Ignore" class="achievement-bar-fill"/>
+            </ui:VisualElement>
+            <ui:Label name="AchievementRateLabel" text="0%" picking-mode="Ignore" class="achievement-rate"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="AchievementTabs" class="achievement-tabs">
+            <ui:Button name="FilterAll" text="すべて" class="achievement-tab ui-se-select"/>
+            <ui:Button name="FilterStory" text="ストーリー・進行" class="achievement-tab ui-se-select"/>
+            <ui:Button name="FilterRank" text="ランク・やり込み" class="achievement-tab ui-se-select"/>
+            <ui:Button name="FilterRhythm" text="リズム戦闘・テクニック" class="achievement-tab ui-se-select"/>
+            <ui:Button name="FilterKillChord" text="キルコード・研究" class="achievement-tab ui-se-select"/>
+        </ui:VisualElement>
+        <ui:ScrollView name="AchievementList" mode="Vertical" horizontal-scroller-visibility="Hidden" class="achievement-list"/>
+    </ui:VisualElement>
+</ui:UXML>

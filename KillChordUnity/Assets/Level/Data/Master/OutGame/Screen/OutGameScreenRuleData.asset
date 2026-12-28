@@ -28,3 +28,6 @@ MonoBehaviour:
   - _screenId: 4
     _transitionType: 1
     _isAddToHistory: 1
+  - _screenId: 9
+    _transitionType: 0
+    _isAddToHistory: 1
